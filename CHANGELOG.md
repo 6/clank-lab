@@ -8,6 +8,7 @@ Zenodo records.
 
 - A sum of two products of $m$ collinear polynomials (each with its exponents on one line) has at most $60m+2$ and at most $8m(m+1)+2$ Newton vertices, over any field; the linear order is optimal. Lean checks the bounds for exponents exposed by an integer weight, and a short written lemma identifies these with the vertices.
 - A sum of $k$ products whose factors lie on lines in two fixed directions has at most $4k$ Newton vertices, and this is attained.
+- Zenodo: [10.5281/zenodo.24660674](https://doi.org/10.5281/zenodo.24660674)
 
 ## mock-plectic-invariants v3 (November 26, 2026)
 

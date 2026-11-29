@@ -10,6 +10,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24660674](https://doi.org/10.5281/zenodo.24660674)
+
 ## Abstract
 
 The Newton polygon of a polynomial in two variables is the convex hull of the exponent pairs of its nonzero terms. Call a polynomial collinear if these pairs lie on one line, as for binomials. Over any field, if two products each have $m$ collinear factors, the Newton polygon of their sum has at most $60m+2$ vertices, whatever the number of terms, and at most $8m(m+1)+2$, smaller for $1\le m\le6$. The linear order is optimal: for $m\ge1$ a product of $m$ binomials in pairwise non-parallel directions, plus a zero second product, has $2m$ vertices. If every factor lies on a line parallel to one of two fixed directions, a sum of $k$ products has at most $4k$ vertices, which is attained. Koiran, Portier, Tavenas and Thomassé conjectured a bound polynomial in $k$, $m$ and $t$ for sums of $k$ products of $m$ polynomials with at most $t$ terms; a much weaker bound for all such sums with large $kmt$ would show, in characteristic zero, that the permanent has no polynomial-size arithmetic circuits. Their bound $O(kt^{2m/3})$, for $m\ge2$, is exponential in $m$ even for binomials. Lean checks the bounds for the support points exposed by integer weights, that is, where a linear function with integer coefficients is uniquely minimal; a short lemma, proved by hand, shows that these are the vertices.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Newton polygons of sums of products of collinear polynomials}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/collinear-newton-polygons-v1/results/collinear-newton-polygons}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/collinear-newton-polygons-v1/results/collinear-newton-polygons}},
+  doi          = {10.5281/zenodo.24660674}
 }
 ```

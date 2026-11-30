@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## collinear-newton-many-products v1 (November 29, 2026)
+
+- A sum of $k$ products of $m$ collinear polynomials (each with its exponents on one line) has at most $V(k,m)$ Newton vertices, over any field and whatever the degrees and numbers of terms. Lean checks that such a bound exists for exponents exposed by an integer weight; a short written lemma identifies these with the vertices.
+- The paper gives an explicit $V(k,m)$, proved by hand; it grows like a tower of exponentials.
+
 ## collinear-newton-polygons v2 (November 29, 2026)
 
 - Correction: in the proof that the two-direction bound $4k$ is attained, a false identity and the inequality drawn from it are replaced by the right comparison.

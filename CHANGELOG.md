@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## collinear-newton-many-products v2 (November 30, 2026)
+
+- The README now illustrates the paper’s worked example of cancellation in a shifted bracket. The paper and its checks are unchanged.
+
 ## collinear-newton-many-products v1 (November 29, 2026)
 
 - A sum of $k$ products of $m$ collinear polynomials (each with its exponents on one line) has at most $V(k,m)$ Newton vertices, over any field and whatever the degrees and numbers of terms. Lean checks that such a bound exists for exponents exposed by an integer weight; a short written lemma identifies these with the vertices.

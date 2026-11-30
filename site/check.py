@@ -33,6 +33,16 @@ FORBIDDEN = {
 }
 
 
+# Nekovář's numbered references in the published mock-plectic paper.
+# Match only the two full citation spans in that exact PDF.
+IPV4_CITATION_SPANS = {
+    "c29d979925b33f7981d98127c30396c23e4bd4982a7d82c5fff5cc5f5fbd4ce4": (
+        r"\[10,\s+10\.3\.5\.1\.1–5,\s+10\.7\.11\.1–7\]",
+        r"\[10,\s+10\.3\.5\.7–8,\s+10\.6\.6–8\]",
+    ),
+}
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -235,13 +245,16 @@ def read_deny(path):
     return patterns
 
 
-def scan(text, label, deny=()):
+def scan(text, label, deny=(), *, pdf_sha256=None):
     decoded = unquote(html.unescape(text))
     for kind, pattern in FORBIDDEN.items():
         require(not re.search(pattern, decoded, re.IGNORECASE), f"Privacy scan: {kind} in {label}")
     for kind, pattern in deny:
         require(not pattern.search(decoded), f"Privacy scan: {kind} in {label}")
-    for value in re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", decoded):
+    ipv4_text = decoded
+    for citation in IPV4_CITATION_SPANS.get(pdf_sha256, ()):
+        ipv4_text = re.sub(citation, " ", ipv4_text)
+    for value in re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", ipv4_text):
         try:
             address = ipaddress.ip_address(value)
         except ValueError:
@@ -375,7 +388,8 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         if tool:
             first = pdf_text(tool, pdf, first_page=True)
             require(normal(title) in normal(first), "Title absent from PDF page 1: " + slug)
-            scan(pdf_text(tool, pdf), "PDF text: " + slug, deny)
+            scan(pdf_text(tool, pdf), "PDF text: " + slug, deny,
+                 pdf_sha256=hashlib.sha256(data).hexdigest())
         largest = max(largest, (size, slug))
     require(actual_files == expected_files, "Generated file inventory differs from manifest")
     expected_urls = {base_url} | {base_url + f"papers/{slug}/" for slug in slugs}

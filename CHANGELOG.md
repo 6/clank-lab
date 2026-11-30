@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: in the proof that the two-direction bound $4k$ is attained, a false identity and the inequality drawn from it are replaced by the right comparison.
 - Correction: the bounds without cancellation quoted in the background now state that they need $m\ge1$.
 - Correction: the appendix described two earlier root-valuation bounds with Newton polygons of expressions that can be rational functions; it now states the first for polynomial products and the second as a count of valuations of nonzero zeros. The theorems and their checks are unchanged.
+- Zenodo: [10.5281/zenodo.24667721](https://doi.org/10.5281/zenodo.24667721)
 
 ## collinear-newton-polygons v1 (November 29, 2026)
 

@@ -38,7 +38,7 @@ A Laurent polynomial in $x$ and $y$ over a field `K` is an element of `AddMonoid
 - `Tau/Sectors.lean`: the sign vectors of admissible weights (Lemma 3.1).
 - `Tau/CandidateBase.lean`, `Tau/CandidateAlgebra.lean`, `Tau/Candidate.lean`: lowest terms, the telescoping identity and the marks (Lemma 3.2).
 - `Tau/Exposure.lean`, `Tau/Reduction.lean`, `Tau/Proof.lean`: generic exposing weights and the count for Theorem A (`TauNewton.claim`).
-- `Tau/MarksB.lean`, `Tau/ReductionB.lean`, `Tau/EnvelopeAffine.lean`, `Tau/EnvelopeCount.lean`, `Tau/EnvelopeSample.lean`, `Tau/EnvelopeB.lean`: global marks and the change count of Lemma 3.4, giving Theorem B (`TauNewton.claimB`).
+- `Tau/MarksB.lean`, `Tau/ReductionB.lean`, `Tau/EnvelopeAffine.lean`, `Tau/EnvelopeCount.lean`, `Tau/EnvelopeSample.lean`, `Tau/EnvelopeB.lean`: global marks and the change count of Lemma 3.3, giving Theorem B (`TauNewton.claimB`).
 - `TauExt/ExposureC.lean`, `TauExt/QuadrantC.lean`, `TauExt/TriangularC.lean`, `TauExt/ProductsC.lean`, `TauExt/CosetsC.lean`, `TauExt/InputsC.lean`, `TauExt/ProofC.lean`: quadrants, the triangular minor (Lemma 4.1), products of univariate factors and cosets, giving Theorem C (`TauNewton.claimC`).
 
 Exports of `TauNewton.claim`, `TauNewton.claimB` and `TauNewton.claimC` made with lean4export were also checked by the independent kernel [nanoda_lib](https://github.com/ammkrn/nanoda_lib), allowing only the three axioms above; each was accepted with no type-checker errors.

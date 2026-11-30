@@ -8,6 +8,7 @@ Zenodo records.
 
 - A sum of $k$ products of $m$ collinear polynomials (each with its exponents on one line) has at most $V(k,m)$ Newton vertices, over any field and whatever the degrees and numbers of terms. Lean checks that such a bound exists for exponents exposed by an integer weight; a short written lemma identifies these with the vertices.
 - The paper gives an explicit $V(k,m)$, proved by hand; it grows like a tower of exponentials.
+- Zenodo: [10.5281/zenodo.24668008](https://doi.org/10.5281/zenodo.24668008)
 
 ## collinear-newton-polygons v2 (November 29, 2026)
 

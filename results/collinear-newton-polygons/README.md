@@ -10,7 +10,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24660674](https://doi.org/10.5281/zenodo.24660674)
+Archived on Zenodo: [doi:10.5281/zenodo.24667721](https://doi.org/10.5281/zenodo.24667721)
 
 Corrections in v2: three errors in the first version are corrected. In the proof of Proposition 4.2 an identity and the inequality drawn from it were false; the proof now makes the right comparison. The bounds without cancellation in Section 1.2 now say that they need $m\ge1$; with no factors there is one vertex. Appendix D described two earlier root-valuation bounds with Newton polygons of expressions that, with negative exponents, can be rational functions; it now states the first for polynomial products and the second as a count of valuations of nonzero zeros. Theorems A, B and C and their checks are unchanged.
 
@@ -48,6 +48,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{Newton polygons of sums of products of collinear polynomials}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/collinear-newton-polygons-v2/results/collinear-newton-polygons}},
-  doi          = {10.5281/zenodo.24660674}
+  doi          = {10.5281/zenodo.24667721}
 }
 ```

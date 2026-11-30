@@ -1,0 +1,689 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,fontspec,fancyvrb}
+\usepackage[title]{appendix}
+\setmonofont{DejaVu Sans Mono}[Scale=0.8]
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Beyond two products: Newton-polygon bounds free of the term count for sums of products with collinear factors},pdfauthor={Peter Graham}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{example}[lemma]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\DeclareMathOperator{\Newt}{Newt}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\br}[2]{[#1,#2]}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\title{Beyond two products: Newton-polygon bounds free of the term count for sums of products with collinear factors}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose each factor's exponents lie on a line. Over every field, the
+Newton polygon (the convex hull of the exponents of its nonzero terms)
+of a sum of $k$ products of $m$ such bivariate Laurent polynomials has
+at most $V(k,m)$ vertices, however many terms the factors have. The
+author's earlier bounds cover two products, or factors in two fixed
+directions. For arbitrary factors with at most $t$ terms, Koiran,
+Portier, Tavenas and Thomassé conjectured a bound polynomial in $k$, $m$
+and $t$ and proved one growing with $t$; for such factors, even some
+bounds superexponential in $m$ would rule out polynomial-size circuits
+for the permanent. For $k\ge3$ our explicit formula for $V(k,m)$ is at
+least a tower of height $km$. Koiran, Portier and Tavenas bound the
+distinct real zeros on an interval of a nontrivial linear combination of
+analytic functions via successive Wronskians of its summands; we
+eliminate products one at a time, shifting instead of differentiating.
+Lean proves a bound in $k$ and $m$ exists for exponent pairs uniquely
+minimizing an integer linear functional, which a short lemma identifies
+with the vertices; the formula is proved by hand.
+
+This work has not yet been reviewed by experts. The proofs, the Lean
+formalization and the text were produced by AI models (from OpenAI and
+Anthropic), working under the author's direction.
+\end{abstract}
+\medskip
+
+\noindent 2020 \emph{Mathematics Subject Classification}: 52B20, 68Q17,
+12E05. \emph{Keywords}: Newton polygon, $\tau$-conjecture, Casoratian,
+cancellation, Lean.
+
+\section{Introduction}
+
+\subsection{Main results}
+Let $K$ be a field and $L_K=K[x^{\pm1},y^{\pm1}]$ the Laurent
+polynomials; write $X^p=x^{p_1}y^{p_2}$ for $p\in\Z^2$. The support $\supp
+f$ of $f=\sum_pc_pX^p$ is the set of $p$ with $c_p\ne0$, and
+$\Newt(f)=\conv(\supp f)\subset\R^2$. A Laurent polynomial $f$ is
+\emph{collinear} if $\supp f\subseteq a+\Z d$ for some $a,d\in\Z^2$;
+monomials, $0$, binomials and $3+x^2y-x^6y^3$ are examples. In the
+bound below, $W(k,s)$ bounds the number of vertices when the factors of
+all $k$ products use at most $s$ directions (Theorem~\ref{thm:dir}); the
+$km$ factors use at most $km$ directions, and $N_j$ bounds the number of
+products in the $j$-th polynomial used to eliminate a product
+(Lemma~\ref{lem:chain}).
+
+\begin{theorem}\label{thm:main}
+Let $k,m\ge0$ and let $f_{ij}\in L_K$, for $1\le i\le k$ and $1\le j\le
+m$, be collinear. Then $\Newt\bigl(\sum_{i=1}^k\prod_{j=1}^mf_{ij}\bigr)$
+has at most $V(k,m)=W(k,km)$ vertices, where $N_1=1$, $N_{j+1}=2N_j^2$,
+\[
+W(k,0)=k\quad\text{and}\quad W(k,s)=k\Bigl(2+\sum_{j=1}^{k}W(N_j,s-1)\Bigr)
+\ \text{for } s\ge1.
+\]
+\end{theorem}
+
+The bound depends on $k$ and $m$ only, not on the field, the degrees, the
+numbers of terms or the coefficients. The zero polynomial has no
+vertices, a nonzero monomial one; empty products are $1$ and empty sums
+$0$, and padding with the factor $1$ covers products of unequal length.
+Theorem~\ref{thm:main} follows from a version in which all factors of all
+$k$ products are drawn from the same $s$ directions and each product may
+have any number of factors. A vector of $\Z^2$ is \emph{primitive} if it
+is nonzero and its coordinates are coprime. For a set $D$ of primitive
+vectors, a \emph{$D$-factor} is a Laurent polynomial over a field that is
+$0$, a monomial, or supported on a line parallel to some $d\in D$, that
+is, in $a+\Z d$ for some $a$.
+
+\begin{theorem}\label{thm:dir}
+Let $D\subset\Z^2$ be a set of $s$ primitive vectors, and let
+$P_1,\dots,P_k\in L_K$ each be a product of finitely many $D$-factors.
+Then $\Newt(P_1+\dots+P_k)$ has at most $W(k,s)$ vertices.
+\end{theorem}
+
+For one product, $W(1,s)=2s+1$; for $s\ge1$, a product of $s$ binomials
+in pairwise non-parallel directions has $2s$ vertices. For $k\ge3$ the
+bound $W(k,km)$ of Theorem~\ref{thm:main} grows very fast: it is at least
+a tower of exponentials of height $km$ (Remark~\ref{rem:tower}).
+
+The closest earlier results are these. For $m\ge2$ the bound
+$O(kt^{2m/3})$ of Koiran, Portier, Tavenas and
+Thomassé~\cite[Theorem~6]{KPTT} for factors with at most $t$ terms,
+restated in Tavenas's 2014 thesis~\cite{Tavenas}, grows with $t$. For
+collinear factors the earlier paper~\cite{G} proves bounds free of $t$ in
+two cases. The Newton polygon of the sum of two products, each with at
+most $m$ collinear factors, has at most $60m+2$
+vertices~\cite[Theorem~B]{G}, an order in $m$ that is best
+possible~\cite[Section~1.1]{G}. If every factor is parallel to one of two
+fixed independent directions, a sum of $k$ products with any numbers of
+factors has at most $4k$ vertices, which is
+sharp~\cite[Theorem~C and Proposition~4.2]{G}. Theorem~\ref{thm:main}
+covers every $k$ and every set of directions. Its bound is not polynomial,
+and we do not know a bound polynomial in $k$, uniformly in the numbers of
+factors and terms, even when all factors use three fixed directions. Lean
+checks the existence of a bound depending only on $k$ and $m$, with a
+different explicit witness (Section~\ref{sec:lean}).
+
+\subsection{Background}
+In this subsection $K$ is a field of characteristic zero, as
+in~\cite[Section~2]{KPTT}; Theorems~\ref{thm:main} and~\ref{thm:dir} hold
+over every field. Koiran, Portier, Tavenas and
+Thomassé~\cite[Conjecture~1]{KPTT} conjectured that there is a polynomial
+$p$ such that for every $f=\sum_{i=1}^k\prod_{j=1}^mf_{ij}$ in $K[X,Y]$
+whose factors have at most $t$ monomials, $\Newt(f)$ has at most $p(kmt)$
+edges: the \emph{$\tau$-conjecture for Newton polygons}. A polygon has at
+most as many edges as vertices, so Theorem~\ref{thm:main} bounds the edges
+of $\Newt(f)$ for such polynomials whenever each factor $f_{ij}$ has
+collinear support. By~\cite[Theorem~1]{KPTT}, if for some constant $c<2$
+every such $f$ over $K$ with $kmt$ sufficiently large has at most
+$2^{(m+\log kt)^c}$ edges, then the permanent has no polynomial-size
+arithmetic circuits over $K$. Theorem~\ref{thm:main} does not meet this
+hypothesis: it covers only collinear factors, and its bound is a tower in
+$km$. As the permanent lies in Valiant's class VNP, the Newton-polygon
+conjecture over $K$ implies VP${}\ne{}$VNP over $K$. In November 2026
+AI-assisted groups at Anthropic~\cite{AnthropicVP} and
+OpenAI~\cite{OpenAIVP} posted unrefereed, Lean-checked proofs of
+VP${}\ne{}$VNP. These do not settle the Newton-polygon conjecture: we know
+of no proof that VP${}\ne{}$VNP implies it, and as far as we know it is
+open. It is related to the $\tau$-conjecture of Shub and
+Smale~\cite{SS} (Smale's fourth problem~\cite{Smale}) and to Koiran's real
+$\tau$-conjecture~\cite[Conjecture~3]{Koiran11}, which implies the
+Newton-polygon conjecture for real and complex polynomials
+(Hrubeš~\cite[Proposition~4 and its proof]{Hrubes}).
+
+For $k,m,t\ge1$, without cancellation, $\Newt(f)$ has at most $kmt$
+vertices~\cite[Section~2]{KPTT}, and Hrubeš and Yehudayoff derive the
+bound $kmt$ for factors with nonnegative real coefficients from their
+lower bound for monotone formulas~\cite[Theorems~1.1 and~5.4 and
+Remark~7.1]{HY}; for $m=0$ the sum is $k\cdot1$, with at most one vertex.
+Say that a finite set is in convex position if each of its points is a
+vertex of its convex hull. For $fg+1$ with $f,g\ne0$, Aufort's internship
+report, supervised by Koiran, proves the bound $|\supp f|+17|\supp g|$
+when $\supp f$ is in convex position~\cite[Théorème~13]{Aufort}. Koiran's
+2025 lecture reports an unpublished $O(t)$ bound of Karthik~C.S.\ and
+Aufort when both supports are in convex position~\cite[slide ``What if
+Mon(f), Mon(g) are in convex position?'']{Koiran25}. Those results assume
+convex position for one or both supports in $fg+1$; Theorem~\ref{thm:main}
+assumes that the support of each factor lies on a line. Koiran,
+Portier and Rojas~\cite[Corollary~1.5]{KPR}, and in concurrent unrefereed
+notes Tulsyan~\cite{Tulsyan,TulsyanReview}, bound the distinct root
+valuations of sums of two products of univariate polynomials, a related
+count (Appendix~\ref{app:background}). The lecture asks ``How to take
+better care of cancellations?''~\cite{Koiran25}.
+
+\subsection{The idea of the proof}
+Let $F=P_1+\dots+P_k$. Adding one exponent pair from each factor of $P_i$
+gives the possible exponents of $P_i$, a Minkowski sum, and $\supp F$ lies
+in the union of these $k$ sums; cancellation can remove points and leave
+others as new vertices. The grids of Koiran et
+al.~\cite[Proposition~1]{KPTT}, which arose from a discussion with Mark
+Braverman and were improved by an anonymous referee~\cite[Acknowledgments]{KPTT},
+are such sums for collinear factors: even with a fixed number of
+factors, they contain arbitrarily large sets in convex position as the
+number of terms grows (Appendix~\ref{app:background}). So this inclusion
+cannot give a bound free of the number of terms; the coefficients decide
+which points survive cancellation, and we use them. The method of~\cite{G}
+compares the lowest terms of two products; with three or more products we
+eliminate them one at a time.
+
+The elimination adapts the Wronskian method of Koiran, Portier and
+Tavenas, who bound the number of distinct real zeros on an interval of a
+linear combination of analytic functions, with coefficients not all zero,
+in terms of the zeros there of the successive Wronskians of its
+summands~\cite[Theorem~8, (3)]{KPT}; Voorhoeve and van der
+Poorten~\cite{VvdP} had proved a version counting
+multiplicities~\cite[Theorem~21]{KPT}. We use a shift in place of the
+derivative and a two-by-two determinant in place of the Wronskian, and
+eliminate one product at a time. In concurrent notes, Tulsyan removes the
+last summand of a sum of products by dividing by it and differentiating;
+the two-product bound is checked in an accompanying note, and the
+iteration for more products is a sketch, in a valuation setting where the
+bounds depend on $t$ (Appendix~\ref{app:background}).
+
+Fix a direction $z$ of the factors. A factor parallel to $z$ is a monomial
+times a Laurent polynomial in $X^z$; multiplying the latter into $\beta_i$,
+and the monomials into $G_i$ with the other factors, writes
+$F=\sum_i\beta_iG_i$, where $\beta_i$ is a Laurent polynomial in $X^z$ and
+the factors of $G_i$ use the other directions. Let $q$ be an
+indeterminate. The shift $S$ multiplies each monomial $X^p$ by
+$q^{\det(z,p)}$ and so fixes every $\beta_i$. The bracket
+$\br gh=gS(h)-hS(g)$ is the determinant with rows $(g,h)$ and
+$(S(g),S(h))$, a two-row Casoratian. As $\br{G_1}{G_1}=0$,
+$\br{G_1}F=\sum_{i\ge2}\beta_i\br{G_1}{G_i}$: one summand is gone, and
+after at most $k$ brackets nothing is left.
+
+A weight $w\in\R^2$ \emph{exposes} an exponent $v$ of a support if $v$
+uniquely minimizes $\ip w\cdot$ on it. To count vertices, cut the plane
+of weights into open sectors by the two rays of the line $\ip wz=0$ and
+the normals to the edges of the Newton polygon of each pivot, the
+polynomial used for bracketing. On each sector every pivot has one lowest
+exponent $e$ for all weights, and $\ip wz$ has a fixed nonzero sign. If
+$w$ in the sector exposes $v$ in the support, then in the bracket with
+the pivot the term at $v+e$ has coefficient a multiple of
+$q^{\det(z,v)}-q^{\det(z,e)}$, and $w$ exposes $v+e$ unless this
+vanishes. It vanishes only for original exponents $v$ on the line
+$e+\Z z$. On that line the fixed sign makes all weights of the sector
+favor the same endpoint of the support, so at most one vertex is lost
+(Lemma~\ref{lem:rolle}), much as $n$ distinct real zeros of a function
+give at least $n-1$ zeros of its derivative. Hence each sector exposes at most $k$ vertices of $F$
+(Lemma~\ref{lem:chain}). The pivots are sums of boundedly many products in
+fewer directions, so induction on the number of directions bounds their
+vertices and hence the number of sectors. A derivative would not do over
+every field: in characteristic $p$, the analogous operator $X^v\mapsto
+\det(z,v)X^v$ kills every term with $\det(z,v)$ divisible by $p$, while
+$q^a-q^b\ne0$ for all distinct integers $a,b$.
+
+\section{Preliminaries}
+
+For $w,p\in\R^2$ the \emph{$w$-weight} of $p$ is $\ip wp=w_1p_1+w_2p_2$. A
+point $p$ of a finite set $S\subset\Z^2$ is \emph{exposed} by $w$ if
+$\ip wp<\ip wq$ for every $q\in S\setminus\{p\}$.
+
+\begin{lemma}[{\cite[Lemma~2.1]{G}}]\label{lem:vertex}
+Let $S\subset\Z^2$ be finite and $p\in S$. Then $p$ is a vertex of
+$\conv S$ if and only if $p$ is exposed by some $w\in\Z^2$. The set of
+$w\in\R^2$ exposing $p$ is open.
+\end{lemma}
+
+For a Laurent polynomial $f$ and a set $U\subseteq\R^2$, let
+$V_U(f)$ be the set of points of $\supp f$ exposed by some $w\in U$.
+Call $f$ \emph{$U$-pure with point $e$} if $f\ne0$ and every $w\in U$
+exposes $e$ in $\supp f$. That is, the same exponent uniquely minimizes every
+weight in $U$. A \emph{ray} is a set $\R_{>0}w$ with $w\ne0$.
+
+\begin{lemma}\label{lem:cuts}
+Let $f\ne0$ and let $\Newt(f)$ have $n$ vertices. The nonzero $w$ that
+expose no point of $\supp f$ lie on at most $n$ rays, and $f$ is
+$U$-pure for every connected open set $U$ that avoids these rays and
+the origin.
+\end{lemma}
+
+The proofs of Lemmas~\ref{lem:vertex} and~\ref{lem:cuts} are in
+Appendix~\ref{app:routine}. If $u$ is primitive then $\R u\cap\Z^2=\Z u$,
+by Bézout, so a set of lattice points on a line parallel to $u$ lies in
+$p+\Z u$ for each of its points $p$. Hence a collinear polynomial with at
+least two terms is supported on a line parallel to a primitive vector,
+unique up to sign.
+
+\section{The shift and the bracket}\label{sec:bracket}
+
+Fix a field $K$, a primitive $z\in\Z^2$, and a set $D'$ of primitive
+vectors. Let $K'=K(q)$ be the field of rational functions in a variable
+$q$, and $L'=L_{K'}\supseteq L_K$; supports, and so vertices, are the same
+in $L_K$ and in $L'$. Let $\ell(p)=\det(z,p)=z_1p_2-z_2p_1$. As $\ell$ is
+additive, the $K'$-linear map $S\colon L'\to L'$ with
+$S(X^p)=q^{\ell(p)}X^p$ is a ring automorphism. It multiplies every term
+by a nonzero scalar, so $\supp S(g)=\supp g$ and $S$ preserves weights.
+Call $\beta\in L'$ \emph{$z$-constant} if $\supp\beta\subseteq\Z z$; then
+$S(\beta)=\beta$. The \emph{bracket} of $g,h\in L'$ is
+\[
+\br gh=g\,S(h)-h\,S(g)=\det\begin{pmatrix}g&h\\S(g)&S(h)\end{pmatrix}.
+\]
+A \emph{$D'$-sum of size $a$} is a sum of at most $a$ products of
+finitely many $D'$-factors over $K'$.
+
+\begin{example}
+For $z=(1,0)$ we have $\ell(p)=p_2$, $S(x)=x$ and $S(y)=qy$, and the
+$z$-constants are the Laurent polynomials in $x$. With $G_1=1+y$ and
+$G_2=1+y^2$,
+\[
+\br{G_1}{(1-x)G_1+xG_2}=x\,\br{G_1}{G_2}=x(1-q)\,y\,\bigl(1-(1+q)y-qy^2\bigr).
+\]
+\end{example}
+
+\begin{lemma}\label{lem:bracket}
+\textup{(a)} The bracket is $K'$-bilinear, $\br gg=0$, and $\br g{\beta
+h}=\beta\br gh$ for $z$-constant $\beta$.
+\textup{(b)} If $g$ and $h$ are $D'$-sums of sizes $a$ and $b$, then
+$\br gh$ is a $D'$-sum of size $2ab$.
+\end{lemma}
+
+\begin{proof}
+(a) is immediate from $S(\beta h)=\beta S(h)$. For (b), $S$ maps a
+$D'$-factor to one with the same support, so $g\,S(h)$ and $h\,S(g)$ are
+sums of at most $ab$ products of $D'$-factors each, and the sign is a
+monomial factor.
+\end{proof}
+
+\begin{lemma}[Rolle step]\label{lem:rolle}
+Let $U\subseteq\R^2$ be a set on which $\ip wz$ is nonzero and of
+constant sign. Let $H\in L'$ be $U$-pure with point $e$, and $g\in L'$.
+Then $|V_U(g)|\le|V_U(\br Hg)|+1$.
+\end{lemma}
+
+\begin{proof}
+Let $v\in V_U(g)$ be exposed by $w\in U$, and let $cX^v$ and $bX^e$ be
+the terms of $g$ and $H$ at $v$ and $e$. Every other term of $g$ or $H$ has
+larger $w$-weight, and $S$ preserves weights, so the terms of $H\,S(g)$ and
+of $g\,S(H)$ of least weight are $bcq^{\ell(v)}X^{v+e}$ and
+$bcq^{\ell(e)}X^{v+e}$. Hence
+\[
+\br Hg=bc\,\bigl(q^{\ell(v)}-q^{\ell(e)}\bigr)X^{v+e}+(\text{terms of larger
+$w$-weight}).
+\]
+If $\ell(v)\ne\ell(e)$, the coefficient is nonzero in $K(q)$, so $w$
+exposes $v+e$ in $\supp\br Hg$. As $e$ does not depend on $w$, the map
+$v\mapsto v+e$ is injective, and these $v$ give distinct points of
+$V_U(\br Hg)$.
+
+The remaining $v$ have $\ell(v)=\ell(e)$, so $v-e\in\R z\cap\Z^2=\Z z$.
+Suppose $\ip wz>0$ on $U$; the other sign is symmetric. If $v$ and
+$v-nz$ with $n\ge1$ both lie in $\supp g$, then $\ip w{v-nz}<\ip wv$ for
+every $w\in U$, so no $w\in U$ exposes $v$. Hence at most one such
+$v$, the point of $\supp g\cap(e+\Z z)$ least along $z$, lies in
+$V_U(g)$.
+\end{proof}
+
+\begin{lemma}[The chain]\label{lem:chain}
+Let $G_1,\dots,G_r\in L'$ be products of $D'$-factors, let
+$\beta_1,\dots,\beta_r$ be $z$-constant, and $F=\sum_i\beta_iG_i$. There
+are $b\le r$ and nonzero $H_1,\dots,H_b\in L'$, with $H_j$ a $D'$-sum of
+size $N_j$, such that $|V_U(F)|\le b$ for every set $U$ on which
+$\ip wz$ is nonzero and of constant sign and every $H_j$ is $U$-pure.
+\end{lemma}
+
+\begin{proof}
+Set $I_1=\{1,\dots,r\}$ and $G_i^{(1)}=G_i$. Given $I_j$ and the family
+$(G_i^{(j)})_{i\in I_j}$, put $g_j=\sum_{i\in I_j}\beta_iG_i^{(j)}$, so
+$g_1=F$. If every $G_i^{(j)}$ is zero (or $I_j=\emptyset$), stop with
+$b=j-1$; then $g_{b+1}=g_j=0$. Otherwise choose $p_j\in I_j$ with
+$H_j=G_{p_j}^{(j)}\ne0$, and put $I_{j+1}=I_j\setminus\{p_j\}$ and
+$G_i^{(j+1)}=\br{H_j}{G_i^{(j)}}$. By Lemma~\ref{lem:bracket}(a) and
+$\br{H_j}{H_j}=0$,
+\[
+\br{H_j}{g_j}=\sum_{i\in I_j}\beta_i\br{H_j}{G_i^{(j)}}=g_{j+1}.
+\]
+As $|I_j|=r-j+1$, the process stops with $b\le r$. Each $G_i^{(1)}$ is a
+$D'$-sum of size $N_1=1$, so by Lemma~\ref{lem:bracket}(b) every member of
+the $j$-th family, $H_j$ included, is a $D'$-sum of size $N_j$. For $U$
+as stated, Lemma~\ref{lem:rolle} gives $|V_U(g_j)|\le
+|V_U(g_{j+1})|+1$ for $j\le b$, and $V_U(g_{b+1})=\emptyset$, so
+$|V_U(F)|\le b$.
+\end{proof}
+
+\section{Proof of the theorems}\label{sec:proof}
+
+By induction on $s$, $W(k,s)$ is nondecreasing in $k$ and in $s$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:dir}]
+Let $F=P_1+\dots+P_k$. We argue by induction on $s$, for all fields at
+once. If $s=0$, every factor is $0$ or a monomial, so $\supp F$ has at
+most $k$ points.
+
+Let $s\ge1$, pick $z\in D$ and let $D'=D\setminus\{z\}$. Dropping the zero
+products lowers $k$, so let $P_1,\dots,P_r$, $r\le k$, be nonzero. A
+factor $f$ of $P_i$ parallel to $z$ has $\supp f\subseteq a_f+\Z z$, so
+$f=X^{a_f}\varphi_f$ with $\varphi_f$ $z$-constant. Let $\beta_i$ be the
+product of these $\varphi_f$, and $G_i$ the product of the monomial
+$X^{\sum a_f}$ and the other factors of $P_i$, which are $D'$-factors.
+Then $P_i=\beta_iG_i$ and $F=\sum_i\beta_iG_i$ in $L'$, where $L'$ and
+$K'=K(q)$ are as in Section~\ref{sec:bracket}.
+
+Lemma~\ref{lem:chain} gives $b\le r$ and nonzero $H_1,\dots,H_b$, with
+$H_j$ a $D'$-sum of size $N_j$ over the field $K'$. By the induction
+hypothesis $\Newt(H_j)$ has $n_j\le W(N_j,s-1)$ vertices. Let $R$ be the
+set consisting of the two rays of the line $\ip wz=0$ and, for each $j$,
+the at most $n_j$ rays of Lemma~\ref{lem:cuts} for $H_j$; so $|R|\le
+2+\sum_jn_j$. These rays cut $\R^2\setminus\{0\}$ into $|R|$ open angular
+sectors. Each sector $U$ lies in an open half-plane bounded by the line
+$\ip wz=0$, so it is convex, $\ip wz$ is nonzero and of constant sign on
+it, and every $H_j$ is $U$-pure by Lemma~\ref{lem:cuts}. By
+Lemma~\ref{lem:chain}, $|V_U(F)|\le b\le k$.
+
+By Lemma~\ref{lem:vertex}, every vertex of $\Newt(F)$ is exposed by a
+nonempty open set of weights, which meets some sector $U$; so it lies
+in $V_U(F)$. Hence $\Newt(F)$ has at most
+\[
+k|R|\le k\Bigl(2+\sum_{j=1}^{k}W(N_j,s-1)\Bigr)=W(k,s)
+\]
+vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Section~2 each nonzero factor $f_{ij}$ with at least two terms lies on
+a line parallel to a primitive vector, unique up to sign. Choosing one
+sign for each of these at most $km$ lines through the origin gives a set
+$D$ of at most $km$ primitive vectors, and every $f_{ij}$ is a
+$D$-factor. Theorem~\ref{thm:dir} and the monotonicity of $W$ in $s$ give
+at most $W(k,km)$ vertices.
+\end{proof}
+
+\begin{remark}\label{rem:tower}
+For $k\ge3$ the bound grows very fast. From $N_{j+1}=2N_j^2$ we get
+$N_j=2^{2^{j-1}-1}$, which is at least $2^j$ for $j\ge3$, and
+$W(k,s)\ge W(N_k,s-1)$. Iterating, $V(k,m)=W(k,km)$ is at least a tower of
+exponentials $2^{2^{\cdot^{\cdot^{2^k}}}}$ with $km$ twos. This is a
+property of the formula, not a lower bound for numbers of vertices.
+\end{remark}
+
+\section{Formal verification}\label{sec:lean}
+
+Lean checks the existence statement of Theorem~\ref{thm:main}, for the
+number of exponents exposed by an integer weight: \texttt{IsVertex S p}
+says that $p\in S$ and some $w\in\Z^2$ exposes $p$, and
+\texttt{numVertices F} counts such points of $\supp F$; by
+Lemma~\ref{lem:vertex}, proved by hand, this is the number of vertices of
+$\Newt(F)$. In Lean~4~\cite{Lean4} with Mathlib~\cite{Mathlib}, the file
+\texttt{Challenge.lean} imports only Mathlib, defines these and
+\texttt{IsCollinear} (Appendix~\ref{app:repro}), and states:
+
+{\small
+\begin{verbatim}
+def TheoremW : Prop :=
+  ∃ V : ℕ → ℕ → ℕ, ∀ (K : Type) [Field K] (k m : ℕ)
+    (f : Fin k → Fin m → AddMonoidAlgebra K (ℤ × ℤ)),
+    (∀ i j, IsCollinear (f i j)) → numVertices (∑ i, ∏ j, f i j) ≤ V k m
+\end{verbatim}
+}
+
+The function $V$ is chosen before the field, the degrees and the
+coefficients, as in Theorem~\ref{thm:main}, and $f_{ij}$ is collinear when
+\texttt{IsCollinear (f i j)} holds. The file \texttt{Checks.lean} proves
+\texttt{Challenge.theoremW : TheoremW}, checks that the proof uses only
+the standard axioms of Lean and Mathlib, and checks that
+its definitions agree with those of the development
+(Appendix~\ref{app:repro}). The formal proof follows
+Sections~\ref{sec:bracket} and~\ref{sec:proof} with two differences: its
+coefficients lie in the domain $K[q^{\pm1}]$ instead of the field $K(q)$,
+and instead of sectors it groups the exposing weights by the pivot
+exponents they minimize, in turn, and bounds how many distinct support
+points those weights expose. This gives a different explicit bound
+(Appendix~\ref{app:repro}); the bound $W(k,km)$ of Theorem~\ref{thm:main}
+is proved by hand. An export of the development was also checked by an
+independent Lean kernel, which accepted it (Appendix~\ref{app:repro}).
+
+\begin{appendices}
+\section{Two routine proofs}\label{app:routine}
+
+\begin{proof}[Proof of Lemma~\ref{lem:vertex}]
+The set of exposing $w$ is defined by finitely many strict linear
+inequalities, so it is open. If $S=\{p\}$, then $p$ is a vertex and every
+$w$ exposes it. Let $S$ have another point. If $w$ exposes $p$, then every
+point of $\conv(S\setminus\{p\})$ has larger $w$-weight than $p$, so $p$ is
+not a convex combination of other points of $S$, and $p$ is a vertex.
+Conversely, if $p$ is a vertex, then $p\notin\conv(S\setminus\{p\})$, a
+nonempty compact convex set, and strict separation gives a real $w$
+exposing $p$. The exposing set is open and nonempty, so it contains a
+rational vector, and a positive multiple of it lies in~$\Z^2$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:cuts}]
+Let $Q=\Newt(f)$. For $w\ne0$ the points of $Q$ of least $w$-weight form a
+vertex or an edge of $Q$, and the points of $\supp f$ of least weight are
+those on it. If it is a vertex, which lies in $\supp f$, then $w$ exposes
+it. If $n\ge3$ and it is an edge, then $w$ is orthogonal to the edge and
+points into $Q$, so the $n$ edges give one ray each. If $n=2$, a weight
+ties the two endpoints of the segment $Q$ exactly when it is orthogonal
+to $Q$, which gives two rays. If $n=1$, no $w$ fails. Let $U$ be
+connected, open and avoid these rays and $0$. Each $w\in U$ exposes a
+vertex $e(w)$, and by Lemma~\ref{lem:vertex} the set of $w$ exposing a
+given vertex is open, so $e$ is locally constant on $U$, hence constant.
+\end{proof}
+
+\section{Reproducing the Lean build}\label{app:repro}
+The development is pinned to Lean 4.34.0 and Mathlib commit
+\[\texttt{5ed2965256430c3649e86755f9576b54eca72435};\]
+the pins are in the files \texttt{lean-toolchain} and
+\texttt{lake-manifest.json}. Laurent polynomials over $K$ are
+\texttt{AddMonoidAlgebra K (ℤ × ℤ)}, and \texttt{Challenge.lean} defines:
+\begin{Verbatim}[fontsize=\small]
+def IsVertex (S : Finset (ℤ × ℤ)) (p : ℤ × ℤ) : Prop :=
+  p ∈ S ∧ ∃ w : ℤ × ℤ, ∀ q ∈ S, q ≠ p →
+    w.1 * p.1 + w.2 * p.2 < w.1 * q.1 + w.2 * q.2
+noncomputable def numVertices (F : AddMonoidAlgebra K (ℤ × ℤ)) : ℕ :=
+  (F.coeff.support.filter (IsVertex F.coeff.support)).card
+def IsCollinear (f : AddMonoidAlgebra K (ℤ × ℤ)) : Prop :=
+  ∃ a d : ℤ × ℤ, ∀ p ∈ f.coeff.support, ∃ k : ℤ, p = a + k • d
+\end{Verbatim}
+Here \texttt{F.coeff.support} is $\supp F$, and the fields are those in
+Lean's universe \texttt{Type}. The proof reuses, unchanged, the
+definitions of~\cite{G} and its lemma giving every vertex an exposing
+integer weight that avoids finitely many lines.
+
+The Lean files are in the folder
+\texttt{results/collinear-newton-many-products/lean} of the GitHub
+repository \texttt{6/clank-lab} at the tag
+\texttt{collinear-newton-many-products-v1}, which publishes this paper.
+With \href{https://github.com/leanprover/elan}{elan} installed, run there:
+\begin{Verbatim}[fontsize=\small]
+lake exe cache get
+lake build
+\end{Verbatim}
+The first command downloads Mathlib's compiled library; the build then
+takes a few minutes and about 8~GB of memory. It checks
+\texttt{Challenge.lean} and \texttt{Checks.lean}, which proves
+\texttt{Challenge.theoremW} from \texttt{TauNewton.claimW} and checks with
+\texttt{\#guard\_msgs} that it uses only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The witness of the formal proof is $B_{km}(k)$, where $B_0(a)=a$,
+$B_{s+1}(a)=\max(a,2C_s(a,1))$, $C_s(0,a)=0$ and
+$C_s(r+1,a)=\max(1,B_s(a))\,(C_s(r,2a^2)+1)$. It differs from $W(k,km)$:
+for $k=m=1$ it is $B_1(1)=2$, while $W(1,1)=3$.
+
+The independent check exported \texttt{TauNewton.claimW} and its
+dependencies with
+\href{https://github.com/leanprover/lean4export}{lean4export} (tag
+\texttt{v4.34.0}) and replayed the export with the kernel checker
+\href{https://github.com/ammkrn/nanoda_lib}{nanoda\_lib} (commit
+\texttt{90b9055e}, version 0.4.33), permitting only the three axioms
+above; it reported no type-checker errors. The file \texttt{README.md} in
+the folder \texttt{lean} gives the exact revisions and settings. The build
+commands above do not run this replay.
+
+\section{More on the background}\label{app:background}
+
+\textbf{Grids.} Let $M_m(t)$ be the largest number of points of a
+convexly independent subset (a set all of whose points are vertices of its
+convex hull) of a Minkowski sum of $m$ sets of $t$ points. Koiran et al.\
+show that ``For all $m$ and infinitely many values of $t$ we have:
+$M_m(t)\ge t^{m/3}-1$''~\cite[Proposition~1]{KPTT}, using the grids of
+their Example~3: for $b\ge2$, the sets
+$P_j=\{(b^{2j}i,b^jl):0\le i\le b^2-1,\ 0\le l\le b-1\}$ for $0\le j<m$
+have Minkowski sum the grid $\{0,\dots,b^{2m}-1\}\times\{0,\dots,b^m-1\}$.
+Each $P_j$ is the support of a product of two collinear polynomials, so
+supports of products of $2m$ collinear polynomials with at most $b^2$
+terms each can contain convexly independent sets of size at least
+$b^m-1$. Their upper bounds use the theorem of Eisenbrand, Pach, Rothvoß
+and Sopher~\cite[Theorem~1]{EPRS} on convexly independent subsets of
+Minkowski sums.
+
+\textbf{Root valuations.} Let $f=\sum c_iz^{a_i}$ be a nonzero univariate
+polynomial, with distinct exponents $a_i$ and all $c_i\ne0$, over a field
+with a real-valued non-Archimedean valuation $v$ (an additive map from
+the nonzero elements to $\R$). Its valued Newton polygon is the convex
+hull of the points $(a_i,v(c_i))$, and the
+valuations of the nonzero roots of $f$ in an algebraic closure, with an
+extension of $v$, are the negatives of the slopes of its lower edges; over
+$\mathbb C_p$ this is~\cite[Definition~1.19 and Lemma~1.21]{KPR}. Koiran,
+Portier and Rojas~\cite[Corollary~1.5]{KPR} prove that if
+$f=\prod_{i=1}^{m}(\alpha_i+\beta_iz)^{\gamma_i}+\prod_{i=1}^{m'}(\alpha'_i+\beta'_iz)^{\gamma'_i}$
+over $\mathbb C_p$, with nonnegative integer exponents (the source
+allows integer exponents), is not identically zero and
+the lower hulls of the $p$-adic Newton polygons of the two products have
+no common vertices, then the nonzero roots of $f$ have at most $m+m'$
+distinct valuations, and that this bound is tight. In unrefereed notes
+written with AI assistance, Tulsyan works over the completed algebraic
+closure $\mathbb K$ of $k(u)((\tau))$ with $\operatorname{char}k=0$ and
+considers
+$Q=c\prod_{j\le m}f_j^{a_j}-c'\prod_{j\le m}h_j^{b_j}\ne0$, with
+$c,c'\in\mathbb K^\times$, integers $a_j,b_j$, and nonzero polynomials
+$f_j,h_j\in\mathbb K[y]$ with at most $t$ terms each; $\mathbb K$ carries
+the real-valued $\tau$-adic valuation. There the division and
+differentiation step is controlled by a non-Archimedean Rolle
+step~\cite[Lemma~R]{Tulsyan}, and the iteration for any number of
+products is sketched~\cite[Theorem~kT]{Tulsyan}. Tulsyan's referee
+note~\cite[Sections~0 and~3]{TulsyanReview} checks Lemma~R and the
+two-product Theorem~2T, labels Theorem~kT an unverified sketch, and
+corrects Theorem~2T~\cite[Section~3.2]{TulsyanReview}. If all $a_j,b_j\ge0$, then $Q$ is a polynomial, and the
+negatives of its lower slopes take at most $2m\,t^{2m}+4m(t-1)+1$ values.
+For arbitrary integer exponents the note first clears denominators: with
+$D=\prod_{a_j<0}f_j^{-a_j}\prod_{b_j<0}h_j^{-b_j}$, the polynomial
+$\tilde Q=DQ$ is again a difference of $c$ and $c'$ times products of
+nonnegative powers of the $f_j$ and $h_j$, and the same proof bounds the
+number of distinct negatives of lower slopes of $\tilde Q$ by
+$2m\,t^{2m}+7m(t-1)+2$.
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{AnthropicVP}
+Anthropic, \texttt{vp-vnp}: Lean formalization and paper, GitHub repository
+\texttt{anthropics/formal-math}, commit \texttt{db8472e}, November 2026.
+\url{https://github.com/anthropics/formal-math/tree/db8472e/vp-vnp}
+
+\bibitem{Aufort}
+W.~Aufort, \emph{Polygones de Newton, Onion Peeling et Problème $fg+1$},
+Master's internship report, École Normale Supérieure de Lyon, June~9, 2017.
+\url{https://perso.ens-lyon.fr/pascal.koiran/Publis/aufort.pdf}
+
+\bibitem{EPRS}
+F.~Eisenbrand, J.~Pach, T.~Rothvoß and N.~B.~Sopher, Convexly independent
+subsets of the Minkowski sum of planar point sets, \emph{Electron. J.
+Combin.} 15 (2008), \#N8.
+
+\bibitem{G}
+P.~Graham, Newton polygons of sums of products of collinear polynomials,
+Zenodo, November 29, 2026; doi:10.5281/zenodo.24660674.
+
+\bibitem{Hrubes}
+P.~Hrubeš, On the distribution of runners on a circle, \emph{European J.
+Combin.} 89 (2020), 103137; arXiv:1906.02511v2.
+
+\bibitem{HY}
+P.~Hrubeš and A.~Yehudayoff, Shadows of Newton polytopes, \emph{Israel J.
+Math.} 256 (2023), 311--343; doi:10.1007/s11856-023-2510-z. Conference
+version in \emph{36th Computational Complexity Conference (CCC 2021)},
+LIPIcs, 2021, 9:1--9:23, where the cited results are Theorems~1 and~33
+and Remark~48.
+
+\bibitem{Koiran11}
+P.~Koiran, Shallow circuits with high-powered inputs, in \emph{Proc.\ Second
+Symposium on Innovations in Computer Science (ICS 2011)}, 2011;
+arXiv:1004.4960v4.
+
+\bibitem{Koiran25}
+P.~Koiran, The $fg+1$ problem for Newton polygons, lecture slides, Lyon,
+April 2025.
+\url{https://oc.g-scop.grenoble-inp.fr/esperet/calamar/pascal2.pdf}
+
+\bibitem{KPR}
+P.~Koiran, N.~Portier and J.~M.~Rojas, Counting tropically degenerate
+valuations and $p$-adic approaches to the hardness of the permanent,
+arXiv:1309.0486v1, 2013.
+
+\bibitem{KPT}
+P.~Koiran, N.~Portier and S.~Tavenas, A Wronskian approach to the real
+$\tau$-conjecture, \emph{J. Symbolic Comput.} 68 (2015), 195--214;
+arXiv:1205.1015v3, whose numbering we cite.
+
+\bibitem{KPTT}
+P.~Koiran, N.~Portier, S.~Tavenas and S.~Thomassé, A $\tau$-conjecture for
+Newton polygons, \emph{Found. Comput. Math.} 15 (2015), 185--197;
+arXiv:1308.2286v2.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming
+language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in
+Comput. Sci. 12699, Springer, 2021, 625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, The Lean mathematical library, in \emph{Proc.\ 9th
+ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP
+2020)}, 2020, 367--381.
+
+\bibitem{OpenAIVP}
+OpenAI, statement \texttt{lean/ComparatorChallenges/VPVNP.lean} and scope
+document \texttt{lean/docs/379.md}, GitHub repository
+\texttt{openai/math}, commit \texttt{3344da5}, November 2026.
+\url{https://github.com/openai/math/blob/3344da5/lean/ComparatorChallenges/VPVNP.lean},
+\url{https://github.com/openai/math/blob/3344da5/lean/docs/379.md}
+
+\bibitem{SS}
+M.~Shub and S.~Smale, On the intractability of Hilbert's Nullstellensatz
+and an algebraic version of ``NP${}\ne{}$P?'', \emph{Duke Math. J.} 81
+(1995), 47--54.
+
+\bibitem{Smale}
+S.~Smale, Mathematical problems for the next century, \emph{Math.
+Intelligencer} 20 (1998), no.~2, 7--15.
+
+\bibitem{Tavenas}
+S.~Tavenas, \emph{Bornes inférieures et supérieures dans les circuits
+arithmétiques}, PhD thesis, École Normale Supérieure de Lyon, 2014;
+HAL tel-01066752v1.
+
+\bibitem{Tulsyan}
+V.~Tulsyan, research notes \texttt{research/next/ideas-span.md}, GitHub
+repository \texttt{xennygrimmato/math}, commit \texttt{914feda8},
+November 24, 2026.
+\url{https://github.com/xennygrimmato/math/blob/914feda8d9c225c3490c8e4be2926d0fbec86568/research/next/ideas-span.md}
+
+\bibitem{TulsyanReview}
+V.~Tulsyan, referee note \texttt{research/next/review-sparse.md}, GitHub
+repository \texttt{xennygrimmato/math}, commit \texttt{914feda8},
+November 24, 2026.
+\url{https://github.com/xennygrimmato/math/blob/914feda8d9c225c3490c8e4be2926d0fbec86568/research/next/review-sparse.md}
+
+\bibitem{VvdP}
+M.~Voorhoeve and A.~J.~van der Poorten, Wronskian determinants and the
+zeros of certain functions, \emph{Indag. Math. (Proc.)} 78 (1975), no.~5,
+417--424; doi:10.1016/1385-7258(75)90050-5.
+\end{thebibliography}
+
+\end{document}

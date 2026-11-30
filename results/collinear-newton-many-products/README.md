@@ -8,7 +8,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24668008](https://doi.org/10.5281/zenodo.24668008)
+Archived on Zenodo: [doi:10.5281/zenodo.24671548](https://doi.org/10.5281/zenodo.24671548)
 
 <img src="data/bracket-example.svg" width="650" alt="The Newton polygon of H is a parallelogram. In the shifted bracket, the three terms at x exponent 0 cancel, leaving a vertical segment from (1, 1) to (1, 3) with one term between its endpoints.">
 
@@ -46,6 +46,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{Beyond two products: Newton-polygon bounds free of the term count for sums of products with collinear factors}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/collinear-newton-many-products-v2/results/collinear-newton-many-products}},
-  doi          = {10.5281/zenodo.24668008}
+  doi          = {10.5281/zenodo.24671548}
 }
 ```

@@ -7,6 +7,7 @@ Zenodo records.
 ## collinear-newton-many-products v2 (November 30, 2026)
 
 - The README now illustrates the paper’s worked example of cancellation in a shifted bracket. The paper and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.24671548](https://doi.org/10.5281/zenodo.24671548)
 
 ## collinear-newton-many-products v1 (November 29, 2026)
 

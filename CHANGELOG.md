@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## collinear-newton-polygons v2 (November 29, 2026)
+
+- Correction: in the proof that the two-direction bound $4k$ is attained, a false identity and the inequality drawn from it are replaced by the right comparison.
+- Correction: the bounds without cancellation quoted in the background now state that they need $m\ge1$.
+- Correction: the appendix described two earlier root-valuation bounds with Newton polygons of expressions that can be rational functions; it now states the first for polynomial products and the second as a count of valuations of nonzero zeros. The theorems and their checks are unchanged.
+
 ## collinear-newton-polygons v1 (November 29, 2026)
 
 - A sum of two products of $m$ collinear polynomials (each with its exponents on one line) has at most $60m+2$ and at most $8m(m+1)+2$ Newton vertices, over any field; the linear order is optimal. Lean checks the bounds for exponents exposed by an integer weight, and a short written lemma identifies these with the vertices.

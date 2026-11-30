@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from build import AI_CREDIT_HTML, paper_abstract
-from check import Page, check_paper_content
+from check import Page, check_paper_content, scan
 from maths import render_html
 from summaries import paper_summaries
 
@@ -44,6 +44,17 @@ class PaperContentTests(unittest.TestCase):
                 path.write_text(json.dumps({"example": entry}), encoding="utf-8")
                 with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "plain_summary for example"):
                     paper_summaries(checkout, ["example"])
+
+    def test_pdf_citations_are_exempt_only_in_the_verified_pdf_and_in_context(self):
+        digest = "c29d979925b33f7981d98127c30396c23e4bd4982a7d82c5fff5cc5f5fbd4ce4"
+        first = ".".join(("10", "7", "11", "1"))
+        second = ".".join(("10", "3", "5", "7"))
+        citations = f"[10, 10.3.5.1.1–5, {first}–7]; [10, {second}–8, 10.6.6–8]"
+        scan(citations, "PDF text", pdf_sha256=digest)
+        for text, pdf_sha256 in ((citations, None), (first, digest),
+                                 (f"{citations} {second}", digest)):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "private IP address"):
+                scan(text, "PDF text", pdf_sha256=pdf_sha256)
 
     def test_check_rejects_missing_or_changed_summary_pdf_link_and_abstract_credit(self):
         summary = 'A puzzle for $n^2$ steps.'

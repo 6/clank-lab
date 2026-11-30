@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24699723](https://doi.org/10.5281/zenodo.24699723)
+
 ## Abstract
 
 Beneish, Kundu and Ray asked in 2021 for the least conductor of a quadratic field over which a fixed elliptic curve acquires many independent classes of order two. For every elliptic curve $E$ over the rationals, let $K$ range over the quadratic fields for which $\mathrm{Sha}(E/K)[2]$ has dimension at least $n$. We prove that the logarithm of the least absolute discriminant is asymptotic to $\frac{1}{2} n\log n$. The same law holds over real quadratic fields and for a subspace of $\mathrm{Sha}(E/K)[2]$ of dimension at least $n$ fixed pointwise by Galois and nondegenerate for the Cassels–Tate pairing. Qualitative unboundedness was proved by Matsuno and also by Clark and Sharif. Mazur and Rubin's twisting method underlies Ouyang and Xie's qualitative construction. Our unconditional lower bound, using Kramer's norm indices and Morgan and Paterson's Selmer comparison, rules out the rate $\log |\Delta_K|\sim n\log\log n$ asserted in Beneish, Kundu and Ray's Theorems 5.6 and 5.7. For the upper bound we take $K=\mathbb Q(\sqrt{Mb})$, where $M$ is the product of about $n/2$ suitable split primes. Graham and Ringrose's character estimate in Goldmakher's form supplies a positive $b\le M^\varepsilon$ realizing the required Legendre signs.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Elliptic curves with large Tate--Shafarevich 2-torsion over quadratic fields of least discriminant}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/least-quadratic-sha-v1/results/least-quadratic-sha}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/least-quadratic-sha-v1/results/least-quadratic-sha}},
+  doi          = {10.5281/zenodo.24699723}
 }
 ```

@@ -7,6 +7,7 @@ Zenodo records.
 ## least-quadratic-sha v1 (November 30, 2026)
 
 - Determined the first-order growth of the logarithm of the least conductor in Beneish, Kundu and Ray’s Question 5.5 for every elliptic curve over the rationals, including real quadratic fields and pointwise fixed nondegenerate Cassels–Tate summands.
+- Zenodo: [10.5281/zenodo.24699723](https://doi.org/10.5281/zenodo.24699723)
 
 ## collinear-newton-many-products v2 (November 30, 2026)
 

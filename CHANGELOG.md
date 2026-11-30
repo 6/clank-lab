@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## least-quadratic-sha v1 (November 30, 2026)
+
+- Determined the first-order growth of the logarithm of the least conductor in Beneish, Kundu and Ray’s Question 5.5 for every elliptic curve over the rationals, including real quadratic fields and pointwise fixed nondegenerate Cassels–Tate summands.
+
 ## collinear-newton-many-products v2 (November 30, 2026)
 
 - The README now illustrates the paper’s worked example of cancellation in a shifted bracket. The paper and its checks are unchanged.

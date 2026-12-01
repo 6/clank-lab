@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24702551](https://doi.org/10.5281/zenodo.24702551)
+
 ## Abstract
 
 For every integer $m\ge1$ and $0<\varepsilon<1$, we construct infinitely many elliptic curves over the rationals with distinct $j$-invariants. For each fixed curve, its quadratic twist by $d$ has rank at most one and its Tate–Shafarevich group contains $(\mathbb{Z}/25\mathbb{Z})^m$ on a set of lower density at least $1-\varepsilon$ among signed squarefree integers ordered by absolute value. The subgroup occurs with rank zero and finite 2-primary Tate–Shafarevich group on a set of lower density at least $1/2-\varepsilon$, and with finite full Tate–Shafarevich group on infinitely many analytic-rank-zero twists. Kloosterman and Schaefer obtained arbitrary multiplicity in Selmer groups, where classes can come from rational points. Fisher's example yields two independent order-25 classes in the Tate–Shafarevich group over the rationals. Here their number is unbounded. Two successive degree-five isogenies give a lower bound in terms of split multiplicative primes and rank. Smith's distribution of Selmer coranks bounds the rank for most twists.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Arbitrarily many independent order-25 classes in Tate--Shafarevich groups of elliptic curves over the rationals}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/order-25-twists-v1/results/order-25-twists}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/order-25-twists-v1/results/order-25-twists}},
+  doi          = {10.5281/zenodo.24702551}
 }
 ```

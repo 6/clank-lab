@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## cyclic-fixed-sha v1 (December 1, 2026)
+
+- Prescribed every nonzero finite abelian p-group as the Galois-fixed primary Tate–Shafarevich group at analytic rank zero for each eligible elliptic curve and prime. One tame set works in every sufficiently large cyclic p-power degree and has minimum size among such realizations with finite Mordell–Weil group, unramified at bad primes and with surjective local norm at p.
+
 ## order-25-twists v1 (November 30, 2026)
 
 - Proved that for any prescribed multiplicity and any lower proportion below one, infinitely many rational elliptic curves have that many independent order-25 Tate–Shafarevich classes jointly with rank at most one on at least that lower proportion of their quadratic twists. Each base also has infinitely many analytic-rank-zero twists with these classes and finite full Tate–Shafarevich group.

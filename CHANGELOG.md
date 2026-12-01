@@ -7,6 +7,7 @@ Zenodo records.
 ## cyclic-fixed-sha v1 (December 1, 2026)
 
 - Prescribed every nonzero finite abelian p-group as the Galois-fixed primary Tate–Shafarevich group at analytic rank zero for each eligible elliptic curve and prime. One tame set works in every sufficiently large cyclic p-power degree and has minimum size among such realizations with finite Mordell–Weil group, unramified at bad primes and with surjective local norm at p.
+- Zenodo: [10.5281/zenodo.24720913](https://doi.org/10.5281/zenodo.24720913)
 
 ## order-25-twists v1 (November 30, 2026)
 

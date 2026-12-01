@@ -9,6 +9,7 @@ Zenodo records.
 - New theorem: over the cyclic fields constructed for each eligible curve and prime $p$, the whole $p$-primary Tate–Shafarevich group is determined past an explicit degree. A ramified prime $q$ with ramification index $p^a$ contributes $2p^{v_p(q-1)-1}$ copies of $\mathbb Z/p^a$ when the reduced curve has a point of order $p$ over $\mathbb F_q$, and nothing otherwise.
 - Under a condition on the $p$-torsion that holds for all large $p$, the groups that occur are exactly those in which the multiplicity of $\mathbb Z/p^a$ is a multiple of $2p^{a-1}$, at analytic rank zero. Exact central values confirm the $p$-part of the Birch–Swinnerton-Dyer formula in examples.
 - The title changes to name the whole group. A new Lean module checks the counting lemmas; the new theorem is a written proof. Version 2's theorems, Lean proofs and checks are unchanged.
+- Zenodo: [10.5281/zenodo.24732208](https://doi.org/10.5281/zenodo.24732208)
 
 ## padic-circuit-roots v2 (December 1, 2026)
 

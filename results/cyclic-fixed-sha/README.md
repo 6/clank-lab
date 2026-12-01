@@ -8,7 +8,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24729689](https://doi.org/10.5281/zenodo.24729689)
+Archived on Zenodo: [doi:10.5281/zenodo.24732208](https://doi.org/10.5281/zenodo.24732208)
 
 ## Abstract
 
@@ -45,6 +45,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{The p-primary Tate--Shafarevich groups of elliptic curves in cyclic extensions and their invariant parts}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/cyclic-fixed-sha-v3/results/cyclic-fixed-sha}},
-  doi          = {10.5281/zenodo.24729689}
+  doi          = {10.5281/zenodo.24732208}
 }
 ```

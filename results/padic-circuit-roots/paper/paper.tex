@@ -1,9 +1,10 @@
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype}
 \usepackage[title]{appendix}
+\usepackage{alltt}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{pdfauthor={Peter Graham},pdftitle={A quasilinear bound for positive roots of p-adic circuit systems}}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
@@ -22,7 +23,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For every odd prime $p$, a square system of $n$ Laurent polynomials over the $p$-adic rationals with $n+2$ distinct exponent vectors has at most $256(n+1)(1+\lfloor\log_p(2n+2)\rfloor)$ nonsingular roots whose coordinates all have leading digit one. The bound is uniform in the exponents and coefficients. For $p\ge n+1$ it is linear in $n$, matching the order of the lower bound of Phillipson and Rojas. Goldstein, Rojas, Stone and Vera stated the sharper bound $2n+2$ for these primes under restrictions on the coefficients and their reductions. Goldstein proved $2n+2$ for a class with pairwise distinct reductions in his dissertation. Our theorem answers their 2025 question asking for a bound without these restrictions. Together with the known real and complex bounds, our result proves the $k=2$ case of the Local Fewnomial Conjecture, posed by Rojas in 2007. The logarithmic derivative of a one-variable rational function bounds how many $p$-adic disks can contain roots and how many roots each such disk contains. The $p$-adic upper bound is formalized in Lean.
+Rojas's Local Fewnomial Conjecture (2007) predicts polynomial bounds, uniform over the real, complex and odd-prime $p$-adic fields, on the nonsingular roots of sparse systems with all coordinates of phase one. For $n$ polynomials in $n$ variables with $n+2$ monomials in total, we prove that over $\mathbb{Q}_p$, for every odd prime $p$, at most $256(n+1)(1+r)$ such roots exist, where $r\le1+\log^{*}_2 n$ (the iterated logarithm). This is at most $512(n+1)$ for $p\ge n+1$ and $768(n+1)$ when $2n+2<3^{85}$, against the earlier $(Cn)^n$ and the lower bound $n+1$ of Phillipson and Rojas; a linear bound uniform in $p$ remains open. Unlike the $2n+2$ bound of Goldstein, Rojas, Stone and Vera for $p\ge n+1$, ours needs no hypotheses on the coefficients. Over $\mathbb{Q}_2$ an extra power of $2$ appears, and a lower bound of Phillipson and Rojas shows that an exponential factor is needed. The bound for odd $p$ is formalized in Lean.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
 \end{abstract}
@@ -30,38 +31,32 @@ This work has not yet been reviewed by experts. The proofs, Lean formalization, 
 \noindent\textit{2020 Mathematics Subject Classification.} 11S05, 14G20, 14M25.
 
 \section{Introduction}
-The \(3\)-adic numbers \(3\) and \(4\) both have leading
-digit one. In general the leading digit of \(x\in\Qp^*\) is
-\(\ac(x)=p^{-v(x)}x\bmod p\), with \(v(p)=1\).
-Phillipson and Rojas call \(\ac(x)=1\) \emph{generalized phase one}
-\cite[Definition 1.1]{PR}. Following Goldstein, Rojas, Stone and Vera
-\cite[\S1.1]{GRSV}, we call such \(x\) \emph{positive}. The positive elements form the
-subgroup \(p^{\mathbb Z}(1+p\Zp)\). A torus root belongs to
-\((\Qp^*)^n\) and is positive if each coordinate is positive.
-Here a \emph{circuit system} is a square system in \(n\) variables
-with exactly \(n+2\) exponent vectors in the union of its supports.
-Proper subsets may be affinely dependent, and individual equations may
-omit monomials.
+How many roots can a polynomial system have when it has few monomials,
+whatever its degrees? Over the \(p\)-adic numbers, Rojas's arithmetic
+Descartes rule \cite[Theorem 1]{Rojas} gives an explicit bound. Phillipson
+and Rojas tabulate its size \cite[\S1.2]{PR}: for \(n\) equations in \(n\)
+variables with \(n+2\) monomials in total it has the form \((Cn)^n\), while
+their systems have \(n+1\) roots \cite[Theorems 1.5 and 1.6]{PR}. For
+the roots in Rojas's Local Fewnomial Conjecture we prove a bound of order
+\(n\log^*n\) for every odd prime \(p\).
 
-\begin{theorem}\label{thm}
-Let \(p\) be an odd prime and \(n\ge1\). Let \(F\) consist of \(n\) Laurent
-polynomials over \(\Qp\) in \(n\) variables. Suppose their combined support
-contains exactly \(n+2\) distinct exponent vectors. The set of positive
-torus roots of \(F\) at which the Jacobian determinant is nonzero is finite
-and has cardinality at most
-\[
-       256(n+1)\bigl(1+\lfloor\log_p(2n+2)\rfloor\bigr).
-\]
-In particular its cardinality is at most \(512(n+1)\) whenever \(p\ge n+1\).
-\end{theorem}
-
-Over \(\mathbb R\) or \(\mathbb C\), a nonzero number \(x\) has
-\emph{phase one} if \(x/|x|=1\), so its value is positive real.
-Over \(\Qp\), phase one means \(\ac(x)=1\).
-Let \(Y_L(n,k)\) be the supremum, over all systems of \(n\) Laurent polynomials
-over \(L\) in \(n\) variables with \(n+k\) distinct monomials in total,
-of the number of nonsingular roots in \((L^*)^n\) with every coordinate of phase
-one \cite[Definition 1.1]{PR}.
+Let \(L\) be \(\mathbb R\), \(\mathbb C\) or \(\Qp\). Following Phillipson
+and Rojas \cite[Definition 1.1]{PR}, a nonzero \(x\in L\) has \emph{phase
+one} if \(x/|x|=1\) for \(L=\mathbb R,\mathbb C\), and if \(\ac(x)=1\) for
+\(L=\Qp\). Here \(\ac(x)=p^{-v(x)}x\bmod p\), with \(v(p)=1\), is the
+angular component, or leading \(p\)-adic digit, of \(x\). Phillipson and Rojas
+call the \(p\)-adic case \emph{generalized phase one}. Goldstein, Rojas,
+Stone and Vera \cite[\S1.1]{GRSV} denote the subgroup
+\(p^{\mathbb Z}(1+p\Zp)\) of such \(p\)-adic numbers \(\mathbb Q_{p,+}\),
+by analogy with \(\mathbb R_+\); we call its elements, and real numbers
+\(x>0\), \emph{positive}. A torus root lies in \((L^*)^n\) and is positive
+if each coordinate is. A \emph{circuit system} is a square system in \(n\)
+variables with exactly \(n+2\) exponent vectors in the union of its
+supports. Proper subsets may be affinely dependent, and individual
+equations may omit monomials. Let \(Y_L(n,k)\) be the supremum, over all
+systems of \(n\) Laurent polynomials over \(L\) in \(n\) variables with
+\(n+k\) distinct monomials in total, of the number of positive
+nonsingular torus roots \cite[Definition 1.1]{PR}.
 
 Rojas's 2007 Local Fewnomial Conjecture \cite[\S1.2]{PR} asks for
 absolute constants \(C_2\ge C_1>0\) such that for every
@@ -71,19 +66,44 @@ all \(n,k\ge2\),
  (n+k-1)^{C_1\min(n,k-1)}\le Y_L(n,k)
  \le (n+k-1)^{C_2\min(n,k-1)} .
 \]
-For \(k=2\), Phillipson and Rojas construct \(n+1\) roots
-\cite[Theorems 1.5 and 1.6]{PR}. Bihan's Theorem~A gives the sharp
-upper bound \(m(C)+1\le n+1\) for positive solutions of a generic real
-system with circuit support \(C\), where \(m(C)\) is the affine dimension
-of its minimal dependent subset \cite{Bihan}. A nonsingular root forces
-full affine span by the Jacobian calculation in Section~\ref{gale}.
-Any finite collection of
-nonsingular positive roots persists under a sufficiently small generic
-real perturbation of the coefficients on the combined support, by the
-implicit function theorem. This gives \(Y_{\mathbb R}(n,2)\le n+1\).
-Phillipson and Rojas \cite[\S1.2]{PR} credit Bertrand, Bihan and Sottile,
-whose \(2n+1\) bound counts all real roots of generic systems on primitive circuits
-\cite{BBS}. The complex and real suprema agree \cite[Theorem 1.10]{PR}.
+At \(k=2\) both sides are powers of \(n+1\).
+
+\begin{theorem}\label{thm}
+Let \(p\) be an odd prime and \(n\ge1\). Let \(F\) consist of \(n\) Laurent
+polynomials over \(\Qp\) in \(n\) variables. Suppose their combined support
+contains exactly \(n+2\) distinct exponent vectors. The set of positive
+torus roots of \(F\) at which the Jacobian determinant is nonzero is finite
+and has cardinality at most
+\[
+       256(n+1)\bigl(1+r_p(\Lambda)\bigr),\qquad \Lambda=\lfloor\log_p(2n+2)\rfloor,
+\]
+where \(r_p(\Lambda)\) is the number of terms \(\tau_i\le\Lambda\) of the
+sequence \(\tau_1=1\), \(\tau_{i+1}=\tau_i+p^{\tau_i}\). In particular the
+cardinality is at most \(512(n+1)\) whenever \(p\ge n+1\), and at most
+\(768(n+1)\) whenever \(2n+2<3^{85}\).
+\end{theorem}
+The \(\tau_i\) are distinct positive integers, so \(r_p(\Lambda)\le\Lambda\).
+Since \(\tau_{i+1}\ge2^{\tau_i}\), induction gives
+\(\tau_i\ge2\uparrow\uparrow(i-1)\), where \(2\uparrow\uparrow h\) is a
+tower of \(h\) twos and \(2\uparrow\uparrow0=1\). Hence
+\(r_p(\Lambda)\le1+\log^*_2\Lambda\) for \(\Lambda\ge1\), with
+\(\log^*_2\Lambda=\max\{h:2\uparrow\uparrow h\le\Lambda\}\). For \(p=3\)
+the sequence is \(1,4,85,85+3^{85},\ldots\), and
+\(3^{85}\approx3.6\cdot10^{40}\). The bound is therefore \(O(n\log^*n)\)
+uniformly in odd \(p\), polynomial where the earlier general bound was
+exponential. Whether \(O(n)\) holds uniformly in odd \(p\) remains open.
+
+Over \(\mathbb R\) and \(\mathbb C\) the case \(k=2\) is known:
+\(Y_{\mathbb R}(n,2)=Y_{\mathbb C}(n,2)=n+1\). Phillipson and Rojas write
+that “Bertrand, Bihan, and Sottile proved the (tight) upper bound
+\(Y_{\mathbb R}(n,2)\le n+1\)” \cite[\S1.2]{PR}. The theorem of
+Bertrand, Bihan and Sottile states that “a polynomial system with support
+a primitive circuit has at most \(2n+1\) real solutions” \cite{BBS}, and
+Bihan's Theorem~A bounds the positive solutions of a generic real system
+supported on a circuit by \(n+1\) \cite{Bihan}. Since a nonsingular root
+forces affine span (Section~\ref{gale}) and a small generic perturbation
+keeps nonsingular positive roots, this gives \(Y_{\mathbb R}(n,2)\le n+1\). The complex and real suprema agree
+\cite[Theorem 1.10]{PR}.
 
 \begin{corollary}\label{cor}
 For \(n\ge2\) and \(L\in\{\mathbb R,\mathbb C,\mathbb Q_3,\mathbb Q_5,\ldots\}\),
@@ -93,68 +113,74 @@ For \(n\ge2\) and \(L\in\{\mathbb R,\mathbb C,\mathbb Q_3,\mathbb Q_5,\ldots\}\)
 \end{corollary}
 \begin{proof}
 The cited results give the lower bound and the Archimedean cases.
-For odd \(p\), Theorem~\ref{thm} gives at most
+For odd \(p\), Theorem~\ref{thm} and \(r_p(\Lambda)\le\Lambda\) give at most
 \(256(n+1)(1+\lfloor\log_3(2n+2)\rfloor)\) roots. At \(n=2\) this is
 \(1536\le3^7\). For \(n\ge3\), \(2(n+1)<3^{n+1}\), hence the logarithmic
 factor is at most \(n+1\). Since \(256\le(n+1)^5\), the bound is at most
 \((n+1)^7\).
 \end{proof}
 Thus \(C_1=1\) and \(C_2=7\) suffice at \(k=2\) for every field in the
-conjecture. The full conjecture asks for one pair of constants for all \(k\).
-The field \(\mathbb Q_2\) lies outside its range. There
-\(-1\) is positive and the torsion-free argument below fails.
+conjecture. Phillipson and Rojas observe that over the \(p\)-adic fields
+the upper bound holds for \(n\le k-1\) “at least for \(C_2\ge7\)”
+\cite[\S1.2]{PR}, so at \(k=2\) the open range was \(n\ge2\). For \(n=1\)
+(trinomials) the answer was known: the maximum is three when \(p\ge5\)
+\cite[Theorem 1.2 and Remark 1.3]{PR}, drawing on Avendaño and Krick
+\cite[Theorem 1.4, Example 1.5 and Theorem 1.6]{AK}, and a trinomial with
+four positive roots is known at \(p=3\) \cite[Example 1.7]{GRSV}.
 
-The earlier general \(p\)-adic estimate has the form \((Cn)^n\) at
-\(k=2\) \cite[\S1.2]{PR}, by Rojas's arithmetic Descartes rule
-\cite[Theorem 1]{Rojas}. Theorem~\ref{thm} gives \(O(n\log n)\)
-uniformly in odd \(p\).
+The conjecture excludes \(\mathbb Q_2\). There every nonzero element is
+positive, and sign changes \(x_i\mapsto-x_i\) can map a root to another
+root with the same image on the line of Section~\ref{gale}, so the count
+picks up a factor \(2^{n-\rho}\) (Corollary~\ref{q2}).
 
-Goldstein, Rojas, Stone and Vera recall a bound of \(n+1\) for tropically
-generic circuits \cite[\S1.1]{GRSV}. For \(p\ge n+1\) their poster states
-\(2n+2\) under nonvanishing conditions and when the numerator and
-denominator of their one-variable reduction have disjoint sets of zeros
-modulo \(p\) \cite[Theorem 1.5]{GRSV}. They ask to “remove Hypotheses
-(a) and (b)” and bound \(N_p^{n+2,n}=Y_{\Qp}(n,2)\)
-\cite[p.~3, after Example 1.6]{GRSV}. Theorem~\ref{thm} answers that
-question for every odd prime. Their bound is sharper on their class.
-Goldstein proves \(2n+2\) for \(p>n\) and nondegenerate circuits with
+Goldstein, Rojas, Stone and Vera recall a bound of \(n+1\) for circuits
+satisfying a genericity condition on valuations (tropical genericity)
+\cite[\S1.1]{GRSV}. Their Theorem~1.5 gives \(2n+2\) for \(p\ge n+1\)
+under two hypotheses on their one-variable reduction of the system: (a)
+the coefficients of its linear factors are nonzero, and (b) the zeros of
+the factors with positive exponent are distinct modulo \(p\) from those
+with negative exponent \cite[Theorem 1.5]{GRSV}. They write: “In future
+work, we hope to remove Hypotheses (a) and (b) and at last give an
+explicit upper bound for \(N_p^{n+2,n}\), at least for \(p\ge n+1\)”
+\cite[p.~3]{GRSV}, where \(N_p^{n+2,n}=Y_{\Qp}(n,2)\). Theorem~\ref{thm}
+gives such a bound for every odd prime, of the same linear order for
+\(p\ge n+1\); their constant is sharper on their class. Goldstein's
+dissertation proves \(2n+2\) for \(p>n\) and nondegenerate circuits with
 nonzero maximal coefficient minors and pairwise distinct reduced ratios
-in his dissertation \cite[Theorem 2.3.10]{Goldstein}. The poster
-announces a full version in preparation \cite[p.~3]{GRSV}.
+\cite[Theorem 2.3.10]{Goldstein}. The poster announces a full version in
+preparation \cite[p.~3]{GRSV}, which may overlap with the present work.
+Rojas's August 2025 talk on this joint work announced “the first explicit
+upper bounds for the number of isolated roots (over \(\Qp\)) of \(n\) by
+\(n\) systems having a total of \(n+2\) distinct exponent vectors”
+\cite{RojasTalk}.
 
-Koiran, Portier and Rojas bound valuation vectors of finitely many torus
-roots for circuit supports in general position \cite[Theorem 1.10(2)]{KPR}.
-For a sum of two products of powers of linear factors, their Corollary~1.5
-bounds the number of valuations and the multiplicity of roots away from
-common zeros when the two lower Newton hulls share no vertex.
-Lemma~\ref{depth} counts the residue disks of positive roots without
-either hypothesis. Avendaño and Ibrahim give an upper bound for regular
-systems, which have binomial initial forms at finitely many tropical
-weights and satisfy semiregularity there \cite[Definition 4.1 and
-Theorem 1.1]{AI}.
+Koiran, Portier and Rojas \cite[Theorem 1.10(2) and Corollary 1.5]{KPR}
+and Avendaño and Ibrahim \cite[Definition 4.1 and Theorem 1.1]{AI} bound
+related \(p\)-adic counts under conditions on the supports or initial
+forms that circuit systems need not satisfy.
 
-The improvement concerns \(n\ge2\). For trinomials the maximum is three
-when \(p\ge5\) \cite[Theorem 1.2 and Remark 1.3]{PR}, drawing on
-Avendaño and Krick \cite[Theorem 1.4, Example 1.5 and Theorem 1.6]{AK}.
-At \(p=3\) a trinomial with four positive roots is known
-\cite[Example 1.7]{GRSV}. Theorem~\ref{thm} and the \(p\)-adic upper
-bound in Corollary~\ref{cor} are formalized in Lean~4 with mathlib
-(Section~\ref{formal}).
+Theorem~\ref{thm} and the \(p\)-adic upper bound in Corollary~\ref{cor}
+are formalized in Lean~4 with mathlib (Section~\ref{formal}).
 
 \section{Proof overview}
-At a nonsingular root, the \(n+2\) exponent vectors have one independent
-affine relation. It gives an equation \(R(u)=1\) on a line. The degree
-of \(R\) can be arbitrarily large even in two variables, but its
-logarithmic derivative \(D=R'/R\) has at most \(n\) finite zeros away
-from the zeros and poles of \(R\). Group the parameters of positive
-nonsingular roots in residue disks according to their distances from
-these zeros and poles. Between branch points of the resulting tree, the
-corresponding valuation of \(D\) changes slope only at projected zeros. The denominators \(k\) in
-the logarithm series cost at most \(\lfloor\log_p(2m)\rfloor\) in
-valuation for \(m\) centers. This bounds the number of disks that can
-contain roots. Each disk contains at most \(16+2J\) roots, where \(J\)
-counts zeros of \(D\) in a slightly larger disk. The larger disks are
-disjoint, so each such zero contributes only once.
+\begin{enumerate}
+\item At a nonsingular root the \(n+2\) exponent vectors have one
+independent affine relation. It reduces the system to one equation
+\(R(u)=1\) on a line, with \(R\) a product of powers of linear factors,
+and each parameter \(u\) comes from at most one positive root.
+\item Sort the parameters into residue disks by their distances to the
+zeros and poles of \(R\). There the \(p\)-adic logarithm turns \(R=1\)
+into \(G=0\) for a Laurent series \(G\) whose derivative is essentially
+\(D=R'/R\), which has at most \(n\) zeros.
+\item Between consecutive breaks, the valuation of \(D\) is affine in the
+depth with some integer slope \(\sigma\). A term \(w^k\) of \(G\) can then
+dominate only if \(|k-\sigma|\le v_p(k)\), and the possible gaps
+\(|k-\sigma|\) on each side grow like \(1,1+p,1+p+p^{1+p},\ldots\). This
+bounds the number of disks that can contain roots (Lemma~\ref{depth}).
+\item Each disk contains at most \(16+2J\) parameters, where \(J\) counts
+zeros of \(D\) in a slightly larger disk, and the larger disks are disjoint
+(Lemma~\ref{disk}).
+\end{enumerate}
 
 \section{The equation on a line}\label{gale}
 \begin{proof}[Proof of Theorem~\ref{thm}, reduction to one variable]
@@ -201,42 +227,49 @@ has degree at most \(m-1\) and is nonzero.
 \end{proof}
 
 \section{How many disks can contain roots?}
-For \(u\in\Qp\) away from the centers let \(t=\max_i v(u-a_i)\in\mathbb Z\)
-and choose a center \(a\) attaining it. The disk \(v(z-a)\ge t\) is
-independent of the choice. Every center in this disk has distance of
-valuation exactly \(t\) from \(u\). Fixing any one of those centers,
-its prescribed leading digit places all eligible \(u\) at this location
-in one residue disk \(B(u)=u+p^{t+1}\Zp\). Every point of \(B(u)\)
-has the same valuations against all centers, so residue disks from
-distinct locations are disjoint.
+For \(u\in\Qp\) away from the centers, its \emph{depth} is
+\(t=\max_i v(u-a_i)\in\mathbb Z\). Choose a center \(a\) attaining it.
+The disk \(v(z-a)\ge t\) is independent of the choice; together with
+\(t\) it is the \emph{location} of \(u\). Every center in this disk has
+distance of valuation exactly \(t\) from \(u\). Fixing any one of those
+centers, its prescribed leading digit places all eligible \(u\) with this
+location in one residue disk \(B(u)=u+p^{t+1}\Zp\). Every point of
+\(B(u)\) has the same valuations against all centers, so residue disks
+from distinct locations are disjoint.
 
-Allowing real depths produces a tree. Two paths of disks about \(a_i,a_j\)
-agree up to depth \(v(a_i-a_j)\), where they branch. For instance, the
-paths about \(0\) and \(p^2\) agree up to depth \(2\). An open edge
-is a depth interval on a path between branch points, or a ray beyond
-them. A finite zero \(\gamma\) of \(D\) over an algebraic closure
-projects to the disk about a closest center at depth
-\(\max_i v(\gamma-a_i)\).
+For a center \(a_i\), the disks \(v(z-a_i)\ge t\) with \(t\in\mathbb R\)
+form its \emph{path}. The paths of \(a_i\) and \(a_j\) coincide for
+\(t\le v(a_i-a_j)\) and separate after it (for \(0\) and \(p^2\), at depth
+\(2\)), so together they form a tree.
+A \emph{branch point} is a depth where paths separate. An \emph{edge} is
+a maximal open depth interval on one path that contains no branch point,
+including the ray beyond the last one. A finite zero \(\gamma\) of \(D\)
+over an algebraic closure projects to the disk about a closest center at
+depth \(\max_i v(\gamma-a_i)\). Cutting the edges at these projections
+gives \emph{segments}.
 
 \begin{lemma}\label{depth}
 Let \(\Lambda=\lfloor\log_p(2m)\rfloor\), where \(m\) is the number of
-centers of \(R\). The number \(N\) of distinct residue disks \(B(u)\)
-for eligible parameters \(u\) satisfies \(N<(6\Lambda+14)m\).
+centers of \(R\), and \(r=r_p(\Lambda)\) as in Theorem~\ref{thm}. The number
+\(N\) of distinct residue disks \(B(u)\) for eligible parameters \(u\)
+satisfies \(N<(6r+14)m\).
 \end{lemma}
 \begin{proof}
 The tree has at most \(m-1\) branch points because each split adds at
-least one path. Write \(b\) for their number. Truncating the rays gives a finite
-tree with \(b\) branch vertices and \(m+1\) endpoints, one of them
-on the outer ray. It has \(b+m\le2m-1\) edges. For \(m=1\) the
+least one path. Write \(\kappa\) for their number. Truncating the rays gives a finite
+tree with \(\kappa\) branch vertices and \(m+1\) endpoints, one of them
+on the outer ray. It has \(\kappa+m\le2m-1\) edges. For \(m=1\) the
 entire line of depths is one edge.
 Mark also the projections of the at most \(m-1\) finite zeros of \(D\).
 This leaves at most \(3m-2\) open segments and \(2m-2\) marked points.
 
-On an edge before these extra marks choose a center \(a\) on its path
+On an edge, ignoring the projections for now, choose a center \(a\) on its path
 and put \(w=u-a\), \(b_i=a_i-a\). A center is inner if \(v(b_i)>t\)
 and outer if \(v(b_i)<t\), with \(v(0)=+\infty\).
 For a Laurent polynomial \(\sum c_k w^k\), its Gauss valuation at
-depth \(t\) is \(v_t=\min_k(v(c_k)+kt)\). This valuation adds on
+depth \(t\) is \(v_t=\min_k(v(c_k)+kt)\) (see
+\cite[Chapter~6, \S\S1.4 and 1.7]{Robert} for the growth modulus of
+power and Laurent series). This valuation adds on
 products since, at the sum of the last minimizing indices, only the product
 of those two coefficients attains the minimum. It therefore extends
 to rational functions by subtraction. For a convergent Laurent
@@ -287,71 +320,96 @@ vanishes. Otherwise their minimum valuation \(\mu\) gives, by induction,
 For \(k>2q\), \(k-q>\log_2 k\ge v_p(k)\). Such an index has
 \(v(T_k/k)>\mu\), whereas some index at most \(q\) gives valuation at
 most \(\mu\). Hence every index attaining \(h(t)\) has
-\(0<|k|\le2m\). Differentiation multiplies the coefficient of \(w^k\)
-by \(k\) in \(wG'\), so at each integral depth
-\[
-                    0\le\Phi(t)-h(t)\le\Lambda .
-\]
-Both valuations here are integers.
+\(0<|k|\le2m\), so \(v_p(k)\le\Lambda\). Here \(G\) is nonconstant,
+because \(wG'=wD(a+w)\ne0\), so \(h\) is finite.
 
 On a compact subinterval, only finitely many terms can meet the
 valuation of any one nonzero term, by the uniform tail estimate above.
 Thus \(h\) is locally the minimum of finitely many affine functions of
-distinct nonzero slopes. It is
-concave with no constant interval. A zero of \(G\) requires either
+distinct nonzero slopes. A zero of \(G\) requires either
 \(h(t)=v(\log C)\) if \(\log C\ne0\), or a tie between nonconstant
-minimizers, hence a corner of \(h\). The first alternative occurs at
-most twice. On a subdivided segment \(h-\Phi\) is concave. At each
-of the \(\Lambda+1\) possible integer heights it can have at most two
-corners. Indeed, three points at one height force equality with the chord
-between the outer points, so the middle lies on a straight segment.
-There are at most \(2(\Lambda+1)\) corner depths and two more depths
-where \(h(t)=v(\log C)\) if \(\log C\ne0\). Adding the marked points gives
+minimizers. The first alternative occurs at most twice. If \(k\) attains
+\(h\) at \(t\) and \(k'\) at \(t'>t\), adding the two minimality
+inequalities gives \((k'-k)(t'-t)\le0\), so minimizers decrease weakly
+with depth.
+
+Fix one of the open segments. There
+\(\Phi(t)=\min_k(v(g_k)+v_p(k)+kt)\) is affine, so it equals one of these
+lines and has an integer slope \(\sigma\). Every line lies on or above
+\(\Phi\) on the segment, hence on its closure. Call an integral depth
+\(t\) \emph{interior} if \(t-1\) and \(t+1\) lie in the closure. At most
+two integral depths of the segment are not interior.
+
+\emph{Window.} If \(k\) attains \(h\) at an interior depth \(t\), then
+\(|k-\sigma|\le v_p(k)\). Indeed \(v(g_k)+kt=h(t)\le\Phi(t)\), since each
+line of \(\Phi\) exceeds the corresponding line of \(h\) by
+\(v_p(k)\ge0\). At \(t-1\), \(v(g_k)+v_p(k)+k(t-1)\ge\Phi(t)-\sigma\), and
+subtracting gives \(k-\sigma\le v_p(k)\). The depth \(t+1\) gives
+\(\sigma-k\le v_p(k)\).
+
+\emph{Tower separation.} Let \(\mathcal W\) be the set of indices \(k\ne0,\sigma\)
+with \(|k|\le2m\) and \(|k-\sigma|\le v_p(k)\). If \(k=\sigma+d\) and
+\(k'=\sigma+d'\) lie on the same side of \(\sigma\) with \(0<d<d'\), then
+\(p^d\mid k\) and \(p^{d'}\mid k'\), so \(p^d\mid d'-d\) and
+\(d'\ge d+p^d\). Moreover \(d\le v_p(k)\le\Lambda\). By induction the
+\(i\)th smallest gap on one side is at least \(\tau_i\), so
+\(|\mathcal W|\le2r\).
+
+At an interior depth with a tie, every minimizer lies in \(\{\sigma\}\cup \mathcal W\).
+Map each such depth to its largest minimizer. For two such depths
+\(t<t'\), the largest minimizer at \(t'\) is at most the smallest at
+\(t\), which is smaller than the largest at \(t\). The map is therefore
+injective and misses the least element of \(\{\sigma\}\cup \mathcal W\), so there are
+at most \(2r\) interior tie depths. With the two non-interior depths
+and the two depths where \(h(t)=v(\log C)\), each segment carries at most
+\(2r+4\) root depths. Adding the marked points gives
 \(
- N\le(3m-2)(2\Lambda+4)+(2m-2)<(6\Lambda+14)m .
+ N\le(3m-2)(2r+4)+(2m-2)<(6r+14)m .
 \)
 \end{proof}
 
 \section{How many roots lie in one disk?}
-For a polynomial \(H\ne0\) put \(d_r(H)=\max\{i:|H_i|r^i
-=\max_\ell |H_\ell|r^\ell\}\), where \(H_i\) is its coefficient of
+For a polynomial \(H\ne0\) put \(d_\varrho(H)=\max\{i:|H_i|\varrho^i
+=\max_\ell |H_\ell|\varrho^\ell\}\), where \(H_i\) is its coefficient of
 degree \(i\). This index adds under multiplication. Indeed the product
 of the last maximizing coefficients strictly dominates every other
 summand at their summed index. A linear factor \(z-\alpha\) contributes
-one exactly when \(|\alpha|\le r\). Factoring over an algebraic closure
-therefore shows that \(d_r\) counts the roots in the closed disk of
-radius \(r\), with multiplicity.
+one exactly when \(|\alpha|\le\varrho\). Factoring over an algebraic closure
+therefore shows that \(d_\varrho\) counts the roots in the closed disk of
+radius \(\varrho\), with multiplicity. For this valuation polygon and
+for the \(p\)-adic Rolle theorem, the classical background of
+Lemma~\ref{disk}, see \cite[Chapter~6, \S\S1.6 and 2.4]{Robert}.
 
 \begin{lemma}\label{disk}
-Let \(B(u)\) be a residue disk of radius \(r\) containing an eligible
+Let \(B(u)\) be a residue disk of radius \(\varrho\) containing an eligible
 parameter. If \(J\) counts the zeros of \(D\), with multiplicity, in
-the concentric closed disk of radius \(r\sqrt p\), then \(B(u)\)
+the concentric closed disk of radius \(\varrho\sqrt p\), then \(B(u)\)
 contains at most \(16+2J\) eligible parameters.
 \end{lemma}
 \begin{proof}
-For a disk \(b+p^{t+1}\Zp\), scale \(u=b+p^{t+1}z\) and put
-\(\rho=\sqrt p\). All centers have scaled distance at least \(p\).
+For a disk \(u_0+p^{t+1}\Zp\), scale \(u=u_0+p^{t+1}z\) and put
+\(\eta=\sqrt p\). All centers have scaled distance at least \(p\).
 Write the scaled rational function as \(P/Q\), set \(\Delta=P-Q\), and put
-\(W=P'Q-PQ'\). Both \(P,Q\) have no zeros on the radius-\(\rho\)
-disk, so the zeros of \(W\) there are those of \(D\) in the corresponding
+\(\Omega=P'Q-PQ'\). Both \(P,Q\) have no zeros on the radius-\(\eta\)
+disk, so the zeros of \(\Omega\) there are those of \(D\) in the corresponding
 enlargement. Choose a power \(M\ge2\) of \(p\) large enough that the
-radius-\(\rho\) Gauss norm of \(M\Delta Q'\) is strictly smaller than that of
-\(W\). Every eligible parameter in the disk gives a zero of \(\Delta\) in
+radius-\(\eta\) Gauss norm of \(M\Delta Q'\) is strictly smaller than that of
+\(\Omega\). Every eligible parameter in the disk gives a zero of \(\Delta\) in
 \(\Zp\) in the scaled coordinate \(z\). Thus it also gives a zero of
 \(H=\Delta Q^{M-1}\), whose derivative satisfies
 \[
-                H'=Q^{M-2}(W+M\Delta Q'),\qquad d_\rho(H')=J .
+                H'=Q^{M-2}(\Omega+M\Delta Q'),\qquad d_\eta(H')=J .
 \]
-The equality uses the strict norm inequality and \(d_\rho(Q)=0\).
+The equality uses the strict norm inequality and \(d_\eta(Q)=0\).
 
 Put \(K=d_1(H)\) and \(j=J+1\). If \(K\le j\) then
 \(K\le J+1\le16+2J\). Otherwise \(K-1>J\), the last maximizing
-index for \(H'\) at radius \(\rho\), while \(|H_j|\le |H_K|\).
+index for \(H'\) at radius \(\eta\), while \(|H_j|\le |H_K|\).
 Consequently
 \[
- |KH_K|\rho^{K-1}<|jH_j|\rho^{j-1}\le |jH_K|\rho^{j-1}.
+ |KH_K|\eta^{K-1}<|jH_j|\eta^{j-1}\le |jH_K|\eta^{j-1}.
 \]
-Since \(\rho=p^{1/2}\), division by \(|KH_K|\rho^{j-1}\) gives
+Since \(\eta=p^{1/2}\), division by \(|KH_K|\eta^{j-1}\) gives
 \[
        (K-j)/2<v_p(K)-v_p(j)\le\log_2 K .
 \]
@@ -364,28 +422,126 @@ The distance between the centers of disjoint disks exceeds the larger
 radius and hence is at least \(p\) times that radius. Their enlargements by
 \(\sqrt p\) are disjoint even over the algebraic closure, so
 \(\sum J\le m-1\). Lemmas~\ref{depth} and~\ref{disk} give at most
-\(16N+2(m-1)\le256m(1+\Lambda)\) roots. Substitute \(m\le n+1\).
-For \(p\ge n+1\) we have \(2(n+1)<p^2\), which gives the linear bound.
+\(16N+2(m-1)<(96r+226)m\le256m(1+r)\) eligible parameters. Substitute
+\(m\le n+1\); \(r_p\) is nondecreasing. For \(p\ge n+1\) we have
+\(2(n+1)<p^2\), so \(\Lambda\le1<\tau_2\) and \(r\le1\). If
+\(2n+2<3^{85}\) then \(\Lambda\le84<\tau_3=1+p+p^{1+p}\), so \(r\le2\).
 \end{proof}
 
+A finer count of the non-interior depths gives the sharper bound
+\((96r+114)(n+1)\): \(114(n+1)\) for \(p>2n+2\), \(210(n+1)\) for
+\(p\ge n+1\) and \(306(n+1)\) when \(2n+2<3^{85}\)
+(Appendix~\ref{sharper}). This refinement is not formalized.
+
+\section{The \texorpdfstring{\(2\)}{2}-adic case}
+At \(p=2\) every element of \(\mathbb Q_2^*\) has leading digit one.
+
+\begin{corollary}\label{q2}
+Let \(n\ge1\) and let \(F\) be a system as in Theorem~\ref{thm} over
+\(\mathbb Q_2\). Let \(\rho\) be the rank over \(\mathbb F_2\) of the
+\((n+1)\)-by-\(n\) matrix of differences between one exponent vector and
+the others. Then \(F\) has at most
+\(2^{n-\rho}\cdot256(n+1)(1+r_2(\Lambda))\) nonsingular roots in
+\((\mathbb Q_2^*)^n\), with \(\Lambda=\lfloor\log_2(2n+2)\rfloor\).
+\end{corollary}
+The proof is in Appendix~\ref{q2proof}. It is a written proof only; the
+Lean library assumes \(p\) odd.
+
+Some exponential factor is unavoidable over \(\mathbb Q_2\). Phillipson
+and Rojas prove \(Y_{\mathbb Q_2}(1,1)=2\), \(Y_{\mathbb Q_2}(1,2)=6\)
+\cite[Theorem 1.2(2),(3)]{PR} and
+\(Y_L(n,2)\ge Y_L(1,1)^{n-1}Y_L(1,2)\) \cite[Theorem 1.5]{PR}, so
+\(Y_{\mathbb Q_2}(n,2)\ge3\cdot2^n\). Hence no bound polynomial in \(n\) holds over \(\mathbb Q_2\), and for
+\(n\ge12\) the bound of Corollary~\ref{q2} fails without the factor
+\(2^{n-\rho}\).
+
 \section{Formal verification}\label{formal}
-In the accompanying Lean~4 library \texttt{PadicCircuits}, a system lists
+The Lean~4 library \texttt{PadicCircuits} builds with Lean v4.34.0 and
+a pinned mathlib commit; it is archived with the paper at
+\href{https://doi.org/10.5281/zenodo.24721534}{doi:10.5281/zenodo.24721534}. A system lists
 \(n+2\) distinct integer exponent vectors, each used in at least one
 equation. A solution is eligible if its coordinates are positive, it
 satisfies every Laurent equation, and its Jacobian determinant is nonzero.
-The theorem \nolinkurl{LocalFewnomial.eligible_root_count} proves that
-for odd \(p\) and \(n\ge1\) this set is finite and its cardinality satisfies
-Theorem~\ref{thm}. The theorem \nolinkurl{CircuitChallenge.supremum} takes
-cardinalities in \(\mathbb N\cup\{\infty\}\) and proves that for \(n\ge2\)
-the supremum over these systems is at most \((n+1)^7\).
-The lower bound and the real and complex cases of Corollary~\ref{cor}
-use the cited theorems.
+Lean's \(\texttt{Window.chainCount}\;p\;L\;1\) is \(r_p(L)\), and
+Theorem~\ref{thm} reads
+\begin{alltt}\footnotesize
+theorem CircuitChallenge.bound_window (hp : Odd p) (hn : 1 \(\le\) n)
+    (F : CircuitSystem p n) :
+    \{x | F.eligible x\}.Finite \(\wedge\)
+    \{x | F.eligible x\}.ncard \(\le\)
+      256 * (n + 1) * (1 + Window.chainCount p (Nat.log p (2 * n + 2)) 1)
+\end{alltt}
+Corollaries give \(512(n+1)\), \(768(n+1)\), \(r_p(\Lambda)\le\Lambda\),
+and \(256(n+1)(1+k)\) when \(\Lambda\) is below a tower of \(k\) copies of
+\(p\). The theorem
+\texttt{CircuitChallenge.supremum} takes cardinalities in
+\(\mathbb N\cup\{\infty\}\) and proves that for \(n\ge2\) the supremum
+over these systems is at most \((n+1)^7\). The lower bound and the real
+and complex cases of Corollary~\ref{cor} use the cited theorems. The
+inequality \(r_p(\Lambda)\le1+\log^*_2\Lambda\), the sharper constant of
+Appendix~\ref{sharper} and Corollary~\ref{q2} are not formalized.
 
-The Lean annulus count uses finite binomial identities. The README's Lake
-commands check both statements and two examples against pinned mathlib.
-One example has three positive nonsingular roots in \(\mathbb Q_3^2\).
-The axiom checks allow propositional extensionality, classical choice
-and quotient soundness.
+In place of the logarithm series, the Lean proof of Lemma~\ref{depth}
+expands prime powers of the factors \(1+x\) binomially and bounds the same
+power sums. The library also checks two examples; one has three positive
+nonsingular roots in \(\mathbb Q_3^2\). It uses only Lean's standard
+axioms (propositional extensionality, classical choice and quotient
+soundness), and the commands in its README check it.
+
+\begin{appendices}
+\section{The sharper constant}\label{sharper}
+This count refines the proof of Lemma~\ref{depth}; Lemma~\ref{disk} is
+unchanged. Branch depths \(v(a_i-a_j)\) are integers, so non-interior
+integral depths occur only beside the projection of a zero of \(D\) at a
+non-integral depth, at most two per projection. A projection at an
+integral depth is one marked location instead. Each of the at most
+\(m-1\) zeros therefore costs at most \(2\), and each of the at most
+\(m-1\) branch points costs \(1\). On a fixed edge \(h\) and \(C\) do
+not change, so \(h(t)=v(\log C)\), or the single depth when \(s\ne0\),
+occurs at most twice per edge, and there are at most \(2m-1\) edges.
+With at most \(2r\) interior tie depths on each of at most \(3m-2\)
+segments,
+\[
+ N\le2r(3m-2)+3(m-1)+2(2m-1)<(6r+7)m,
+\]
+and \(16N+2(m-1)<(96r+114)m\). For \(p>2n+2\), \(\Lambda=0\) and this
+is \(114(n+1)\).
+
+\section{Proof of Corollary~\ref{q2}}\label{q2proof}
+For a generic real system supported on a circuit \(\mathcal C\),
+Bihan's Theorem~B bounds the number of real solutions by
+\(2^{n-\operatorname{rk}(\bar{\mathcal C})}(m(\mathcal C)+\operatorname{rk}(\bar{\mathcal C})+1)\)
+if \(\operatorname{rk}(\bar{\mathcal C})\le m(\mathcal C)\) and by
+\(2^{n-\operatorname{rk}(\bar{\mathcal C})}(2m(\mathcal C)+1)\) otherwise,
+where \(\operatorname{rk}(\bar{\mathcal C})\) is the rank modulo \(2\) and
+\(m(\mathcal C)\) the dimension of the affine span of the minimal affinely
+dependent subset \cite{Bihan}; Corollary~\ref{q2} has a factor of the
+same kind. For odd
+\(p\), Phillipson and Rojas show that the supremum of all nondegenerate
+torus roots over \(\Qp\) is \((p-1)^nY_{\Qp}(n,k)\)
+\cite[Proposition 5.1(3)]{PR}, so Theorem~\ref{thm} also bounds all
+nonsingular torus roots over \(\Qp\) by \((p-1)^n\cdot256(n+1)(1+r_p(\Lambda))\).
+
+The reduction of Section~\ref{gale}, Lemma~\ref{depth} and
+Lemma~\ref{disk} hold at \(p=2\) with the same proofs. The logarithm
+converges on \(1+2\mathbb Z_2\), so \(G=0\) is still necessary. Power
+sums of \(\lambda_\nu\in2\mathbb Z_2\) satisfy
+\(v(T_k)\ge\mu+k-q\), and \(k-q>\log_2k\ge v_2(k)\) for \(k>2q\).
+Lemma~\ref{disk} uses no logarithm, and its constant comes from
+\(v_p(K)\le\log_2K\), which holds for every prime. Hence the eligible
+parameters number at most \(256(n+1)(1+r_2(\Lambda))\).
+
+The only use of odd \(p\) was torsion-freeness. Write \(E\) for the
+matrix of exponent differences \(\alpha_j-\alpha_0\). Two roots with the
+same parameter have quotient \(\varepsilon\) with \(\varepsilon^E=1\),
+whose coordinates are roots of unity in \(\mathbb Q_2\), so
+\(\varepsilon\in\{\pm1\}^n\) and \(E\varepsilon\equiv0\pmod2\) in additive
+notation. Conversely each such \(\varepsilon\) satisfies
+\(F(\varepsilon x)=\varepsilon^{\alpha_0}F(x)\) identically, so it maps
+nonsingular roots to nonsingular roots with the same parameter. Each
+nonempty fiber thus has exactly \(2^{n-\rho}\) elements.
+
+\end{appendices}
 
 \begin{thebibliography}{10}
 \small
@@ -415,8 +571,14 @@ arXiv:1309.0486 (2013).
 \bibitem{PR} K. Phillipson and J. M. Rojas,
 \href{https://arxiv.org/abs/1011.4128}{Fewnomial systems with many roots, and an adelic tau conjecture}.
 \textit{Contemp. Math.} \textbf{605} (2013), 45--71.
+\bibitem{Robert} A. M. Robert,
+\href{https://doi.org/10.1007/978-1-4757-3254-2}{A Course in \(p\)-adic Analysis}.
+Graduate Texts in Mathematics \textbf{198}, Springer, 2000.
 \bibitem{Rojas} J. M. Rojas,
 \href{https://rojas-mathcs.github.io/ex.pdf}{Arithmetic multivariate Descartes' rule}.
 \textit{Amer. J. Math.} \textbf{126} (2004), 1--30.
+\bibitem{RojasTalk} J. M. Rojas,
+\href{https://www.math.canterbury.ac.nz/~f.voloch/Pdfs/Abstracts.pdf}{New quantitative bounds for \(p\)-adic fewnomials}.
+Talk abstract, Number Theory Down Under, August 25--29, 2025.
 \end{thebibliography}
 \end{document}

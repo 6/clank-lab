@@ -137,7 +137,7 @@ theorem annular_valuation (v : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m →
   rw [sideMoment_annular, Padic.valuation_mul hj (zpow_ne_zero _ hw), Padic.valuation_zpow]
   exact add_comm _ _
 
-private theorem two_lines_of_root (hp : 2 < p) (v : Bool × Fin m → ℚ_[p])
+theorem two_lines_of_root (hp : 2 < p) (v : Bool × Fin m → ℚ_[p])
     (e : Bool × Fin m → ℤ) (hne : (activeMoments v e).Nonempty) (C w : ℚ_[p]) (hw : w ≠ 0)
     (hsmall : ∀ i, ‖annularIncrements v w i‖ ≤ ‖(p : ℚ_[p])‖)
     (hroot : C * (∏ i, (1 + annularIncrements v w i) ^ e i) = 1)

@@ -133,7 +133,7 @@ theorem rawMoment_le_initial (x : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m 
 
 /-- The rational sum has Gauss norm between the size of any selected nonzero weighted
 coefficient and any common upper bound on all its weighted coefficients. -/
-private theorem fraction_bounds (v : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → ℤ)
+theorem fraction_bounds (v : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → ℤ)
     (w : ℚ_[p]) (hw : w ≠ 0) (q : ℝ≥0) (hq : q < 1)
     (hsmall : ∀ i, ‖annularIncrements v w i‖₊ ≤ q)
     (A : ℝ≥0) (hAll : ∀ j, ‖rawMoment (annularIncrements v w) e j‖₊ ≤ A)
@@ -220,16 +220,16 @@ def annularLogDerivative (v : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → 
   ∑ i, RatFunc.C ((if i.1 then e i else -e i : ℤ) : ℚ_[p]) *
     (annularVariable (v i) i.1 / (1 + annularVariable (v i) i.1))
 
-private def oppositeWeight (e : Bool × Fin m → ℤ) (i : Bool × Fin m) : ℤ :=
+def oppositeWeight (e : Bool × Fin m → ℤ) (i : Bool × Fin m) : ℤ :=
   if i.1 then -e i else e i
 
-private theorem derivative_eq_fraction (v : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → ℤ) :
+theorem derivative_eq_fraction (v : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → ℤ) :
     annularLogDerivative v e = momentFraction (fun i ↦ -v i) (oppositeWeight e) := by
   apply Finset.sum_congr rfl
   rintro ⟨b,i⟩ _
   cases b <;> simp [annularVariable, oppositeWeight, neg_div]
 
-private theorem opposite_moment_norm (x : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → ℤ) (j : Bool × ℕ) :
+theorem opposite_moment_norm (x : Bool × Fin m → ℚ_[p]) (e : Bool × Fin m → ℤ) (j : Bool × ℕ) :
     ‖sideMoment (fun i ↦ -x i) (oppositeWeight e) j‖ = ‖sideMoment x e j‖ := by
   let a : ℚ_[p] := if j.1 then -1 else 1
   have ha : ‖a‖ = 1 := by cases he : j.1 <;> simp [a, he]

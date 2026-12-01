@@ -22,7 +22,7 @@ def active := ((moving d).image (center q d)).filter fun a => weight q d β a �
 
 def scalar := ∏ i, (if d i = 0 then q i else d i) ^ β i
 
-private theorem factor (u : ℚ_[p]) (i : Fin k) (hi : d i ≠ 0) :
+theorem factor (u : ℚ_[p]) (i : Fin k) (hi : d i ≠ 0) :
     q i + d i * u = d i * (u - center q d i) := by
   unfold center
   field_simp

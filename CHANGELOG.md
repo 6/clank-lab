@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## padic-circuit-roots v2 (December 1, 2026)
+
+- The bound improves from order $n\log n$ to order $n$ times the iterated logarithm of $n$, uniformly in the odd prime: at most $512(n+1)$ for primes at least $n+1$ and $768(n+1)$ for every odd prime while $2n+2<3^{85}$. The new bound is proved in Lean and is never larger than the first version's.
+- New corollary: over the 2-adic numbers, the same count times a power of two set by the mod-2 rank of the exponent differences bounds all nonsingular roots. A lower bound of Phillipson and Rojas shows that an exponential factor is needed there.
+- A bound linear in $n$ uniformly in the prime remains open.
+
 ## cyclic-fixed-sha v2 (December 1, 2026)
 
 - New general theorem: for each eligible curve and prime $p$, the possible Galois-fixed groups are exactly the sums, over the tamely ramified primes, of the fixed groups of determinant-one elements of the curve's Galois image on $p$-power torsion, and each sum occurs in all sufficiently large $p$-power degrees at analytic rank zero.

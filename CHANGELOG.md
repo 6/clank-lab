@@ -7,6 +7,7 @@ Zenodo records.
 ## order-25-twists v1 (November 30, 2026)
 
 - Proved that for any prescribed multiplicity and any lower proportion below one, infinitely many rational elliptic curves have that many independent order-25 Tate–Shafarevich classes jointly with rank at most one on at least that lower proportion of their quadratic twists. Each base also has infinitely many analytic-rank-zero twists with these classes and finite full Tate–Shafarevich group.
+- Zenodo: [10.5281/zenodo.24702551](https://doi.org/10.5281/zenodo.24702551)
 
 ## least-quadratic-sha v1 (November 30, 2026)
 

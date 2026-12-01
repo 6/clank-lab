@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## cyclic-fixed-sha v3 (December 1, 2026)
+
+- New theorem: over the cyclic fields constructed for each eligible curve and prime $p$, the whole $p$-primary Tate–Shafarevich group is determined past an explicit degree. A ramified prime $q$ with ramification index $p^a$ contributes $2p^{v_p(q-1)-1}$ copies of $\mathbb Z/p^a$ when the reduced curve has a point of order $p$ over $\mathbb F_q$, and nothing otherwise.
+- Under a condition on the $p$-torsion that holds for all large $p$, the groups that occur are exactly those in which the multiplicity of $\mathbb Z/p^a$ is a multiple of $2p^{a-1}$, at analytic rank zero. Exact central values confirm the $p$-part of the Birch–Swinnerton-Dyer formula in examples.
+- The title changes to name the whole group. A new Lean module checks the counting lemmas; the new theorem is a written proof. Version 2's theorems, Lean proofs and checks are unchanged.
+
 ## padic-circuit-roots v2 (December 1, 2026)
 
 - The bound improves from order $n\log n$ to order $n$ times the iterated logarithm of $n$, uniformly in the odd prime: at most $512(n+1)$ for primes at least $n+1$ and $768(n+1)$ for every odd prime while $2n+2<3^{85}$. The new bound is proved in Lean and is never larger than the first version's.

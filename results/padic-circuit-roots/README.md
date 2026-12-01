@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24721535](https://doi.org/10.5281/zenodo.24721535)
+
 ## Abstract
 
 For every odd prime $p$, a square system of $n$ Laurent polynomials over the $p$-adic rationals with $n+2$ distinct exponent vectors has at most $256(n+1)(1+\lfloor\log_p(2n+2)\rfloor)$ nonsingular roots whose coordinates all have leading digit one. The bound is uniform in the exponents and coefficients. For $p\ge n+1$ it is linear in $n$, matching the order of the lower bound of Phillipson and Rojas. Goldstein, Rojas, Stone and Vera stated the sharper bound $2n+2$ for these primes under restrictions on the coefficients and their reductions. Goldstein proved $2n+2$ for a class with pairwise distinct reductions in his dissertation. Our theorem answers their 2025 question asking for a bound without these restrictions. Together with the known real and complex bounds, our result proves the $k=2$ case of the Local Fewnomial Conjecture, posed by Rojas in 2007. The logarithmic derivative of a one-variable rational function bounds how many $p$-adic disks can contain roots and how many roots each such disk contains. The $p$-adic upper bound is formalized in Lean.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{A quasilinear bound for positive roots of p-adic circuit systems}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/padic-circuit-roots-v1/results/padic-circuit-roots}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/padic-circuit-roots-v1/results/padic-circuit-roots}},
+  doi          = {10.5281/zenodo.24721535}
 }
 ```

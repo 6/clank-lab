@@ -7,6 +7,7 @@ Zenodo records.
 ## padic-circuit-roots v1 (December 1, 2026)
 
 - Proves a uniform upper bound for positive nonsingular roots of systems in $n$ variables using $n+2$ monomials over the $p$-adic rationals for every odd prime $p$. The bound is linear for primes at least $n+1$.
+- Zenodo: [10.5281/zenodo.24721535](https://doi.org/10.5281/zenodo.24721535)
 
 ## cyclic-fixed-sha v1 (December 1, 2026)
 

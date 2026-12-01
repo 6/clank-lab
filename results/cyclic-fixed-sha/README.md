@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24720913](https://doi.org/10.5281/zenodo.24720913)
+
 ## Abstract
 
 Fix an elliptic curve $E/\mathbb Q$ with $L(E,1)\ne0$ and multiplicative reduction at some prime. For each sufficiently large good ordinary prime $p$ with $p\nmid |E(\mathbb F_p)|$, every nonzero finite abelian $p$-group occurs as the Galois-fixed part of the $p$-primary Tate–Shafarevich group over cyclic fields of every sufficiently large degree $p^n$, over which $E$ has analytic rank zero. If the group needs $d$ generators, the same $\lceil d/2\rceil$ primes away from $p$ ramify throughout. This is minimal among cyclic $p$-power extensions unramified at bad primes, with finite Mordell–Weil group and every $p$-adic point a norm. For non-CM rank-zero curves with finite base Tate–Shafarevich group, Ray obtained full primary vanishing for a density-one set of primes. He also detected nonzero classes when rank stays zero and a ramified good prime $q\ne p$ satisfies $p\mid |E(\mathbb F_q)|$. Vavasour and Wuthrich gave lower bounds in degree $p$. Ouyang and Xie proved unbounded $p^k$-rank for potential classes. Descent of González–Avilés and Vavasour and Wuthrich expresses the fixed group through local norm quotients. Mazur's ordinary norm calculation and prescribed Frobenius determine these quotients. Rohrlich's theorem and a modular-symbol congruence give nonvanishing, and Kato's theorem gives finiteness. Lean checks consequences of the congruence, character orders and the prime count.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Galois-fixed p-primary parts of Tate--Shafarevich groups of elliptic curves in cyclic extensions}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/cyclic-fixed-sha-v1/results/cyclic-fixed-sha}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/cyclic-fixed-sha-v1/results/cyclic-fixed-sha}},
+  doi          = {10.5281/zenodo.24720913}
 }
 ```

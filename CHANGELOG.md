@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## padic-circuit-roots v1 (December 1, 2026)
+
+- Proves a uniform upper bound for positive nonsingular roots of systems in $n$ variables using $n+2$ monomials over the $p$-adic rationals for every odd prime $p$. The bound is linear for primes at least $n+1$.
+
 ## cyclic-fixed-sha v1 (December 1, 2026)
 
 - Prescribed every nonzero finite abelian p-group as the Galois-fixed primary Tate–Shafarevich group at analytic rank zero for each eligible elliptic curve and prime. One tame set works in every sufficiently large cyclic p-power degree and has minimum size among such realizations with finite Mordell–Weil group, unramified at bad primes and with surjective local norm at p.

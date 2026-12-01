@@ -9,6 +9,7 @@ Zenodo records.
 - The bound improves from order $n\log n$ to order $n$ times the iterated logarithm of $n$, uniformly in the odd prime: at most $512(n+1)$ for primes at least $n+1$ and $768(n+1)$ for every odd prime while $2n+2<3^{85}$. The new bound is proved in Lean and is never larger than the first version's.
 - New corollary: over the 2-adic numbers, the same count times a power of two set by the mod-2 rank of the exponent differences bounds all nonsingular roots. A lower bound of Phillipson and Rojas shows that an exponential factor is needed there.
 - A bound linear in $n$ uniformly in the prime remains open.
+- Zenodo: [10.5281/zenodo.24730285](https://doi.org/10.5281/zenodo.24730285)
 
 ## cyclic-fixed-sha v2 (December 1, 2026)
 

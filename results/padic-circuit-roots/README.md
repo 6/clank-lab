@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24721535](https://doi.org/10.5281/zenodo.24721535)
+Archived on Zenodo: [doi:10.5281/zenodo.24730285](https://doi.org/10.5281/zenodo.24730285)
 
 ## Abstract
 
@@ -44,6 +44,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{A quasilinear bound for positive roots of p-adic circuit systems}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/padic-circuit-roots-v2/results/padic-circuit-roots}},
-  doi          = {10.5281/zenodo.24721535}
+  doi          = {10.5281/zenodo.24730285}
 }
 ```

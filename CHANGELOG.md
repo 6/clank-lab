@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## order-25-twists v1 (November 30, 2026)
+
+- Proved that for any prescribed multiplicity and any lower proportion below one, infinitely many rational elliptic curves have that many independent order-25 Tate–Shafarevich classes jointly with rank at most one on at least that lower proportion of their quadratic twists. Each base also has infinitely many analytic-rank-zero twists with these classes and finite full Tate–Shafarevich group.
+
 ## least-quadratic-sha v1 (November 30, 2026)
 
 - Determined the first-order growth of the logarithm of the least conductor in Beneish, Kundu and Ray’s Question 5.5 for every elliptic curve over the rationals, including real quadratic fields and pointwise fixed nondegenerate Cassels–Tate summands.

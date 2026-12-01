@@ -9,6 +9,7 @@ Zenodo records.
 - New general theorem: for each eligible curve and prime $p$, the possible Galois-fixed groups are exactly the sums, over the tamely ramified primes, of the fixed groups of determinant-one elements of the curve's Galois image on $p$-power torsion, and each sum occurs in all sufficiently large $p$-power degrees at analytic rank zero.
 - For curves without complex multiplication, Serre's open image theorem now gives every finite abelian $p$-group for all large $p$, so the first version's multiplicative-reduction hypothesis is no longer needed. For curves with complex multiplication the fixed groups are exactly the groups $B\oplus B$, each realized on the minimum number of tame primes.
 - A new Lean module checks the local matrix calculations for complex multiplication and the conditional deduction of that case. The first version's Lean proofs and finite-field checks are unchanged, and its theorem is the special case of multiplicative reduction.
+- Zenodo: [10.5281/zenodo.24729689](https://doi.org/10.5281/zenodo.24729689)
 
 ## padic-circuit-roots v1 (December 1, 2026)
 

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## padic-circuit-roots v3 (December 2, 2026)
+
+- Correction: version 2 misstated several earlier results (a tropical bound, the genericity in Bertrand, Bihan and Sottile, the general $(Cn)^n$ bound, comparisons that included the prime 2), described the proof outline wrongly and omitted credit to Lenstra, Zhu, Bihan and Sottile and others. The theorem and its checks are unchanged.
+- An appendix lists each correction. The abstract now says what the conjecture predicts, what positive means and how the proof goes, and the proof of the disk count moves to an appendix.
+
 ## chessboard-exponent v1 (December 2, 2026)
 
 - Proves the exponent conjecture announced by Shareshian and Wachs at FPSAC 2001 for the homology in the lowest nonvanishing degree in both ranges of their Theorem 1.7(ii), (iii). Their Theorem 5.13 reduces the conjecture to the nine-by-nine board.

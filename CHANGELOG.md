@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## chessboard-exponent v1 (December 2, 2026)
+
+- Proves the exponent conjecture announced by Shareshian and Wachs at FPSAC 2001 for the homology in the lowest nonvanishing degree in both ranges of their Theorem 1.7(ii), (iii). Their Theorem 5.13 reduces the conjecture to the nine-by-nine board.
+- Includes the integral filling, two boundary checkers and an optional Lean outline of the algebraic implication. Remark 5.16 concerns a further conjecture on the remaining families.
+
 ## deformed-newton-sums v1 (December 2, 2026)
 
 - Settles Etingof and Rains's 2015 prediction for deformed Newton sums at nonzero complex parameters of infinite order. They had proved the criterion for two variables away from the predicted exceptions and established generic freeness in all ranks. The proof identifies every parameter giving freeness with the usual graded dimensions.

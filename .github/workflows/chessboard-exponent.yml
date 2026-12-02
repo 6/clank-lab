@@ -1,0 +1,33 @@
+name: Chessboard exponent checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/chessboard-exponent/**'
+      - '.github/workflows/chessboard-exponent.yml'
+  pull_request:
+    paths:
+      - 'results/chessboard-exponent/**'
+      - '.github/workflows/chessboard-exponent.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chessboard-exponent-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  certificate:
+    name: Check chessboard-exponent
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: results/chessboard-exponent
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify the integer filling in row and column order
+        run: sh checks/verify.sh

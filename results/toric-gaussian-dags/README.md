@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24759726](https://doi.org/10.5281/zenodo.24759726)
+
 ## Abstract
 
 Each covariance in a Gaussian directed acyclic graph is a sum of monomials, one for each simple path between its vertices with no colliding arrowheads. Such a path is called a trek. Pratik Misra and Seth Sullivant proved that the covariance ideal is toric if each pair has at most one trek. We prove their Conjecture 6.1: toricity holds exactly when every pair joined by a trek has a unique shortest one and keeping its term preserves all polynomial identities. We prove their Conjecture 6.3 and its converse: toricity holds exactly when each nonadjacent pair can be d-separated by at most one vertex. Their Conjecture 6.2 proposes building every toric graph from complete graphs by safe gluing, gluing at sinks, or adding a sink. With overlap exactly at common sinks as in their Theorem 4.3 and the added sink receiving every possible arrow as in their Theorem 4.6, we give infinitely many counterexamples, including a graph on 25 vertices and a family with arbitrarily large square grid minors. Written proofs cover all graph sizes. Independent computations check the classification through five vertices.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Gaussian networks with product formulas: Conjectures 6.1 and 6.3 proved, 6.2 disproved}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/toric-gaussian-dags-v1/results/toric-gaussian-dags}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/toric-gaussian-dags-v1/results/toric-gaussian-dags}},
+  doi          = {10.5281/zenodo.24759726}
 }
 ```

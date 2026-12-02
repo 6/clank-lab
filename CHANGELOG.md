@@ -9,6 +9,7 @@ Zenodo records.
 - Proves Misra and Sullivant's shortest-trek conjecture and characterizes toricity by the size of the separators for nonadjacent pairs.
 - Gives infinitely many counterexamples, with arbitrarily large square grid minors, to their recursive construction with overlap exactly at common sinks in a sink gluing and an arrow from every old vertex in a sink addition.
 - Includes exact checks on all Gaussian directed acyclic graphs through five vertices and on three explicit counterexamples.
+- Zenodo: [10.5281/zenodo.24759726](https://doi.org/10.5281/zenodo.24759726)
 
 ## few-facet-inscribability v1 (December 2, 2026)
 

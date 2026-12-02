@@ -10,6 +10,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24748610](https://doi.org/10.5281/zenodo.24748610)
+
 ## Abstract
 
 The faces of the chessboard complex $M_{m,n}$ are the placements of nonattacking rooks on an $m\times n$ board. We prove the Shareshian–Wachs conjecture on the exponent of its lowest nonzero reduced integral homology group. For $m\le n$, this group is a nonzero elementary abelian $3$-group when $m+n\equiv0\pmod{3}$ and $n\le2m-9$, or when $m+n\equiv2\pmod{3}$ and $n\le2m-13$. Shareshian and Wachs announced the conjecture in 2001. They bounded the exponent by nine and reduced the problem to $M_{9,9}$. Our contribution is an explicit integral $6$-chain $w$ on that board. A computation verifies that $\partial w=3z+9v$ for $5$-cycles $z,v$. Their bound gives $9[v]=0$, so $3[z]=0$. By their description of the generators, the row and column relabelings of $[z]$ generate $`\widetilde{H}_5(M_{9,9})`$.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{A proof of the Shareshian–Wachs exponent conjecture for the chessboard complex}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/chessboard-exponent-v1/results/chessboard-exponent}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/chessboard-exponent-v1/results/chessboard-exponent}},
+  doi          = {10.5281/zenodo.24748610}
 }
 ```

@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the exponent conjecture announced by Shareshian and Wachs at FPSAC 2001 for the homology in the lowest nonvanishing degree in both ranges of their Theorem 1.7(ii), (iii). Their Theorem 5.13 reduces the conjecture to the nine-by-nine board.
 - Includes the integral filling, two boundary checkers and an optional Lean outline of the algebraic implication. Remark 5.16 concerns a further conjecture on the remaining families.
+- Zenodo: [10.5281/zenodo.24748610](https://doi.org/10.5281/zenodo.24748610)
 
 ## deformed-newton-sums v1 (December 2, 2026)
 

@@ -10,6 +10,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24759709](https://doi.org/10.5281/zenodo.24759709)
+
 ## Abstract
 
 We prove Branko Grünbaum's 1967 conjecture that every combinatorial type of $d$-polytope with at most $d+3$ facets has a representative with all its vertices on a sphere. In fact, a projective transformation preserving the face incidences takes every realization of such a type to an inscribed polytope. Dually, every realization with at most $d+3$ vertices can be carried to one whose facets all touch an interior ball. An earlier unreviewed post by himbodhisattva claims this for one realization of each cyclic polytope with $d+3$ vertices, the case left open by Doolittle, Labbé, Lange, Sinn, Spreer and Ziegler. We build on its distance-matrix construction. In the main case we represent points of the polytope by pairs of probability distributions on a line with the same mean. Distances between their positions give a quadratic function that vanishes at the vertices. A correction for coincident positions makes its zero set an ellipsoid through those vertices. Lean checks the one-dimensional distance identity and its bound on the quadratic form. Exact rational computations check examples of the written geometric proof.
@@ -48,6 +50,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Projective inscribability of polytopes with few facets}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/few-facet-inscribability-v1/results/few-facet-inscribability}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/few-facet-inscribability-v1/results/few-facet-inscribability}},
+  doi          = {10.5281/zenodo.24759709}
 }
 ```

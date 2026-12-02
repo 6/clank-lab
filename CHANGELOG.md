@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## cubic-gaussian-length v1 (December 2, 2026)
+
+- Gives the complex minimum number of components through degree three for each set of moments, with equal weights. The known dimensions of slice-rank loci then prove Conjecture 18 of Améndola, Ranestad and Sturmfels as printed for three or more variables. Their Remark 15 already gives the bivariate dimensions.
+- Bounds the positive real minimum by two consecutive values, exhibits the higher value in three variables, and reduces di Dio’s bivariate bound from four to three. Includes the Lean proof of the algebraic minimum and exact controls for the real example and selected dimensions.
+
 ## padic-circuit-roots v3 (December 2, 2026)
 
 - Correction: version 2 misstated several earlier results (a tropical bound, the genericity in Bertrand, Bihan and Sottile, the general $(Cn)^n$ bound, comparisons that included the prime 2), described the proof outline wrongly and omitted credit to Lenstra, Zhu, Bihan and Sottile and others. The theorem and its checks are unchanged.

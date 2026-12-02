@@ -8,6 +8,7 @@ Zenodo records.
 
 - Gives the complex minimum number of components through degree three for each set of moments, with equal weights. The known dimensions of slice-rank loci then prove Conjecture 18 of Améndola, Ranestad and Sturmfels as printed for three or more variables. Their Remark 15 already gives the bivariate dimensions.
 - Bounds the positive real minimum by two consecutive values, exhibits the higher value in three variables, and reduces di Dio’s bivariate bound from four to three. Includes the Lean proof of the algebraic minimum and exact controls for the real example and selected dimensions.
+- Zenodo: [10.5281/zenodo.24758694](https://doi.org/10.5281/zenodo.24758694)
 
 ## padic-circuit-roots v3 (December 2, 2026)
 

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24758694](https://doi.org/10.5281/zenodo.24758694)
+
 ## Abstract
 
 How many Gaussian components realize given moments through degree three? For freely varying complex symmetric component covariances, we prove that the minimum is one plus the slice rank of the centered third moment. Equal weights attain the minimum for every prescribed mean and covariance. The identification is pointwise and transfers the known dimensions of cubic slice-rank loci to all secant varieties of the cubic Gaussian moment variety. This proves Conjecture 18 of Améndola, Ranestad and Sturmfels as printed for $n\ge 3$, extending their computations through $n=15$. For $n=2$ their Remark 15 already gives the dimensions, and the printed cutoff gives incorrect values for $4\le k\le12$. With real positive weights and positive-definite covariances, the minimum is one or two more than the real slice rank. A ternary cubic attains the larger value. Three components suffice in two variables, improving di Dio's bound of four. Lean verifies the algebraic minimum and its equal-weight construction.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Gaussian mixture length at order three equals one plus slice rank}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/cubic-gaussian-length-v1/results/cubic-gaussian-length}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/cubic-gaussian-length-v1/results/cubic-gaussian-length}},
+  doi          = {10.5281/zenodo.24758694}
 }
 ```

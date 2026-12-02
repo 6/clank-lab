@@ -1,0 +1,33 @@
+name: Deformed Newton sum checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/deformed-newton-sums/**'
+      - '.github/workflows/deformed-newton-sums.yml'
+  pull_request:
+    paths:
+      - 'results/deformed-newton-sums/**'
+      - '.github/workflows/deformed-newton-sums.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deformed-newton-sums-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  examples:
+    name: Check deformed-newton-sums
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: results/deformed-newton-sums
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify the relation and ranks over the rationals
+        run: python3 checks/relations.py

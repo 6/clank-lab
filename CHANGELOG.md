@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## deformed-newton-sums v1 (December 2, 2026)
+
+- Settles Etingof and Rains's 2015 prediction for deformed Newton sums at nonzero complex parameters of infinite order. They had proved the criterion for two variables away from the predicted exceptions and established generic freeness in all ranks. The proof identifies every parameter giving freeness with the usual graded dimensions.
+- Gives the degree of the first extra relation at every bounded inverse equality and proves uniqueness up to scale in that degree. An exact checker verifies a degree-eight formula.
+
 ## cyclic-fixed-sha v3 (December 1, 2026)
 
 - New theorem: over the cyclic fields constructed for each eligible curve and prime $p$, the whole $p$-primary Tate–Shafarevich group is determined past an explicit degree. A ramified prime $q$ with ramification index $p^a$ contributes $2p^{v_p(q-1)-1}$ copies of $\mathbb Z/p^a$ when the reduced curve has a point of order $p$ over $\mathbb F_q$, and nothing otherwise.

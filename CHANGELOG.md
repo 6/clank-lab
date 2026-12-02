@@ -14,6 +14,7 @@ Zenodo records.
 
 - Proves Branko Grünbaum's 1967 conjecture on polytopes with at most three more facets than dimensions. A projective transformation takes every realization to one with all its vertices on a sphere.
 - Builds on the distance matrix in himbodhisattva's earlier unreviewed construction for the cyclic case. Includes a Lean proof of the distance identity and inertia bound and two exact rational checkers.
+- Zenodo: [10.5281/zenodo.24759709](https://doi.org/10.5281/zenodo.24759709)
 
 ## cubic-gaussian-length v1 (December 2, 2026)
 

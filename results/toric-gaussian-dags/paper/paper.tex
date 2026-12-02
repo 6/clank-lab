@@ -1,0 +1,305 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[title]{appendix}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Gaussian networks with product formulas: Conjectures 6.1 and 6.3 proved, 6.2 disproved}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ini}{\operatorname{in}}
+\title{Gaussian networks with product formulas: Conjectures 6.1 and 6.3 proved, 6.2 disproved}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Each covariance in a Gaussian directed acyclic graph is a sum of monomials, one for each simple path between its vertices with no colliding arrowheads. Such a path is called a trek. Pratik Misra and Seth Sullivant proved that the covariance ideal is toric if each pair has at most one trek. We prove their Conjecture 6.1: toricity holds exactly when every pair joined by a trek has a unique shortest one and keeping its term preserves all polynomial identities. We prove their Conjecture 6.3 and its converse: toricity holds exactly when each nonadjacent pair can be $d$-separated by at most one vertex. Their Conjecture 6.2 proposes building every toric graph from complete graphs by safe gluing, gluing at sinks, or adding a sink. With overlap exactly at common sinks as in their Theorem 4.3 and the added sink receiving every possible arrow as in their Theorem 4.6, we give infinitely many counterexamples, including a graph on 25 vertices and a family with arbitrarily large square grid minors. Written proofs cover all graph sizes. Independent computations check the classification through five vertices.
+
+This work has not yet been reviewed by experts. The proofs, computations, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\small\textit{2020 Mathematics Subject Classification.} 62R01, 13P25, 05C20.
+\quad\textit{Keywords.} Gaussian graphical model, toric ideal, trek, $d$-separation.\normalsize
+
+\section{Introduction}
+Consider a centered Gaussian model on a finite directed acyclic graph (DAG) $G=(V,E)$.
+Each variable is a linear combination of its parents plus independent Gaussian noise.
+Each arrow has its own coefficient and each vertex its own positive noise variance.
+Let $I_G$ be the ideal of complex polynomial identities among the covariance entries
+$\sigma_{ij}=\sigma_{ji}$. A graph determines which conditional independences must hold.
+A toric presentation expresses all supported covariances as products and quotients of parameters. The equations among them can then be read from integer relations among the exponents.
+
+A \emph{collider} on a path is an internal vertex where both path arrows point inwards. Every other internal vertex is a noncollider. A \emph{simple trek} is a simple path without a collider. Its two arms run from a common top and meet only there. Either arm may have length zero. A pair is \emph{supported} if a trek joins its vertices. Sullivant's parametrization \cite[Proposition~2.3]{Sullivant} gives $I_G=\ker(\sigma_{ij}\mapsto F_{ij})$, where
+\begin{equation}\label{trek}
+ F_{ij}=\sum_{P:i\leftrightarrow j} a_{\mathrm{top}(P)}\prod_{e\in P}\lambda_e,
+ \qquad F_{ii}=a_i .
+\end{equation}
+We use the marginal variances $a_i=\sigma_{ii}$ in place of the noise variances. In topological order, each $a_i$ is its noise variance plus a polynomial in earlier noise variances and edge coefficients $\lambda_e$. This triangular change is invertible, so the $a_i$ and $\lambda_e$ are algebraically independent.
+
+We call $I_G$ \emph{toric} if it is the kernel of a map sending each supported $\sigma_{ij}$ to a nonzero scalar times a Laurent monomial and each unsupported coordinate to zero. For the chain $1\to2\to3$, for example,
+$\sigma_{13}=\sigma_{12}\sigma_{23}/\sigma_{22}$ and
+$I_G=\langle\sigma_{13}\sigma_{22}-\sigma_{12}\sigma_{23}\rangle$.
+The \emph{shortest-trek map} retains just the term of \eqref{trek} with fewest edges for each supported pair. It exists when this term is unique for every such pair. It sends unsupported coordinates to zero, and its kernel is $ST_G$ \cite[Definition~2.12]{MS}.
+
+A set $C$ disjoint from $i,j$ blocks a path between them if an internal vertex in $C$ is a noncollider, or if some collider neither belongs to $C$ nor has a descendant in $C$. A descendant is reached by following one or more arrows. The set $C$ \emph{$d$-separates} the endpoints if it blocks every path between them.
+
+\paragraph{The three conjectures.}
+Misra and Sullivant \cite[Conjectures~6.1--6.3]{MS} proposed the following.
+Conjecture~6.1 asserts that $I_G$ is toric exactly when $I_G=ST_G$.
+Conjecture~6.2 asserts that every toric DAG is complete or comes from smaller toric DAGs by safe gluing, gluing at sinks, or adding a sink.
+Conjecture~6.3 asserts that a pair whose smallest $d$-separating set has size at least two rules out toricity. This minimum presupposes that a separator exists. For nonadjacent vertices the parents of the later vertex in topological order give one. No set disjoint from the endpoints can block a single edge. Assigning it minimum size infinity would already contradict a complete DAG, whose ideal is zero.
+
+\begin{theorem}\label{main}
+For every finite DAG $G$, the following are equivalent.
+\begin{enumerate}\setlength\itemsep{0pt}
+\item $I_G$ is toric in the covariance coordinates.
+\item The shortest-trek map exists and $I_G=ST_G$.
+\item Every distinct nonadjacent pair has a $d$-separating set of size at most one.
+\end{enumerate}
+\end{theorem}
+The equivalence of (1) and (2) proves Conjecture~6.1. The equivalence of (1) and (3) proves Conjecture~6.3 and its converse. Theorem~\ref{bad} disproves Conjecture~6.2 for the operations of \cite[Definition~3.8 and Theorems~4.3, 4.6]{MS}: orienting subdivisions gives infinitely many toric DAGs that admit none of those three operations as a last step.
+
+\emph{Convention.} Misra and Sullivant call $\langle\sigma_{12},\sigma_{13}\rangle$ toric in Example~2.11 of \cite{MS}. We include such structural zeros and compare both kernels in the full covariance ring. Equivalently, one adjoins the unsupported variables to a toric ideal on the support, allowing diagonal rescaling \cite[Corollary~2.6]{ES}. Under the convention excluding variables, toricity refers to the supported coordinates.
+
+\paragraph{Proof overview.}
+Give a term weight equal to the number of edge coefficients it contains, counted with multiplicity. In a toric presentation every covariance that is nonzero satisfies a power-product identity in the diagonal and edge covariances. Comparing terms of least weight forces both a unique shortest trek and an exact formula for the covariance along it. Splitting the formula at the last internal vertex $k$ gives $\sigma_{ij}\sigma_{kk}=\sigma_{ik}\sigma_{kj}$, which means that $\{k\}$ separates the endpoints. Conversely, singleton separation gives the product formula by induction on trek length. Figure~\ref{fig:collider} illustrates why uniqueness of the shortest trek alone is insufficient.
+
+\paragraph{Related work.}
+In the undirected case Misra and Sullivant \cite[Theorem~1]{block} characterize generation in degree at most two by the condition that each connected component is a block graph. In that case the ideal is toric \cite[Theorem~2.10]{MS}, and a cut vertex separates each nonadjacent pair within a component. Theorem~\ref{main}(3) gives a directed counterpart.
+Sullivant, Talaska and Draisma \cite[Theorem~2.8]{STD} characterize rank bounds on covariance submatrices by trek separation. Here a singleton Gaussian minor connects a product identity to ordinary $d$-separation.
+
+Garrote-L\'opez, Kushnerchuk and Solus \cite[Theorem~4.33]{poset} prove toricity after a linear coordinate change when each poset residue vector is zero or a multiple of a standard basis vector. Their companion paper proves toricity after such a change for constant-colored directed trees in the poset embedding \cite[Proposition~6.1]{trees}. Our criterion uses the given covariance coordinates. For the general linear-change problem see Kahle and Vill \cite{KV}. Colored Gaussian models are studied in \cite{CMMS,BKMS,BDM}, and Nicklasson \cite{Nick} treats toricity for discrete Bayesian networks.
+
+\section{Leading terms and separators}
+Let $B$ index the diagonal and arrow coordinates. Give each $\lambda_e$ weight one
+and each $a_i$ weight zero. Write $\ini f$ for the part of least weight in a nonzero
+polynomial. Initial forms multiply and hence extend multiplicatively to rational
+functions. Write $g_b=\ini F_b$ for $b\in B$. Then $g_{ii}=a_i$ and
+$g_{uv}=a_u\lambda_{uv}$ for $u\to v$. Their exponent vectors are an integral
+basis: $a_i=g_{ii}$ and $\lambda_{uv}=g_{uv}/g_{uu}$. In particular the $F_b$
+are algebraically independent. Indeed, among the terms of any polynomial in them
+of smallest initial weight, distinct products have distinct initial monomials in
+the $g_b$. The field of all covariances thus has transcendence degree
+$d=|B|=|V|+|E|$, since the parameter field already has that degree.
+
+For a nontrivial trek $P$ let
+\[
+ R_P(x)=\frac{\prod_{\{u,v\}\in P}x_{uv}}
+                 {\prod_{v\text{ internal in }P}x_{vv}},
+\]
+with the numerator over its edges. For a trivial trek set $R_P=x_{ii}$.
+Then $R_P(g)=a_{\mathrm{top}(P)}\prod_{e\in P}\lambda_e$.
+In the product of edge terms each internal vertex other than the top supplies
+one tail; an internal top supplies two. The denominator cancels one factor
+at each internal vertex, leaving just the variance at the top, also when it
+is an endpoint.
+
+\begin{lemma}\label{mult}
+If $I_G$ is toric, each supported pair has a unique shortest trek $P$ and
+$F_{ij}=R_P(F_B)$.
+\end{lemma}
+\begin{proof}
+In a monomial presentation write the supported coordinates as $c_l t^{\alpha_l}$.
+The monomial map and the trek map have the same kernel $I_G$. Their images are therefore isomorphic to the covariance ring modulo $I_G$. The induced isomorphism of fraction fields sends $c_l t^{\alpha_l}$ to $F_l$.
+
+The $\alpha_b$, $b\in B$, are rationally independent. Otherwise some distinct nonnegative integer vectors $p,q$ satisfy $\sum p_b\alpha_b=\sum q_b\alpha_b$. Transferring the monomial identity gives
+\[
+ \prod_b F_b^{p_b}=\left(\prod_b c_b^{p_b-q_b}\right)\prod_b F_b^{q_b},
+\]
+contrary to algebraic independence. Let $d'$ be the rank of the integer span of all supported exponents. A lattice basis gives $d'$ algebraically independent Laurent monomials generating the image field: each basis vector is an integer combination of the exponents, and conversely. Its transcendence degree is therefore $d'$, which equals $d=|B|$ by the field isomorphism.
+Thus $\alpha_b$ span every supported exponent over $\mathbb Q$.
+Clearing denominators gives $m>0$, integers $u_b$, and $c\ne0$ with
+\[
+ F_{ij}^{\,m}=c\prod_{b\in B} F_b^{u_b}
+\]
+in the covariance field. Taking initial forms makes $(\ini F_{ij})^m$
+a Laurent monomial. It is a unit in the Laurent polynomial ring, so
+$\ini F_{ij}$ itself is a unit and hence a single Laurent monomial.
+Distinct simple treks between fixed endpoints have different edge sets:
+a simple path is recovered from its edges and its starting vertex.
+Consequently the least-weight part of \eqref{trek} counts distinct shortest treks
+without cancellation. There is just one, $P$, with coefficient one.
+
+The initial relation now reads $R_P(g)^m=c\prod_b g_b^{u_b}$.
+Independence of the $g_b$ gives $c=1$, and $u_b$ equals $m$ times the exponent
+of $x_b$ in $R_P$. Thus $F_{ij}/R_P(F_B)$ is an $m$th root of unity. It is
+constant over $\C$ and has initial form one, proving the identity.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{main}]
+\emph{(1)$\Rightarrow$(2).} Lemma~\ref{mult} supplies a unique shortest trek $P$ for every supported pair. The covariance map and the shortest-trek map evaluate the same rational monomial $R_P$ at $F_B$ and $g_B$, respectively. Both tuples are algebraically independent. The resulting field isomorphism $F_b\mapsto g_b$ carries each coordinate image, including zero, to its shortest-trek image. The kernels coincide.
+
+\emph{(2)$\Rightarrow$(1).} The shortest-trek map is itself a monomial presentation on the support.
+
+\emph{(1)$\Rightarrow$(3).} In a nonsingular Gaussian DAG model, $d$-separation implies conditional independence throughout the model (soundness). An independence that holds throughout the model implies $d$-separation (completeness). See Spirtes, Glymour and Scheines \cite[Theorem~3.5, p.~47]{SGS}, Lauritzen \cite[\S3.2.2]{Lauritzen}, and the formulations in \cite[Theorem~2.4]{STD} and \cite[Proposition~2.5]{MS}.
+For a singleton $k$, Gaussian conditional independence is the equation
+$\sigma_{ij}\sigma_{kk}=\sigma_{ik}\sigma_{kj}$ \cite[Proposition~2.2]{STD}.
+
+A pair with no trek is separated by the empty set.
+For a supported nonadjacent pair take its shortest trek $P$. Reverse the
+description of the path if necessary so its last edge is $k\to j$; its
+length is at least two. Its prefix to $k$ is shortest: if a shorter trek to
+$k$ avoids $j$, appending $k\to j$ gives a shorter trek to $j$; if it meets
+$j$, stop there for the same contradiction. Lemma~\ref{mult} gives uniqueness
+for the prefix and the product formulas for the prefix, last edge and whole
+path. Hence $F_{ij}F_{kk}=F_{ik}F_{kj}$. Completeness gives the separator
+$\{k\}$.
+
+\emph{(3)$\Rightarrow$(1).} Induct on shortest trek length to express every supported
+$F_{ij}$ as a Laurent monomial in $F_B$. Lengths zero and one belong to $B$.
+At greater length the pair is nonadjacent and is connected by a trek, so
+its separator must be a singleton $\{k\}$. Every trek passes through $k$:
+one avoiding it would stay active given $k$. Splitting a shortest trek there
+gives subtreks whose lengths are strictly smaller, hence the two shorter
+pairs satisfy the induction hypothesis. Soundness gives
+$F_{ij}=F_{ik}F_{kj}/F_{kk}$. This is again a Laurent monomial. Algebraic
+independence of $F_B$ identifies their field with a rational function field
+in $d$ variables, giving the promised toric presentation.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{minipage}{.22\linewidth}
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[>=stealth,
+  vertex/.style={circle,draw,minimum size=5mm,inner sep=0pt}]
+  \node[vertex] (a) at (0,0) {1};
+  \node[vertex] (b) at (0,1.15) {2};
+  \node[vertex] (c) at (1.25,1.0) {3};
+  \node[vertex] (d) at (2.5,.35) {4};
+  \draw[->] (a)--(c); \draw[->] (a)--(d);
+  \draw[->] (b)--(c); \draw[->] (c)--(d);
+\end{tikzpicture}}
+\end{minipage}\hfill\begin{minipage}{.75\linewidth}\small
+In this DAG the unique trek from 2 to 4 is $2\to3\to4$.
+Conditioning on 3 blocks it but opens $2\to3\leftarrow1\to4$.
+Thus both 1 and 3 are needed. Indeed
+$F_{24}F_{33}-F_{23}F_{34}=-a_1a_2\lambda_{13}\lambda_{14}\lambda_{23}$.
+\end{minipage}
+\caption{A unique shortest trek need not give a singleton separator.}\label{fig:collider}
+\end{figure}
+
+\section{Toric DAGs outside the recursive construction}\label{sec:counter}
+Misra and Sullivant's Conjecture~6.2 \cite{MS} gives the following alternatives for a DAG $G$ with toric $I_G$. In their order, splitting the two gluings in item (2), they are:
+\begin{enumerate}\setlength\itemsep{0pt}
+\item $G$ is complete: every pair of vertices is adjacent.
+\item $G$ is a safe gluing of two smaller toric DAGs along a common complete subgraph \cite[Definition~3.8]{MS}.
+\item $G$ is the union of two smaller toric DAGs glued at their sinks.
+\item $G$ comes from a smaller toric DAG by “adding a sink” \cite[Conjecture~6.2(3)]{MS}.
+\end{enumerate}
+Here and below a toric DAG means one whose covariance ideal is toric.
+
+\begin{theorem}\label{bad}
+Let $H$ be a finite simple 2-connected graph (at least three vertices, connected after deletion of any one vertex) of girth at least five (every cycle has length at least five). Choose edges $D$ spanning a connected subgraph on all its vertices, so that every vertex lies on an edge outside $D$. Construct $G$ as follows:
+\begin{enumerate}\setlength\itemsep{0pt}
+\item Subdivide each edge of $H$ once, inserting a new midpoint.
+\item For each edge in $D$, orient both halves away from its midpoint.
+\item For each edge outside $D$, orient both halves toward its midpoint.
+\end{enumerate}
+Then $G$ is a toric DAG and is incomplete. No smaller DAGs yield it by safe gluing as in \cite[Definition~3.8]{MS}, by gluing at sinks with $V(G_1)\cap V(G_2)$ equal to the common sink set as in \cite[Theorem~4.3]{MS}, or by adding a sink with an arrow from every old vertex as in \cite[Theorem~4.6]{MS}. These exclusions apply to arbitrary smaller DAGs. The underlying undirected graphs include examples with arbitrarily large square grid minors.
+\end{theorem}
+
+\paragraph{Reading the two sink operations.}
+If $S_i$ is the sink set of $G_i$, Definition~4.1 of \cite{MS} takes $S$ to be “the set of all the common vertices” in $S_1$ and $S_2$, and specifies
+\[
+ S=S_1\cap S_2,\qquad V(G)=V(G_1)\cup V(G_2),\qquad E(G)=E(G_1)\cup E(G_2).
+\]
+The definition leaves open whether any other vertices coincide. We take $V(G_1)\cap V(G_2)=S$. Example~4.2 identifies exactly $\{7,8,9,10\}$. The proof of Theorem~4.3 uses “no trek in $G$ between the vertices” of the two complements of $S$. Its cross-side generators are all $\sigma_{ij}$ with $i\in V(G_1)\setminus S$ and $j\in V(G_2)\setminus S$. An extra shared vertex $u$ would give the generator $\sigma_{uu}$, although its variance is free. The issue occurs even with $S=\varnothing$, when the theorem's hypothesis on pairs of common sinks holds automatically. Under the stated reading, empty overlap gives a disjoint union.
+
+Allowing extra overlaps would recover our examples: remove a sink midpoint $m$ and glue back the two arrows into $m$ along its two parents. Each piece still has at most one trek per pair. Likewise, removing $m$ and adding it back with only those two parents recovers the graph if sink addition allows arbitrary parents. In fact that reading makes the conjecture automatic. Every finite nonempty DAG has a sink $s$. No trek between other vertices contains $s$, since it would be a collider. Hence $I_{G-s}$ is the contraction of $I_G$ to the remaining covariance coordinates. Restricting a toric presentation preserves toricity, so repeated deletion reduces any toric DAG to one vertex through toric DAGs. The operation proved to preserve toricity in \cite[Theorem~4.6 and Corollary~4.7]{MS} adds arrows from \emph{every} old vertex.
+
+\begin{proof}
+The levels are the source midpoints, the old vertices and the sink midpoints.
+A directed path has length at most two and a simple trek at most four.
+Two distinct treks for a pair would give two distinct simple paths whose
+union contains a cycle of length at most eight. Subdivision doubled the
+girth to at least ten. Thus each pair has at most one trek and the
+parametrization \eqref{trek} is already monomial on the support. This is
+Proposition~2.8 of \cite{MS}. Their Example~2.9 makes \emph{all} midpoints
+sources; changing the arrows on the complement of $D$ supplies the obstruction.
+
+The sink midpoints are exactly the sinks, as the complement of $D$ covers
+the old vertices. Deleting any subset of sinks preserves the connected
+subdivision of $D$; each remaining sink still touches it. In a proper gluing
+at shared sinks, deleting those sinks would separate the two nonempty private
+sides. Neither piece can consist wholly of common sinks, since it would add
+nothing. Also each sink has just two parents, so none can have been added as
+a universal sink.
+
+A clique in the skeleton (the underlying undirected graph) has size at most two. The connected skeleton stays
+connected after deleting any one vertex: for an old vertex $u$ use the
+connected graph $H-u$, with the surviving incident midpoints attached to
+their other endpoints; for a midpoint on $e$ use $H-e$, connected since
+$H$ is 2-connected. For an adjacent pair $u,m$ with midpoint $m$, deleting
+$u$ leaves $m$ a leaf, so deleting $m$ as well preserves connectivity.
+A proper clique gluing requires the common clique to separate the private
+sides. This rules out safe gluing. Triangle-freeness and the number of
+vertices rule out completeness. Appendix~\ref{sec:examples} constructs the grid minors.
+\end{proof}
+
+\section{Computational verification}
+The general proofs are written and have not been checked in Lean. Of the 342 unlabeled DAGs on one through five vertices, exactly 156 have toric $I_G$. The counts by size are $1,2,6,24,123$. Each of the 342 graphs gave the same answer to all three conditions of Theorem~\ref{main}.
+
+The first test computes $I_G$ without using the separator criterion or the shortest-trek map. Fix a topological order, put $P_j=\operatorname{pa}(j)$, and let $J$ be generated by the minors with rows $(P_j,i)$ and columns $(P_j,j)$ for earlier nonparents $i$. Set $\Delta=\prod_j\det\Sigma_{P_j,P_j}$, with empty determinant one. Boege, Kubjas, Misra and Solus \cite[Theorem~4.7]{BKMS} give a saturation theorem using all principal minors. On the uncolored regression chart the parent minors suffice: after inverting $\Delta$, the coefficients $\Sigma_{P_j,P_j}^{-1}\Sigma_{P_j,j}$ recover column $j$ on earlier nonparents by the equations of $J$. The parent entries and each new diagonal are free on this chart, and regression reconstructs the model there. The chart contains the identity covariance and is dense in the irreducible model. Thus $I_G=J:\Delta^\infty$.
+
+Singular 4.4.1 \cite{Singular} computes the reduced Gr\"obner basis of this prime ideal. Toricity is equivalent to the basis consisting entirely of binomials and structural-zero variables, by Eisenbud and Sturmfels \cite[Proposition~1.1 and Corollary~2.6]{ES}. The checker identifies the variables separately. The other two tests compare the shortest-trek ideal, when defined, by reduction in both directions, and find separators in moralized ancestral graphs. A second script enumerates treks, checks clique and sink deletions in the Petersen, Heawood and grid examples, and verifies the branch sets for the $3$-by-$3$ grid minor. The accompanying check guide gives commands for both scripts (about six minutes with Python~3 and Singular).
+
+\begin{appendices}
+\section{Examples and grid minors}\label{sec:examples}
+For explicit examples join $A_i$ to $B_i,B_{i+1},B_{i+t}$ with indices
+modulo $n$. If the six ordered nonzero differences of the offsets $0,1,t$
+are distinct modulo $n$, two different $A$-vertices cannot have two common
+neighbors. The base is cubic and bipartite with girth at least six.
+Offsets zero and one form a Hamiltonian cycle through successive triples $A_i,B_{i+1},A_{i+1}$. Deleting any vertex leaves a spanning path, so the base is 2-connected. Use this cycle as $D$. The complement is a perfect matching. Taking $t=3$ gives
+distinct differences $\pm1,\pm2,\pm3$ for every $n\ge7$. Each example
+has $5n$ vertices and $6n$ arrows. At $n=7$ the base is the Heawood graph.
+
+For a $k$-by-$k$ grid take $t=k$, $n=k^2$, $k\ge3$. The differences
+$\pm1,\pm(k-1),\pm k$ are distinct. Group $A_i,B_i$ with the three
+midpoints incident to $A_i$. These disjoint sets are connected by the
+offset-zero path and the remaining two half-edges. A set has edges to
+the sets indexed by $i+1$ and $i+k$. Write $i=ak+b$ with $0\le a,b<k$.
+Contract the sets and retain the first edges for $b+1<k$ and the second
+for $a+1<k$. The resulting minor is the square grid.
+
+For a 25-vertex witness take the Petersen graph, with edges
+$u_i u_{i+1},v_i v_{i+2},u_i v_i$ modulo five. Deleting one vertex leaves each of the two pentagons connected, and at least four spokes still join them. A cycle using both pentagons traverses an even number of spokes. Consecutive spokes must be separated by an edge on a pentagon. A cycle of length at most four would thus use two spokes and one edge on each pentagon. Its indices would differ by both $\pm1$ and $\pm2$ modulo five, which is impossible. The pentagons themselves give girth five. Choose $D$ as the consecutive edges of the path
+\[
+ u_0,u_1,u_2,u_3,u_4,v_4,v_2,v_0,v_3,v_1.
+\]
+It spans and uses at most two of the three edges at each vertex, as required.
+
+\end{appendices}
+
+\begin{thebibliography}{99}\small
+\bibitem{MS} P. Misra and S. Sullivant, Directed Gaussian graphical models
+with toric vanishing ideals, \emph{Adv. Appl. Math.} \textbf{138} (2022),
+102345. \href{https://doi.org/10.1016/j.aam.2022.102345}{doi:10.1016/j.aam.2022.102345}. \href{https://arxiv.org/abs/2105.13357v2}{arXiv:2105.13357, v2};
+first posted in 2021. Statement numbers follow v2.
+\bibitem{Sullivant} S. Sullivant, Algebraic geometry of Gaussian Bayesian
+networks, \emph{Adv. Appl. Math.} \textbf{40} (2008), 482--513.
+\href{https://doi.org/10.1016/j.aam.2007.04.004}{doi:10.1016/j.aam.2007.04.004}, \href{https://arxiv.org/abs/0704.0918}{arXiv:0704.0918}.
+\bibitem{STD} S. Sullivant, K. Talaska and J. Draisma, Trek separation for
+Gaussian graphical models, \emph{Ann. Statist.} \textbf{38} (2010), 1665--1685.
+\href{https://doi.org/10.1214/09-AOS760}{doi:10.1214/09-AOS760}.
+\bibitem{Lauritzen} S. L. Lauritzen, \emph{Graphical Models}, Oxford
+University Press, 1996, \S3.2.2.
+\bibitem{SGS} P. Spirtes, C. Glymour and R. Scheines, \emph{Causation,
+Prediction, and Search}, 2nd ed., MIT Press, 2000, Theorem~3.5, p.~47.
+\bibitem{poset} M. Garrote-L\'opez, N. Kushnerchuk and L. Solus,
+On unirational varieties with poset parameterizations,
+\href{https://arxiv.org/abs/2607.17777v1}{arXiv:2607.17777, v1} (2026).
+\bibitem{trees} M. Garrote-L\'opez, N. Kushnerchuk and L. Solus,
+Posets of trek polynomials for directed trees,
+\href{https://arxiv.org/abs/2608.08325v1}{arXiv:2608.08325, v1} (2026).
+\bibitem{block} P. Misra and S. Sullivant, Gaussian graphical models with toric vanishing ideals, \emph{Ann. Inst. Statist. Math.} \textbf{73} (2021). \href{https://doi.org/10.1007/s10463-020-00765-0}{doi:10.1007/s10463-020-00765-0}.
+\bibitem{BKMS} T. Boege, K. Kubjas, P. Misra and L. Solus, Colored Gaussian directed acyclic graphical models, \emph{J. R. Stat. Soc. Ser. B}. \href{https://doi.org/10.1093/jrsssb/qkaf068}{doi:10.1093/jrsssb/qkaf068}. Theorem numbering in \href{https://arxiv.org/abs/2404.04024}{arXiv:2404.04024}.
+\bibitem{ES} D. Eisenbud and B. Sturmfels, Binomial ideals, \emph{Duke Math. J.} \textbf{84} (1996), 1--45. \href{https://doi.org/10.1215/S0012-7094-96-08401-X}{doi:10.1215/S0012-7094-96-08401-X}.
+\bibitem{Singular} W. Decker, G.-M. Greuel, G. Pfister and H. Sch\"onemann, \emph{Singular}, version 4.4.1, \url{https://www.singular.uni-kl.de}.
+\bibitem{KV} T. Kahle and J. Vill, Efficiently deciding if an ideal is toric after a linear coordinate change, \emph{SIAM J. Appl. Algebra Geom.} 9 (2025), 727--740. \href{https://doi.org/10.1137/24M168948X}{doi:10.1137/24M168948X}.
+\bibitem{CMMS} J. I. Coons, A. Maraj, P. Misra and M.-\c{S}. Sorea, Symmetrically colored Gaussian graphical models with toric vanishing ideal, \emph{SIAM J. Appl. Algebra Geom.} \textbf{7} (2023). \href{https://doi.org/10.1137/21M1466943}{doi:10.1137/21M1466943}.
+\bibitem{BDM} B. Biaggi, J. Draisma and M. Mi\v{s}inov\'a, Binomiality of colored Gaussian models, \emph{Algebr. Stat.} \textbf{17} (2026). \href{https://doi.org/10.2140/astat.2026.17.125}{doi:10.2140/astat.2026.17.125}.
+\bibitem{Nick} L. Nicklasson, Toric and non-toric Bayesian networks, \emph{SIAM J. Appl. Algebra Geom.} \textbf{7} (2023). \href{https://doi.org/10.1137/22M1515690}{doi:10.1137/22M1515690}.
+\end{thebibliography}
+\end{document}

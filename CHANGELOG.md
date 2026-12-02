@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## toric-gaussian-dags v1 (December 2, 2026)
+
+- Proves Misra and Sullivant's shortest-trek conjecture and characterizes toricity by the size of the separators for nonadjacent pairs.
+- Gives infinitely many counterexamples, with arbitrarily large square grid minors, to their recursive construction with overlap exactly at common sinks in a sink gluing and an arrow from every old vertex in a sink addition.
+- Includes exact checks on all Gaussian directed acyclic graphs through five vertices and on three explicit counterexamples.
+
 ## few-facet-inscribability v1 (December 2, 2026)
 
 - Proves Branko Grünbaum's 1967 conjecture on polytopes with at most three more facets than dimensions. A projective transformation takes every realization to one with all its vertices on a sphere.

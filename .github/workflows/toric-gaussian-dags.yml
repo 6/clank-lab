@@ -1,0 +1,39 @@
+name: Gaussian DAG covariance checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/toric-gaussian-dags/**'
+      - '.github/workflows/toric-gaussian-dags.yml'
+  pull_request:
+    paths:
+      - 'results/toric-gaussian-dags/**'
+      - '.github/workflows/toric-gaussian-dags.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toric-gaussian-dags-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  examples:
+    name: Check toric-gaussian-dags
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: results/toric-gaussian-dags
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install Singular
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends singular
+      - name: Verify the classification and subdivision witnesses
+        env:
+          ELIM_TIMEOUT: '2'
+        run: sh checks/verify.sh

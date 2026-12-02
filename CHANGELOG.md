@@ -8,6 +8,7 @@ Zenodo records.
 
 - Settles Etingof and Rains's 2015 prediction for deformed Newton sums at nonzero complex parameters of infinite order. They had proved the criterion for two variables away from the predicted exceptions and established generic freeness in all ranks. The proof identifies every parameter giving freeness with the usual graded dimensions.
 - Gives the degree of the first extra relation at every bounded inverse equality and proves uniqueness up to scale in that degree. An exact checker verifies a degree-eight formula.
+- Zenodo: [10.5281/zenodo.24744385](https://doi.org/10.5281/zenodo.24744385)
 
 ## cyclic-fixed-sha v3 (December 1, 2026)
 

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## few-facet-inscribability v1 (December 2, 2026)
+
+- Proves Branko Grünbaum's 1967 conjecture on polytopes with at most three more facets than dimensions. A projective transformation takes every realization to one with all its vertices on a sphere.
+- Builds on the distance matrix in himbodhisattva's earlier unreviewed construction for the cyclic case. Includes a Lean proof of the distance identity and inertia bound and two exact rational checkers.
+
 ## cubic-gaussian-length v1 (December 2, 2026)
 
 - Gives the complex minimum number of components through degree three for each set of moments, with equal weights. The known dimensions of slice-rank loci then prove Conjecture 18 of Améndola, Ranestad and Sturmfels as printed for three or more variables. Their Remark 15 already gives the bivariate dimensions.

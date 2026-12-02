@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24744385](https://doi.org/10.5281/zenodo.24744385)
+
 ## Abstract
 
 For two lists of $r,s\ge1$ variables and nonzero complex $q,t$ that are not roots of unity, form the deformed Newton sums $P_j=\frac{q^j-1}{1-t^j}\sum_{i=1}^r x_i^j+\sum_{i=1}^s y_i^j$ for $j\ge1$. Their algebra is free of finite rank over $\mathbb C[P_1,\ldots,P_{r+s}]$ with the expected dimensions exactly when $q^m\ne t^{\pm n}$ for $1\le m\le r$, $1\le n\le s$. The expected dimension in degree $k$ counts partitions $\lambda$ of $k$ with $\lambda_{r+1}\le s$. This confirms Etingof and Rains's expectation in Remark 3.4(1). They proved this freeness and dimension formula pointwise for $r=s=1$ away from $q=t^{\pm1}$, and in all ranks outside a countable union of curves. Sergeev and Veselov gave a basis of Macdonald polynomials for the relations when $q^it^j\ne1$ for all $i,j>0$, beginning with the one for the rectangle with $r+1$ rows and $s+1$ columns. We infer the same dimensions from Yangcheng Li's work for generic $t$ on $q=t^{-(D-1)}$ with $s=1$, $r\le D$, $D\ge3$.
@@ -39,6 +41,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Freeness and first relations for deformed Newton sums}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/deformed-newton-sums-v1/results/deformed-newton-sums}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/deformed-newton-sums-v1/results/deformed-newton-sums}},
+  doi          = {10.5281/zenodo.24744385}
 }
 ```

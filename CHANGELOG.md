@@ -12,6 +12,7 @@ Zenodo records.
 
 - Proves Weng's Riemann hypothesis for every genus-two curve over every finite field in every positive rank. The genus-two theorem of Zhan Shi gives sufficiently large rank for each fixed curve.
 - Includes the written proof, Lean formalization and exact finite checks of 478,412 quartics.
+- Zenodo: [10.5281/zenodo.24781021](https://doi.org/10.5281/zenodo.24781021)
 
 ## ternary-quintic-hessian v1 (December 3, 2026)
 

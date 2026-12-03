@@ -7,6 +7,7 @@ Zenodo records.
 ## symbolics-mail-1984 v1 (December 3, 2026)
 
 - Two letters received at Stanford on November 2, 1984, carry the spelling Symbolics.COM 133 calendar days before the recorded registration. The paper and checker recover the identifiers and receipt times from archived words. The first grant and registration order remain open.
+- Zenodo: [10.5281/zenodo.24781078](https://doi.org/10.5281/zenodo.24781078)
 
 ## weng-genus-two v1 (December 3, 2026)
 

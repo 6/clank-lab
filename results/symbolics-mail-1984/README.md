@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24781078](https://doi.org/10.5281/zenodo.24781078)
+
 ## Abstract
 
 Two messages received at Stanford on November 2, 1984, carry the name Symbolics.COM in their Message-ID fields, the identifiers assigned by the senders. That was 133 calendar days before March 15, 1985, the recorded registration date of the domain commonly cited as the first registered .com. These are the earliest such messages we found in the Stanford correspondence we examined. Two days earlier, one of the same computers used a shorter name without .COM. The archived mail shows how the longer name traveled outside the company while delivery still used older host names. In April 1985 Charles Hornig of Symbolics confirmed that the domain was registered by then. The November letters leave open when the first grant occurred, which domain was registered first, and whether other computers could look up the name in November.
@@ -37,6 +39,7 @@ Charles Hornig documented the domain's registration status in April 1985. Kevin 
   author = {Graham, Peter},
   title = {{Stanford received mail bearing symbolics.com 133 days before the domain's recorded registration}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/symbolics-mail-1984-v1/results/symbolics-mail-1984}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/symbolics-mail-1984-v1/results/symbolics-mail-1984}},
+  doi          = {10.5281/zenodo.24781078}
 }
 ```

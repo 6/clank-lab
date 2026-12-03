@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## quartic-gaussian-defect v1 (December 3, 2026)
+
+- Proves the dimension predicted by Améndola, Ranestad and Sturmfels at every admissible component count in at least 944 variables, for normalized complex moments through order four with unrestricted component covariances.
+- Proves that the defect is exactly one when the component count exceeds the number of variables by three, for every dimension from eight onward. For 9 through 943 variables, the theorem leaves open the general prediction for admissible counts with at least four more components than variables. Includes the written proof, Lean deductions and reproducible determinant checks.
+
 ## symbolics-mail-1984 v1 (December 3, 2026)
 
 - Two letters received at Stanford on November 2, 1984, carry the spelling Symbolics.COM 133 calendar days before the recorded registration. The paper and checker recover the identifiers and receipt times from archived words. The first grant and registration order remain open.

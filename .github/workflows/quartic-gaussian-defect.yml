@@ -1,0 +1,97 @@
+name: Fourth-moment dimension checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/quartic-gaussian-defect/**'
+      - '.github/workflows/quartic-gaussian-defect.yml'
+  pull_request:
+    paths:
+      - 'results/quartic-gaussian-defect/**'
+      - '.github/workflows/quartic-gaussian-defect.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quartic-gaussian-defect-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lean:
+    name: Lean proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/quartic-gaussian-defect/lean
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Lean with elan
+        run: |
+          arch=$(uname -m)
+          case "$arch" in
+            x86_64) elan_sha256=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63 ;;
+            aarch64|arm64)
+              arch=aarch64
+              elan_sha256=05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9 ;;
+            *) echo "Unsupported architecture for elan: $arch" >&2; exit 1 ;;
+          esac
+          curl --fail --location --retry 3 \
+            "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-${arch}-unknown-linux-gnu.tar.gz" \
+            --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "$elan_sha256  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+
+      - name: Restore build cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: results/quartic-gaussian-defect/lean/.lake/build
+          key: quartic-gaussian-defect-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('results/quartic-gaussian-defect/lean/lean-toolchain', 'results/quartic-gaussian-defect/lean/lake-manifest.json', 'results/quartic-gaussian-defect/lean/lakefile.toml', 'results/quartic-gaussian-defect/lean/**/*.lean', '!results/quartic-gaussian-defect/lean/.lake/**') }}
+
+      - name: Fetch Mathlib cache
+        run: |
+          lake exe cache get $(awk '/^import Mathlib/{print $2}' Quartic/*.lean | sort -u)
+
+      - name: Build proof, statement and axiom checks
+        run: lake build
+
+  exact:
+    name: Exact moment and dimension checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: results/quartic-gaussian-defect
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install check dependencies
+        run: python -m pip install -r checks/requirements.txt
+      - name: Replay the certificates
+        run: sh checks/check.sh
+
+  check:
+    name: Check quartic-gaussian-defect
+    runs-on: ubuntu-latest
+    needs: [lean, exact]
+    if: always()
+    steps:
+      - name: Require both checks
+        env:
+          LEAN_RESULT: ${{ needs.lean.result }}
+          EXACT_RESULT: ${{ needs.exact.result }}
+        run: test "$LEAN_RESULT" = success && test "$EXACT_RESULT" = success

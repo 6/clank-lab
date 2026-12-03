@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Gaussian mixture moment varieties through order four},
+  pdfauthor={Peter Graham}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Sec}{Sec}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{Gaussian mixture moment varieties through order four}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The moment variety records which moments of a Gaussian mixture can occur together. We compute its dimension through order four for $k$ components in $n$ variables, with complex parameters, unrestricted covariances and weights summing to one. For $m=\binom{n+2}{2}$, $n\ge944$ and $km\le\binom{n+4}{4}$, the dimension is $km-1-\binom{\max(0,k-n-1)}{2}$. This proves the defect formula of Améndola, Ranestad and Sturmfels in that range. We prove the defect-one assertion of their Conjecture 21 at $k=n+3$ for every $n\ge8$. Blomenhofer exhibited skew relations for homogeneous fourth moments and conjectured their completeness. The lower moments force the skew matrices to annihilate the constant and mean columns. Determinants on at most four blocks of eight variables exclude further relations for $n\ge944$. On the diagonal, the theorem of Hochster and Laksov on general quadrics lets us lift a single Jacobian computation from eight variables to all larger $n$.
+
+This work has not yet been reviewed by experts. The proofs, computations, code, Lean formalization and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 14N07, 62H05, 13D02.\\
+\textit{Keywords.} Gaussian mixture, moment variety, secant defect, generic quadrics.
+
+\section{Introduction}
+Let $X_i$ be Gaussian with mean $\mu_i$ and covariance $\Sigma_i$. Its moment polynomials extend to complex means and arbitrary complex symmetric covariances. The normalized moment map sends $(w_i,\mu_i,\Sigma_i)_{i=1}^k$ to
+\[
+      m_\alpha=\sum_{i=1}^k w_i\,\mathbb E[X_i^\alpha],\qquad
+      0\le|\alpha|\le4,\qquad m_0=\sum_{i=1}^k w_i=1 .
+\]
+Let $\mathcal G_{n,4}\subset\mathbb P^N$ be the projective closure of the single-Gaussian moment vectors, where $N=\binom{n+4}{4}-1$. Its $k$-th secant variety $\Sec_k(\mathcal G_{n,4})$ is the closure of the union of the linear spans of $k$ points on it. Its chart $m_0=1$ is the mixture moment closure, of dimension $D_{n,k}$. A weight, a mean and a covariance give $m=1+n+\binom{n+1}{2}=\binom{n+2}{2}$ parameters per component. The expected dimension is $\min(km-1,N)$, and the \emph{defect} $\delta_k$ is this number minus $D_{n,k}$. We call $k$ admissible if $k\ge1$ and $km-1\le N$.
+
+\begin{theorem}\label{thm}
+Put $b_{n,k}=\binom{\max(0,k-n-1)}{2}$, with $\binom02=\binom12=0$.
+\par\smallskip\noindent (1) If $n\ge944$ and $1\le k\le\binom{n+4}{4}/m$, then $D_{n,k}=km-1-b_{n,k}$.
+\par\noindent (2) For every $n\ge8$, $D_{n,n+3}=(n+3)m-2$. Thus the defect is exactly one.
+\end{theorem}
+
+After Problem~17, Améndola, Faugère and Sturmfels suggested that the dimension “always coincides with the expected number (2)” up to the ambient bound \cite[arXiv v1]{AFS}. Améndola, Ranestad and Sturmfels (ARS) disproved this at order three for $k=2$ and $n\ge3$ \cite[arXiv v2, Theorem~1]{ARS}. At order four, their Table~2 lists defective examples through $n=12$, including $D_{8,11}=493$ for an expected 494. The text before the table reports numerical verification through $n=14$. Example~20 of v2 gives the first defect at $k=12$ for $n=9$.
+
+On December 4, 2016, ARS posed Conjecture~20 of v1, renumbered Conjecture~21 in v2 \cite{ARS}. It calls $\mathcal G_{n,4}$
+\begin{quote}
+\noindent “$(n+3)$-defective with defect $\delta_{n+3}=1$ for $n\ge8$. Furthermore, for all $r\ge3$, [\dots] $\delta_{n+r}=\binom{r-1}{2}$, unless the number of model parameters exceeds the ambient dimension $\binom{n+4}{4}-1$.”
+\end{quote}
+Part~(2) proves the first assertion throughout its range. Part~(1) proves both assertions for $n\ge944$ and also gives zero defect for $k\le n+2$, counts outside the wording of the conjecture. The theorem leaves open the general prediction for admissible $k\ge n+4$ when $9\le n\le943$. The first such count is $k=13$ at $n=9$. For a common covariance, Agostini, Améndola and Ranestad classify the order-three defects \cite[arXiv v2, Theorem~22]{AAR}, and Koide proves nondefectivity from order four \cite[Theorems~4.4--4.5]{Koi}. With freely varying complex symmetric covariances, the minimum number of components realizing prescribed moments through order three is one plus the slice rank of the centered cubic \cite[Theorem~1]{cubic}.
+
+\paragraph{Proof overview.}
+The lower moments force a skew matrix describing an infinitesimal ambiguity to kill the column of ones and the mean columns. Counting such matrices bounds the dimension from above. The hard step is excluding other ambiguities. In the large-dimensional range we reduce that question to five independence and relation tests and verify them on groups of eight variables. At $n=943$ the construction supplies $74{,}646$ components while admissibility allows $74{,}655$. From $944$ onward it supplies every admissible count. On the diagonal a single determinant starts an induction. Independence of certain cubics allows us to add one variable and one component without increasing the dimension of the kernel.
+
+\section{The kernel forced by the lower moments}\label{sec:skew}
+Write $S_d=\CC[x_1,\ldots,x_n]_d$. In direction $x$, the scalar $x^{\mathsf T}X_i$ has mean $\ell_i=\mu_i^{\mathsf T}x$ and variance $q_i=x^{\mathsf T}\Sigma_i x$. Introduce $z$ and set $a_i=z+\ell_i$, $g_i=\ell_i^2+q_i$ and $B_i=a_i^2+q_i=z^2+2z\ell_i+g_i$. The fourth moment of $z+x^{\mathsf T}X_i$ is $F_i=a_i^4+6a_i^2q_i+3q_i^2=3B_i^2-2a_i^4$. In $P=\sum_iw_iF_i$ the coefficient of $z^{4-|\alpha|}x^\alpha$ is $m_\alpha$ times the nonzero multinomial coefficient $4!/((4-|\alpha|)!\prod_j\alpha_j!)$.
+
+\begin{lemma}\label{lem:dim}
+For $k>0$ the generic Jacobian of $P$ with unrestricted weights has rank $D_{n,k}+1$.
+\end{lemma}
+\begin{proof}
+In characteristic zero the generic Jacobian rank is the transcendence degree of the coefficient functions, hence the dimension of their image closure. The $z^4$ coefficient is $M=\sum_iw_i$. On $M\ne0$ the weights are $M$ times normalized weights, so $M$ is an independent scaling coordinate and $P/M$ gives the normalized image.
+\end{proof}
+
+\begin{lemma}\label{lem:skew}
+Let $L$ have rows $(1,\mu_i^{\mathsf T})$, and let $W=\operatorname{diag}(w_i)$. At general parameters with $k\le m$, skew matrices $A$ satisfying $AL=0$ give $b_{n,k}$ independent vectors in $\ker dP$.
+\end{lemma}
+\begin{proof}
+Use $(\ell_i,g_i)$ as coordinates in place of $(\ell_i,q_i)$, an invertible polynomial change. With $B=(B_i)_i$, take $\delta w=\delta\ell=0$ and $\delta g=W^{-1}AB$. Since $AL=0$, the $z^2$ and $z$ terms in $AB$ vanish. Then $\delta P=6B^{\mathsf T}AB=0$. Blomenhofer exhibited the pairwise skew (Koszul) relations for homogeneous fourth moments and conjectured their completeness \cite[arXiv v1, §4.1, (61), Conjecture~4.3]{Blo}. Here $AL=0$ incorporates the lower moments.
+
+The columns of $L$ generically span a space of dimension $\min(k,n+1)$. Alternating forms on its quotient in $\CC^k$ have dimension $b_{n,k}$. The coefficient rows of the $B_i$ are independent when $k\le m$, since the $L$ columns generically have maximal rank and the free quadratic coefficients complete the rank to $k$. Thus $AB=0$ implies $A=0$.
+\end{proof}
+
+\section{Excluding further relations for large \texorpdfstring{$n$}{n}}\label{sec:block}
+Let $I=(g_1,\ldots,g_k)\subset S=\CC[x_1,\ldots,x_n]$ be the ideal generated by the shifted quadrics. We use five properties, writing $I_d=I\cap S_d$ and $g=(g_i)_i$.
+\begin{description}
+\item[(P1)] The $g_i$ are linearly independent.
+\item[(P2)] The products $g_ix_j$ are linearly independent.
+\item[(P3)] Every relation $\sum_i g_i u_i=0$ with $u_i\in S_2$ has $u=Ag$ for some constant skew matrix $A$.
+\item[(P4)] The classes of the $\ell_i^3$ are independent in $S_3/I_3$.
+\item[(P5)] The classes of the $\ell_i^3x_j$ are independent in $S_4/I_4$.
+\end{description}
+For quadrics in the range considered here, (P3) is the degree-four prediction of Fröberg's Hilbert series conjecture \cite{Fro}. Vojdanovski proves the predicted Hilbert function through degree $2d$ for general degree-$d$ generators in sufficiently many variables \cite[Theorem~1.1 and Appendix~D]{Voj}. Here we need (P3) together with the independent mean columns in (P4)--(P5) at an explicit threshold.
+
+\begin{lemma}\label{lem:extract}
+At a parameter point with nonzero weights whose shifted quadrics and means satisfy (P1)--(P5), $\ker dP$ is the image of the skew matrices $A$ with $AL=0$ under $A\mapsto(0,0,W^{-1}AB)$.
+\end{lemma}
+\begin{proof}
+A tangent relation is a vector $(c_i,h_i,G_i)_i$ in $\ker dP$, varying the weights, means and shifted quadrics, respectively. Work first at weights one. Changing to nonzero weights just multiplies the nonweight derivative columns of each component by its weight, an invertible rescaling of the variations. At $z=0$ the relation says
+\[
+ 6\sum_i g_i(G_i+c_i g_i/2)-8\sum_i\ell_i^3(h_i+c_i\ell_i/4)=0.
+\]
+Modulo $I_4$, (P5) gives $h_i=-c_i\ell_i/4$. Now (P3) gives $G_i=(Ag)_i-c_i g_i/2$. The variations of $\sqrt{w_i}B_i$ and $w_i^{1/4}a_i$ are therefore $(Ag)_i+c_i z\ell_i/2+c_i z^2/2$ and $c_i z/4$. Subtract $AB$ from the former variation, which does not change $\delta P$ since $B^{\mathsf T}AB=0$. Dividing $\delta P$ by $6z$ and setting $z=0$ gives
+\[
+ \sum_i g_i\bigl(c_i\ell_i/2-2(A\ell)_i\bigr)-\tfrac13\sum_i c_i\ell_i^3=0 .
+\]
+Taking this identity modulo $I_3$, (P4) forces $c=0$. Property (P2) then gives $A\ell=0$. What remains is $z^2\sum_i B_i(A\one)_i=0$. Property (P1) gives $A\one=0$ by taking the constant term in $z$ after removing $z^2$. Thus $AL=0$, so $c=h=0$ and $G=Ag=AB$ at unit weights. Rescaling gives $G=W^{-1}AB$ at the original point. Conversely, each such variation kills $P$ by the calculation in Lemma~\ref{lem:skew}.
+\end{proof}
+
+\begin{proposition}\label{prop:block}
+For $n\ge944$ and admissible $k$, general shifted quadrics and means satisfy (P1)--(P5).
+\end{proposition}
+\begin{proof}
+Divide $8t$ of the variables into $t=\lfloor n/8\rfloor$ blocks of eight. For each pair of blocks choose eleven quadrics bilinear in their two sets of variables. Choose a linear form on those sixteen variables for each quadric. This gives $K=11\binom t2$ components. With $s$ components per pair the leading term is $sn^2/128$. The largest admissible count is asymptotic to $n^2/12$, so eleven is the smallest choice that eventually exceeds it, since $10/128<1/12<11/128$. The specialization in Blomenhofer's proof of Lemma~3.3 uses disjoint variable sets \cite[arXiv v1]{Blo}. Here pairs of blocks share variables.
+
+\emph{Relations among the quadrics.}
+Grade monomials by their degree in each block. Each $g_i$ has degree one at both endpoints of its edge and zero elsewhere, so $I$ is multigraded. Its component in any multidegree is spanned by the products $u g_i$ of that degree with $u$ a monomial. Projecting a relation $\sum_i g_i u_i=0$ onto any multidegree therefore gives a relation among just those columns. The rows of its matrix are the monomials of that multidegree. For example $211$ assigns degree two to one block and one to each of two others. Table~\ref{tab:strands} gives every nonempty type through degree four, up to permuting blocks. The ranks in degrees two and three give (P1) and (P2). In degree four, two generators can have the same edge, share an endpoint or lie on disjoint edges. These choices give $55=\binom{11}{2}$, $121=11^2$ or $363=3\cdot11^2$ relations $g_jg_i-g_ig_j$ in the indicated types. They are independent by (P1), since each row of $Ag$ determines its row of $A$. The last four ranks attain the resulting upper bounds, proving (P3).
+
+\begin{table}[ht]
+\centering
+\caption{Ranks for products of block quadrics. The first row counts columns $u g_i$ in the indicated multidegree. Subtracting the independent skew relations gives the order of the certified square minor.}\label{tab:strands}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Block degrees & $11$ & $21$ & $111$ & $31$ & $22$ & $211$ & $1111$\\
+\midrule
+Generator multiples & 11 & 88 & 264 & 396 & 704 & 1804 & 4224\\
+Skew relations & 0 & 0 & 0 & 0 & 55 & 121 & 363\\
+Minor order & 11 & 88 & 264 & 396 & 649 & 1683 & 3861\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Cubes of the means.}
+For (P5) consider $\sum_i\ell_i^3h_i\in I_4$, with each $h_i$ linear. Although a cube can have terms of several block degrees, each multidegree component of the sum lies in the corresponding component of $I_4$. On three fixed blocks project to the direct sum of degrees $211,121,112$ (degree zero elsewhere). Only columns $\ell_i^3x_j$ with the edge of $\ell_i$ joining two of these blocks and $x_j$ in the third can contribute, since a term must use all three blocks. Across the three edges there are $264=3\cdot11\cdot8$ such columns. The projected ideal has rank at most $3\cdot1683$ by Table~\ref{tab:strands}. The triple minor in Table~\ref{tab:quotients} attains this bound plus all 264 columns. Thus the multipliers on the third block have zero coefficients. Applying this to every triple leaves only multipliers on the edge of each mean. Projecting now to degrees $31,22,13$ on a fixed pair sees only means on that edge. Its ideal has rank at most $396+649+396$. The pair quartic minor attains this bound plus the $176=11\cdot16$ remaining columns, proving (P5). For (P4), projection to $21,12$ on a pair sees exactly its eleven cubes. The pair cubic minor attains the ideal rank bound $88+88$ plus these eleven columns.
+
+\begin{table}[ht]
+\centering
+\caption{Minors for the projected cubes and their linear multiples modulo the ideal. The residue is the joint determinant modulo the indicated prime.}\label{tab:quotients}
+\begin{tabular}{lrrrrr}
+\toprule
+Test & Ideal rank & Mean columns & Joint order & Prime & Residue\\
+\midrule
+Quartics on three blocks & 5049 & 264 & 5313 & 5 & 4\\
+Quartics on two blocks & 1441 & 176 & 1617 & 65521 & 49347\\
+Cubics on two blocks & 176 & 11 & 187 & 65521 & 60469\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Simultaneous choices, unused variables and deletion.}
+Each residue certifies that a minor polynomial with integer coefficients is nonzero. A choice of coefficients on up to four blocks extends to an assignment on all $t$ blocks by choosing the other edge coefficients freely. Thus every required minor is nonzero on a nonempty open subset of the same affine space. There are finitely many such conditions for fixed $t$, so irreducibility gives one assignment satisfying them all.
+
+Adjoin the remaining $n-8t$ variables. In a quadratic relation, the coefficients of each new variable and of each quadratic monomial in the new variables vanish by (P2) and (P1), respectively. The part in the old variables satisfies (P3). Linear independence of the new products in (P2) follows from (P1). For (P5), the coefficient of each new variable gives a relation among the cubes modulo the old cubic ideal, so (P4) forces it to vanish. Conditions (P1) and (P4) persist by setting the new variables to zero.
+
+Retain any $k$ of the $K$ components. Shrinking the ideal preserves independence of the surviving classes in (P4) and (P5). Extend a relation on the retained generators by zero. In its representation $Ag$, each deleted row vanishes, so (P1) kills that row of $A$ and skew symmetry kills the corresponding column. This proves (P3) after deletion, and (P1)--(P2) pass to subsets. For unrestricted parameters the same nonzero minors give at least these ranks. The independent Koszul relations bound the ideal ranks from above, so the quotient ranks also persist. This nonempty open set meets the maximal-rank locus for $L$.
+
+Finally $km\le\binom{n+4}{4}$ is equivalent to $k\le(n+3)(n+4)/12$. For $n\ge950$ use $8t\ge n-7$, $8(t-1)\ge n-15$ and
+\[
+ 132(n-7)(n-15)-128(n+3)(n+4)=4n(n-950)+12324>0
+\]
+to obtain $K\ge k$. For $944\le n\le949$, $K=75{,}933$ and $k\le75{,}604$.
+\end{proof}
+
+\section{Lifting the defect-one diagonal}\label{sec:lift}
+We induct on $n$ along $k=n+3$ by adding one variable and one component. At $(8,11)$ the $495$-square Jacobian at the integer point in Appendix~\ref{sec:verify} has a $494$-square minor with determinant $729$ modulo $1009$. Its generic nullity is therefore at most one, and Lemma~\ref{lem:skew} gives equality.
+
+\begin{lemma}\label{lem:cubes}
+For $n,k>0$ with $k(n+1)\le\binom{n+2}3$, the $g_i x_j$ and $\ell_i^3$ together are generically independent.
+\end{lemma}
+\begin{proof}
+Proposition~2.1 of Migliore and Miró-Roig \cite[arXiv v1]{MMR} states the maximal-rank theorem of Hochster and Laksov \cite[Theorem~1]{HL} over an infinite field. Thus the $kn$ linear multiples of general quadrics are independent when $kn\le\binom{n+2}3$. We may choose the $g_i$ independently of the $\ell_i$ because $q_i=g_i-\ell_i^2$. The cubic quotient by the span of those products has dimension at least $k$. Pure cubes span it by polarization. Choose the means successively so that each cube lies outside the span of the preceding classes. The resulting joint rank is an open condition and hence holds generically.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+For $n\ge8$, the generic Jacobian nullity at $(n+1,n+4)$ is at most the generic nullity at $(n,n+3)$.
+\end{lemma}
+\begin{proof}
+Choose the old components at a point of maximal Jacobian rank where Lemma~\ref{lem:cubes} holds. Both conditions are nonempty open, since $6(n+3)\le n(n+2)$ for $n\ge8$. Extend these components independently of a new variable $y$. Add a component of weight one, mean $y$ and variance $y^2$ in the directional notation. Its weight, mean and covariance derivatives in the original coordinates are respectively $F$, $H_3 x_j$ and $B x_jx_h$, up to nonzero column scalars, with the new indices including $y$. At this component,
+\[
+\begin{aligned}
+ a&=z+y, & B&=z^2+2zy+2y^2,\\
+ H_3&=3aB-2a^3=z^3+3z^2y+6zy^2+4y^3, &
+ F&=z^4+4z^3y+12z^2y^2+16zy^3+10y^4 .
+\end{aligned}
+\]
+At $z=0$, take the coefficient of $y$ in a tangent relation. The new columns all vanish in that projection. Up to scalars the old columns using one $y$ project to $g_i x_j$ and $3\ell_i g_i-2\ell_i^3$. Since $\ell_i g_i$ belongs to the span of the $g_i x_j$, Lemma~\ref{lem:cubes} forces all these coefficients to vanish.
+
+The surviving old columns are independent of $y$ or equal to $B_i y^2$ up to scalars, with $B_i$ independent of $y$. They contribute nothing at $y$-degrees one, three or four. For each choice of old indices, the following rows give coefficients of the indicated monomials in the new columns
+\[
+\begin{array}{c|rrr}
+ & F & yH_3 & y^2B\\\hline
+ z^3y&4&1&0\\ zy^3&16&6&2\\ y^4&10&4&2
+\end{array}\qquad
+\begin{array}{c|rr}
+ & x_jH_3 & x_jyB\\\hline
+ z^2yx_j&3&1\\ y^3x_j&4&2
+\end{array}\qquad
+\begin{array}{c|r}
+ &x_jx_hB\\\hline zyx_jx_h&2
+\end{array}
+\]
+with determinants $4,2,2$. Hence no new column occurs in the relation. The $y^2$ coefficient at $z=0$ now involves just the independent $g_i$, killing the remaining old $y^2$ columns. The specialized kernel equals the old kernel extended by zero. Generic nullity is at most this specialized nullity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+In part~(1), admissibility implies $k\le m$. At a general point satisfying Proposition~\ref{prop:block}, the weights are nonzero and $\rank L=\min(k,n+1)$. Lemma~\ref{lem:extract} identifies the kernel with the skew image, which has dimension $b_{n,k}$ by Lemma~\ref{lem:skew}. Subtract this from the $km$ columns and apply Lemma~\ref{lem:dim}. For part~(2), the seed and Lemma~\ref{lem:lift} bound the nullity by one. Lemma~\ref{lem:skew} gives the reverse bound at every step. Since $(n+3)m\le\binom{n+4}{4}$ for $n\ge8$, Lemma~\ref{lem:dim} gives the claimed defect.
+\end{proof}
+
+\begin{appendices}
+\section{Verification and reproducibility}\label{sec:verify}
+\subsection*{Determinants}
+For each block multidegree the columns of the ideal matrix are obtained by multiplying each quadric by all monomials of the degree still needed in each block. The seven maximal ranks used in Proposition~\ref{prop:block} are witnessed at one integer point on four blocks. The file \code{strands.py} defines that point by taking the bits of a SplitMix64 stream with seed 20261202 as bilinear coefficients, in lexicographic edge order. Each selected minor has determinant one modulo two.
+For the two-block tests, \code{pair_witness.py} derives integer coefficients from SHA-256 hashes of the coefficient labels. For the three-block test, \code{triple_witness.py} takes coefficients modulo five from separate Park--Miller streams for quadrics and means. The pair and triple replays reconstruct the selected matrices independently from their labels. Repeating a mean lowers the quotient ranks in the comparison tests.
+
+For the diagonal seed start at $s=20261202$ and iterate $s\leftarrow48271s\bmod2147483647$. For each component reduce the next eight values modulo 19 and subtract nine for its mean. Reduce the next 64 values modulo seven and subtract three to fill an $8\times8$ matrix $R$ by rows. Use covariance $I+RR^{\mathsf T}$ and weight one. Rows are sorted four-tuples of variable indices in $(z,x_1,\ldots,x_8)$. Within each component the columns vary the weight, the means and the upper-triangular covariance entries in row order. Deleting the last row and column gives the recorded residue $729$ modulo $1009$. This certifies the dimension 493 reported by ARS at $(8,11)$. From the bundle directory run \code{sh checks/check.sh} for the determinants and \code{lake build} in \code{lean/} for the formal deductions.
+
+\subsection*{The Lean statements and their hypotheses}
+The conclusion in \code{Challenge.lean} is the Krull dimension of the $\mathbb Q$-subalgebra of the parameter rational-function field generated by the coefficients of $P/M$, where $M=\sum_i w_i$. The nonzero multinomial factors in Section~\ref{sec:skew} preserve this algebra. Extending scalars to $\CC$ gives the coordinate ring of the normalized image closure because the kernel of the parametrization commutes with field extension. Its dimension is $D_{n,k}$. The theorem \code{quartic_dimension_in_range} gives Theorem~\ref{thm}(1), using natural-number subtraction for $\max(0,k-n-1)$. The theorem \code{quartic_dimension_on_diagonal} gives Theorem~\ref{thm}(2). Each is an implication with the following named hypotheses.
+
+\begingroup\raggedright
+\emph{Both theorems.}
+\code{GenericRankEqualsProjectiveDimension} identifies the generic unrestricted Jacobian rank with one plus the normalized dimension for $k>0$ (Lemma~\ref{lem:dim}).
+\code{ForcedSkewDirections} gives the dimension $b_{n,k}$ of the skew space, inclusion of its image in the kernel for all $n,k$, and injectivity for $k\le m$ (Lemma~\ref{lem:skew}). Separately, \code{QuarticForced.skew_directions_in_kernel} proves the inclusion without hypotheses. The two headline implications still take the full three-field hypothesis, including this field.
+
+\emph{Two further hypotheses for the large-dimensional theorem.}
+\code{BlockRankTransfer} supplies (P1)--(P5) for $0<k\le11\binom{\lfloor n/8\rfloor}{2}$ (the block and transfer argument of Proposition~\ref{prop:block}, before its final size comparison).
+\code{BlockTangentExtraction} puts the full kernel in the skew image whenever (P1)--(P5) hold (Lemma~\ref{lem:extract}).
+
+\emph{Four further hypotheses for the diagonal theorem.}
+\code{Witness.RecordedDeterminant} gives the seed residue $729$ evaluated above by Python. Lean proves that this residue implies the generic rank bound. \code{HochsterLaksovQuadrics} gives independence of $g_i x_j$ for positive $n,k$ with $kn\le\binom{n+2}{3}$. \code{CubicExtensionByPolarization} extends these products by the $\ell_i^3$ when $k(n+1)\le\binom{n+2}{3}$ (Lemma~\ref{lem:cubes}). \code{FirstRayProjectionLift} says that independence of the combined cubic columns at $(n,n+3)$ bounds the next generic nullity by the old one for $n\ge8$ (Lemma~\ref{lem:lift}).
+\par\endgroup
+The block determinants and seed are finite-field computations. From the stated hypotheses Lean checks the rank and dimension deductions, the numerical cutoff and the induction along the diagonal.
+\end{appendices}
+
+\begin{thebibliography}{10}
+\bibitem{AAR} D. Agostini, C. Améndola and K. Ranestad,
+\href{https://doi.org/10.1007/s10208-020-09469-6}{Moment identifiability of homoscedastic Gaussian mixtures},
+Found. Comput. Math. \textbf{21} (2021), 695--724. \href{https://arxiv.org/abs/1905.05141v2}{arXiv v2}.
+\bibitem{AFS} C. Améndola, J.-C. Faugère and B. Sturmfels,
+\href{https://doi.org/10.18409/jas.v7i1.42}{Moment varieties of Gaussian mixtures},
+J. Algebr. Stat. \textbf{7} (2016), 14--28. \href{https://arxiv.org/abs/1510.04654v1}{arXiv v1}.
+\bibitem{ARS} C. Améndola, K. Ranestad and B. Sturmfels,
+\href{https://doi.org/10.1093/imrn/rnx090}{Algebraic identifiability of Gaussian mixtures},
+Int. Math. Res. Not. IMRN (2018), no.~21, 6556--6580.
+\href{https://arxiv.org/abs/1612.01129v1}{arXiv v1} and \href{https://arxiv.org/abs/1612.01129v2}{v2}.
+\bibitem{Blo} A. T. Blomenhofer,
+\href{https://doi.org/10.2140/astat.2025.16.1}{Gaussian mixture identifiability from degree 6 moments},
+Algebr. Stat. \textbf{16} (2025), 1--28. \href{https://arxiv.org/abs/2307.03850v1}{arXiv v1}.
+\bibitem{Fro} R. Fröberg, \href{https://doi.org/10.7146/math.scand.a-12092}{An inequality for Hilbert series of graded algebras},
+Math. Scand. \textbf{56} (1985), 117--144.
+\bibitem{cubic} P. Graham,
+\href{https://doi.org/10.5281/zenodo.24758694}{Gaussian mixture length at order three equals one plus slice rank},
+version 1 (2026).
+\bibitem{HL} M. Hochster and D. Laksov,
+\href{https://doi.org/10.1080/00927872.1987.10487449}{The linear syzygies of generic forms},
+Comm. Algebra \textbf{15} (1987), 227--239.
+\bibitem{Koi} A. Koide, \href{https://doi.org/10.5281/zenodo.24102069}{Complete defectivity and simplex-range rational identifiability for homoscedastic Gaussian moment varieties}, preprint (2026).
+\bibitem{MMR} J. Migliore and R. M. Miró-Roig,
+\href{https://doi.org/10.1016/S0022-4049(02)00314-6}{Ideals of general forms and the ubiquity of the Weak Lefschetz property},
+J. Pure Appl. Algebra \textbf{182} (2003), 79--107. \href{https://arxiv.org/abs/math/0205133v1}{arXiv v1}.
+\bibitem{Voj} V. Vojdanovski,
+\href{https://github.com/Vlado-V/froberg-2d/blob/9f34ec2d32e0f4ec1928acb6f099d0d058bcd4ee/Froberg_through_degree_2d.pdf}{Fröberg's conjecture through degree $2d$ in sufficiently many variables},
+October 2026 version.
+\end{thebibliography}
+\end{document}

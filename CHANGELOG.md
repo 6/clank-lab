@@ -7,6 +7,7 @@ Zenodo records.
 ## catalhoyuk-trisomy-21 v1 (December 3, 2026)
 
 - In the public genomes of two related perinatal individuals buried in Building 6 at Neolithic Çatalhöyük, about 8,700 years ago by the building's date, chromosome 21 carries about 1.5 times the expected read dosage along its whole long arm, consistent with trisomy 21 (Down syndrome). Of the project's 108 assessed individuals, no other with enough reads shows it.
+- Zenodo: [10.5281/zenodo.24785940](https://doi.org/10.5281/zenodo.24785940)
 
 ## deformed-newton-sums v2 (December 3, 2026)
 

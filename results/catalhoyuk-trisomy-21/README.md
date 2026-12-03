@@ -10,6 +10,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24785940](https://doi.org/10.5281/zenodo.24785940)
+
 ## Abstract
 
 In public ancient DNA from Neolithic Çatalhöyük, Türkiye, two related children who died around the time of birth (perinatal individuals), cch130 and cch158, carry an excess of chromosome 21 DNA consistent with trisomy 21 (Down syndrome). Both were buried under the same room of a building whose occupation is dated to 6775–6700 BCE, about 8,700 years ago, in the site chronology of Plug, Hodder and Akkermans. To our knowledge, this is the oldest evidence of trisomy 21 known from ancient DNA, about 3,000 years older than the earliest previously published genetic case, PN07 from Poulnabrone, Ireland, about 5,500 years ago (Cassidy et al., Nature, 2020); older cases have been proposed from skeletal features alone. Relative to the other numbered chromosomes (the autosomes), each child has 1.545 times (cch130) and 1.518 times (cch158) as much chromosome 21 DNA as four individuals sequenced alongside them, close to the 3:2 ratio expected for three copies instead of two. Every other autosome lies between 0.93 and 1.02, and the excess extends along the long arm of chromosome 21. Independent analyses of the same sequence data reproduced the excess in both children. Yüncü and colleagues, who generated and published these data (Science, 2025), inferred that the two were second-degree relatives. Each child's DNA comes from a single preparation, so an error specific to that preparation remains possible. The reads cannot show how the extra DNA is arranged, or whether both relatives inherited the same rearrangement.
@@ -48,6 +50,7 @@ Jo-Hannah Plug, Ian Hodder and Peter Akkermans built the chronology of the site'
   author = {Graham, Peter},
   title = {{The oldest known genetic evidence of trisomy 21 (Down syndrome): two related 8,700-year-old perinatal individuals from Neolithic Çatalhöyük}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/catalhoyuk-trisomy-21-v1/results/catalhoyuk-trisomy-21}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/catalhoyuk-trisomy-21-v1/results/catalhoyuk-trisomy-21}},
+  doi          = {10.5281/zenodo.24785940}
 }
 ```

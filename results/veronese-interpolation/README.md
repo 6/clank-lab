@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24786605](https://doi.org/10.5281/zenodo.24786605)
+
 ## Abstract
 
 Fix integers $n,d\ge1$ and put $M=\binom{n+d}{d}$. The $d$-uple Veronese embedding maps $\mathbb{P}^n$ to $\mathbb{P}^{M-1}$ by all monomials of degree $d$. Over an algebraically closed field of characteristic zero, we prove that $M+n+1$ general points of $\mathbb{P}^{M-1}$ lie on the image of this embedding under some projective linear transformation, and on only finitely many such images. This answers Question 7.6 of Aaron Landesman and Anand Patel, who asked whether Veronese varieties satisfy interpolation. For rational normal curves the answer is classical. Arthur Coble proved in 1922 that nine general points of $\mathbb{P}^5$ lie on four quadratic Veronese surfaces. Landesman and Patel proved that thirteen general points of $\mathbb{P}^9$ lie on a cubic Veronese surface, and Anand Deopurkar and Patel proved that they lie on exactly 4246. Ray Shang proved, over the complex numbers, that quadratic Veronese varieties of odd dimension satisfy interpolation, with a lower bound for their number. We do not determine the number in general. Our configuration of points is a natural lattice of Chung and Yao together with $n+1$ further points; the two parts are contact star configurations in the sense of Carlini, Catalisano, Favacchio and Guardo. We give explicit nonzero weights for a linear relation among the values of forms of degree $d+1$ at these points, and use it to show that at this configuration, moving the points along the Veronese variety and moving the variety by linear transformations together realize every first-order motion of the points. Lean checks this surjectivity for the affine map sending an invertible matrix and $M+n+1$ vectors to the transformed Veronese images of the vectors, from three properties of the configuration that the paper proves in writing, and exact computations check the configuration in small cases.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Veronese varieties through general points in every dimension and degree}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/veronese-interpolation-v1/results/veronese-interpolation}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/veronese-interpolation-v1/results/veronese-interpolation}},
+  doi          = {10.5281/zenodo.24786605}
 }
 ```

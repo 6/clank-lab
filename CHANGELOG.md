@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that the expected number of general points lies on a Veronese variety, and on only finitely many, in every dimension and degree in characteristic zero, answering Landesman and Patel's Question 7.6.
 - Includes a Lean proof of the tangent-space step from three stated properties of the configuration, and exact checks of the configuration in seven small cases.
+- Zenodo: [10.5281/zenodo.24786605](https://doi.org/10.5281/zenodo.24786605)
 
 ## catalhoyuk-trisomy-21 v1 (December 3, 2026)
 

@@ -12,6 +12,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24781021](https://doi.org/10.5281/zenodo.24781021)
+
 ## Abstract
 
 For a curve $X$ over a finite field $\mathbb{F}_q$, Lin Weng's zeta function of rank $n$ is a power series in $T=q^{-ns}$. For $\ell\ge0$, its coefficient of $T^\ell$ sums $(q^{h^0(X,E)}-1)/|\mathrm{Aut}(E)|$ over the semistable vector bundles $E$ on $X$ of rank $n$ and degree $n\ell$ defined over $\mathbb{F}_q$. For $n=1$ it is the usual zeta function of $X$. When $X$ has genus two it is a rational function of $T$ whose numerator has degree four. We prove Weng's Riemann hypothesis for every smooth projective geometrically connected curve of genus two over every finite field and every rank $n\ge1$: every zero of this numerator has modulus $q^{-n/2}$. Zhan Shi proved this on each fixed curve for all sufficiently large ranks. For curves of every genus, Hiroyuki Yoshida proved the rank-two case and Weng the rank-three case. Starting from the formula of Sergey Mozgovoy and Markus Reineke in the form given by Weng and Don Zagier, we show that the required estimate on the two middle coefficients holds for every genus-two curve over every finite field once $n\ge13$, and once $n\ge4$ when $q\ge64$. Direct estimates and an exact finite calculation cover the remaining ranks. Lean proves that the zeros of the numerator of the Weng–Zagier expression have modulus $q^{-n/2}$, assuming three geometric inputs and the outcome of the finite calculation. Outside Lean, we use the published theorem of Mozgovoy–Reineke and Weng–Zagier identifying this expression with the bundle sum. The calculation itself is run by Lean's executable evaluator and reproduced by two independent programs.
@@ -50,6 +52,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Riemann hypothesis for higher-rank zeta functions of curves of genus two}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/weng-genus-two-v1/results/weng-genus-two}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/weng-genus-two-v1/results/weng-genus-two}},
+  doi          = {10.5281/zenodo.24781021}
 }
 ```

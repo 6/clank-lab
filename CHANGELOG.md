@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## half-factorial-rank v1 (December 3, 2026)
+
+- Gives an explicit bound on the rank of an indecomposable set whose minimal zero sums all have length less than twice the prime. This proves the existence statement in Schmid’s Conjecture 6.4.
+- Classifies the minimal zero sums in a family of unbounded rank attaining equality for every prime.
+- Includes a Lean proof of the concatenation lemma used in the written rank proof.
+
 ## cyclic-tripod-degrees v1 (December 3, 2026)
 
 - Disproves Michałek’s polynomial degree conjecture for three-leaf trees by constructing an infinite family of cyclic groups.

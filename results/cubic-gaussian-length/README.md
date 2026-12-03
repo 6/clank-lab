@@ -8,7 +8,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24758694](https://doi.org/10.5281/zenodo.24758694)
+Archived on Zenodo: [doi:10.5281/zenodo.24800691](https://doi.org/10.5281/zenodo.24800691)
 
 ## Abstract
 
@@ -49,6 +49,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{Gaussian mixture length at order three equals one plus slice rank for complex covariances}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/cubic-gaussian-length-v1/results/cubic-gaussian-length}},
-  doi          = {10.5281/zenodo.24758694}
+  doi          = {10.5281/zenodo.24800691}
 }
 ```

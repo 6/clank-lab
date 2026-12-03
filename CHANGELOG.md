@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: the title of version 1 omitted the qualifier "for complex covariances". One plus slice rank is the minimum when component covariances vary freely over complex symmetric matrices. With positive weights and positive-definite real covariances the minimum is one or two more than the real slice rank, as the paper already states.
 - Correction: version 1 omitted credits, now added. Améndola, Faugère and Sturmfels (2016) had stated that two components fill the bivariate moment space. Bernardi, Catalisano, Gimigliano and Idà (2007) computed the slice-rank dimensions behind the secant dimensions, and Catalisano, Geramita, Gimigliano, Harbourne, Migliore, Nagel and Shin (2019) gave the proof the paper recalls.
 - The comparison with di Dio's bound of four now notes that his construction uses a common covariance, and the exposition is clarified. Bik and Oneto and Ballico, Bik, Oneto and Ventura are described as later treatments. The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.24800691](https://doi.org/10.5281/zenodo.24800691)
 
 ## spherical-design-lp v1 (December 3, 2026)
 

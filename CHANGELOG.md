@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the dimension predicted by Améndola, Ranestad and Sturmfels at every admissible component count in at least 944 variables, for normalized complex moments through order four with unrestricted component covariances.
 - Proves that the defect is exactly one when the component count exceeds the number of variables by three, for every dimension from eight onward. For 9 through 943 variables, the theorem leaves open the general prediction for admissible counts with at least four more components than variables. Includes the written proof, Lean deductions and reproducible determinant checks.
+- Zenodo: [10.5281/zenodo.24782277](https://doi.org/10.5281/zenodo.24782277)
 
 ## symbolics-mail-1984 v1 (December 3, 2026)
 

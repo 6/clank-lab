@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24788859](https://doi.org/10.5281/zenodo.24788859)
+
 ## Abstract
 
 For spherical designs of even strength $2e$, we prove that the best lower bound on their size from two-point linear programming equals the Fisher bound of Delsarte, Goethals and Seidel whenever $e\ge1$ and $d\ge e^2+2$. This proves the conjecture attributed to Nikova and Nikov. A design averages every polynomial of degree at most $2e$ exactly on the unit sphere in dimension $d$. The bound uses auxiliary polynomials of pairwise inner products. We allow every finite degree, and a polynomial of degree $2e$ attains the optimum. Existence of a design of that size is a separate question.
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Fisher's bound is optimal for two-point linear programming on spherical designs of even strength at and above the quadratic threshold (Nikova-Nikov conjecture)}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/spherical-design-lp-v1/results/spherical-design-lp}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/spherical-design-lp-v1/results/spherical-design-lp}},
+  doi          = {10.5281/zenodo.24788859}
 }
 ```

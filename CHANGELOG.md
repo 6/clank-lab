@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## cyclic-tripod-degrees v1 (December 3, 2026)
+
+- Disproves Michałek’s polynomial degree conjecture for three-leaf trees by constructing an infinite family of cyclic groups.
+- Gives the same lower bound for every number of leaves at least three and for equations defining the set of points.
+- Includes a Lean proof of the two-table fiber on indexed blocks and exact checks for group orders 63 and 513.
+
 ## quartic-gaussian-defect v1 (December 3, 2026)
 
 - Proves the dimension predicted by Améndola, Ranestad and Sturmfels at every admissible component count in at least 944 variables, for normalized complex moments through order four with unrestricted component covariances.

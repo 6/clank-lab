@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## catalhoyuk-trisomy-21 v1 (December 3, 2026)
+
+- In the public genomes of two related perinatal individuals buried in Building 6 at Neolithic Çatalhöyük, about 8,700 years ago by the building's date, chromosome 21 carries about 1.5 times the expected read dosage along its whole long arm, consistent with trisomy 21 (Down syndrome). Of the project's 108 assessed individuals, no other with enough reads shows it.
+
 ## deformed-newton-sums v2 (December 3, 2026)
 
 - New theorem on the curves $q^mt^n=1$ where the dimensions drop. For the least pair $(1,1)$ the algebra is a polynomial ring. For every other least pair except $(1,2)$ and $(2,1)$ it is not Cohen–Macaulay, and Sergeev and Veselov's shifted-diagonal algebra is its $S_2$-ification; this holds for instance on $qt=-1$ when both lists have at least two variables.

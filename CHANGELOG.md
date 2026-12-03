@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## symbolics-mail-1984 v1 (December 3, 2026)
+
+- Two letters received at Stanford on November 2, 1984, carry the spelling Symbolics.COM 133 calendar days before the recorded registration. The paper and checker recover the identifiers and receipt times from archived words. The first grant and registration order remain open.
+
 ## weng-genus-two v1 (December 3, 2026)
 
 - Proves Weng's Riemann hypothesis for every genus-two curve over every finite field in every positive rank. The genus-two theorem of Zhan Shi gives sufficiently large rank for each fixed curve.

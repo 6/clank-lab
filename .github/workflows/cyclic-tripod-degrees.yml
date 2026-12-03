@@ -1,0 +1,62 @@
+name: Cyclic tripod degree checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/cyclic-tripod-degrees/**'
+      - '.github/workflows/cyclic-tripod-degrees.yml'
+  pull_request:
+    paths:
+      - 'results/cyclic-tripod-degrees/**'
+      - '.github/workflows/cyclic-tripod-degrees.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    name: Check the two-table theorem
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: results/cyclic-tripod-degrees/lean
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install Elan
+        run: |
+          case "$(uname -m)" in
+            x86_64) arch=x86_64; sum=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63 ;;
+            aarch64|arm64) arch=aarch64; sum=05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9 ;;
+            *) exit 1 ;;
+          esac
+          curl -fsSL --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-${arch}-unknown-linux-gnu.tar.gz" -o "$RUNNER_TEMP/elan.tar.gz"
+          echo "$sum  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the proof and check its statement and axioms
+        run: lake build
+
+  examples:
+    name: Check the cyclic residues
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: python3 checks/verify.py
+        working-directory: results/cyclic-tripod-degrees
+
+  check:
+    name: Check cyclic-tripod-degrees
+    needs: [lean, examples]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both checks to pass
+        env:
+          LEAN_RESULT: ${{ needs.lean.result }}
+          EXAMPLES_RESULT: ${{ needs.examples.result }}
+        run: test "$LEAN_RESULT" = success && test "$EXAMPLES_RESULT" = success

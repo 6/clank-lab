@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## veronese-interpolation v1 (December 3, 2026)
+
+- Proves that the expected number of general points lies on a Veronese variety, and on only finitely many, in every dimension and degree in characteristic zero, answering Landesman and Patel's Question 7.6.
+- Includes a Lean proof of the tangent-space step from three stated properties of the configuration, and exact checks of the configuration in seven small cases.
+
 ## catalhoyuk-trisomy-21 v1 (December 3, 2026)
 
 - In the public genomes of two related perinatal individuals buried in Building 6 at Neolithic Çatalhöyük, about 8,700 years ago by the building's date, chromosome 21 carries about 1.5 times the expected read dosage along its whole long arm, consistent with trisomy 21 (Down syndrome). Of the project's 108 assessed individuals, no other with enough reads shows it.

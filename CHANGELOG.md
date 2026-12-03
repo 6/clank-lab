@@ -9,6 +9,7 @@ Zenodo records.
 - Gives an explicit bound on the rank of an indecomposable set whose minimal zero sums all have length less than twice the prime. This proves the existence statement in Schmid’s Conjecture 6.4.
 - Classifies the minimal zero sums in a family of unbounded rank attaining equality for every prime.
 - Includes a Lean proof of the concatenation lemma used in the written rank proof.
+- Zenodo: [10.5281/zenodo.24784425](https://doi.org/10.5281/zenodo.24784425)
 
 ## cyclic-tripod-degrees v1 (December 3, 2026)
 

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## weng-genus-two v1 (December 3, 2026)
+
+- Proves Weng's Riemann hypothesis for every genus-two curve over every finite field in every positive rank. The genus-two theorem of Zhan Shi gives sufficiently large rank for each fixed curve.
+- Includes the written proof, Lean formalization and exact finite checks of 478,412 quartics.
+
 ## ternary-quintic-hessian v1 (December 3, 2026)
 
 - Proves that a general plane quintic is determined up to scalar by its Hessian. Together with Ciliberto and Ottaviani’s theorem for degree four and all degrees at least six, this completes their ternary conjecture.

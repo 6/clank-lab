@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24784425](https://doi.org/10.5281/zenodo.24784425)
+
 ## Abstract
 
 In 2005 Schmid asked whether an indecomposable half-factorial set in a finite elementary abelian $p$-group has rank bounded in terms of the prime $p$. The rank is the dimension of the span over the field of $p$ elements. Indecomposable means that the set cannot be partitioned into two nonempty parts whose spans meet only at zero. A minimal zero-sum sequence is a nonempty sequence, with repetitions allowed, whose sum is zero and whose proper nonempty subsequences all have nonzero sum. Half-factoriality means that every factorization of a given zero-sum sequence into minimal ones uses the same number of factors. We give an explicit rank bound whenever every minimal zero-sum sequence has length less than $2p$. At equality, the complete bipartite graphs $K_{2,n}$ give sets of unbounded rank for every prime. The cross-number criterion gives length $p$ in the half-factorial case away from zero, proving Schmid's conjecture. Whether $p-1$ suffices remains open for primes $p\ge 11$. The rank proof uses the sunflower lemma. Lean checks a general form of the concatenation lemma used in the hand proof.
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Bounded rank for indecomposable half-factorial sets in elementary p-groups}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/half-factorial-rank-v1/results/half-factorial-rank}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/half-factorial-rank-v1/results/half-factorial-rank}},
+  doi          = {10.5281/zenodo.24784425}
 }
 ```

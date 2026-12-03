@@ -17,6 +17,7 @@ Zenodo records.
 
 - Proves that a general plane quintic is determined up to scalar by its Hessian. Together with Ciliberto and Ottaviani’s theorem for degree four and all degrees at least six, this completes their ternary conjecture.
 - Includes the quintic with integer coefficients and a checker for the two determinant calculations used in the proof.
+- Zenodo: [10.5281/zenodo.24780912](https://doi.org/10.5281/zenodo.24780912)
 
 ## toric-gaussian-dags v1 (December 2, 2026)
 

@@ -10,6 +10,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24780912](https://doi.org/10.5281/zenodo.24780912)
+
 ## Abstract
 
 A general plane quintic is determined up to scalar, in fixed coordinates, by the determinant of its matrix of second derivatives. We prove that the Hessian map from ternary quintics to ternary forms of degree nine is birational onto its image over every algebraically closed field of characteristic zero. Ciro Ciliberto and Giorgio Ottaviani conjectured this birationality and proved it for plane curves of degree four and of every degree at least six, with an arithmetic appendix by Jerson Caro and Juanita Duque-Rosero. The quintic result completes the ternary case of their conjecture. The differential of the Hessian map puts linear conditions on the adjugate of the Hessian matrix. A computation modulo 101 at one quintic with integer coefficients shows that, for a general quintic, these conditions determine the adjugate up to scalar. Every quintic with the same Hessian therefore has the same adjugate up to scalar, and taking the adjugate again recovers the quintic.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Hessian reconstruction of a general plane quintic}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/ternary-quintic-hessian-v1/results/ternary-quintic-hessian}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/ternary-quintic-hessian-v1/results/ternary-quintic-hessian}},
+  doi          = {10.5281/zenodo.24780912}
 }
 ```

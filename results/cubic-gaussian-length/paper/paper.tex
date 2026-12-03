@@ -8,20 +8,20 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{microtype}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
-  pdftitle={Gaussian mixture length at order three equals one plus slice rank},
+  pdftitle={Gaussian mixture length at order three equals one plus slice rank for complex covariances},
   pdfauthor={Peter Graham}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\CC}{\mathbb C}
 \newcommand{\RR}{\mathbb R}
 \newcommand{\Sec}{\operatorname{Sec}}
-\title{Gaussian mixture length at order three equals one plus slice rank}
+\title{Gaussian mixture length at order three equals one plus slice rank for complex covariances}
 \author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
 \date{December 2, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-How many Gaussian components realize given moments through degree three? For freely varying complex symmetric component covariances, we prove that the minimum is one plus the slice rank of the centered third moment. Equal weights attain the minimum for every prescribed mean and covariance. The identification is pointwise and transfers the known dimensions of cubic slice-rank loci to all secant varieties of the cubic Gaussian moment variety. This proves Conjecture~18 of Am\'endola, Ranestad and Sturmfels as printed for $n\geq 3$, extending their computations through $n=15$. For $n=2$ their Remark~15 already gives the dimensions, and the printed cutoff gives incorrect values for $4\leq k\leq12$. With real positive weights and positive-definite covariances, the minimum is one or two more than the real slice rank. A ternary cubic attains the larger value. Three components suffice in two variables, improving di Dio's bound of four. Lean verifies the algebraic minimum and its equal-weight construction.
+How many Gaussian components realize prescribed moments through degree three? Write the centered third moment as a cubic form; its slice rank $s$ is the least number of products of a linear and a quadratic form summing to it. For freely varying complex symmetric component covariances, we prove that the minimum is $s+1$, attained with equal weights for every prescribed mean and covariance. Bernardi, Catalisano, Gimigliano and Id\`a, and later Catalisano and coauthors, computed the dimensions of the varieties of cubics of bounded slice rank. Our pointwise identification transfers these dimensions to the moments of $k$-component mixtures in $n$ variables, proving Conjecture~18 of Am\'endola, Ranestad and Sturmfels as printed for $n\geq3$, extending their computations through $n=15$. For $n=2$, Am\'endola, Faug\`ere and Sturmfels had stated that two components fill the moment space, and the printed cutoff gives incorrect values for $4\leq k\leq12$. For a real positive-definite covariance, positive weights and positive-definite component covariances need $s+1$ or $s+2$ components, with $s$ the real slice rank; a ternary cubic needs $s+2$. In two variables three suffice, while di Dio's bound of four allows a common covariance. Lean verifies the algebraic minimum and the equal-weight construction.
 
 This work has not yet been reviewed by experts. The proofs, computations, code, Lean formalization and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
 \end{abstract}
@@ -30,34 +30,37 @@ This work has not yet been reviewed by experts. The proofs, computations, code, 
 \textit{Keywords.} Gaussian mixture, third moment, slice rank, secant variety.
 
 \section{Introduction}
-For a mixture of multivariate Gaussians, how much does its third moment tell us about the number of components? Am\'endola, Ranestad and Sturmfels \cite[Conjecture~18]{ARS} asked for the dimension of the space of moments through degree three with $k$ components. Their Theorem~13 treats two components for $n\geq3$, and their computations reach $n=15$. We determine exactly which normalized moments each $k$ realizes.
+For a mixture of multivariate Gaussians, how much does its third moment tell us about the number of components? Am\'endola, Ranestad and Sturmfels \cite[Conjecture~18]{ARS} asked for the dimension of the space of moments through degree three with $k$ components. Their Theorem~13 proves that the variety of $k$-component moments is defective, that is, smaller than the parameter count predicts, for every $k\geq2$ for which it does not fill its ambient space, and gives the exact dimension for $k=2$. Their computations reach $n=15$. We determine exactly which normalized moments each $k$ realizes, which gives the exact dimension for every $k$ and $n$ and the number of components at which the moments fill the ambient space.
 
-Write $S_d(F)$ for the homogeneous forms of degree $d$ in $n$ variables over $F$. Evaluating a symmetric moment tensor on $x$ in every slot gives its directional form. Polarization recovers the tensor. With mass one, write $\mu\in S_1$, $C\in S_2$ and $T\in S_3$ for the mean, centered covariance and centered third moment. The \emph{slice rank} $s_F(T)$ is the least $s$ for which $T=\sum_{i=1}^s u_i B_i$, with $u_i\in S_1(F)$ and $B_i\in S_2(F)$. In particular $s_F(0)=0$.
+Write $S_d(F)$ for the homogeneous forms of degree $d$ in $n$ variables over $F$. We record moments as forms in a direction $x$. For a real random vector $X$, $\mu(x)$ is the mean of the scalar $x^{\mathsf T}X$, and $C(x)$ and $T(x)$ are its second and third central moments. Thus $\mu\in S_1$, $C\in S_2$ and $T\in S_3$ are the mean, the covariance and the centered third moment; polarization recovers the symmetric moment tensors. The \emph{slice rank} $s_F(T)$ is the least $s$ for which $T=\sum_{i=1}^s u_i B_i$, with $u_i\in S_1(F)$ and $B_i\in S_2(F)$. In particular $s_F(0)=0$.
 
-A complex Gaussian component has a mean and a freely chosen symmetric covariance. Its moment parametrization is the polynomial extension of the real Gaussian moments. We take nonzero weights summing to one. In direction $x$, let $l_j$ be the mean of component $j$ relative to $\mu$, and $A_j$ its covariance form. The directional moment generating function of the centered component is $\exp(tl_j+t^2 A_j/2)$. Its first three derivatives at zero give the equations
+A complex Gaussian component has a mean and a freely chosen symmetric covariance. Its moment parametrization is the polynomial extension of the real Gaussian moments. We take nonzero weights summing to one. A \emph{normalized complex prescription} is any triple of forms $(\mu,C,T)\in S_1(\CC)\times S_2(\CC)\times S_3(\CC)$, to be realized as the mean, covariance and centered third moment of such a mixture.
+
+\begin{theorem}\label{thm:min}
+For every normalized complex prescription $(\mu,C,T)$ the minimum number of components is $s_{\CC}(T)+1$. For every $k\geq s_{\CC}(T)+1$, a representation exists with all weights $1/k$.
+\end{theorem}
+
+In direction $x$, let $l_j$ be the mean of component $j$ minus the mixture mean $\mu$, and $A_j$ its covariance form. After subtracting the mixture mean, the directional moment generating function of component $j$ is $\exp(tl_j+t^2 A_j/2)$. Taking the weighted sum over $j$ of the first three derivatives at zero gives the equations
 \begin{equation}\label{eq:mom}
  \sum_j w_jl_j=0,\qquad C=\sum_j w_j(l_j^2+A_j),\qquad
  T=\sum_j w_jl_j(l_j^2+3A_j).
 \end{equation}
 The corresponding raw moments are $\mu$, $C+\mu^2$ and $T+3\mu C+\mu^3$. Thus raw and centered coordinates are polynomially equivalent.
 
-\begin{theorem}\label{thm:min}
-For every normalized complex prescription $(\mu,C,T)$ the minimum number of components is $s_{\CC}(T)+1$. For every $k\geq s_{\CC}(T)+1$, a representation exists with all weights $1/k$.
-\end{theorem}
-\begin{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:min}]
 The first equation in \eqref{eq:mom} gives a nontrivial dependence among the $k$ centered means. Expanding the last equation in a basis of their span expresses $T$ as at most $k-1$ products of a linear and a quadratic form. This argument works over $\RR$ as well.
 
-Conversely fix a decomposition $T=\sum_{i=1}^s u_iB_i$. Take as centered means the $u_i$, their balancing mean $u_*=-\sum_i u_i$, and $k-s-1$ zero means, each with weight $1/k$. Initially give the balancing and zero means covariance zero, and put
+Conversely choose a shortest decomposition $T=\sum_{i=1}^s u_iB_i$, so that $s=s_{\CC}(T)$ and $k-s-1\geq0$. Take as centered means the $u_i$, their balancing mean $u_*=-\sum_i u_i$, and $k-s-1$ zero means, each with weight $1/k$. Initially give the balancing and zero means covariance zero, and put
 \[
                    3A_i=kB_i-u_i^2+u_*^2 .
 \]
 In the unweighted third moment, the $u_i^3$ cancel and the remaining terms are $kT+u_*^2\sum_i u_i+u_*^3=kT$. Add the same quadratic $D=C-k^{-1}\sum_j(l_j^2+A_j)$ to every covariance. This supplies the prescribed second moment and changes the third by $3D\sum_j l_j/k=0$. Translating every mean by $\mu$ finishes the construction, also for the empty decomposition.
 \end{proof}
 
-For a common covariance the term involving it in the third moment cancels. Agostini, Am\'endola and Ranestad \cite[Lemma~18 and Remark~19]{AAR} describe the resulting third cumulants by sums of cubes of dependent linear forms. Koide \cite[Theorems~4.4 and 4.5]{Koi} treats the same common-covariance model, including nondefectivity in orders at least four. The freedom to prescribe the \emph{differences} of component covariances realizes an arbitrary slice decomposition in Theorem~\ref{thm:min}.
+When all components share one covariance, the term involving it in $T$ cancels by the first equation in \eqref{eq:mom}. For this common-covariance model, whose third cumulant is $T$, Agostini, Am\'endola and Ranestad \cite[Lemma~18]{AAR} identify the Zariski closure of the third cumulants of $k$ components with the closure of the sums of cubes of $k$ linearly dependent linear forms. Their Remark~19 identifies the third cumulants with positive weights as exactly the sums of cubes of $k$ linear forms admitting a dependence with all coefficients positive, and their Theorem~22 classifies the defective cases in degree three. Koide \cite[Theorems~4.4 and 4.5]{Koi} treats the same model in higher degree, including the expected secant dimensions in degrees at least four. Freedom to prescribe the \emph{differences} of component covariances realizes an arbitrary slice decomposition in Theorem~\ref{thm:min}.
 
 \section{Dimensions and the printed cutoff}
-Let $\mathcal G_{n,3}$ be the projective Gaussian moment variety through order three, and $\Sec_k$ its $k$-component secant variety as in \cite{ARS}. Set
+Following \cite{ARS}, let $\mathcal G_{n,3}\subset\mathbb P^N$ be the projective closure of the vectors of moments through degree three of a single Gaussian, with the zeroth moment as homogenizing coordinate, and let $\Sec_k(\mathcal G_{n,3})$ be the projective closure of the moment vectors of mixtures of $k$ Gaussians. On the chart where the zeroth moment is nonzero we scale it to one, so that the points of the chart are normalized prescriptions in centered coordinates. Set
 \[
  N=\binom{n+3}{3}-1,\qquad r=\min(k-1,n),\qquad m=n-r.
 \]
@@ -69,26 +72,31 @@ For all $n,k\geq1$,
 \]
 On the chart of mass one the secant is exactly $S_1(\CC)\times S_2(\CC)\times\{T:s_{\CC}(T)\leq r\}$ in centered coordinates.
 \end{corollary}
+The second assertion says that every point of the chart whose cubic satisfies the rank bound is attained by a mixture of $k$ components.
+
 \begin{proof}
 A cubic has slice rank at most $r$ precisely when it vanishes on an $m$-dimensional vector subspace. Indeed the ideal of such a subspace is generated by $r$ linear forms. Conversely, the common kernel of $r$ linear forms contains such a subspace. The incidence of cubics and $m$-planes on which they vanish is closed. The Grassmannian is projective, so its projection to cubic space is closed. Theorem~\ref{thm:min} identifies the normalized image with the asserted product, which is therefore closed in the mass-one chart. The real parameters with positive weights and positive-definite covariances form a nonempty Euclidean open subset of the real parameter space and hence are Zariski dense in its complexification. Their moment image and the complex image have the same projective closure, the secant of \cite{ARS}. Its intersection with the open chart is the chart closure of the normalized image, which is the image itself.
 
-For the dimension we recall the slice-locus calculation of Bik and Oneto \cite[Remark~3.7]{BO}. At general $(u_i,B_i)$ the differential of $\sum_i u_iB_i$ has image
-$\sum_i u_i S_2+\sum_i B_i S_1$. Modulo the independent $u_i$ we have a polynomial ring in $m$ variables and $r$ general quadrics $\overline B_i$. Hochster and Laksov \cite[Theorem~1]{HL} give maximal rank for multiplication $(S_1)^r\to S_3$, $(a_i)\mapsto\sum_i a_i\overline B_i$. It is injective when $rm\leq\binom{m+2}{3}$ and surjective when $rm\geq\binom{m+2}{3}$. If the quadrics already span $S_2$, surjectivity is immediate. Thus the displayed codimension is the corank of the differential, hence the codimension of its image closure in characteristic zero. For $m=0$ the quotient has no cubics, and $r=0$ gives the zero slice locus. The free first two moments give ambient dimension $N$.
+The dimension of the slice-rank locus is known. Bernardi, Catalisano, Gimigliano and Id\`a \cite[Proposition~4.4]{BCGI} computed it as the dimension of the secant varieties of the variety of cubics $LF$ with a linear factor $L$, their osculating variety $O_{2,n-1,3}$. Catalisano, Geramita, Gimigliano, Harbourne, Migliore, Nagel and Shin \cite[Theorem~6.11]{CGGHMNS} reproved it, crediting \cite{BCGI}, by the following argument, which we recall for cubics. At general $(u_i,B_i)$ the differential of the map $(u_i,B_i)\mapsto\sum_i u_iB_i$ has image $\sum_i u_i S_2+\sum_i B_i S_1$. Write $R$ for the quotient of the polynomial ring by the independent $u_i$, a polynomial ring in $m$ variables, and $R_d$ for its forms of degree $d$. The images $\overline B_i\in R_2$ are $r$ general quadrics. Modulo $\sum_i u_iS_2$, the image of the differential is the image of the multiplication map
+\[
+ (R_1)^r\to R_3,\qquad (a_i)\mapsto\sum_i a_i\overline B_i,
+\]
+so the cokernel of this map measures the directions missing from the image of the differential. By Hochster and Laksov \cite[Theorem~1]{HL}, applied in the same way in the proof of \cite[Theorem~6.11]{CGGHMNS}, this map has maximal rank. It is injective when $rm\leq\binom{m+2}{3}$ and surjective when $rm\geq\binom{m+2}{3}$. If the quadrics already span $R_2$, surjectivity is immediate. Thus the displayed codimension is the corank of the differential at a general point. In characteristic zero the generic rank of the differential is the dimension of the closure of the image of the parametrization, so this is the codimension of the slice-rank locus. For $m=0$ the quotient has no cubics, and $r=0$ gives the zero slice locus. The free first two moments give ambient dimension $N$.
 
-Ballico, Bik, Oneto and Ventura \cite[Theorem~2.6]{BBOV} give the dimension below generic slice rank. The filling criterion is also Carlini, Chiantini and Geramita's Proposition~5.6 \cite{CCG}, or Harris's theorem on linear spaces in a general hypersurface \cite[Theorem~12.8]{Har}.
+Later, Bik and Oneto \cite[Remark~3.7]{BO} identified these secant varieties with the slice-rank loci and described their tangent spaces, and Ballico, Bik, Oneto and Ventura \cite[Theorem~2.6]{BBOV} give the dimension below generic slice rank. The filling criterion is also Carlini, Chiantini and Geramita's Proposition~5.6 \cite{CCG}, or Harris's theorem on linear spaces in a general hypersurface \cite[Theorem~12.8]{Har}.
 \end{proof}
 
 Write $p_n(k)$ for the right side of (14) of \cite{ARS}:
 \[
  p_n(k)=\tfrac{k}{6}\bigl[k^2-3(n+4)k+3n(n+6)+23\bigr]-(n+2).
 \]
-Conjecture~18 uses this polynomial up to $K$, where $K+1$ is the first strict overshoot of $N$. When $r=k-1\leq n$, direct expansion gives
+Conjecture~18 asserts $\dim\Sec_k(\mathcal G_{n,3})=p_n(k)$ for $k\leq K$, where $K+1$ is the least $k$ with $p_n(k)>N$. When $r=k-1\leq n$, direct expansion gives
 \[
        p_n(k)-N=m\left(r-\frac{(m+1)(m+2)}{6}\right).
 \]
-For $n\geq3$ the bracket starts negative and increases strictly to $n-2>0$ at $m=1$. Hence the first strict overshoot occurs while $m\geq1$. Corollary~\ref{cor:dim} gives $p_n(k)$ up to $K$, allowing equality with $N$, and gives $N$ at $K+1$ and thereafter by nesting. This proves the conjecture as printed for $n\geq3$.
+Let $n\geq3$. As $k$ increases from $1$ to $n$, $r$ increases from $0$ to $n-1$ and $m$ decreases from $n$ to $1$, so the bracket increases strictly from a negative value to $n-2>0$. Hence the least $k$ with $p_n(k)>N$ occurs while $m\geq1$. Corollary~\ref{cor:dim} gives $p_n(k)$ up to $K$, allowing equality with $N$, and gives $N$ at $K+1$ and thereafter by nesting. This proves the conjecture as printed for $n\geq3$.
 
-For $n=2$, $p_2(k)-9=(k-2)(k-3)(k-13)/6$. The printed cutoff is $K=13$ and the asserted values are false for $k=4,\ldots,12$. Am\'endola, Ranestad and Sturmfels already state $\Sec_2(\mathcal G_{2,3})=\mathbb P^9$ in \cite[Remark~15]{ARS}, so every secant with $k\geq2$ fills $\mathbb P^9$ by nesting. Corollary~\ref{cor:dim} proves directly that the dimension is $5$ for $k=1$ and $9$ thereafter. This confirms the cubic case of their Conjecture~2 already identified by their Remark~15.
+For $n=2$, $p_2(k)-9=(k-2)(k-3)(k-13)/6$. The printed cutoff is $K=13$, and the asserted values are false for $k=4,\ldots,12$. Am\'endola, Faug\`ere and Sturmfels had already stated that $\Sec_2(\mathcal G_{2,3})=\mathbb P^9$ \cite[\S5, before Proposition~19]{AFS}, and Am\'endola, Ranestad and Sturmfels state it again in \cite[Remark~15]{ARS}, so every secant with $k\geq2$ fills $\mathbb P^9$ by nesting. Corollary~\ref{cor:dim} proves directly that the dimension is $5$ for $k=1$ and $9$ thereafter. For $n=2$ the dimensions are therefore known, and the new point here is that the printed cutoff contradicts them for $4\leq k\leq12$. This confirms the cubic case of Conjecture~2 of \cite{ARS}, already identified by their Remark~15.
 
 \section{Strictly positive real covariances}
 Over $\RR$ require positive weights and positive-definite symmetric component covariances. Write $I$ for the Euclidean quadratic form.
@@ -96,7 +104,7 @@ Over $\RR$ require positive weights and positive-definite symmetric component co
 For any real mean, $C\succ0$ and cubic $T$, the minimum is either $s_{\RR}(T)+1$ or $s_{\RR}(T)+2$. It is one for $T=0$. For $C=I$ in three variables and $T=12xyz$, the minimum is three although $s_{\RR}(T)=1$.
 \end{theorem}
 \begin{proof}
-The lower bound follows from \eqref{eq:mom}, and a single Gaussian realizes $T=0$. For $s=s_{\RR}(T)>0$ keep the decomposition and $u_*$ used above. Give the $s+1$ centered means $Ru_i,Ru_*$ each weight $w=R^{-4}$, and give a zero mean weight $\beta=1-(s+1)w$. Choose $R$ large. With the operator norm on the associated symmetric matrices, set
+The lower bound follows from \eqref{eq:mom}, and a single Gaussian realizes $T=0$. For the upper bound we realize $T$ with $s+1$ components of small weight whose contribution to the covariance tends to zero, and then use a component at the mixture mean to supply the remaining covariance. For $s=s_{\RR}(T)>0$ keep the decomposition and $u_*$ used above. Give the $s+1$ centered means $Ru_i,Ru_*$ each weight $w=R^{-4}$, and give a zero mean weight $\beta=1-(s+1)w$. Choose $R$ large. With the operator norm on the associated symmetric matrices, set
 \[
  D_i=\frac{B_i}{3wR}-\frac{R^2}{3}(u_i^2-u_*^2),\qquad
  A_*=(1+\max_i\|D_i\|)I,\qquad A_i=A_*+D_i .
@@ -107,27 +115,35 @@ For the example suppose two components realize $12xyz$. Write their weights as $
 \[
  12xyz=\alpha\beta t\,v\bigl[(\beta^2-\alpha^2)t^2v^2+3(A_1-A_2)\bigr].
 \]
-The factor $v$ is a signed coordinate. Relabel the coordinates and absorb its sign into $t$ so that $v=x$. Divide by $x$ and restrict to $x=0$. The restricted difference $D=A_1-A_2$ is the quadratic $4yz/(\alpha\beta t)$, with eigenvalues $\pm2/(\alpha\beta|t|)$. On this plane the average covariance is $I$. Thus $A_1=I+\beta D$ and $A_2=I-\alpha D$ have eigenvalues $1\pm2/(\alpha|t|)$ and $1\pm2/(\beta|t|)$, respectively. Positivity forces $\alpha|t|>2$ and $\beta|t|>2$, hence $\alpha\beta t^2>4$. In the $x$ direction, positivity instead gives $1=C(e_1)=\alpha\beta t^2+\alpha A_1(e_1)+\beta A_2(e_1)>\alpha\beta t^2$, a contradiction.
+The factor $v$ is a signed coordinate. Relabel the coordinates and absorb its sign into $t$ so that $v=x$. Divide by $x$ and restrict to the plane $H=\{x=0\}$. The restricted difference $D=(A_1-A_2)|_H$ is the quadratic $4yz/(\alpha\beta t)$, with eigenvalues $\pm2/(\alpha\beta|t|)$. On $H$ the average covariance is $I|_H$, since the means vanish there. Thus the restricted forms $A_1|_H=I|_H+\beta D$ and $A_2|_H=I|_H-\alpha D$ have eigenvalues $1\pm2/(\alpha|t|)$ and $1\pm2/(\beta|t|)$, respectively. Positivity forces $\alpha|t|>2$ and $\beta|t|>2$, hence $\alpha\beta t^2>4$. In the $x$ direction, positivity instead gives $1=C(e_1)=\alpha\beta t^2+\alpha A_1(e_1)+\beta A_2(e_1)>\alpha\beta t^2$, a contradiction.
 
-Explicitly, take weights $1/64,1/64,31/32$ and means $4e_1,-4e_1,0$. The first two covariance matrices have diagonal $(1,17,17)$ and sole off-diagonal pair in positions $yz,zy$, with entries $+16$ and $-16$ respectively. Each has eigenvalues $1,1,33$. The last covariance is $15I/31$. Equation~\eqref{eq:mom} gives $I$ and $12xyz$.
+Explicitly, take weights $1/64,1/64,31/32$ and means $4e_1,-4e_1,0$. The first two covariance matrices have diagonal $(1,17,17)$. Both $yz$ entries (in positions $yz$ and $zy$) are $+16$ in the first matrix and $-16$ in the second, and all other off-diagonal entries vanish. Each has eigenvalues $1,1,33$. The last covariance is $15I/31$. Equation~\eqref{eq:mom} gives $I$ and $12xyz$.
 \end{proof}
 
-Every nonzero real binary cubic has a real linear factor because it vanishes somewhere on the unit circle by oddness, and hence on a line. Its real slice rank is one. Theorem~\ref{thm:real} therefore gives at most three positive Gaussian components for any bivariate prescription through degree three with $C\succ0$. In this degree di Dio's bivariate bound $3d(d-1)/2+1$ for degree $2d-1$ gives four \cite[abstract and Theorem~35]{DiDio}.
+Every nonzero real binary cubic has a real linear factor because it vanishes somewhere on the unit circle by oddness, and hence on a line. Its real slice rank is one. Theorem~\ref{thm:real} therefore gives at most three positive Gaussian components for any bivariate prescription through degree three with $C\succ0$. This uses components with different covariances. In this degree di Dio's bivariate bound $3d(d-1)/2+1$ for degree $2d-1$ gives four \cite[abstract and Theorem~35]{DiDio}, and his construction uses a common covariance, a small multiple of the identity \cite[Theorem~33 and Remark~34]{DiDio}.
 
-\paragraph{Formal statement and checks.}
-In the accompanying Lean project, \texttt{Challenge.minimumLength} quantifies over every pair of homogeneous forms $C,T$ of degrees two and three in finitely many complex variables. With \eqref{eq:mom} as definitions, it proves the least component count is one plus the least slice count. \texttt{Challenge.equalWeights} constructs $s+1$ equal weights from $s$ slices. Lean permits zero weights in the lower bound. Deleting them preserves all moments, and the constructed weights are nonzero. For real forms with unrestricted covariances, Lean proves the length equivalence and positivity of the equal weights in \texttt{real\_algebraic\_length\_bridge} and \texttt{real\_equalWeight\_pos} in the \texttt{CubicGaussian} namespace. Padding for $k>s+1$, the derivation of the Gaussian identities, polarization and translation, the secant dimension, and the positive-definite real results are proved in the text. The command \texttt{lake build} checks the formal statements and reports their axioms. The commands in the README check the rational three-component example, the dimension formula against the published table and finite-field Jacobian ranks.
+\section{Formal verification}
+In the accompanying Lean project, \texttt{Challenge.minimumLength} quantifies over every pair of homogeneous forms $C,T$ of degrees two and three in finitely many complex variables. With \eqref{eq:mom} as definitions, it proves the least component count is one plus the least slice count. \texttt{Challenge.equalWeights} constructs $s+1$ equal weights from $s$ slices. Lean permits zero weights in the lower bound. Deleting them preserves all moments, and the constructed weights are nonzero. For real forms with unrestricted covariances, Lean proves the length equivalence and positivity of the equal weights in \texttt{real\_algebraic\_length\_bridge} and \texttt{real\_equalWeight\_pos} in the \texttt{CubicGaussian} namespace. The command \texttt{lake build} checks these proofs. It also checks that the two theorems in the \texttt{Challenge} namespace depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+Padding for $k>s+1$, the derivation of the Gaussian identities, polarization and translation, the secant dimension, and the positive-definite real results are proved in the text. The commands in the README check the rational three-component example, the dimension formula against the published table and finite-field Jacobian ranks.
 
 \begin{thebibliography}{10}
 \bibitem{AAR} D. Agostini, C. Am\'endola and K. Ranestad.
-\href{https://arxiv.org/abs/1905.05141v2}{Moment identifiability of homoscedastic Gaussian mixtures}. Found. Comput. Math. (2021).
+\href{https://arxiv.org/abs/1905.05141v2}{Moment identifiability of homoscedastic Gaussian mixtures}. Found. Comput. Math. (2021). Lemma, remark and theorem numbers refer to arXiv:1905.05141v2.
+\bibitem{AFS} C. Am\'endola, J.-C. Faug\`ere and B. Sturmfels.
+\href{https://arxiv.org/abs/1510.04654v1}{Moment varieties of Gaussian mixtures}. J. Algebr. Stat. 7 (2016), 14--28, \href{https://doi.org/10.18409/jas.v7i1.42}{doi:10.18409/jas.v7i1.42}. Section and proposition numbers refer to arXiv:1510.04654v1.
 \bibitem{ARS} C. Am\'endola, K. Ranestad and B. Sturmfels.
 \href{https://arxiv.org/abs/1612.01129v2}{Algebraic identifiability of Gaussian mixtures}. Int. Math. Res. Not. (2018). Preprint posted in 2016.
 \bibitem{BBOV} E. Ballico, A. Bik, A. Oneto and E. Ventura.
-\href{https://arxiv.org/abs/2102.11549}{Strength and slice rank of forms are generically equal}. Preprint, 2021.
+\href{https://doi.org/10.1007/s11856-022-2397-0}{Strength and slice rank of forms are generically equal}. Israel J. Math. 254 (2023), 275--291. Theorem numbers refer to \href{https://arxiv.org/abs/2102.11549}{arXiv:2102.11549}.
+\bibitem{BCGI} A. Bernardi, M. V. Catalisano, A. Gimigliano and M. Id\`a.
+\href{https://doi.org/10.4153/CJM-2007-021-6}{Osculating varieties of Veronese varieties and their higher secant varieties}. Canad. J. Math. 59 (2007), 488--502.
 \bibitem{BO} A. Bik and A. Oneto.
 \href{https://arxiv.org/abs/2005.08617}{On the strength of general polynomials}. Linear Multilinear Algebra (2022).
 \bibitem{CCG} E. Carlini, L. Chiantini and A. V. Geramita.
 \href{https://arxiv.org/abs/0801.4288}{Complete intersections on general hypersurfaces}. Michigan Math. J. (2008).
+\bibitem{CGGHMNS} M. V. Catalisano, A. V. Geramita, A. Gimigliano, B. Harbourne, J. Migliore, U. Nagel and Y.~S. Shin.
+\href{https://doi.org/10.1016/j.jalgebra.2019.03.014}{Secant varieties of the varieties of reducible hypersurfaces in $\mathbb P^n$}. J. Algebra 528 (2019), 381--438. Theorem numbers refer to \href{https://arxiv.org/abs/1502.00167v2}{arXiv:1502.00167v2}.
 \bibitem{DiDio} P. J. di Dio.
 \href{https://arxiv.org/abs/1804.07058v2}{The multidimensional truncated moment problem: Gaussian and log-normal mixtures, their Carath\'eodory numbers, and set of atoms}. Proc. Amer. Math. Soc. (2019).
 \bibitem{Har} J. Harris. \href{https://doi.org/10.1007/978-1-4757-2189-8}{Algebraic Geometry: A First Course}. Graduate Texts in Mathematics 133, Springer, 1992.

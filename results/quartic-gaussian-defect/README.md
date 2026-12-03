@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24782277](https://doi.org/10.5281/zenodo.24782277)
+
 ## Abstract
 
 The moment variety records which moments of a Gaussian mixture can occur together. We compute its dimension through order four for $k$ components in $n$ variables, with complex parameters, unrestricted covariances and weights summing to one. For $m=\binom{n+2}{2}$, $n\ge944$ and $km\le\binom{n+4}{4}$, the dimension is $km-1-\binom{\max(0,k-n-1)}{2}$. This proves the defect formula of Améndola, Ranestad and Sturmfels in that range. We prove the defect-one assertion of their Conjecture 21 at $k=n+3$ for every $n\ge8$. Blomenhofer exhibited skew relations for homogeneous fourth moments and conjectured their completeness. The lower moments force the skew matrices to annihilate the constant and mean columns. Determinants on at most four blocks of eight variables exclude further relations for $n\ge944$. On the diagonal, the theorem of Hochster and Laksov on general quadrics lets us lift a single Jacobian computation from eight variables to all larger $n$.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Gaussian mixture moment varieties through order four}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/quartic-gaussian-defect-v1/results/quartic-gaussian-defect}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/quartic-gaussian-defect-v1/results/quartic-gaussian-defect}},
+  doi          = {10.5281/zenodo.24782277}
 }
 ```

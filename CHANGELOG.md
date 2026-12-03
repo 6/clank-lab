@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## spherical-design-lp v1 (December 3, 2026)
+
+- Proves that for each positive half-strength the best two-point lower bound on design size equals the Fisher bound throughout the dimension range conjectured by Nikova and Nikov.
+- Gives an extremizing polynomial of degree equal to the strength, a hand proof for dimensions at least 4096, and an exact certificate for the remaining range.
+- Includes Lean proofs of the conditional optimization, long middle and high-degree steps, and two implementations of the finite sign check.
+
 ## veronese-interpolation v1 (December 3, 2026)
 
 - Proves that the expected number of general points lies on a Veronese variety, and on only finitely many, in every dimension and degree in characteristic zero, answering Landesman and Patel's Question 7.6.

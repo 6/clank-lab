@@ -1,0 +1,663 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Fisher's bound is optimal for two-point linear programming on spherical designs of even strength at and above the quadratic threshold (Nikova-Nikov conjecture)}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert#1\rVert_1}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Fisher's bound is optimal for two-point linear programming on spherical designs of even strength at and above the quadratic threshold (Nikova-Nikov conjecture)}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For spherical designs of even strength $2e$, we prove that the best lower bound on their size from two-point linear programming equals the Fisher bound of Delsarte, Goethals and Seidel whenever $e\ge1$ and $d\ge e^2+2$. This proves the conjecture attributed to Nikova and Nikov. A design averages every polynomial of degree at most $2e$ exactly on the unit sphere in dimension $d$. The bound uses auxiliary polynomials of pairwise inner products. We allow every finite degree, and a polynomial of degree $2e$ attains the optimum. Existence of a design of that size is a separate question.
+
+Nikova adapted the Boyvalenkov, Danev and Boumova sign criterion to designs using Levenshtein's quadrature. For $e\ge2$, Boumova's results give the sign in degree $2e+3$, including its zero at $d=e^2+2$. We prove the signs in every degree. For $d\ge4096$ a hand argument constructs the quadrature, bounds its node spectra and handles the short degrees. Lean derives optimality from quadrature signs, positivity in the long middle range from spectral bounds, and positivity at large degrees from integral and moment bounds. An exact certificate covers $2\le e\le63$, $e^2+2\le d\le4095$.
+
+This work has not yet been reviewed by experts. The proofs, computations, code, Lean formalization and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 05B30, 33C45, 65D32.\\
+\textit{Keywords.} Spherical design, Fisher bound, linear programming, Gauss--Radau quadrature.
+
+\section{Introduction}
+A spherical design of strength $2e$ is a finite set $X\subset S^{d-1}$ for
+which the average of each polynomial of total degree at most $2e$ equals
+its integral against uniform probability on the sphere. Delsarte, Goethals
+and Seidel \cite[Theorem 5.11]{DGS} proved the Fisher-type lower bound (also called the Delsarte bound)
+\begin{equation}\label{eq:M}
+ |X|\ \ge\ M=M(d,e)=\binom{d+e-1}{e}+\binom{d+e-2}{e-1}.
+\end{equation}
+The two-point linear programming method bounds $|X|$ using polynomials of
+the inner products $\omega\cdot\omega'$ of pairs of design points. For $d\ge3$, the
+first coordinate of a uniform point of $S^{d-1}$ has probability measure
+$\dd\mu(x)=c_d(1-x^2)^{(d-3)/2}\dd x$ on $[-1,1]$, where $c_d$ normalizes
+the mass. For $\lambda=(d-2)/2$, set
+$P_j(x)=C_j^\lambda(x)/C_j^\lambda(1)$, the degree-$j$ Gegenbauer polynomial
+orthogonal for $\mu$ and normalized at $1$. Call $f=\sum_{j=0}^N a_jP_j$
+with real coefficients \emph{admissible} when
+\begin{equation}\label{eq:admiss}
+ a_0>0,\qquad f(x)\ge0\quad(-1\le x\le1),\qquad a_j\le0\quad(j>2e).
+\end{equation}
+Each such $f$ gives $|X|\ge f(1)/a_0$. By the spherical harmonic addition
+formula, $\sum_{\omega,\omega'\in X}P_j(\omega\cdot\omega')$ is a nonnegative multiple of a sum
+of squares of harmonic sums and vanishes for $1\le j\le2e$. Thus
+$\sum_{\omega,\omega'\in X}f(\omega\cdot\omega')\le a_0|X|^2$, and the diagonal alone contributes
+$|X|f(1)$.
+
+Can a polynomial of higher degree improve \eqref{eq:M}? Glazyrin and Nozaki
+\cite[\S6.5, p.~28]{GN} attribute to Nikova and Nikov \cite{NN} the conjecture
+that for $d\ge e^2+2$ \textquotedblleft no admissible polynomial $f$ gives
+$f(1)/a_0>M$\textquotedblright. They tested degrees through 40 and left
+the unrestricted question open.
+
+\begin{theorem}[The Nikova--Nikov conjecture]\label{thm:main}
+For integers $e\ge1$ and $d\ge e^2+2$, the supremum of $f(1)/a_0$ over
+all admissible polynomials of finite degree is $M(d,e)$. The polynomial
+$K^2$ of degree $2e$ in Lemma~\ref{lem:dual} attains it. Thus for every
+$N\ge2e$ the maximum over admissible polynomials of degree at most $N$
+is also $M(d,e)$.
+\end{theorem}
+A design with $M$ points would attain the geometric bound. Its existence
+is a separate question. Three-point constraints can exclude particular
+cardinalities \cite[\S6.5, Table~2]{GN}.
+
+\paragraph{Earlier results.}
+For designs of strength four, Boyvalenkov and Nikova raised the lower
+bounds from 9 to 10 points in dimension three and from 14 to 15 in
+dimension four \cite[p.~155, Case~1]{BN98}. More generally their test
+polynomials improve the bound at small $e$ below $d=e^2+2$
+\cite{BN94,BN98,GN}. Yudin's linear programming bound exceeds the Fisher bound at sufficiently
+large strengths in certain fixed dimensions \cite[eqs.~(3) and (5)]{Yud}. Salmon \cite[Theorem~A]{Sal} proves an exponential
+improvement when strength divided by dimension tends to a positive constant.
+Throughout our range $2e/d\le2/\sqrt d\to0$ as $d\to\infty$.
+
+The criterion for improvement uses Levenshtein's quadrature \cite{Lev}, a
+weighted sum of values at $e$ interior nodes and the endpoint $1$.
+Write $Q_j$ for the sum applied to $P_j$. Boyvalenkov, Danev and Boumova
+\cite[Theorem~3.1]{BDB} introduced the test for spherical codes. Nikova
+adapted it to designs \cite[Theorem~4.15]{N98}: an admissible polynomial
+improves $M$ if and only if some $Q_j<0$ with $j>2e$. Nikova and Nikov
+give this equivalence in their workshop paper \cite[Theorem~2.2]{NNw} and
+its companion \cite[Theorem~2.2]{NNa}. Their journal abstract describes
+\textquotedblleft necessary and sufficient conditions for improving the
+bound\textquotedblright\ \cite[abstract]{NN}.
+
+Nikova derives Corollary~4.20 \cite[p.~61]{N98} from Theorem~4.9 of
+Boyvalenkov, Danev and Boumova \cite{BDB}. In the dissertation's notation,
+\textquotedblleft If $\tau=2k$ and $2\le n\le k^2+1$, then
+$G_\tau(\mathbf{S}^{n-1},Q_{\tau+3})<0$\textquotedblright. Here $Q_{\tau+3}$ names the polynomial in Nikova's notation.
+For $n=d\ge3$ and $k=e$ her entire left-hand side is our test value $Q_{2e+3}$. On the circle the
+regular $(2e+1)$-gon itself attains the Fisher bound \cite[\S1]{Yud}.
+For $e\ge2$ and $d\ge3$, Boumova's two quadrature formulas agree at
+their common endpoint \cite[Theorems~3.5.9(c) and 3.5.15]{B}. They give
+$Q_{2e+3}<0$ for $3\le d\le e^2+1$, a zero at $d=e^2+2$, and
+$Q_{2e+3}>0$ above it.
+
+\paragraph{Proof overview.}
+Nikova's Theorem~4.19 \cite{N98} gives $\lim_{j\to\infty}Q_j=1/M$ at
+fixed $d,e$ of even strength. The remark following the proof
+\cite[p.~61]{N98} gives a degree beyond which all tests are nonnegative.
+That degree depends on $d,e$. The difficulty is to control every sign
+between quadrature exactness and the point where the endpoint weight
+$1/M$ dominates. Once these signs are known, the quadrature gives the
+upper bound for every admissible ratio, and the square $K^2$ gives equality.
+
+A simplex settles $e=1$. For $e\ge2$ and $d\ge4096$ the first quotient,
+in degree $2e+1$, is constant. Below $4e$, we handle the short degrees
+$2e+2$ through $2e+16$ by a quadratic approximation to a logarithm,
+with exact formulas at $2e+3$ and $2e+4$. In the long middle range
+$2e+17\le\ell<4e$ we bound the omitted coefficients and moments directly.
+In the tail $\ell\ge4e$ an integral estimate makes the interior nodes'
+total contribution smaller than $1/M$. For $d\le4095$, an exact certificate
+checks a finite range of degrees in each interval of dimensions and proves
+one inequality for all subsequent degrees.
+
+\section{The quadrature and the extremizing polynomial}
+Let $\pi_e$ be the monic orthogonal polynomial of degree $e$ for
+$(1-x)\dd\mu$, with roots $t_1,\ldots,t_e$ in $(-1,1)$. The Gauss--Radau
+quadrature with endpoint $1$ integrates the polynomial of degree at most
+$e$ that interpolates $f$ at $t_1,\ldots,t_e,1$. Write it as
+\[
+ \mathcal Q(f)=\rho_0 f(1)+\sum_{i=1}^e \rho_i f(t_i),\qquad Q_j=\mathcal Q(P_j).
+\]
+For instance, at $e=2,d=6$, one has
+$27\mathcal Q(f)=10f(-1/2)+16f(1/4)+f(1)$ and $M=27$. Here $Q_7=0$.
+This is the threshold $d=e^2+2$. In dimensions three through five
+the same degree-seven test is negative and gives an improvement.
+
+Levenshtein's quadrature \cite{Lev} takes this form for designs in
+Nikova's Theorems~4.11--4.12, with endpoint weight given by (4.14)
+\cite{N98}. The maximizing square in degree at most $2e$ is classical
+\cite[Theorem~4.13 and its references]{N98}. We recall the argument to
+show why signs of all the higher tests suffice.
+
+\begin{lemma}\label{lem:dual}
+The rule $\mathcal Q$ is positive and exact through degree $2e$. Its weight at $1$
+is $1/M$. If $Q_j\ge0$ for all $j>2e$, the conclusion of
+Theorem~\ref{thm:main} holds.
+\end{lemma}
+\begin{proof}
+Division by $(x-1)\pi_e$ leaves a remainder of degree at most $e$.
+Through degree $2e$ the quotient has degree less than $e$ and the
+divisible term integrates to zero. Applying exactness to each squared
+cardinal interpolation polynomial gives strictly positive weights.
+
+Write $\mathcal Y_j$ for the space of degree-$j$ spherical harmonics. Its dimension is
+$\dim\mathcal Y_j=\binom{d+j-1}{j}-\binom{d+j-3}{j-2}$, with a negative lower
+index giving zero. The addition formula gives $\int P_j^2\dd\mu=1/\dim\mathcal Y_j$.
+Thus $K(x)=\sum_{j=0}^e (\dim\mathcal Y_j)P_j(x)$ reproduces evaluation at $1$ through
+degree $e$. In particular $K$ is orthogonal to every polynomial of degree at most $e$ that vanishes at $1$,
+so $K$ is a multiple of $\pi_e$. Telescoping yields $K(1)=M$ and
+$\int K^2\dd\mu=M$. Since $K$ vanishes at every interior node, exactness
+on $K^2$ gives the endpoint weight $1/M$. For interior weights $\rho_i$,
+admissibility gives
+\[
+ \frac{f(1)}M\le\frac{f(1)}M+\sum_i\rho_i f(t_i)
+       =a_0+\sum_{j>2e}a_jQ_j\le a_0 .
+\]
+The constant coefficient of $K^2$ is its integral $M$, so $K^2$ gives equality.
+\end{proof}
+
+\section{Signs beyond the degree of exactness}
+Write $p_\ell$ for the monic multiple of $P_\ell$ and write
+$\ell=2e+1+\delta$. Divide $p_\ell$ by $(x-1)\pi_e^2$, obtaining quotient
+$H$ and remainder of degree at most $2e$. The rule integrates the
+remainder exactly, the divisor vanishes at its nodes and $\int p_\ell\dd\mu=0$.
+Thus
+\begin{equation}\label{eq:quot}
+ p_\ell(1)Q_\ell=\int (1-x)\pi_e(x)^2 H(x)\dd\mu(x).
+\end{equation}
+Both $p_\ell(1)$ and the mass of $(1-x)\pi_e^2\dd\mu$ are positive.
+Normalize this measure to a probability $\nu$ and put $\eta_j=\int x^j\dd\nu$.
+The scalar argument is $x$, and $z$ is the power-series variable. A hat denotes coefficient reversal, so $\widehat p_\ell(z)=z^\ell p_\ell(1/z)$ and $\widehat\pi_e(z)=z^e\pi_e(1/z)$.
+Index the roots $u_{i'}$ of $p_\ell$ by $1\le i'\le\ell$, reserving $i$ for the Radau nodes $t_i$. Reversing the division shows that the
+reversal of $H$ agrees through degree $\delta$ with $R(z)/(1-z)$, where
+\begin{equation}\label{eq:R}
+ R(z)=\frac{\prod_{i'=1}^{\ell}(1-u_{i'}z)}{\prod_{i=1}^{e}(1-t_i z)^2}=\sum_{\iota\ge0}w_\iota z^\iota,
+ \qquad H(x)=\sum_{\iota=0}^\delta w_\iota(1+x+\cdots+x^{\delta-\iota}).
+\end{equation}
+Consequently the sign we need is the sign of
+\[
+ \int H\dd\nu=\sum_{\iota=0}^\delta w_\iota\sum_{j=0}^{\delta-\iota}\eta_j .
+\]
+We write $\norm{\cdot}$ for the sum of the absolute values of a power
+series' coefficients whenever that sum is finite.
+
+\begin{proposition}\label{prop:analytic}
+If $e\ge2$, $d\ge\max(4096,e^2+2)$ and $\ell>2e$, then $Q_\ell\ge0$.
+\end{proposition}
+\begin{proof}
+For $\delta=0$, $H=1$. For $\delta\ge1$ and $\ell<4e$, put
+$A=\sum_{u_{i'}>0}u_{i'}^2-\sum_i t_i^2$. The two sets of roots are spectra
+of tridiagonal Jacobi matrices. Interlacing and comparison of their
+even traces give $A\ge0$ and bound the coefficients of
+$\log R(z)+Az^2$ (Appendix~\ref{app:spectral}).
+
+In the short degrees $1\le \delta\le15$, approximating $R(z)$ by
+$\exp(-Az^2)$ and bounding the nonconstant moments shows that the quotient
+mean is within $1/5$ of $\sum_{j=0}^{\lfloor \delta/2\rfloor}(-A)^j/j!$.
+This partial sum exceeds $1/5$ except possibly at $\delta=2,3$
+(Appendix~\ref{app:short}). Writing $\Omega=2e+d-2$ and $s=d-e^2-2$, we
+compute the two exceptional means exactly:
+\begin{equation}\label{eq:two}
+ \int H\dd\nu=
+ \begin{cases}
+ (d-2)(\Omega+1)s/[\Omega^2(\Omega+2e+4)] & \delta=2,\\
+ (d-2)(\Omega+1)F/[\Omega^3(\Omega-2)(\Omega+4)(\Omega+2e+6)] & \delta=3 .
+ \end{cases}
+\end{equation}
+As a polynomial in $s$ and $e-1$, $F$ has nonnegative coefficients and
+positive constant term (Appendix~\ref{app:two}). Hence $F>0$ in this range.
+
+In the long middle degrees, $\delta\ge16$ and $\ell<4e$. Cancel $1-x$ in
+\eqref{eq:quot} against each geometric sum in \eqref{eq:R}. With
+$\psi_j$ the moments for $\pi_e^2\dd\mu$ normalized to mass
+one, the sign is that of $\sum_{\iota=0}^\delta w_\iota(1-\psi_{\delta+1-\iota})$.
+The omitted coefficients of $R(1)$ and the terms containing a moment
+together have absolute value at most $(3/2)^{-(\delta+1)}\norm{R(3z/2)}$.
+This is smaller than $R(1)>0$ (Appendix~\ref{app:long}).
+
+In the tail, $\ell\ge4e$, the base in the Laplace integral for $P_\ell$
+has modulus at most one \cite[Eq.~18.10.4]{DLMF}. Bounding its power by
+the power at $4e$ reduces the whole tail to two coordinate moments.
+Degree-$2e$ exactness and the node radius then give
+\[
+ M\sum_i\rho_i|P_\ell(t_i)|\le2(33/64)^e<1
+ \qquad\text{(Appendix~\ref{app:tail}).}
+\]
+The endpoint contributes $1/M$, so $Q_\ell>0$.
+\end{proof}
+
+\begin{proposition}\label{prop:finite}
+For $2\le e\le63$ and $e^2+2\le d\le4095$, $Q_\ell\ge0$ for every $\ell>2e$.
+\end{proposition}
+\begin{proof}
+For each $e$ we partition $[e^2+2,4095]$ into dimension intervals $[d_-,d_+]$.
+Each interval has an even cutoff $2m$. For $2e<\ell<2m$, cubic
+polynomials in $d$ with rigorous remainders bound the integral
+in \eqref{eq:quot} strictly above zero, except at the 62 singletons
+$d=e^2+2$, $\ell=2e+3$. There exact rational division gives zero.
+For every $\ell\ge2m$, one rational bound on the interval gives
+$M\sum_i\rho_i|P_\ell(t_i)|<1$, so the endpoint dominates throughout
+the tail. Appendix~\ref{app:finite} gives the recurrences and bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $e=1$, a regular simplex is a $2$-design with $d+1=M$ points. Its
+cardinality bounds every admissible ratio from above, and $K^2$ attains $M$.
+If $e\ge64$, then $d\ge e^2+2>4095$, so Proposition~\ref{prop:analytic}
+applies. For $2\le e\le63$, Proposition~\ref{prop:analytic} covers
+$d\ge4096$ and Proposition~\ref{prop:finite} covers $e^2+2\le d\le4095$.
+Lemma~\ref{lem:dual} gives the conclusion in each case.
+\end{proof}
+
+\section{Verification and reproducibility}
+In dimensions $d\ge4096$ the proof is analytic. The written argument
+constructs the quadrature, proves the spectral estimates and the quotient
+identity, handles the short degrees, and establishes the spherical
+integral and moment bounds. Lean checks three implications.
+\begin{itemize}\raggedright
+\item \texttt{main\_of\_inputs} deduces optimality from a normalized
+polynomial basis and quadrature data, including the signs in all higher degrees.
+\item \texttt{long\_middle\_positive\_of\_spectral\_bounds} deduces positivity
+in the long middle degrees from the spectral and moment estimates.
+\item \texttt{pole\_plus\_interior\_pos\_of\_laplace} deduces positivity
+in the tail from the integral, quadrature and moment bounds.
+\end{itemize}
+For the remaining dimensions of Proposition~\ref{prop:finite}, a Python
+checker verifies the partition, finite signs, exact zeros and infinite
+tails. A second implementation checks the same range directly from the
+nodes and weights. Appendix~\ref{app:replay} gives the commands and the
+formal hypotheses.
+
+\begin{appendices}
+
+\section{Spectral bounds for the reversed quotient}\label{app:spectral}
+Put $D=\sqrt d\ge64$ and $h=\delta+1$, so that $\ell=2e+h$. The hypothesis
+$d\ge e^2+2$ gives $e<D$ throughout these estimates. Let $J$ and $T$ be the infinite Jacobi matrices for $\mu$ and $(1-x)\mu$,
+respectively. A subscript on either matrix gives the size of its leading
+principal section. The matrix $J$ has zero diagonal and positive
+off-diagonal entries $b_j$ between sites $j-1$ and $j$. The diagonal
+entries of $T$ are $B_j$, and its squared off-diagonals are $L_j$. The monic Jacobi recurrence
+\cite[\S18.9(i)]{DLMF}, or coefficient comparison in its differential equation, gives
+\[
+ b_j^2=\frac{j(j+d-3)}{(2j+d-2)(2j+d-4)},\quad
+ B_j=-\frac{d-2}{(2j+d-2)(2j+d)},\quad
+ L_j=\frac{j(j+d-2)}{(2j+d-2)^2}.
+\]
+Here $B_j$ starts at $j=0$ and $b_j,L_j$ at $j=1$. Both $b_j^2$ and $L_j$
+are at most $j/d$. The eigenvalues of $J_\ell$ are the $u_{i'}$ and those of
+$T_e$ the $t_i$. Write $U_{2q}=\sum_{u_{i'}>0}u_{i'}^{2q}$,
+$V_{2q}=\sum_i t_i^{2q}$, $r_u=\max_{i'}|u_{i'}|$ and $r_t=\max_i|t_i|$.
+
+For $\ell\ge2e+2$, $U_{2q}\ge V_{2q}$ for every $q\ge1$. Indeed,
+$(x-1)\pi_e(x)=p_{e+1}(x)-p_{e+1}(1)p_e(x)/p_e(1)$ by orthogonality
+and evaluation at $1$. At successive roots of $p_{e+1}$ the right side
+alternates in sign. Each $t_i$ lies strictly between two adjacent roots.
+Assign a positive $t_i$ to its larger neighbor and a negative one to its
+smaller neighbor. The assignments are distinct, so
+$V_{2q}\le\tr J_{e+1}^{2q}$. Within $J_\ell$ take two disjoint successive
+blocks of length $e+1$. The $b_j$ are nondecreasing since
+\[
+ 4b_j^2=1-\frac{(d-2)(d-4)}{(2j+d-2)(2j+d-4)}.
+\]
+The even trace sums nonnegative closed-walk weights. Each block contributes
+at least $\tr J_{e+1}^{2q}$ and $2U_{2q}=\tr J_\ell^{2q}$ by symmetry.
+
+Row sums give $r_u^2\le4\ell/d$ and $r_t\le1/d+2\sqrt{e/d}$.
+Also $U_4=\sum_j b_j^4+2\sum_j b_j^2 b_{j+1}^2\le\ell^3/d^2$
+by summing $j^2$ and $j(j+1)$ over the available edges. For $v\ge1$
+with $vr_t,vr_u<1$, set $\Delta_v=\norm{\log R(vz)+v^2Az^2}$.
+The $u_{i'}$ occur in opposite pairs, so their odd power sums vanish.
+The coefficient of $z^2$ in $\log R$ is $-U_2+V_2=-A$ and cancels.
+Summing the remaining powers gives
+\begin{equation}\label{eq:D}
+ \Delta_v\le \frac{2ev}{d(1-v^2r_t^2)}
+         +\frac{v^4 U_4}{2(1-v^2r_u^2)}.
+\end{equation}
+For even powers after the quadratic term, use
+$0\le U_{2q}-V_{2q}\le r_u^{2q-4}U_4$.
+For the odd powers of the denominator, delete the diagonal of $T_e$. The zero-diagonal spectrum
+is symmetric, and its absolute radius is at most $r_t$ since adding a
+nonpositive diagonal decreases the lowest Rayleigh quotient. Ordered
+eigenvalues move by at most $\max|B_j|\le1/d$. The mean-value theorem
+then gives $|\sum_i t_i^{2q+1}|\le e(2q+1)r_t^{2q}/d$. Summing the two
+geometric bounds proves \eqref{eq:D}.
+
+In the middle range the following estimate retains the necessary precision:
+\begin{equation}\label{eq:A}
+ 0\le A\le 1+(2h-3)/D+h^2/(2D^2).
+\end{equation}
+For $e\ge8$, put $\alpha=e/D\le1$ and $\kappa_1=e/(d+2e-2)$, the linear coefficient of $\widehat\pi_e$. The leading coefficients
+of $\pi_e$ give $V_2=\kappa_1^2+(e-1)(e-\kappa_1)/(d+2e-3)\ge(e-1)^2/(d+2e)$.
+In particular $V_2\ge \alpha^2-(2\alpha+2\alpha^3)/D$. The second coefficient of
+$p_\ell$ gives $U_2=\ell(\ell-1)/[2(d+2\ell-4)]$.
+With $\beta=(4e-2)/d$, we have $\beta/(1+\beta)\ge7\alpha/(2D)$, since $e\ge8$ and
+$D\ge64$. Consequently
+$U_2\le(2\alpha+h/D)^2/[2(1+\beta)]\le(2\alpha+h/D)^2/2-7\alpha^3/D$.
+Subtract the lower bound on $V_2$ and maximize
+$\alpha^2+(2h+2)\alpha/D-5\alpha^3/D$ at $\alpha=1$ (its derivative is positive).
+If $e<8$ and $\ell<4e$, then $A\le8e^2/d<1/10$. More generally in
+the short range $\ell\le30$ for $e<8$, so $A\le30^2/(2d)<0.11$.
+This also proves \eqref{eq:A} there. For $\ell<4e$ we have $h\le2D$
+and hence $A\le7$.
+
+\section{The short degrees}\label{app:short}
+The moments $\eta_j$ are the return entries at site $e$ of the $j$th power
+of the infinite tilted Jacobi matrix $T$, since $\pi_e$ divided by its
+norm is the $e$th orthonormal polynomial. For $2\le j\le15$, apply $T$ to the unit vector at site $e$ and use the resulting
+vector at both ends. Truncating after site $e+16$ preserves every contributing walk. The section has norm at most
+$\theta=D^{-2}+2\sqrt{D+17}/D<2/7$ by row sums. Therefore
+\[
+ |\eta_1|\le1/d,\quad \eta_2=B_e^2+L_e+L_{e+1}\le2.016/D,\quad
+ |\eta_j|\le \eta_2\theta^{j-2},\quad \sum_{j=1}^{15}|\eta_j|\le2.84/D .
+\]
+Since $\ell\le(9/4)D$, $r_t^2<1/15$, $r_u^2\le9/64$ and
+$U_4\le(9/4)^3/D$. Substitution in \eqref{eq:D} yields $\Delta_1\le8.8/D$.
+
+By \eqref{eq:R} the quotient mean is the $z^\delta$ coefficient of
+\[
+ \frac{\exp(-Az^2)}{1-z}\,
+ \exp(\log R(z)+Az^2)\sum_{j=0}^\delta \eta_jz^j .
+\]
+Here $h\le16$ and $D\ge64$, so \eqref{eq:A} gives $A\le3/2$.
+Write $\operatorname{Tay}_j(-A)=\sum_{\iota=0}^j(-A)^\iota/\iota!$ for the degree-$j$ Taylor
+polynomial of the exponential evaluated at $-A$. The coefficient of $z^j$
+in the first factor is $\operatorname{Tay}_{\lfloor j/2\rfloor}(-A)$. These coefficients have absolute
+values at most one for $0\le A\le2$ by the alternating-series
+inequalities from the quadratic term on. The last two factors have constant term one. The coefficient norm of
+their product minus one is at most
+\[
+ \bigl(1+\norm{\exp(\log R(z)+Az^2)-1}\bigr)
+ \left(1+\left\lVert\sum_{j=1}^{\delta}\eta_jz^j\right\rVert_1\right)-1 .
+\]
+Convolution with the first factor therefore bounds the error from
+$\operatorname{Tay}_{\lfloor \delta/2\rfloor}(-A)$ by
+$\exp(8.8/D)(1+2.84/D)-1<1/5$. For example, the exponential series gives
+$\exp(11/80)\le1+11/80+(11/80)^2/[2(1-11/240)]$.
+For $h\le8$, \eqref{eq:A} gives $A\le5/4$. The orders are $0,1,2,3$.
+The quadratic sum is at least $1/2$, and $\operatorname{Tay}_3(-A)\ge\operatorname{Tay}_3(-5/4)=79/384>1/5$.
+For $9\le h\le16$ we have $A\le3/2$ and $\lfloor\delta/2\rfloor\ge4$. Even sums exceed
+or equal $\exp(-3/2)$. Odd sums of order at least five exceed or equal
+$\exp(-3/2)-(3/2)^6/720>2/9-1/60>1/5$.
+Only order one, or $\delta=2,3$, needs a different test.
+
+\section{Two exceptional quotient means}\label{app:two}
+Write $\kappa_j=[z^j]\widehat\pi_e(z)$ and
+$\zeta_j=[z^j]\widehat p_\ell(z)$ for the reversed coefficients. With $\Omega=2e+d-2$ the Jacobi equations give
+\[
+ \kappa_1=\frac{e}{\Omega},\quad \kappa_2=-\frac{e(e-1)}{2\Omega},\quad
+ \kappa_3=-\frac{e(e-1)(e-2)}{2\Omega(\Omega-2)},\quad
+ \zeta_2=-\frac{\ell(\ell-1)}{2(2\ell+d-4)} .
+\]
+An absent coefficient is zero. Expanding \eqref{eq:R} gives
+$w_0=1$, $w_1=-2\kappa_1$, $w_2=3\kappa_1^2-2\kappa_2+\zeta_2$ and
+$w_3=-4\kappa_1^3+6\kappa_1\kappa_2-2\kappa_3-2\kappa_1\zeta_2$.
+Here $\eta_0=1$, $\eta_1=B_e$, $\eta_2=B_e^2+L_e+L_{e+1}$ and
+\[
+ \eta_3=B_e^3+(2B_e+B_{e-1})L_e+(2B_e+B_{e+1})L_{e+1}.
+\]
+Inserting these in $\sum_{\iota=0}^\delta w_\iota\sum_{j=0}^{\delta-\iota}\eta_j$, clearing
+denominators and substituting $\Omega=e^2+2e+s$ gives \eqref{eq:two}. With
+$\chi=e-1$ the remaining factor is
+\begin{align*}
+ F={}&s^4+(3\chi^2+10\chi+8)s^3+(3\chi^4+20\chi^3+52\chi^2+66\chi+25)s^2\\
+ &+(\chi^6+10\chi^5+48\chi^4+142\chi^3+237\chi^2+196\chi+62)s\\
+ &+4\chi^6+44\chi^5+188\chi^4+404\chi^3+464\chi^2+272\chi+64 .
+\end{align*}
+All denominator factors are positive and $s,\chi\ge0$. In particular
+$Q_{2e+3}=0$ precisely at $s=0$ in the range of the theorem. For $e\ge2$
+the same formula has negative sign for $3\le d\le e^2+1$, in agreement
+with the earlier improvement result.
+
+\section{The long middle degrees}\label{app:long}
+The normalized vector for $\pi_e$ in the marginal orthonormal basis
+is supported on sites $0,\ldots,e$. Multiplication by $x$ acts there by
+the marginal Jacobi matrix. Since $D\ge64$ and $e<D$, we have
+$d=D^2\ge27e+9$. Thus $e+j+1\le d/9$ for $j\le2e$.
+Truncating after $e+j$ and bounding the row sums gives
+$|\psi_j|\le(2\sqrt{(e+j+1)/d})^j\le(2/3)^j$ for $j\le2e$.
+Take $v=3/2$. The omitted terms $\iota\ge h$ of $R(1)$ contribute at most
+$v^{-h}\sum_{\iota\ge h}|w_\iota|v^\iota$. The correction with $\iota<h$ contributes
+at most $v^{-h}\sum_{\iota<h}|w_\iota|v^\iota$, since $h<2e$. The sum of the two
+is the error bound used in Proposition~\ref{prop:analytic}.
+
+All factors of $R(1)$ are positive. We have $\log R(1)\ge-A-\Delta_1$ and
+$\log\norm{R(vz)}\le v^2A+\Delta_v$ by exponentiating in the absolute
+coefficient norm. It therefore suffices to prove
+\begin{equation}\label{eq:log}
+ h\log(3/2)>(13/4)A+\Delta_{3/2}+\Delta_1 .
+\end{equation}
+In a row with upper endpoint $h_{\max}$, put $\Gamma=\min(4,2+h_{\max}/64)$, using $4$ for the
+unbounded row. Then $\ell\le \Gamma D$, $r_u^2\le \Gamma/16$ and $U_4\le \Gamma^3/64$.
+In \eqref{eq:D} the sum of the two odd-power bounds is below $9/100$
+because $r_t^2<1/15$ and $e/d\le1/64$.
+Thus the right side of \eqref{eq:log} is bounded above by
+\[
+ \frac{13}4 A+\frac9{100}+
+ \frac{\Gamma^3}{128}\left(\frac{81/16}{1-9\Gamma/64}+\frac1{1-\Gamma/16}\right).
+\]
+Use \eqref{eq:A} at $h=h_{\max},D=64$ in the first four rows, then $A\le7$.
+The series for $\tfrac12\log((1+1/5)/(1-1/5))$ has first term $1/5$
+and positive remaining terms. Hence $\log(3/2)>2/5$, which gives the final column.
+\[
+\begin{array}{c|cc}
+ h&\text{upper bound on right side}&\text{lower bound on left side}\\ \hline
+17\text{--}22&33/5&34/5\\
+23\text{--}32&8&46/5\\
+33\text{--}48&11&66/5\\
+49\text{--}80&17&98/5\\
+81\text{ and above}&30&162/5
+\end{array}
+\]
+This proves \eqref{eq:log} in every remaining middle degree.
+
+\section{Dominance of the endpoint in the tail}\label{app:tail}
+For a uniform coordinate $Z$ of $S^{d-2}$ the Laplace representation
+\cite[Eq.~18.10.4]{DLMF} is
+$P_\ell(x)=\E(x+\sqrt{-1}\sqrt{1-x^2}\,Z)^\ell$. Its base has modulus at most one.
+For $\ell\ge4e$, raise its squared modulus to $2e$. Convexity gives
+\[
+ (x^2+(1-x^2)Z^2)^{2e}
+ \le 2^{2e-1}\bigl(x^{4e}+((1-x^2)Z^2)^{2e}\bigr).
+\]
+Bound $t_i^{4e}\le r_t^{2e}t_i^{2e}$ and apply degree-$2e$ exactness:
+\[
+ \sum_i\rho_i|P_\ell(t_i)|\le
+ 2^{2e-1}\left(r_t^{2e}\int x^{2e}\dd\mu+\E Z^{4e}\right).
+\]
+Write $\mathcal I_{2j}(d)$ for the even coordinate moment. The beta integral gives
+$\mathcal I_0(d)=1$ and $\mathcal I_{2j}(d)=(2j-1)!!/[d(d+2)\cdots(d+2j-2)]$
+for $j\ge1$. The two moments above are at most
+$(2e-1)!!/d^e$ and $(4e-1)!!/(d-1)^{2e}$. The binomial product in
+\eqref{eq:M} gives $M\le(1+1/D)\exp(1/2)d^e/e!<2d^e/e!$,
+using $\prod_{j=0}^{e-1}(1+j/d)\le\exp(e(e-1)/(2d))$.
+Since $(2e-1)!!/e!\le2^e$ and each of the next $e$ odd factors is at most
+$4e$, we obtain
+\[
+ M\sum_i\rho_i|P_\ell(t_i)|\le (8r_t^2)^e+
+       \left(\frac{32ed}{(d-1)^2}\right)^e
+ \le 2(33/64)^e<1 .
+\]
+The last bounds use $r_t\le1/d+2\sqrt{e/d}$, $e\le D$, $D\ge64$ and $e\ge2$.
+
+
+\section{The finite certificate}\label{app:finite}
+A row of \texttt{data/finite.manifest} consists of six integers
+$e,d_-,d_+,2m,2e+1,2m-1$. For each $e=2,\ldots,63$ the intervals $[d_-,d_+]$
+must partition $[e^2+2,4095]$ in order, without a gap or overlap. The
+last two entries must span every degree before the even cutoff $2m$.
+The checker rejects a missing or extra row. The 6,964 intervals cover
+168,485 parameter pairs $(e,d)$ and 4,100,171 triples $(e,d,\ell)$ before
+the cutoffs.
+
+\paragraph{Enclosing the finite prefix.}
+Let $\kappa_j$ and $\zeta_j$ be the reversed coefficients of $\pi_e$ and $p_\ell$,
+each starting at $1$ and vanishing outside its degree. The Jacobi
+differential equations give, with $\kappa_{-1}=0$,
+\begin{align*}
+ j(2e+d-1-j)\kappa_j
+    &=(e-j+1)\kappa_{j-1}-(e-j+2)(e-j+1)\kappa_{j-2},\\
+ j(2\ell+d-2-j)\zeta_j
+    &=-(\ell-j+2)(\ell-j+1)\zeta_{j-2}\qquad (j\ge2\ \text{even}).
+\end{align*}
+All odd $\zeta_j$ vanish. For instance the tilted differential equation is
+$(1-x^2)\pi_e''+(-1-dx)\pi_e'+e(e+d-1)\pi_e=0$.
+With $\widehat\pi_e(z)=\sum_j\kappa_jz^j$ and
+$\widehat p_\ell(z)=\sum_j\zeta_jz^j$, the quadrature test has the sign of
+\[
+ [z^\delta]\ \widehat p_\ell(z)\widehat\pi_e(z)^{-2}(1-z)^{-1}\sum_{j=0}^\delta \eta_j z^j.
+\]
+The checker obtains $\eta_j$ by the tridiagonal recurrence. A returning walk
+uses an even number of off-diagonal steps, so taking the absolute values of the diagonal
+entries and restoring the factor $(-1)^j$ recovers the signed $j$th moment.
+
+The checker substitutes $d=(d_-+d_+)/2+(d_+-d_-)y/2$, $|y|\le1$, and stores a
+cubic polynomial in $y$ and an absolute remainder. The coefficients and
+the remainder bound are integer multiples of $2^{-112}$. Addition is exact. Multiplication includes in the
+new error the absolute discarded terms of degrees four to six, the
+rounding residues and $\norm{\mathcal P}\epsilon_{\mathcal S}
++\norm{\mathcal S}\epsilon_{\mathcal P}+\epsilon_{\mathcal P}\epsilon_{\mathcal S}$
+for input cubics $\mathcal P,\mathcal S$ with errors
+$\epsilon_{\mathcal P},\epsilon_{\mathcal S}$. Each error is rounded
+upward. To divide by a positive quantity $\varphi$, power-series division gives
+a trial reciprocal cubic $\Upsilon$. A verified lower bound $\underline{\varphi}>0$ for $\varphi$ makes
+$\|1-\varphi\Upsilon\|_\infty/\underline{\varphi}$ a certified bound on $|1/\varphi-\Upsilon|$. A model $\sum_{j=0}^3\xi_jy^j$
+with remainder radius $\epsilon$ has lower bound $\xi_0-\sum_{j=1}^3|\xi_j|-\epsilon$.
+
+If a singleton needs exact resolution, divide $p_\ell$ by $(x-1)\pi_e$
+over the rationals. Its remainder has degree at most $e$ and the same values
+at the quadrature nodes. Integrate the remainder using the even moments
+$\mathcal I_{2j}(d)$ and zero odd moments. All 62 such cases have $d=e^2+2$ and
+$\ell=2e+3$, with exact value zero.
+
+\paragraph{Every degree after the cutoff.}
+Let $\sigma$ bound $t_i^2$ throughout $[d_-,d_+]$. The checker forms
+$\sigma=(1/d_-+\mathrm{off})^2$, where $\mathrm{off}$ is the largest off-diagonal row sum of
+$T_e$ at $d_-$, rounding each $\sqrt{L_j(d_-)}$ upwards on the grid $2^{-24}$
+by integer square root. This works because $|B_j|\le1/d_-$ and each $L_j$
+decreases with $d$ on this range. By the integral of Appendix~\ref{app:tail},
+for every $\ell\ge2m$,
+\[
+ |P_\ell(x)|\le\E\big(x^2+(1-x^2)Z^2\big)^m .
+\]
+For $j\le e$, exactness gives $M(d,e)\sum_i\rho_i t_i^{2j}
+=M(d,e)\mathcal I_{2j}(d)-1$. For $j>e$ use the bound at $e$ times $\sigma^{j-e}$.
+Set $M_+=M(d_+,e)$ and $j_*=\min(j,e)$. Dropping the factors
+$(1-t_i^2)^{m-j}$ gives the first of the two bounds below for
+$M(d,e)\sum_i\rho_i|P_\ell(t_i)|$:
+\begin{align*}
+ &\sum_{j=0}^m\binom mj [M_+ \mathcal I_{2j_*}(d_-)-1]\,
+               \sigma^{j-j_*}\mathcal I_{2(m-j)}(d_- -1),\\
+ &(M_+-1)\sum_{j=0}^m\binom mj \sigma^j(1-\sigma)^{m-j}\mathcal I_{2(m-j)}(d_- -1)
+       \qquad (\sigma<1).
+\end{align*}
+The second uses monotonicity of $x^2+(1-x^2)Z^2$ in $x^2$. The checker
+verifies that at least one rational bound is strictly less than one
+on each row. This controls the entire half-line with one test and proves
+Proposition~\ref{prop:finite}.
+
+\section{Reproduction and scope of the formal statements}\label{app:replay}
+From the accompanying result folder, install \texttt{checks/requirements.txt}
+with Python's package installer and run \texttt{python3 checks/check.py}.
+It checks the partition, signs and tails above, the two symbolic identities
+in \eqref{eq:two}, their evaluation from orthogonality at sample parameters,
+and the numerical inequalities in Appendices~\ref{app:spectral}--\ref{app:tail}.
+A second implementation, enabled with \texttt{--direct} on systems with
+native binary128 \texttt{long double} and GMP, isolates the actual nodes and
+weights separately in every dimension, encloses the normalized Gegenbauer
+recurrence with directed rounding and resolves uncertain signs by rational
+remainders. It recomputes the tails from the isolated nodes.
+
+The Lake project in \texttt{lean/} includes \texttt{Challenge.lean}.
+Its proposition \texttt{FisherOptimality} in the namespace \texttt{SphericalDesignLP} uses
+the normalized Gegenbauer recurrence and arbitrary finitely supported real
+coefficients. The file states the concrete proposition. Its proof is the written
+argument and finite certificate. The Lean project contains no theorem
+assembling the following conditional results into that proposition.
+\begin{itemize}\raggedright
+ \item \texttt{RadauLP.Inputs.main\_of\_inputs} gives a greatest admissible
+ ratio and a maximizing square for any polynomial basis whose element of index $j$ has
+ degree $j$ and value $1$ at $1$, given a positive Radau
+ rule with the stated endpoint weight, low-degree exactness and all high
+ moment signs (Lemma~\ref{lem:dual}).
+ \item \texttt{Nikova.long\_middle\_positive\_of\_spectral\_bounds} proves
+ positivity of the sum in Appendix~\ref{app:long} from weighted summability,
+ the moment envelope and the bounds for $A,\Delta_1,\Delta_{3/2}$. It includes the
+ infinite coefficient tail and all five numerical comparisons.
+ \item For $\ell\ge4e$ two lemmas in \texttt{NikovaTail} apply.\par
+ \texttt{laplace\_power\_bound} bounds the integral.\par
+ \texttt{pole\_plus\_interior\_pos\_of\_laplace} proves positivity.
+ The inputs are the
+ normalized Laplace integral, support and quadrature data, and the two
+ moment envelopes of Appendix~\ref{app:tail}.
+\end{itemize}
+Run \texttt{lake exe cache get} followed by \texttt{lake build} in
+\texttt{lean/}. The project checks each implication and its axiom list.
+The concrete spherical inputs and the proof for the short degrees are
+established above.
+
+\end{appendices}
+\begin{thebibliography}{99}
+\bibitem{B} S.~P. Boumova, \emph{Applications of polynomials to spherical
+codes and designs}, doctoral dissertation, Technische Universiteit Eindhoven,
+2002. \href{https://doi.org/10.6100/IR552987}{doi:10.6100/IR552987}.
+\bibitem{BDB} P.~G. Boyvalenkov, D.~P. Danev and S.~P. Bumova,
+Upper bounds on the minimum distance of spherical codes,
+\emph{IEEE Trans. Inform. Theory} \textbf{42} (1996), 1576--1581.
+\href{https://doi.org/10.1109/18.532903}{doi:10.1109/18.532903}.
+\bibitem{BN94} P. Boyvalenkov and S. Nikova,
+New lower bounds for some spherical designs, in \emph{Algebraic Coding},
+Lecture Notes in Comput. Sci. \textbf{781} (1994), 207--216.
+\href{https://doi.org/10.1007/3-540-57843-9_21}{doi:10.1007/3-540-57843-9\_21}.
+\bibitem{BN98} P. Boyvalenkov and S. Nikova,
+Improvements of the lower bounds on the size of some spherical designs,
+\emph{Math. Balkanica (N.S.)} \textbf{12} (1998), 151--160.
+\href{https://www.math.bas.bg/infres/MathBalk/MB-12/MB-12-151-160.pdf}{Journal text}.
+\bibitem{DGS} P. Delsarte, J.~M. Goethals and J.~J. Seidel,
+Spherical codes and designs, \emph{Geom. Dedicata} \textbf{6} (1977), 363--388.
+\href{https://doi.org/10.1007/BF03187604}{doi:10.1007/BF03187604}.
+\bibitem{GN} A. Glazyrin and H. Nozaki, \emph{Almost tight spherical
+$2e$-designs}, November 30, 2026.
+\href{https://arxiv.org/abs/2611.41200v1}{arXiv:2611.41200v1}.
+\bibitem{Lev} V.~I. Levenshtein, Designs as maximum codes in polynomial
+metric spaces, \emph{Acta Appl. Math.} \textbf{29} (1992), 1--82.
+\href{https://doi.org/10.1007/BF00053379}{doi:10.1007/BF00053379}.
+\bibitem{N98} S.~I. Nikova, \emph{Bounds for designs in infinite
+polynomial metric spaces}, doctoral dissertation, Technische Universiteit
+Eindhoven, 1998. \href{https://doi.org/10.6100/IR515726}{doi:10.6100/IR515726}.
+\bibitem{NN} S. Nikova and V. Nikov, Improvement of the Delsarte bound for
+$\tau$-designs when it is not the best bound possible,
+\emph{Des. Codes Cryptogr.} \textbf{28} (2003), 201--222.
+\href{https://doi.org/10.1023/A:1022544725332}{doi:10.1023/A:1022544725332}.
+\bibitem{NNw} S. Nikova and V. Nikov, Necessary and sufficient conditions
+for improving the Delsarte bound for $\tau$-designs, Pskov workshop manuscript, 1998.
+\href{https://www.researchgate.net/publication/2327500_Necessary_and_sufficient_conditions_for_improving_the_Delsarte_bound_for_tau-designs}{Author-posted text}.
+\bibitem{NNa} S. Nikova and V. Nikov,
+\emph{Some applications of bounds for designs to the cryptography},
+in \emph{Cryptography and Coding}, 1999, pp.~25--34, Theorem~2.2.
+\href{https://doi.org/10.1007/3-540-46665-7_2}{doi:10.1007/3-540-46665-7\_2}.
+\bibitem{DLMF} F.~W.~J. Olver et al., eds., \emph{NIST Digital Library
+of Mathematical Functions}, Chapter 18, \href{https://dlmf.nist.gov/18.9}{recurrences}
+and \href{https://dlmf.nist.gov/18.10.E4}{Eq.~18.10.4}.
+\bibitem{Sal} A. Salmon, \emph{The linear programming exponent of spherical
+designs}, December 1, 2026.
+\href{https://arxiv.org/abs/2612.00830v1}{arXiv:2612.00830v1}.
+\bibitem{Yud} V.~A. Yudin, Lower bounds for spherical designs,
+\emph{Izv. Math.} \textbf{61} (1997), 673--683.
+\href{https://doi.org/10.1070/IM1997v061n03ABEH000132}{doi:10.1070/IM1997v061n03ABEH000132}.
+\end{thebibliography}
+\end{document}

@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that for each positive half-strength the best two-point lower bound on design size equals the Fisher bound throughout the dimension range conjectured by Nikova and Nikov.
 - Gives an extremizing polynomial of degree equal to the strength, a hand proof for dimensions at least 4096, and an exact certificate for the remaining range.
 - Includes Lean proofs of the conditional optimization, long middle and high-degree steps, and two implementations of the finite sign check.
+- Zenodo: [10.5281/zenodo.24788859](https://doi.org/10.5281/zenodo.24788859)
 
 ## veronese-interpolation v1 (December 3, 2026)
 

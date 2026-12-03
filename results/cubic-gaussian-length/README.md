@@ -1,4 +1,4 @@
-# Gaussian mixture length at order three equals one plus slice rank
+# Gaussian mixture length at order three equals one plus slice rank for complex covariances
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/cubic-gaussian-length.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/cubic-gaussian-length.yml)
 
@@ -12,7 +12,7 @@ Archived on Zenodo: [doi:10.5281/zenodo.24758694](https://doi.org/10.5281/zenodo
 
 ## Abstract
 
-How many Gaussian components realize given moments through degree three? For freely varying complex symmetric component covariances, we prove that the minimum is one plus the slice rank of the centered third moment. Equal weights attain the minimum for every prescribed mean and covariance. The identification is pointwise and transfers the known dimensions of cubic slice-rank loci to all secant varieties of the cubic Gaussian moment variety. This proves Conjecture 18 of Améndola, Ranestad and Sturmfels as printed for $n\ge 3$, extending their computations through $n=15$. For $n=2$ their Remark 15 already gives the dimensions, and the printed cutoff gives incorrect values for $4\le k\le12$. With real positive weights and positive-definite covariances, the minimum is one or two more than the real slice rank. A ternary cubic attains the larger value. Three components suffice in two variables, improving di Dio's bound of four. Lean verifies the algebraic minimum and its equal-weight construction.
+How many Gaussian components realize prescribed moments through degree three? Write the centered third moment as a cubic form; its slice rank $s$ is the least number of products of a linear and a quadratic form summing to it. For freely varying complex symmetric component covariances, we prove that the minimum is $s+1$, attained with equal weights for every prescribed mean and covariance. Bernardi, Catalisano, Gimigliano and Idà, and later Catalisano and coauthors, computed the dimensions of the varieties of cubics of bounded slice rank. Our pointwise identification transfers these dimensions to the moments of $k$-component mixtures in $n$ variables, proving Conjecture 18 of Améndola, Ranestad and Sturmfels as printed for $n\ge 3$, extending their computations through $n=15$. For $n=2$, Améndola, Faugère and Sturmfels had stated that two components fill the moment space, and the printed cutoff gives incorrect values for $4\le k\le12$. For a real positive-definite covariance, positive weights and positive-definite component covariances need $s+1$ or $s+2$ components, with $s$ the real slice rank; a ternary cubic needs $s+2$. In two variables three suffice, while di Dio's bound of four allows a common covariance. Lean verifies the algebraic minimum and the equal-weight construction.
 
 This work has not yet been reviewed by experts. The proofs, computations, code, Lean formalization and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
 
@@ -35,9 +35,9 @@ The [Lean statements](lean/Challenge.lean) check the algebraic minimum and equal
 
 ## Credits
 
-Carlos Améndola, Kristian Ranestad and Bernd Sturmfels posed the dimension conjecture and proved the two-component case in three or more variables. Their Remark 15 states the bivariate dimensions, and their Table 1 records the computations through fifteen variables. Daniele Agostini, Carlos Améndola and Kristian Ranestad identified the dependent sums of cubes that arise when every component has the same covariance. Allowing different covariances supplies the quadratic cofactors in the present construction. [Posing paper](https://arxiv.org/abs/1612.01129v2) · [Common covariances, Lemma 18](https://arxiv.org/abs/1905.05141v2)
+Carlos Améndola, Kristian Ranestad and Bernd Sturmfels posed the dimension conjecture and proved the two-component case in three or more variables. Their Table 1 records the computations through fifteen variables. Carlos Améndola, Jean-Charles Faugère and Bernd Sturmfels had already stated that two components fill the moment space in two variables, which the later Remark 15 repeats. Daniele Agostini, Carlos Améndola and Kristian Ranestad identified the dependent sums of cubes that arise when every component has the same covariance. Allowing different covariances supplies the quadratic cofactors in the present construction. [Posing paper](https://arxiv.org/abs/1612.01129v2) · [Bivariate filling, Section 5](https://arxiv.org/abs/1510.04654v1) · [Common covariances, Lemma 18](https://arxiv.org/abs/1905.05141v2)
 
-The dimension calculation uses the slice-rank geometry of Bik and Oneto, Ballico, Bik, Oneto and Ventura, Carlini, Chiantini and Geramita, Harris, and the maximal-rank theorem of Hochster and Laksov. Akihiro Koide treats the common-covariance model. Philipp J. di Dio gave the earlier bivariate bound of four. The formal proof uses Lean and Mathlib, and the exact checks use SymPy and NumPy. [Further credits](checks/README.md#further-credits)
+The dimensions of the varieties of cubics of bounded slice rank are due to Bernardi, Catalisano, Gimigliano and Idà (Proposition 4.4). Catalisano, Geramita, Gimigliano, Harbourne, Migliore, Nagel and Shin reproved them (Theorem 6.11) with the maximal-rank theorem of Hochster and Laksov, the argument recalled here. Bik and Oneto, and Ballico, Bik, Oneto and Ventura, later treated these loci in slice-rank terms. Akihiro Koide treats the common-covariance model. Philipp J. di Dio gave the earlier bivariate bound of four. The formal proof uses Lean and Mathlib, and the exact checks use SymPy and NumPy. [Bernardi–Catalisano–Gimigliano–Idà](https://doi.org/10.4153/CJM-2007-021-6) · [Catalisano and coauthors](https://arxiv.org/abs/1502.00167v2) · [Further credits](checks/README.md#further-credits)
 
 Apache-2.0 (see the repository's LICENSE).
 
@@ -46,7 +46,7 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamCubicGaussianLength2026,
   author       = {Graham, Peter},
-  title        = {{Gaussian mixture length at order three equals one plus slice rank}},
+  title        = {{Gaussian mixture length at order three equals one plus slice rank for complex covariances}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/cubic-gaussian-length-v1/results/cubic-gaussian-length}},
   doi          = {10.5281/zenodo.24758694}

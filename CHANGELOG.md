@@ -15,6 +15,7 @@ Zenodo records.
 - Disproves Michałek’s polynomial degree conjecture for three-leaf trees by constructing an infinite family of cyclic groups.
 - Gives the same lower bound for every number of leaves at least three and for equations defining the set of points.
 - Includes a Lean proof of the two-table fiber on indexed blocks and exact checks for group orders 63 and 513.
+- Zenodo: [10.5281/zenodo.24784366](https://doi.org/10.5281/zenodo.24784366)
 
 ## quartic-gaussian-defect v1 (December 3, 2026)
 

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24784366](https://doi.org/10.5281/zenodo.24784366)
+
 ## Abstract
 
 We study the toric ideals of group-based phylogenetic models on a three-leaf star. For the cyclic group of order 17, Pochuev found a degree-18 binomial required up to scalar in every binomial generating set, disproving the group-order bound of Sturmfels and Sullivant. His example extends to more leaves and to equations defining the whole variety. We disprove Michałek’s polynomial-bound conjecture with an infinite family. For $k\geq2$, put $r=3^{k-1}$ and $N=3r(2r+1)$. Over every field, the cyclic group of order $N$ has such a required binomial of degree $6(2^r-1)$, exponential in $\sqrt{N}$. Exactly two tables of our triples of labels have the prescribed counts at each leaf. Their multiplicities double along two sequences of powers of two. We use Pochuev’s two-table argument and his specialization setting the other variables to zero. His construction of a boundary point gives the global set-theoretic bound over algebraically closed fields, and appending zero columns gives the bound for every number of leaves at least three. Lean checks the two-table assertion on indexed cells. The cyclic labeling and the ideal argument have hand proofs.
@@ -38,6 +40,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title  = {{No polynomial bound for the phylogenetic complexity of cyclic groups}},
   year   = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/cyclic-tripod-degrees-v1/results/cyclic-tripod-degrees}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/cyclic-tripod-degrees-v1/results/cyclic-tripod-degrees}},
+  doi          = {10.5281/zenodo.24784366}
 }
 ```

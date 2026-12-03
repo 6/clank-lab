@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## ternary-quintic-hessian v1 (December 3, 2026)
+
+- Proves that a general plane quintic is determined up to scalar by its Hessian. Together with Ciliberto and Ottaviani’s theorem for degree four and all degrees at least six, this completes their ternary conjecture.
+- Includes the quintic with integer coefficients and a checker for the two determinant calculations used in the proof.
+
 ## toric-gaussian-dags v1 (December 2, 2026)
 
 - Proves Misra and Sullivant's shortest-trek conjecture and characterizes toricity by the size of the separators for nonadjacent pairs.

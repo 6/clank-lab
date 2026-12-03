@@ -8,7 +8,7 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24744385](https://doi.org/10.5281/zenodo.24744385)
+Archived on Zenodo: [doi:10.5281/zenodo.24784654](https://doi.org/10.5281/zenodo.24784654)
 
 ## Abstract
 
@@ -50,6 +50,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{Freeness and first relations for deformed Newton sums}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/deformed-newton-sums-v2/results/deformed-newton-sums}},
-  doi          = {10.5281/zenodo.24744385}
+  doi          = {10.5281/zenodo.24784654}
 }
 ```

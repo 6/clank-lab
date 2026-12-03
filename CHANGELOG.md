@@ -9,6 +9,7 @@ Zenodo records.
 - New theorem on the curves $q^mt^n=1$ where the dimensions drop. For the least pair $(1,1)$ the algebra is a polynomial ring. For every other least pair except $(1,2)$ and $(2,1)$ it is not Cohen–Macaulay, and Sergeev and Veselov's shifted-diagonal algebra is its $S_2$-ification; this holds for instance on $qt=-1$ when both lists have at least two variables.
 - At $(1,2)$ and $(2,1)$ the algebra is free when the list carrying the pairs has one variable. Exact Singular checks find free bases in further small ranks and give the full module structure at $qt=-1$ for two lists of two variables. Freeness in all ranks is left open.
 - Correction: version 1's appendix on earlier work did not mark that Sergeev and Veselov's Macdonald polynomials use their own parameter convention; in Macdonald's notation their kernel basis is $P_\lambda(\cdot;t^{-1},q^{-1})$. One proof step is worded more precisely. The first theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.24784654](https://doi.org/10.5281/zenodo.24784654)
 
 ## half-factorial-rank v1 (December 3, 2026)
 

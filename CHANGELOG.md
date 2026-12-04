@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## deformed-newton-sums v3 (December 3, 2026)
+
+- On the curves $q^mt=1$ with $m\ge2$ the normalized sums are power sums of single entries and geometric strings of length $m$. At every $q$ of infinite order the Hilbert series is that of the algebra in which each string becomes $m$ equal entries, making precise a degeneration stated by Etingof and Stoica and by Feigin and Silantyev.
+- The coordinate ring of the strings is Cohen–Macaulay exactly when $m=2$ or there are fewer than $m$ single entries, as Etingof, Gorsky and Losev proved for blocks, and its depth does not depend on $q$; the proof uses Braverman, Etingof and Finkelberg's cyclotomic double affine Hecke algebra. So the sums are free on $q^2t=1$ and $qt^2=1$ in all ranks.
+- An included program checks an independent finite case analysis for three single entries and two strings of length three, and a formula reads each coefficient of the series from a Gram matrix. The earlier theorems, proofs and checks are unchanged.
+
 ## cubic-gaussian-length v2 (December 3, 2026)
 
 - Correction: the title of version 1 omitted the qualifier "for complex covariances". One plus slice rank is the minimum when component covariances vary freely over complex symmetric matrices. With positive weights and positive-definite real covariances the minimum is one or two more than the real slice rank, as the paper already states.

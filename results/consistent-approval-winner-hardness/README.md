@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24810764](https://doi.org/10.5281/zenodo.24810764)
+
 ## Abstract
 
 Finding a winning committee is NP-hard for every consistent approval-based committee rule that satisfies two-party agreement. This condition concerns elections with as many voters as seats, at least two seats, and two parties each fielding enough candidates to fill all seats. If one voter approves the first party and all other voters approve the second, the winning committees are exactly those with one member from the first party. The rule need not be anonymous or neutral. Unless P = NP, this gives a negative answer to Lackner and Skowron's question about a polynomial-time consistent extension of D'Hondt when the winning committees must be exactly those with permitted seat allocations. The same conclusion holds for Sainte-Laguë and Hamilton. The reduction decides Exact Cover by 3-Sets with at most one call for a winner. A Lean proof checks that any returned winner encodes an exact cover precisely when one exists. The paper proves the polynomial running time.
@@ -40,6 +42,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Finding a winning approval committee is NP-hard under consistency and two-party agreement}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/consistent-approval-winner-hardness-v1/results/consistent-approval-winner-hardness}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/consistent-approval-winner-hardness-v1/results/consistent-approval-winner-hardness}},
+  doi          = {10.5281/zenodo.24810764}
 }
 ```

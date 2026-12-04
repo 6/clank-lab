@@ -1,0 +1,7 @@
+# Lean proof
+
+From this directory, `lake exe cache get` followed by `lake build` checks the project with the Lean and Mathlib versions pinned here. To download just the required library modules and also run the transcript comparison, use `sh checks/replay.sh` from the parent directory.
+
+[Challenge.lean](Challenge.lean) restates eight conclusions and guards their axiom lists. [The prime-power transfer](HomPrintedPrimePower.lean) compares ordinary counting with a tagged family of pinned prime counts. [The threshold](HomPrintedThreshold.lean) identifies the unique row by its original labels. [The composite theorem](HomPrintedComposite.lean) selects each prime at its full exponent. [The graph conclusions](HomJointTheorem.lean) certify the easy branch and give both oracle reductions to the tagged hard family. The [graph controls](HomFidelityControls.lean) exercise the executable test. The existential machine statements do not extract programs from the test output.
+
+Six headline statements use `propext`, `Classical.choice` and `Quot.sound`. The two graph dichotomies also depend on [the weighted bipartite independent-set dichotomy](HomHardness.lean), declared as `HomHardness.gls_theorem_1_5`. Its numbering follows Theorem 1.5 of the author version, Theorem 1.6 in the journal. The paper specifies the weights, sides and encoding used in that input. [Published theorem](https://doi.org/10.1145/3460958)

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24830025](https://doi.org/10.5281/zenodo.24830025)
+
 ## Abstract
 
 Fix a finite relational target. Counting homomorphisms to it modulo a prime power $p^a$ is polynomial-time Turing equivalent to counting modulo $p$ with some images prescribed. The latter counts use a computable list of targets induced by vertex subsets. Once $p^a$ exceeds the largest power of $p$ dividing the number of automorphisms, only the original target occurs.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Counting homomorphisms modulo prime powers and classifying square-free graph targets}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/modular-homomorphisms-v1/results/modular-homomorphisms}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/modular-homomorphisms-v1/results/modular-homomorphisms}},
+  doi          = {10.5281/zenodo.24830025}
 }
 ```

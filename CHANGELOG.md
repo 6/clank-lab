@@ -13,6 +13,7 @@ Zenodo records.
 - Reduces counting modulo a prime power to pinned counts on induced targets modulo the prime, in both directions.
 - Classifies counting into graph targets without a four-cycle at every positive modulus.
 - Includes the paper, the Lean proof with its published weighted counting input, and checks of the classifications on small graphs.
+- Zenodo: [10.5281/zenodo.24830025](https://doi.org/10.5281/zenodo.24830025)
 
 ## consistent-approval-winner-hardness v1 (December 3, 2026)
 

@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that finding a winning committee is NP-hard for every consistent approval rule with the specified two-party winners.
 - Answers the full-correspondence D’Hondt case and gives the same conclusion for Sainte-Laguë and Hamilton.
 - Includes the written complexity reduction, Lean proofs of the finite equivalence and D’Hondt seat calculation, and a finite election checker.
+- Zenodo: [10.5281/zenodo.24810764](https://doi.org/10.5281/zenodo.24810764)
 
 ## deformed-newton-sums v3 (December 3, 2026)
 

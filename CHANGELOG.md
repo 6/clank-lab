@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves matching analytic and algebraic ranks over two positive proportions of cubic fields for each qualifying quadratic twist.
 - Includes two computations of the calibration at conductor seven and a Lean proof of the integer period identities.
+- Zenodo: [10.5281/zenodo.24833280](https://doi.org/10.5281/zenodo.24833280)
 
 ## morphic-word-cost-zero v1 (December 4, 2026)
 

@@ -10,6 +10,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24833280](https://doi.org/10.5281/zenodo.24833280)
+
 ## Abstract
 
 For a positive proportion of negative fundamental discriminants *d*, the quadratic twist by *d* of the elliptic curve 19a3 has rank zero over a positive proportion of non-Galois cubic fields of negative discriminant and rank one over another. Both analytic and algebraic ranks take these values. The proportions have positive lower limits when ordered by absolute discriminant. The full 3-Selmer group vanishes in the rank-zero family. This is a cubic analogue of Goldfeld's rank question.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Elliptic curves with rank zero and rank one over positive proportions of cubic fields}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/cubic-ranks-over-twists-v1/results/cubic-ranks-over-twists}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/cubic-ranks-over-twists-v1/results/cubic-ranks-over-twists}},
+  doi          = {10.5281/zenodo.24833280}
 }
 ```

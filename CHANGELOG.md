@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## consistent-approval-winner-hardness v1 (December 3, 2026)
+
+- Proves that finding a winning committee is NP-hard for every consistent approval rule with the specified two-party winners.
+- Answers the full-correspondence D’Hondt case and gives the same conclusion for Sainte-Laguë and Hamilton.
+- Includes the written complexity reduction, Lean proofs of the finite equivalence and D’Hondt seat calculation, and a finite election checker.
+
 ## deformed-newton-sums v3 (December 3, 2026)
 
 - On the curves $q^mt=1$ with $m\ge2$ the normalized sums are power sums of single entries and geometric strings of length $m$. At every $q$ of infinite order the Hilbert series is that of the algebra in which each string becomes $m$ equal entries, making precise a degeneration stated by Etingof and Stoica and by Feigin and Silantyev.

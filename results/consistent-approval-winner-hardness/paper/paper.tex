@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Finding a winning approval committee is NP-hard under consistency and two-party agreement}}
+\title{Finding a winning approval committee is NP-hard under consistency and two-party agreement}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 4, 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\begin{document}
+\maketitle
+\begin{abstract}
+Finding a winning committee is NP-hard for every consistent approval-based committee rule that satisfies two-party agreement. This condition concerns elections with as many voters as seats, at least two seats, and two parties each fielding enough candidates to fill all seats. If one voter approves the first party and all other voters approve the second, the winning committees are exactly those with one member from the first party. The rule need not be anonymous or neutral. Unless $\mathrm P=\mathrm{NP}$, this gives a negative answer to Lackner and Skowron's question about a polynomial-time consistent extension of D'Hondt when the winning committees must be exactly those with permitted seat allocations. The same conclusion holds for Sainte-Laguë and Hamilton. The reduction decides Exact Cover by 3-Sets with at most one call for a winner. A Lean proof checks that any returned winner encodes an exact cover precisely when one exists. The paper proves the polynomial running time.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 91B12, 68Q17.
+\quad\textit{Keywords.} Approval voting, consistency, apportionment, exact cover.
+
+\section{Introduction}
+A voter approves any subset of the candidates. An election rule chooses a committee of a specified size and may declare several committees tied. Lackner and Skowron \cite[Sec.~7.1, Question~5]{book} ask whether there is a polynomial-time approval-based committee rule that satisfies consistency and extends D'Hondt's apportionment method.
+
+Proportional Approval Voting (PAV) is a consistent extension of D'Hondt \cite[Thm.~4.2]{book}. Finding a PAV winner is NP-hard even when each voter approves two candidates, by Aziz, Gaspers, Gudmundsson, Mackenzie, Mattei and Walsh \cite[Cor.~1]{aziz}. Skowron, Faliszewski and Lang \cite[Thm.~2]{owa} prove hardness for approval utilities aggregated with nonincreasing, nonconstant ordered weights. These results leave open the possibility of a faster rule outside those scoring families. We prove hardness for every consistent rule with the specified winners on two-party elections. The proof uses consistency to combine elections in which a winning committee must cover one element at a time.
+
+\subsection{The rule and the search problem}
+A rule $R$ is defined for every finite candidate set $C$, finite nonempty voter set $N$, ballot map $p:N\to 2^C$ and committee size $1\leq k\leq |C|$. It returns a nonempty set $R(C,N,p,k)$ of winning $k$-element subsets of $C$. Candidates and voters are labeled, and the rule may depend on their labels. Write $R(S)$ for the winners on a nonempty electorate $S\subseteq N$ with the same $C,k$ and ballots restricted to $S$.
+
+\emph{Consistency.} For disjoint nonempty electorates $S,T$ with $R(S)\cap R(T)\ne\varnothing$,
+\[
+                  R(S\cup T)=R(S)\cap R(T).
+\]
+This is Lackner and Skowron's consistency axiom \cite[Def.~3.4]{book}, which adapts the single-winner consistency of Smith and Young to committee elections \cite{jet}.
+
+\emph{Two-party agreement.} For every $k\geq2$, take any $C=A\sqcup B$ with $|A|,|B|\geq k$, and any electorate of $k$ voters. One voter's ballot is $A$ and each of the other $k-1$ ballots is $B$. A $k$-committee $W$ wins this election if and only if $|W\cap A|=1$.
+
+\begin{theorem}\label{thm:hard}
+For every consistent approval-based committee rule satisfying two-party agreement, finding a winning committee is NP-hard. With explicit candidate names, voter names and approval lists, and with $k$ part of the input, there is a uniform polynomial-time reduction from Exact Cover by 3-Sets making at most one call to a finder of any winning committee.
+\end{theorem}
+
+The same polynomial-time Turing reduction works for every such rule. It makes at most one query, supplying an election to an oracle that returns one winning committee with ties resolved arbitrarily. Unless $\mathrm P=\mathrm{NP}$, a consistent rule whose party-list winners are exactly the D'Hondt-proportional committees cannot have a polynomial-time winner algorithm (Corollary~\ref{cor:ap}). The question remains open if only the seat counts are prescribed or if the rule may break ties among proportional committees.
+
+\paragraph{Proof idea.}
+In Exact Cover by 3-Sets, the task is to cover each element of a universe exactly once with triples from a given list. Each element becomes a block of voters. One voter approves candidates representing triples that contain the element, and the other voters approve the complementary party. Two-party agreement makes a committee win the block exactly when it covers that element once. Copies of triples and dummy candidates give each party enough candidates. A committee winning every block encodes an exact cover, and each exact cover supplies a common winner. Consistency then makes the common winners exactly the winners of the pooled election. If none exists, every possible output fails the cover test.
+
+\paragraph{Related work.}
+Lackner and Skowron's characterization of PAV adds anonymity, neutrality and continuity \cite[Thm.~4.2]{book}. Dong and Lederer use these axioms in characterizing two committee scoring families \cite[Thms.~1--2]{dl}. Sánchez-Fernández, Fernández-García, Fisteus and Brill \cite[journal Thms.~4.2, 5.1 and Remark~5.3]{ms} show that maximin support computes a committee in polynomial time and reproduces D'Hondt seat counts on party-list elections. They also note that it violates consistency. For other examples in Question~5, Frank and Peters give a polynomial-time rule satisfying full justified representation \cite[Thms.~1--2]{fp}, and Dong uses exact cover to prove hardness for justified representation together with Pareto optimality \cite[Thm.~1]{dong}. In our reduction, consistency determines the pooled winners without a score.
+
+\section{From exact cover to a single election}
+Karp's Main Theorem \cite[pp.~94--95, problem~17]{karp} establishes NP-completeness of 3-Dimensional Matching. On three tagged copies of its ground set, replacing each allowed tuple $(x,y,z)$ by $\{(1,x),(2,y),(3,z)\}$ turns a perfect matching into an exact cover and conversely. Thus Exact Cover by 3-Sets (X3C) is NP-hard.
+
+Write an X3C instance as a universe $U$ of size $3k$ and a list $(H_t)_{t\in L}$ of three-element subsets of $U$. Labels distinguish occurrences of the same triple. An exact cover chooses labels whose triples cover each element once. An empty universe admits an empty cover. For $k=1$ test whether a listed triple equals $U$. For $k\geq2$, reject immediately if some element has no incident triple. Henceforth $k\geq2$ and every element occurs.
+
+\paragraph{Candidates and voters.}
+For each label $t$, introduce $k$ real candidates $(t,j)$ with $0\leq j<k$. Add $k$ dummy candidates $(\bot,j)$ for a fresh symbol $\bot$. Let $C$ consist of these $k(|L|+1)$ candidates. For $e\in U$, set
+\[
+           A_e=\{(t,j):t\in L,\ e\in H_t,\ 0\leq j<k\},
+           \qquad B_e=C\setminus A_e .
+\]
+The copies of even one incident triple ensure $|A_e|\geq k$, and the dummy candidates ensure $|B_e|\geq k$. Allocate a block $V_e$ of distinct voters $(e,0),\ldots,(e,k-1)$. Voter $(e,0)$ approves $A_e$ and the remaining voters in the block approve $B_e$. A real candidate therefore belongs to exactly three of the sets $A_e$, regardless of the copy index. A dummy belongs to none. We ask for $k$ seats on the union of all blocks. These party sizes and ballots satisfy two-party agreement's hypotheses on $V_e$ alone. The block's winners are therefore exactly the $k$-committees $W$ satisfying
+\begin{equation}\label{eq:one}
+                         |W\cap A_e|=1 .
+\end{equation}
+
+\begin{lemma}\label{lem:cover}
+There is a common winner of the block elections if and only if the instance has an exact cover. Every committee satisfying \eqref{eq:one} for all $e$ yields such a cover.
+\end{lemma}
+\begin{proof}
+An exact cover has $k$ triples, by counting its $3k$ elements. Take copy zero of each chosen label. For each $e$ the cover contains exactly one incident label, so the resulting committee belongs to the winner set of every block.
+
+Conversely, sum \eqref{eq:one} over $U$. The left side counts three incidences for each real candidate in $W$ and none for a dummy. Its value is $3k$, so every one of the $k$ members is real. Two selected candidates with overlapping triples would both be counted at a shared element. Thus their triples are pairwise disjoint. In particular two copies of a label, or two labels with the same triple, cannot both occur. Every element is counted once, so the selected labels form an exact cover.
+\end{proof}
+
+\begin{lemma}\label{lem:pool}
+If nonempty, pairwise disjoint blocks have a common winner, the winners on their union are exactly the intersection of their winner sets.
+\end{lemma}
+\begin{proof}
+Choose a common winner $W_0$ and order the blocks arbitrarily. The assertion holds for the first block. If it holds for a prefix, $W_0$ wins that prefix and also wins the next block. Consistency applies to these disjoint electorates and intersects their winner sets. Induction proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+Construct the election, obtain one winner $W$, and test \eqref{eq:one} for all $e$. On a yes instance, Lemma~\ref{lem:cover} supplies the common winner needed by Lemma~\ref{lem:pool}. Consequently \emph{every} winner returned on the union passes. On a no instance the converse in Lemma~\ref{lem:cover} implies that \emph{every} $k$-committee fails the test. The rule still has a winner on that election.
+
+With $m=|L|$, the election has $k(m+1)$ candidates, $3k^2$ voters and at most $3k^3(m+1)$ approval entries. Give the candidates and voters consecutive integer labels within their respective lists. Since $U$ and the triples are explicit, the ballots can be written and the returned committee checked in polynomial time.
+\end{proof}
+
+\section{Which apportionment extensions are covered?}
+On a party-list profile, the candidates are partitioned into parties and each voter approves one whole party. A seat vector counts the committee members from each party. A \emph{full extension} elects exactly the committees whose seat vectors the apportionment method permits. Question~5 refers to the book's Theorem~4.2, and Example~4.2 includes all committees with the prescribed counts \cite{book}. The blocks above are party-list instances under Definition~4.1 of the book, since every ballot approves at least $k$ candidates and every candidate is approved.
+
+In the journal formulation \cite[Def.~2 and the following axiom]{jet}, the winners are exactly the D'Hondt-proportional committees. Write $v_i$ for party $i$'s votes, $c_i$ for its number of candidates (its capacity), and $s_i$ for its seats in $W$. Definition~2 says that $W$ is D'Hondt proportional if, for every pair of parties $i,j$,
+\[
+ s_i>0 \ \text{ and }\ s_j<c_j
+ \quad\Longrightarrow\quad
+ \frac{v_i}{s_i}\ \geq\ \frac{v_j}{s_j+1}.
+\]
+The left quotient is for the last seat held by $i$ and the right for the next seat available to $j$.
+
+The journal ranks committees for fixed $C,k$ with $1\leq k<|C|$. For the computational question we take one such rule for each $(C,k)$, with the same algorithm across the family. Our elections satisfy $k<|C|$ and use integer voter labels. Ranking consistency \cite[Sec.~3]{jet} gives the winner-set consistency of Section~1.1 for the top-ranked committees. A common top committee weakly outranks every committee in both electorates, hence also in their union. It strictly outranks any committee below the top in either electorate, and that strict comparison persists in the union. Thus the full winner correspondence in the corollary means a full extension as defined above.
+
+\begin{corollary}\label{cor:ap}
+Under the full winner correspondence, finding one winner of a consistent extension of D'Hondt, Sainte-Laguë or Hamilton is NP-hard. In particular the D'Hondt case of Lackner and Skowron's Question~5, read with the journal axiom, has a negative answer unless $\mathrm P=\mathrm{NP}$.
+\end{corollary}
+\begin{proof}
+Party $A$ has one vote and party $B$ has $k-1$ votes. Write $a,b$ for their seats, so $a+b=k$, and $c_A,c_B\geq k$ for their capacities. The within-party comparisons hold automatically. Comparing a transfer from $B$ to $A$ in the first line and from $A$ to $B$ in the second gives
+\begin{align*}
+ c_A=a\quad &\text{or}\quad b=0\quad \text{or}\quad b\leq(k-1)(a+1),\\
+ c_B=b\quad &\text{or}\quad a=0\quad \text{or}\quad (k-1)a\leq b+1 .
+\end{align*}
+If $a=0$, the first line requires $k\leq k-1$. If $a\geq2$, then $b\leq k-2<c_B$ and $(k-1)a\geq 2(k-1)>b+1$. For $a=1$, $b=k-1$ satisfies both comparisons. Definition~2 depends on $W$ only through its seat counts, so the winners are exactly the committees with $a=1$.
+
+For Sainte-Laguë, a party with $v$ votes has quotients $v/(2j-1)$ at seat numbers $j=1,2,\ldots$. Exactly its first $v$ quotients exceed $1/2$ and all later ones fall below. The two parties together have precisely $k$ quotients above this threshold, and both can fill their allocations. For Hamilton's largest-remainder method the exact quotas are the integers $1$ and $k-1$. The lower quotas already exhaust the house. Thus for each method a full extension gives precisely \eqref{eq:one} on every required block. Theorem~\ref{thm:hard} applies.
+\end{proof}
+
+PAV is a consistent full extension of D'Hondt. For Sainte-Laguë the Thiele rule with marginal weights $1/(2j-1)$ is a consistent full extension \cite[Thm.~5 and Cor.~1]{jet}. The conclusion for Hamilton is conditional on a consistent full extension existing.
+
+The polynomial-time question remains open under the seat-count definition of Brill, Laslier and Skowron \cite[Sec.~3]{bls} and under arbitrary refinements of the set of proportional committees. Their definition gives each party exactly $k$ candidates and records the seat vectors realized by the winners. Our blocks may have larger parties, and Lemma~\ref{lem:cover} needs every committee with the right seat counts to win its block. Even with two candidates per party and one voter per party, electing just one cross-party pair realizes the same $(1,1)$ allocation as electing all four. An omitted pair could be the common winner the reduction needs.
+
+\section{Formal verification}
+In the notation of the reduction, let $V=\bigcup_{e\in U}V_e$. Suppose $k\geq2$, $|U|=3k$, and the labeled three-element subsets $H_t$ cover $U$. For a rule satisfying the two axioms and a $k$-committee $W\in R(V)$, the Lean theorem \texttt{TwoParty.decide\_on\_ballots} states
+\[
+ \bigl(\exists\, S\subseteq L\ \ \forall e\in U\ \ \exists!\,t\in S:\ e\in H_t\bigr)
+ \quad\Longleftrightarrow\quad
+ \bigl(\forall e\in U\ \ |W\cap A_e|=1\bigr).
+\]
+The left side says that $S$ is an exact cover. Lemmas~\ref{lem:cover} and~\ref{lem:pool} identify the right side as the test for the winner supplied by the oracle. The formal rule takes a total ballot map and a finite electorate. Restricting the map to the electorate gives the paper's ballots, and assigning all committees to the empty electorate extends consistency to the empty sets allowed in Lean.
+
+The theorem \texttt{TwoParty.dhondt\_exact\_seats} checks that the two cross-party inequalities with capacities are equivalent to $a=1$. Both proofs use only Lean's standard axioms. The complexity reduction, its running time and the application of the apportionment definitions are proved in the text.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\bibitem{book} M. Lackner and P. Skowron. \emph{Multi-Winner Voting with Approval Preferences}. Springer, 2023. \href{https://doi.org/10.1007/978-3-031-09016-5}{Book}. Numbering follows the \href{https://arxiv.org/abs/2007.01795v5}{2022 author draft}.
+\bibitem{jet} M. Lackner and P. Skowron. Consistent approval-based multi-winner rules. \emph{Journal of Economic Theory} 192 (2021), 105173. \href{https://doi.org/10.1016/j.jet.2020.105173}{Journal article}.
+\bibitem{aziz} H. Aziz, S. Gaspers, J. Gudmundsson, S. Mackenzie, N. Mattei and T. Walsh. Computational aspects of multi-winner approval voting. \emph{AAMAS}, 2015, 107--115. \href{https://www.ifaamas.org/Proceedings/aamas2015/aamas/p107.pdf}{Proceedings}.
+\bibitem{owa} P. Skowron, P. Faliszewski and J. Lang. Finding a collective set of items: From proportional multirepresentation to group recommendation. \emph{AAAI}, 2015. \href{https://www.lamsade.dauphine.fr/~lang/papers/sfl15.pdf}{Author copy}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. In R. E. Miller and J. W. Thatcher (eds.), \emph{Complexity of Computer Computations}, 1972, 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Chapter}.
+\bibitem{bls} M. Brill, J.-F. Laslier and P. Skowron. Multiwinner approval rules as apportionment methods. \emph{Journal of Theoretical Politics} 30 (2018), 358--382. \href{https://arxiv.org/abs/1611.08691v2}{Author version}.
+\bibitem{dl} C. Dong and P. Lederer. Refined characterizations of approval-based committee scoring rules. \emph{AAAI}, 2024. \href{https://doi.org/10.1609/aaai.v38i9.28824}{Proceedings}.
+\bibitem{ms} L. Sánchez-Fernández, N. Fernández-García, J. A. Fisteus and M. Brill. The maximin support method: An extension of the D'Hondt method to approval-based multiwinner elections. \href{https://arxiv.org/abs/1609.05370v2}{arXiv:1609.05370v2}, 2018. \href{https://doi.org/10.1007/s10107-022-01805-8}{\emph{Mathematical Programming} 203 (2024), 107--134}.
+\bibitem{fp} F. Frank and J. Peters. A polynomial-time rule satisfying full justified representation. \href{https://arxiv.org/abs/2608.05397v1}{arXiv:2608.05397v1}, 2026.
+\bibitem{dong} C. Dong. Jointly satisfying Pareto optimality and justified representation is NP-hard in approval-based multiwinner voting. \href{https://arxiv.org/abs/2609.08357}{arXiv:2609.08357}, 2026.
+\end{thebibliography}
+\end{document}

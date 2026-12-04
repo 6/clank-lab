@@ -1,0 +1,63 @@
+name: Check morphic-word-cost-zero
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/morphic-word-cost-zero/**'
+      - '.github/workflows/morphic-word-cost-zero.yml'
+  pull_request:
+    paths:
+      - 'results/morphic-word-cost-zero/**'
+      - '.github/workflows/morphic-word-cost-zero.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Check morphic-word-cost-zero
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: 2
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/morphic-word-cost-zero/lean
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Lean through elan
+        run: |
+          arch=$(uname -m)
+          case "$arch" in
+            x86_64) elan_sha256=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63 ;;
+            aarch64|arm64)
+              arch=aarch64
+              elan_sha256=05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9 ;;
+            *) echo "Unsupported architecture for elan: $arch" >&2; exit 1 ;;
+          esac
+          curl --fail --location --retry 3 \
+            "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-${arch}-unknown-linux-gnu.tar.gz" \
+            --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "$elan_sha256  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+
+      - name: Fetch the pinned Mathlib source without its history
+        run: |
+          manifest=lake-manifest.json
+          url=$(jq -er '.packages[] | select(.name == "mathlib") | .url' "$manifest")
+          revision=$(jq -er '.packages[] | select(.name == "mathlib") | .rev' "$manifest")
+          repo=.lake/packages/mathlib
+          git init -q "$repo"
+          git -C "$repo" remote add origin "$url"
+          git -C "$repo" fetch --depth=1 origin "$revision"
+          git -C "$repo" checkout --quiet --detach FETCH_HEAD
+
+      - name: Rebuild proof and check axiom dependencies
+        run: sh ../checks/check-lean.sh

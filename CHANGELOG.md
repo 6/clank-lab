@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## morphic-word-cost-zero v1 (December 4, 2026)
+
+- Proves that every morphic infinite word has cost zero by constructing one dictionary and a bounded number of pieces for all its finite factors. Lean checks this uniform bound and the cost theorem using three cited results.
+
 ## modular-homomorphisms v1 (December 4, 2026)
 
 - Reduces counting modulo a prime power to pinned counts on induced targets modulo the prime, in both directions.

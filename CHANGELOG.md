@@ -7,6 +7,7 @@ Zenodo records.
 ## morphic-word-cost-zero v1 (December 4, 2026)
 
 - Proves that every morphic infinite word has cost zero by constructing one dictionary and a bounded number of pieces for all its finite factors. Lean checks this uniform bound and the cost theorem using three cited results.
+- Zenodo: [10.5281/zenodo.24830142](https://doi.org/10.5281/zenodo.24830142)
 
 ## modular-homomorphisms v1 (December 4, 2026)
 

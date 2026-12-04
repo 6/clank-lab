@@ -1,0 +1,343 @@
+\documentclass[11pt]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[margin=1in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Elliptic curves with rank zero and rank one over positive proportions of cubic fields}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{\mathbf Q}\newcommand{\Z}{\mathbf Z}\newcommand{\F}{\mathbf F}
+\newcommand{\Sel}{\operatorname{Sel}}\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\ord}{\operatorname{ord}}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Sha}{\mathrm{Sha}}\newcommand{\rank}{\operatorname{rank}}
+\title{Elliptic curves with rank zero and rank one over positive proportions of cubic fields}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 4, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+For a positive proportion of negative fundamental discriminants $d$, the quadratic twist by $d$ of the elliptic curve $19\mathrm{a}3$ has rank zero over a positive proportion of non-Galois cubic fields of negative discriminant and rank one over another. Both analytic and algebraic ranks take these values. The proportions have positive lower limits when ordered by absolute discriminant. The full $3$-Selmer group vanishes in the rank-zero family. This is a cubic analogue of Goldfeld's rank question.
+
+Bhargava, Klagsbrun, Lemke Oliver and Shnidman average isogeny Selmer groups. The Eisenstein-prime results of Castella, Grossi, Lee and Skinner and of Castella, Grossi and Skinner give central values with specified $3$-adic valuation. Cai, Shu and Tian's Waldspurger and Gross--Zagier formulas relate values and derivatives to periods and points. We determine a period modulo three by counting reductions of elliptic curves with complex multiplication. For rank one, Kriz and Li's Heegner logarithm congruence gives a point whose trace is indivisible by three. Two programs check the count. Lean checks the arithmetic passing from quadratic to cubic characters.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 11G05, 11G40, 11R16.
+\quad\textit{Keywords.} Elliptic curves, cubic fields, Heegner points, Selmer groups.
+\section{Introduction}
+Goldfeld's conjecture predicts that half the quadratic twists of an elliptic curve have analytic rank zero and half rank one. Over a non-Galois cubic field, the new points and the corresponding factor of the $L$-function belong to a two-dimensional Galois representation. How often does a fixed curve have exactly zero or one independent point over such fields?
+
+Let $E_0$ be the conductor-19 curve \href{https://www.lmfdb.org/EllipticCurve/Q/19/a/3}{19a3 (LMFDB 19.a3)}, $y^2+y=x^3+x^2+x$, with a rational $3$-isogeny to $19\mathrm{a}1=X_0(19)$. Write $E_0^{(d)}$ for its quadratic twist by $d$, $\Sel_3$ for the $3$-Selmer group, and $h(d)$ for the ordinary quadratic class number. Let $\mathcal F^-(X)$ consist of the isomorphism classes of non-Galois cubic fields of negative discriminant of absolute value at most $X$. Lower proportion means the limit inferior of the ratio of counts. The Mordell--Weil rank counts independent points of infinite order. The analytic rank is $r_{\rm an}(E/F)=\ord_{s=1}L(E/F,s)$.
+\begin{theorem}\label{main}
+For every negative fundamental discriminant $d\equiv-7\bmod 5928$ with $3\nmid h(d)$, set $E=E_0^{(d)}$. There exist $c_{d,0},c_{d,1}>0$ such that for all sufficiently large $X$,
+\begin{align*}
+\#\{F\in\mathcal F^-(X):r_{\rm an}(E/F)=\rank E(F)=0,\ \Sel_3(E/F)=0\}&\ge c_{d,0}X,\\
+\#\{F\in\mathcal F^-(X):r_{\rm an}(E/F)=\rank E(F)=1\}&\ge c_{d,1}X .
+\end{align*}
+The qualifying $d$ form a positive lower proportion of negative fundamental discriminants ordered by absolute value.
+\end{theorem}
+The congruence makes $d\equiv1\bmod8$ and $3,13,19$ inert in $\Q(\sqrt d)$. These conditions control the isogeny ratio and the Hecke relation at 13. The class-number condition kills the dual isogeny Selmer group. Nakagawa--Horie's mean value and Taya's bound give the density of these $d$ \cite{NH,Taya}. The proportions may depend on $d$.
+
+\subsection*{Proof overview}
+Fix a twist $E$. A non-Galois cubic field $F$ has a quadratic resolvent $k$ and a character $\chi$ of order three over $k$. The factorization $L(E/F,s)=L(E,s)L(E/k,\chi,s)$ separates the base rank from the contribution of the cubic field. Results about rational quadratic twists enter through $k$. We must control the value or first derivative of this cubic factor while counting $F$ by discriminant.
+
+For rank zero, isogeny Selmer averages select resolvents (Section 2). The level-19 quaternionic eigenfunction is constant modulo three, so its character sum vanishes modulo three automatically. Section 3 divides the integral sum by three and determines the residue of the quotient using eight CM points. Section 4 transfers nonvanishing to the cubic character and uses Brau's norm criterion for the full Selmer group. For rank one, Section 5 adapts the progression in \cite[\S9]{KL} to $D$ and $-3dD$. A Heegner point indivisible by three gives a nonzero cubic projection. Gross--Zagier gives the simple zero and Bertolini--Darmon the exact rank. The written proof uses the inputs stated in Appendix~\ref{inputs}. Section~\ref{verify} describes the two programs and the Lean check.
+\subsection*{Related results}
+Kriz and Li prove that positive proportions of the rational quadratic twists of every elliptic curve over $\Q$ admitting a rational $3$-isogeny have analytic ranks zero and one \cite[Thms.~1.5, 9.4]{KL}. James obtained rank zero for at least $7/64$ of the squarefree positive twists in his example by Waldspurger's formula and class-number divisibility \cite[Thm.~1, Cor.~2]{James}. Vatsal proved positive proportions of both ranks for twists of $X_0(19)$ itself \cite[Thm.~II]{Vatsal}. The isogeny averages and Selmer bounds of \cite[Thms.~2.5--2.6]{BKLOS} enter the analytic-rank bounds of \cite[Cor.~5.2.3]{CGLS}. For $19\mathrm{a}3$, their Remark~5.2.4 gives at least $25\%$ of rational twists of rank zero and $41.6\%$ of rank one.
+
+For cubic extensions, Keliher and Park obtain growth at most one for at least $31.95\%$ in a fan ordering with fixed resolvent and residual image containing $\mathrm{SL}_2(\F_3)$ over that resolvent \cite[Thm.~1.1]{KP}. Lemke Oliver and Thorne give $\gg X^{c_n-\varepsilon}$ degree-$n$ fields of discriminant at most $X$ with rank growth \cite[Thm.~1.1]{LOT}. Here each qualifying curve is fixed, the resolvent varies, and both exact ranks occur with linear counts. The end of Appendix~\ref{inputs} discusses comparisons in restricted families.
+\par
+\section*{Cubic fields and their resolvents}
+Let $D$ be a negative fundamental discriminant, $k=\Q(\sqrt D)$, and let $H_b$ be the ring class field of $\mathcal O_b=\Z+b\mathcal O_k$. Write $h(D)$ for the class number of $k$ and $\chi_s$ for the character of the quadratic discriminant $s$. We exclude $D=-3,-4$. Choose $D$ with 13 split in $k$. If $3\mid h(D)$ choose an order-three character $\chi$ of $\Pic(\mathcal O_k)$ and put $b=1$. Otherwise take $b=13$. In the latter case $\#\Pic(\mathcal O_{13})=12h(D)$, so a character of order three exists and has exact conductor 13. Write $M/k$ for the cyclic cubic field cut out by $\chi$. Conjugation acts by inversion, so $M/\Q$ has group $S_3$. For its cubic subfield $F$, the conductor--discriminant formula and induction give
+\begin{equation}\label{artin}
+\operatorname{discr}(F)=b^2D,\qquad L(E/F,s)=L(E,s)L(E/k,\chi,s).
+\end{equation}
+The permutation representation on the three embeddings of $F$ is $\mathbf1\oplus\operatorname{Ind}_k^\Q\chi$. The conductor of its second summand is $|D|$ times the norm $b^2$ of the character conductor. For example, $x^3-x-1$ defines a cubic field of discriminant $-23$ and resolvent $\Q(\sqrt{-23})$, with $b=1$.
+
+\paragraph{Rank formula.} Put $V=E(M)\otimes_{\Z}\mathbf C$. Then
+\[
+\rank E(F)=\rank E(\Q)+\dim_{\mathbf C}V^\chi.
+\]
+Taking invariants under a transposition gives one dimension from each copy of the trivial or standard representation and none from the sign representation. Only the standard representation contains $\chi$ upon restriction to $\operatorname{Gal}(M/k)$, with multiplicity one.
+\section{Rational 3-descent and the choice of resolvent}
+We prove $\Sel_3(E/\Q)=0$ and select a positive proportion of $D$ for which $\Sel_3(E_0^{(dD)}/\Q)=0$. The point $(0,0)$ generates the kernel of the $3$-isogeny $\phi$ with quotient $[0,1,1,-9,-15]$. Write $\omega$ for the mod-three cyclotomic character. For a twist of $\phi$ the local ratio $c_v$ is the size of its cokernel on local points divided by the size of its kernel, and $c(\phi)=\prod_v c_v$. The conductor of $E$ is $N=19d^2$. Appendix~\ref{local} gives $c(\phi_d)=1$.
+\begin{lemma}\label{base}
+$\Sel_3(E/\Q)=0$.
+\end{lemma}
+\begin{proof}
+The dual kernel is $\mu_3\otimes\chi_d$. Restriction of odd-primary cohomology through $K=\Q(\sqrt d)$ identifies its classes with the anti-invariants of $K^\times/K^{\times3}$. At good primes away from 3 the local Selmer classes are unramified, so their valuations vanish modulo 3. At 3 and 19 the prime is inert, and each $\ell\mid d$ ramifies. At each such unique prime a valuation of an anti-invariant equals its negative modulo 3. A representative therefore generates the cube of an ideal. The ideal class has order dividing three, hence is principal by $3\nmid h(d)$. The only units of $K$ are $\pm1$, both cubes, as $d\ne-3,-4$. Thus the dual Selmer group vanishes. The rational kernels of the isogeny and its dual vanish since their characters $\chi_d,\omega\chi_d$ are nontrivial. Cassels' formula \cite{Cassels} at global isogeny ratio one gives trivial forward Selmer, and the isogeny exact sequence gives full $\Sel_3=0$ \cite[Lem.~9.1, (9.1), (9.2)]{BKLOS}.
+\end{proof}
+Fix $d$. For rank zero take negative fundamental $D\equiv1\bmod8$ for which $3,13$ split in $k$, and 19 and every prime of $d$ are inert. These coprime, nonempty residue conditions have positive density among squarefree integers by CRT and the squarefree sieve. Then $t=dD>0$ is fundamental.
+
+Conversely these $t$ are specified by finitely many local squareclasses and sign: at $\ell\mid d$ the valuation of the squarefree representative is one and the class of $t/d$ is the nonsquare unit; elsewhere use the stated residue classes. Height on the squareclasses is $t=|d||D|$. The local ratios in Appendix~\ref{local} again give $c(\phi_t)=1$. Both rational kernel characters are nontrivial by restriction to 3. By \cite[Thm.~2.1]{BKLOS} the average size of the forward isogeny Selmer group on these squareclasses is two. Its nontrivial values are at least three. For a lower proportion of at least one half, the forward Selmer is trivial, so Cassels' ratio kills the dual Selmer and exactness kills full $\Sel_3(E_0^{(t)}/\Q)$. Thus the set used below is
+\[
+\begin{split}
+\mathcal D_0(d)=\{D<0\text{ fundamental}:{}&D\equiv1\bmod8,\ \chi_D(3)=\chi_D(13)=1,\\
+ &\chi_D(\ell)=-1\ (\ell\mid19d),\ \Sel_3(E_0^{(dD)}/\Q)=0\}.
+\end{split}
+\]
+\par
+Both twists $E$ and $E_0^{(t)}$ therefore have $3^\infty$-Selmer corank zero. At 3 let $\nu$ be the nontrivial unramified quadratic character. On the source twist the forward kernel has character $\nu$; under duality the other residual character is $\omega\nu$. Either choice of isogeny character on the isogeny class therefore satisfies $\phi|_{G_3}\ne1,\omega$. Both curves have good ordinary reduction, with $a_3=2$ since $a_3(E_0)=-2$. Theorem E of \cite{CGLS} yields analytic rank zero. The rank-zero case of \cite[Thms.~A,D]{CGS} identifies the valuation of $L(A,1)/\Omega_A$, $\Omega_A$ the real N\'eron period, with that of $\#\Sha(A)\prod_\ell c_\ell(A)$ here. The torsion orders are prime to 3. For the primitive real-period formula of Theorem D both signs of twist are allowed. On the source curve the type at 19 is $I_1$ even for the split twist, so all Tamagawa numbers are prime to three. The Selmer vanishing kills $\Sha[3]$ as well. Hence
+\[
+ U_s=L(E_0^{(s)},1)/\Omega_{E_0^{(s)}}\quad\text{satisfies}\quad
+ v_3(U_d)=v_3(U_t)=0 \qquad(D\in\mathcal D_0(d)).
+\]
+\section{The signed genus period}
+We compare a toric period with its value at the reference pair $(-7,-11)$ to prove that the divided period is a $3$-adic unit. Use the definite quaternion algebra ramified at $19,\infty$ and its maximal order classes. By the supersingular correspondence \cite[\S3]{Gross87}, these correspond to the supersingular invariants $7,18$ in characteristic 19, with stabilizer orders modulo $\{\pm1\}$ equal to $1,2$. The vector $f=(1,-2)$ is orthogonal to constants with weights $1,1/2$, and spans the level-19 cuspidal line. It corresponds to the unique weight-two newform of level 19. Put $g=\mathbf1_{\{18\}}$, so $f=1-3g$.
+\par
+Set $\eta=\chi_d\circ N_{k/\Q}$. It is trivial on rational ideles and cuts out $k(\sqrt d)/k$. At each $\ell\mid d$ the quadratic extension $k_\ell/\Q_\ell$ is unramified inert. Its residue norm is onto, is squaring on scalars, and $\chi_{d,\ell}$ is quadratic of conductor $\ell$. Thus $\eta$ is nontrivial on maximal-order units and trivial on the units of the local order of conductor $\ell$ (scalar residue units times principal units). All other finite components are unramified. This proves that $\eta$ has exact ring class conductor $c=|d|$ even for composite $c$. Its induction is $\chi_d\oplus\chi_t$. For an optimal embedding of $\mathcal O_c$, let $x_a$ be the Gross point (the definite order class under the ideal action) attached to $a\in\Pic(\mathcal O_c)$ and set
+\[
+P_h(\theta;c)=\sum_{a\in\Pic(\mathcal O_c)}\theta(a)h(x_a).
+\]
+For nontrivial $\theta$ one has $P_f=-3P_g$ integrally. Quadratic character sums are integers. Changes of basepoint multiply them by a sign. We call $P_g=-P_f/3$ the divided toric period. Since $\eta$ is nontrivial, the constant part of $f$ has sum zero before division.
+\begin{lemma}\label{seed}
+At the comparison pair $(d_*,D_*)=(-7,-11)$, $|P_g(\eta;7)|=1$.
+\end{lemma}
+\begin{proof}
+The maximal order has class number one and $j=-32768$. Since 7 is inert its eight cyclic 7-isogenies give precisely the CM points of conductor 7. Their Galois action over $k$ is simply transitive under $\F_{49}^\times/\F_7^\times$, cyclic of order eight. The quadratic genus character cuts it into two quartets. Its genus field is $\Q(\sqrt{-11},\sqrt{-7})$, with real quadratic subfield $\Q(\sqrt{77})$. Complex conjugation acts by inversion on classes and preserves the two cosets (the principal CM class is fixed). Thus the two quartics over $\Q(\sqrt{77})$ give these quartets, up to interchange. By the compatibility of CM reduction with the ideal action \cite[\S3]{Gross87}, the signed count of reductions to $j=1728$ in the two packets gives $P_g$ for a compatible embedding.
+\par
+The exact polynomial is $\Phi_7(-32768,Y)=H_{-539}(Y)$. At the prime above 19 with $\sqrt{77}\mapsto1$ the two monic factors reduce to
+\[
+Y^4+7Y^3+3Y^2+8Y+11,\qquad
+Y^4+18Y^3+12Y^2+13Y+18 .
+\]
+The multiplicities of $Y=18$ are two and one. Their difference proves the lemma. Section~\ref{verify} gives two exact checks of the factorization.
+\end{proof}
+In Lemma~\ref{transport}, take $d$ as in Theorem~\ref{main} and $D\in\mathcal D_0(d)$.
+\begin{lemma}\label{transport}
+Fix any permitted $d$. Among the $D$ satisfying the local conditions of Section 2, retain those for which $\Sel_3(E_0^{(dD)}/\Q)=0$. For every $D$ in this selected subset (of lower proportion at least one half within those local conditions), $P_g(\eta;c)$ is a $3$-adic unit.
+\end{lemma}
+\begin{proof}
+Apply the explicit Waldspurger formula \cite[Thm.~1.2]{CST} to the fixed level-19 form and the character $\eta$. The set of ramified quaternion places is $\{19,\infty\}$, $(19,cD)=1$, and the order unit index is one. In the sum convention of the theorem the formula reads
+\[
+c\sqrt{|D|}\,L(E,1)L(E_0^{(t)},1)=C\,|P_f(\eta;c)|^2
+\]
+with the same positive constant $C$ for every pair, including the reference pair. The formula uses the sum over classes, with no class-number denominator. At the reference pair the two discriminants are distinct, 19 is inert in the resolvent, the ring conductor is exactly seven and the unit index is one. Here $C$ is $8\pi^2$ times the level-19 Petersson norm divided by the definite norm. Both factors at the reference pair are nonzero by Lemma~\ref{seed}. For $s=-7,77$, both congruent to $2\bmod3$, the reduction and character hypotheses of \cite[Thm.~D]{CGS} hold; the rational torsion has order prime to 3. The normalized values at the reference pair consequently have nonnegative valuation.
+
+The period normalization in Appendix~\ref{local} cancels both square roots because $c\sqrt{|D|}=\sqrt{|d|}\sqrt{t}$. Divide the identity by its value at $(-7,-11)$, substitute $P_f=-3P_g$, and apply Lemma~\ref{seed}. This gives
+\[
+2v_3(P_g(\eta;c))=v_3(U_d)+v_3(U_t)-v_3(U_{-7})-v_3(U_{77}).
+\]
+For illustration the reference twists have $U_{-7}=U_{77}=1$ by modular symbols. Only nonnegativity is needed here. The first two valuations vanish by Section 2. The rank-zero formula bounds the last two below by zero. Thus $v_3(P_g)\le0$. Integrality gives the reverse inequality.
+\end{proof}
+\section{Nonvanishing and the full cubic Selmer group}
+We prove $L(E/k,\chi,1)\ne0$ and $\Sel_3(E/F)=0$. Use $b,\chi$ from the cubic-field construction and view $\eta,\chi$ as characters of $\Pic(\mathcal O_{cb})$ by pullback along the two natural class maps. Their product has conductor $cb$ since the primitive local conductors are coprime. If $b=13$, summing the 14 cyclic 13-neighbors above a conductor-$c$ point gives the Brandt-matrix Hecke action \cite[\S3]{Gross87}. Two neighbors are horizontal translates by the two primes over 13. Each has $\eta$-weight $\chi_d(13)=-1$. The other twelve give the full fiber of the class map from conductor $13c$. With compatible CM basepoints it follows that
+\[
+P_f(\eta;13c)=(a_{13}(E_0)-2\chi_d(13))P_f(\eta;c)=-2P_f(\eta;c),
+\]
+since $a_{13}(E_0)=-4$. Here the left character is inflated. It remains nontrivial; division by $-3$ gives the same equality for $g$. The order-three character is 1 modulo $\lambda=1-\zeta_3$. Thus
+\[
+P_g(\eta\chi;cb)\equiv
+\begin{cases}P_g(\eta;c)& b=1,\\ -2P_g(\eta;c)& b=13\end{cases}
+\pmod{\lambda}.
+\]
+Lemma~\ref{transport} shows that the right side is nonzero. In characteristic zero $P_f(\eta\chi;cb)=-3P_g(\eta\chi;cb)\ne0$. The explicit formula at the primitive conductor now yields
+\[
+L(E/k,\chi,1)=L(E_0/k,\eta\chi,1)\ne0 .
+\]
+Equation~\eqref{artin} gives analytic rank zero over $F$.
+\par
+Restriction to $k$ splits the $3$-Selmer group into its two quadratic eigenspaces, coming from the rational twists $E,E_0^{(t)}$. Hence $\Sel_3(E/k)=0$. The nontrivial quadratic eigenspace is identified by twisting the Kummer maps locally and globally, since multiplication by two is invertible on the coefficients. The two residual characters cut out $\Q(\sqrt d)$ and $\Q(\sqrt{-3d})$, neither contained in $k$. Thus $E(k)[3]=0$. A nonzero $\F_3$-representation of the cyclic $3$-group $\operatorname{Gal}(M/k)$ has invariants, so $E(M)[3]=0$.
+\par
+The local norm obstructions vanish at every place by Appendix~\ref{local}. Brau's local norm criterion \cite[Prop.~5.2]{Brau} gives $\Sel_3(E/M)^{\operatorname{Gal}(M/k)}=0$. The same invariants argument kills the entire group. Restriction from $F$ to $M$ is injective since it has degree two. In particular $\rank E(F)=0$.
+\section{The rank-one family}
+Choose $D$ so that all primes dividing $3\cdot13 N$ split, as required for the Heegner construction, and $3\nmid h(-3dD)$ so that its Bernoulli factors are units. Put $m=8\cdot3\cdot13\cdot19|d|$ and take $D\equiv1\bmod m$. The admissible progression for $\Delta=-3dD$ gives $\gg_d X$ such discriminants $D$ with $|D|\le X$ by Nakagawa--Horie and Taya \cite{NH,Taya}. Appendix~\ref{inputs} checks admissibility, including residues other than $1$ with the same splitting. Choose $b,\chi$ as in the cubic-field construction.
+
+Take the optimal quotient $A$ in the rational isogeny class of $E$. Use the even character $\psi=\chi_{-3d}$ in its residual semisimplification. Then $\psi^{-1}\omega=\chi_d$ is the character of the original forward kernel, and $\psi_0=\psi$ in the notation of Kriz--Li. In \cite[Thm.~7.1]{KL}, $p=3$ splits in $k$, $\psi(3)=0$ and $(\psi^{-1}\omega)(3)=-1$. There is no split multiplicative prime; $\psi(\ell)=0$ gives the ramified alternative at every additive $\ell\mid d$. Write $\epsilon_k=\chi_D$. Let $P_k\in A(k)$ be the conductor-one Heegner trace for the optimal parametrization sending $\infty$ to zero. Let $\log_{\omega_A}$ be its local elliptic logarithm for the modular differential, $\widetilde A^{\rm ns}$ the nonsingular reduction, and $B_{1,\xi}$ the first generalized Bernoulli number for $\xi$. Equation (29) of \cite{KL} specializes to
+\[
+ \frac{\#\widetilde A^{\rm ns}(\F_3)}{3}\log_{\omega_A}P_k
+ \equiv u\,B_{1,\chi_{-3dD}} B_{1,\chi_d}\pmod{3\mathcal O_{\mathbf C_3}},\qquad v_3(u)=0 .
+\]
+Appendix~\ref{inputs} evaluates every local factor. Corollary~8.3 of \cite{KL} makes both Bernoulli numbers units by $3\nmid h(-3dD)h(d)$.
+\par
+Twice any point of $A(k_{\mathfrak p})=A(\Q_3)$ lies in the formal group since $\#A(\F_3)=2$. Its N\'eron logarithm belongs to $3\Z_3$. For the optimal quotient $J_0(19d^2)\to A$, the Manin constant is a unit at 3 by good reduction ($3\nmid N$), by Mazur and Abbes--Ullmo \cite{Mazur78,AU}.\footnote{The stronger result \cite[Thm.~1.2 (= 2.13)]{Ces} applies since $3^2\nmid N$.} Replacing the N\'eron differential by the modular differential therefore preserves integrality of $(2/3)\log_{\omega_A}$. Its unit value proves $P_k\notin3A(k)$.
+\par
+Choose a compatible conductor-$b$ Heegner point on $A$ and write $Y$ for its trace from $H_b$ to $M$. Tracing further gives $P_k$ for $b=1$. For $b=13$ the split Hecke relation \cite[\S3]{Gross91} subtracts the two horizontal translates; after trace to $k$ each gives $P_k$. Thus $\Tr_{M/k}Y=(a_{13}(A)-2)P_k=2P_k$. Here $a_{13}(A)=\chi_d(13)a_{13}(E_0)=4$. Both traces are indivisible by 3. As above $A(M)[3]=0$, since the two residual quadratic characters are nontrivial over $k$. If $Y$ had zero projection to the nontrivial rational component, multiplication by the order of the prime-to-three torsion subgroup of $A(M)$ would make it invariant. Its trace would then be three times a point of $A(k)$, a contradiction. Hence each of the conjugate cubic projections is nonzero. This entire logarithm and trace argument takes place on $A$; we transfer only the characteristic-zero rank and $L$-function across the isogeny. The corresponding Heegner projection upstairs in $A(H_b)$ is nonzero as well.
+\par
+Every prime of $N=19d^2$ splits, including all primes whose squares divide $N$. We have $(N,bD)=1$, and the chosen $\chi$ is primitive of conductor $b$. The parametrization takes $\infty$ to zero. The Gross--Zagier formula \cite{GZ,YZZ}, in the explicit form of \cite[Thm.~1.1]{CST}, now gives a simple zero of $L(E/k,\chi,s)$ from the positive height of the projection.
+
+Theorem 2.2 of Bertolini--Darmon \cite{BD} gives dimension exactly one for its eigenspace. Indeed $j(E)=j(E_0)$ is nonintegral, so $A$ has no CM. By Serre’s open image theorem \cite{Serre} and Dirichlet’s theorem one can choose a large auxiliary prime of full residual image congruent to $1\bmod\#\Pic(\mathcal O_b)$, prime to $6bND$. The auxiliary prime may depend on the pair $(d,D)$. Their reduction argument identifies the characteristic-zero dimension with the dimension modulo this prime, and the projected point remains nonzero for all but finitely many choices. Ranks and $L$-functions are invariant under isogeny. Equation~\eqref{artin} and the standard representation give the claimed analytic and Mordell--Weil ranks over $F$.
+\par
+\subsection*{Proof of Theorem~\ref{main}}
+Since $5928=8\cdot3\cdot13\cdot19$, the residue $5921$ is coprime to the modulus and is $1\bmod4$. The progression has positive density by the squarefree sieve. Taya's bound for an admissible progression of imaginary quadratic discriminants \cite{NH,Taya} (as stated in \cite[Def.~9.1, Prop.~9.3]{KL}), applied to $(5921,5928)$, gives a positive lower proportion of negative fundamental $d$ in this residue class with $3\nmid h(d)$ among all negative fundamental discriminants.
+
+Distinct resolvents give nonisomorphic cubic fields. Choosing one character per $D$ with $b^2\le169$ gives $\gg_d X$ fields in each family, without a joint class-number condition on $D$ and $-3dD$. Davenport--Heilbronn's asymptotic \cite{DH71}, in the form of \cite[Thm.~1]{BST}, gives $\#\mathcal F^-(X)\sim X/(4\zeta(3))$. The two lower bounds are therefore positive lower proportions.
+\section{Verification and reproducibility}\label{verify}
+Two exact programs check Lemma~\ref{seed}. One eliminates the parameter in Maier's $X_0(7)$ modular parametrization \cite{Maier}. The other constructs $\Phi_7$ and the Hilbert class polynomial independently in PARI. Both factor over $\Q(\sqrt{77})$ and obtain two and one reductions to $18$ in the respective quartets, three in total.
+
+Let $s=P_g(\eta;c)$ and let $u,v,w$ be the $\eta$-weighted sums of $g$ over the fibres where $\chi$ is $1,\zeta,\zeta^2$, respectively, for $\zeta=\zeta_3$. Then $P_g(\eta;cb)=u+v+w$ and $P_g(\eta\chi;cb)=a+b'\zeta$, with $(a,b')=(u-w,v-w)$. The integer statement \texttt{CubicPeriod.divided\_transfer} is
+\[
+\left.\begin{gathered}
+3\nmid s,\qquad -3(u+v+w)=m(-3s),\\
+m=1\ (b=1)\quad\hbox{or}\quad m=-2\ (b=13)
+\end{gathered}\right\}\ \Longrightarrow\quad
+3\nmid a+b',\quad (a,b')\ne(0,0).
+\]
+Since $a+b'\zeta$ is divisible by $1-\zeta$ precisely when $3\mid a+b'$, this is the nonvanishing step of Section 4. Lemma~\ref{transport} and the Hecke relation supply the hypotheses. Lean also checks $P_f=-3P_g$ for balanced signed sums and the subtraction $2-1=1$. The accompanying README gives the commands for the two programs and the Lean build.
+
+\begin{appendices}
+\section{Local calculations and real periods}\label{local}
+For a finite place the ratio is $c_v(E')/c_v(E)$ times the inverse absolute value of the pullback ratio of minimal differentials \cite[Lem.~3.8]{Schaefer}. Here $E'$ denotes the quotient. The local factors used in Section 2 are
+\[
+\begin{array}{l|cc}
+ & s=d &s=t=dD\\ \hline
+19 & I_1,I_3\ \text{nonsplit}: 1 & I_1,I_3\ \text{split}:3\\
+\ell\mid s & I_0^*,I_0^*:1 & I_0^*,I_0^*:1\\
+2,3\ \text{and other good primes} &1&1\\
+\infty &1&1/3
+\end{array}
+\]
+At 19 the two minimal curves have split multiplicative types $I_1,I_3$. At 3 all three kernel points remain distinct on reduction, so the isogeny is \'etale on its kernel and its differential is a unit. We have $d\equiv1\bmod8$ and $\chi_d(3)=\chi_d(13)=\chi_d(19)=-1$. Twisting makes 19 nonsplit with both Tamagawa numbers one. At each $\ell\mid d$ we have $\ell\ge5$, ramified quadratic twisting of good reduction gives $I_0^*$ on both curves, and both Tamagawa numbers are powers of two. Their ratio is a power of three since the local isogeny kernel and cokernel are killed by three and the differential factor is a unit at $\ell\ne3$. Thus the ratio is one. Reduction stays good at 2 and 3 and the differential stays a unit at 3 under the unramified twist. The negative twist has trivial real kernel, giving real ratio one. All other finite local ratios are one by good reduction. The conductor of $E$ is $N=19d^2$.
+
+For the positive twist $t$, the source and quotient have split types $I_1,I_3$ at 19, and the isogeny has real kernel of order three. The ratios at 19 and infinity are respectively 3 and $1/3$. At 3 the twisted kernel is still \'etale and at odd twist primes the $I_0^*$ argument applies. Both curves have good reduction at 2 and elsewhere away from $19t$. Thus the global ratio is one.
+
+\paragraph{Norms in the cyclic cubic extension.} Local duality identifies the order of $W_{v,M}$ in Brau's criterion with the local norm index. The cases are
+\[
+\begin{array}{ll}
+v\mid19d & \text{split in }M/k\\
+v\text{ unramified of good reduction} & \text{surjective norm (including }v\mid3D\text{)}\\
+v\mid13\text{ ramified} & \#E(\F_{13})=10,\quad 3\nmid10\\
+v\mid\infty & k_v=\mathbf C .
+\end{array}
+\]
+In $M/k$ the bad primes above divisors of $19d$ split because these inert primes give principal rational ideals coprime to $b$. At unramified good primes the local norm is onto \cite[Cor.~4.4]{Mazur72}, including in residue characteristic 3. On the reduction, for Frobenius $\pi$ and residue degree $m$, the isogeny $1+\cdots+\pi^{m-1}$ is surjective over the algebraic closure. Any preimage of a $\pi$-fixed point is killed by $\pi^m-1$. On successive formal group quotients use the surjective residue trace and completeness. This includes the places over primes dividing $D$. At a ramified prime above split 13 when $b=13$, the reduction has order $\#E(\F_{13})=10$, prime to 3. The formal kernel is uniquely 3-divisible, so the norm obstruction is zero there also.
+
+\paragraph{Period normalization.} For a squarefree $s$ prime to 3 of either sign one has
+\[
+ \sqrt{|s|}\,\Omega_{E_0^{(s)}}=u_s\Omega_{\operatorname{sgn}(s)},\qquad u_s\in\Q^\times,\quad v_3(u_s)=0 .
+\]
+Here $\Omega_+,\Omega_-$ are fixed absolute periods of a minimal differential on generators of the invariant and anti-invariant homology lines of $E_0(\mathbf C)$. The twist isomorphism scales the differential in the integral by $1/\sqrt{s}$, carrying the invariant homology of the twist to the indicated line. The real component and eigensublattice indices introduce only powers of two. The rational change to the minimal twist differential is a unit at 3 since the standard twisted and minimal differentials both have unit discriminant there.
+\section{Theorem inputs}\label{inputs}
+We state each input in the form used. Theorem numbers refer to the journal editions of Cai--Shu--Tian and Castella--Grossi--Lee--Skinner, and the November 2017 and September 2023 manuscripts of Bhargava et al. and Castella--Grossi--Skinner, respectively.
+\paragraph{Isogeny descent and averaging.}
+For composable isogenies $\phi_1,\phi_2$ over a number field,
+the sequence \[\Sel_{\phi_1}(A_1)\longrightarrow\Sel_{\phi_2\phi_1}(A_1)\longrightarrow\Sel_{\phi_2}(A_2)\] is exact at the middle term \cite[Lem.~9.1, (9.1)]{BKLOS}.
+For a $3$-isogeny of elliptic curves and its dual, (9.2) gives
+\[
+c(\phi)=\frac{\#\Sel_\phi(E)}{\#\Sel_{\hat\phi}(E')}
+             \frac{\#E'[\hat\phi](\Q)}{\#E[\phi](\Q)}.
+\]
+For a $3$-isogeny of abelian varieties over a number field and a nonempty set $\Sigma$ of squareclasses specified by finitely many local conditions, Theorem~2.1 gives
+$\operatorname{avg}_{s\in\Sigma}\#\Sel_{\phi_s}(A_s)
+=1+\operatorname{avg}_{s\in\Sigma}c(\phi_s)$,
+ordered by squareclass height. Over $\Q$ this is absolute squarefree twist height. Here $c(\phi_s)=1$ on the specified classes.
+\paragraph{The Eisenstein converse and the valuation formula.}
+For $A/\Q$ with good reduction at an odd Eisenstein prime $p$, write
+$A[p]^{\rm ss}=\phi\oplus\omega\phi^{-1}$ with $\phi|_{G_p}\ne1,\omega$.
+For $r=0,1$, \cite[Thm.~E, Thm.~5.2.1, Cor.~5.2.2]{CGLS} gives
+\[
+ \operatorname{corank}_{\Z_p}\Sel_{p^\infty}(A/\Q)=r
+ \ \Longrightarrow\ \ord_{s=1} L(A,s)=\rank A(\Q)=r,\quad \#\Sha(A/\Q)<\infty .
+\]
+The corollary uses $\dim_{\F_p}\Sel_p(A/\Q)=r$ as its premise.
+Under the stated good-reduction and character hypotheses, \cite[Thm.~A]{CGS} gives cyclotomic $\Lambda_{\Q}$-torsion and
+$\operatorname{char}_{\Lambda_{\Q}} X_{\rm ord}(A/\Q_\infty)=(L_p^{\rm MSD}(A/\Q))$.
+If $\ord_{s=1}L(A,s)=r\in\{0,1\}$, Theorem~D gives
+\[
+ v_p\!\left(\frac{L^{(r)}(A,1)}{\operatorname{Reg}(A/\Q)\Omega_A}\right)
+ =v_p\!\left(\#\Sha(A/\Q)\prod_{\ell<\infty}c_\ell(A)\right).
+\]
+Section 2 verifies these local hypotheses at $3$. The reference twist at $77$ uses only the rank-zero nonnegativity consequence.
+\paragraph{The definite and indefinite formulas.}
+Let $\varphi$ be a normalized weight-two newform of level $N$, $k$ imaginary quadratic of discriminant $D$, and $\theta$ a primitive ring class character of conductor $c$ prime to $N$. Put
+$T=2^{-\mu(N,D)}8\pi^2(\varphi,\varphi)_{\Gamma_0(N)}/(u^2 c\sqrt{|D|})$,
+where $\mu$ counts common prime factors and $u=[\mathcal O_c^\times:\Z^\times]$.
+For \cite[Thm.~1.2]{CST}, require $p^2\nmid N$ at $p\mid(N,D)$. Form the set of nonsplit places dividing $N\infty$ comprising infinity, inert primes with odd level valuation, and ramified primes with $\theta([\mathfrak p])=a_p$. Its cardinality must be even. For a nonzero test vector on the newform line in the resulting definite module,
+\[
+ L(1,\varphi,\theta)=T\,|P'_\theta(f)|^2/\langle f,f\rangle.
+\]
+Here $N=19$, the set is $\{19,\infty\}$, the ring conductor is $|d|$ or $13|d|$, $u=1$, $\mu=0$, and $\langle f,f\rangle=1+4/2=3$.
+For \cite[Thm.~1.1]{CST}, require that no prime of $N$ be inert, that $p$ split when $p^2\mid N$, and $\theta([\mathfrak p])\ne a_p$ for $p\mid(N,D)$. For a modular parametrization $f$ taking the cusp at infinity to the identity, the elliptic-quotient formula is
+\[
+ L'(1,A,\theta)=T\,\widehat h_k(P'_\theta(f))/\deg f .
+\]
+At $N=19d^2$ all primes of $N$ split, $c=1$ or $13$, and the projected point has positive height.
+\paragraph{Local Selmer control.}
+For a cyclic extension $L/K$ of odd prime degree $p$, take $S$ containing the archimedean, bad, $p$-adic and ramified places and put
+$W_{v,L}=\ker(H^1(K_v,E)\to H^1(L_w,E))$.
+If $\Sel_p(E/K)=0$, \cite[Prop.~5.2]{Brau} gives
+$\dim_{\F_p}\Sel_p(E/L)^{\operatorname{Gal}(L/K)}
+=\sum_{v\in S}\dim_{\F_p} W_{v,L}$.
+Appendix~\ref{local} checks these groups at each type of place in $M/k$.
+\paragraph{The Heegner logarithm and class numbers.}
+In \cite[Thm.~7.1]{KL}, require $E/\Q$, reducible $E[p]$, the Heegner hypothesis for $N$, and $p$ split in the imaginary quadratic field. For the nontrivial character the four conditions are
+\begin{enumerate}
+\item $\psi(p)\ne1$ and $(\psi^{-1}\omega)(p)\ne1$.
+\item $N_{\rm split}=1$ (no split multiplicative prime).
+\item For each additive $\ell\ne p$, either $\psi(\ell)=0$, or both $\psi(\ell)\ne1$ and $\ell\not\equiv\psi(\ell)\bmod p$.
+\item $p\nmid B_{1,\psi_0^{-1}\epsilon_k}B_{1,\psi_0\omega^{-1}}$, where $\psi_0=\psi$ for even $\psi$.
+\end{enumerate}
+The conclusion is $(\#\widetilde E^{\rm ns}(\F_p)/p)\log_{\omega_E}P\not\equiv0\bmod p$.
+Corollary~8.3 supplies the last condition from prime-to-$p$ relative class numbers for the fields of $\psi_0\epsilon_k$ and $\psi_0^{-1}\omega$.
+
+In \cite[Lem.~7.4]{KL}, $N=N_+N_-N_0$ with pairwise coprime factors. The squarefull part is $N_0$, with $a_\ell=0$ there. At primes dividing $N_+$ or $N_-$, respectively, $a_\ell$ is congruent modulo $p$ to $\psi(\ell)$ or $\ell\psi^{-1}(\ell)$. With $\epsilon_k=\chi_D$, their equation (29) reads
+\begin{align*}
+\frac{\#\widetilde A^{\rm ns}(\F_p)}{p}\log_{\omega_A}P_k
+&\equiv \ \pm\prod_{\substack{\ell\mid N_+\\ \ell\ne p}}(1-\psi^{-1}(\ell))
+\prod_{\substack{\ell\mid N_-\\ \ell\ne p}}(1-\psi(\ell)/\ell)\\
+&\quad{}\cdot\prod_{\substack{\ell\mid N_0\\ \ell\ne p}}
+  (1-\psi^{-1}(\ell))(1-\psi(\ell)/\ell)\\
+&\quad{}\cdot\tfrac14(1-\psi^{-1}(p))(1-(\psi\omega^{-1})(p))
+ B_{1,\psi_0^{-1}\epsilon_k} B_{1,\psi_0\omega^{-1}}
+ \pmod{p\mathcal O_{\mathbf C_p}} .
+\end{align*}
+At 19 we have $\chi_{-3}(19)=1$ and $\psi(19)=-1$. At every prime of $d$ the two factors are both 1. At 19 the possible factors are $2$ and $20/19$, both units at 3. At 3 the product of the two local factors is $(1-0)(1-(-1))=2$, giving $2/4$ with the displayed coefficient. The two Bernoulli characters are $\chi_{-3dD}$ and $\chi_d$. Corollary~8.3 of \cite{KL} supplies the Bernoulli-unit condition from $3\nmid h(-3dD)h(d)$, since the two fields are imaginary quadratic.
+For the progression, \cite[Def.~9.1, Thm.~9.2, Prop.~9.3]{KL} requires each odd $\ell\mid(m,M)$ to satisfy $\ell^2\mid M$, $\ell^2\nmid m$; for $M$ even require either $4\mid M$ and $m\equiv1\bmod4$, or $16\mid M$ and $m\equiv8,12\bmod16$. Nakagawa--Horie \cite{NH} give mean $2$ for the order of the $3$-torsion in the imaginary quadratic class groups in an admissible progression. A nontrivial group has at least three elements, so at least half, in lower proportion within the progression, have trivial $3$-torsion. Taya’s bound \cite{Taya}, as in Proposition~9.3, directly gives a positive lower proportion of imaginary quadratic fields in the specified class with $3\nmid h$, among all imaginary quadratic fields. Use positive representatives of the base and resolvent residue classes.
+
+For the same $d$, let $m=8\cdot3\cdot13\cdot19|d|$. Choose $D_0=1$, or any invertible residue modulo $m$ which is $1\bmod8$ and a square at every odd prime dividing $m$. Negative fundamental $D\equiv D_0\bmod m$ make every prime of $3\cdot13N$ split. They correspond bijectively to negative fundamental $\Delta=-3dD$ in the residue $-3dD_0\bmod 3|d|m$. Indeed the imposed valuations at $3$ and $\ell\mid d$ are exactly one, and division by $-3d$ recovers a squarefree integer in the required odd residue class. Both discriminants are $1\bmod4$. For each odd prime shared by the residue and modulus, the residue has valuation one and the modulus valuation at least two. At 2 the modulus is divisible by four and the residue is $1\bmod4$. These are the admissibility conditions for Taya's class-number bound \cite{NH,Taya}. The progression has positive density among fundamental discriminants by the squarefree sieve after removing the forced prime factors. Since $|\Delta|=3|d||D|$, we obtain $\gg_d X$ such $D$ with $|D|\le X$ and $3\nmid h(-3dD)$.
+\paragraph{Eigenspace dimension and field count.}
+Under the split Heegner hypothesis, let $H$ be the ring class field of conductor $c$ prime to $ND$, $G=\operatorname{Gal}(H/k)$, and $\alpha$ the Heegner point. Condition~1 of Bertolini--Darmon reads $p\nmid 6cN\,\operatorname{discr}(K)$ in their notation. Choose an auxiliary prime $q\nmid6cND$ with full residual image and $q\equiv1\bmod\#G$. For such $q$, \cite[Thm.~2.2]{BD} gives
+$e_\chi\alpha\ne0$ in $A(H)/qA(H)\Rightarrow
+\dim_{\F_q}(A(H)/qA(H))^\chi=1$.
+Non-CM gives full image for sufficiently large $q$, and the nonzero characteristic-zero projection survives at all but finitely many such $q$.
+For cubic fields up to isomorphism with signed discriminant in $(a,b)$,
+\cite{DH71} and \cite[Thm.~1]{BST} give
+$N_3(0,X)=X/(12\zeta(3))+o(X)$ and
+$N_3(-X,0)=X/(4\zeta(3))+o(X)$. The linear upper bound supplies the denominator for both proportions.
+\subsection*{Further comparisons}
+Pathak--Ray's discriminant lower bound assumes $p\ge5$ \cite[Thm.~1.1]{PR}. Their example after Theorem~3.9 gives infinitely many $S_3$ extensions of $\Q$ cyclic over $\Q(\mu_3)$ for $11\mathrm{a}2$, without a discriminant count. Keliher--Park's cyclic-extension result assumes the extended Riemann hypothesis and orders by the product of ramified primes \cite[Thm.~1.1]{KP26}. Mazur--Rubin prove Diophantine stability in cyclic extensions \cite[Thm.~1.2]{MR}. Keliher treats quartic $A_4$ and $S_4$ fields \cite[Thm.~1.1]{Keliher}. Garc\'ia-Fritz--Pasten \cite[Thm.~1.2]{GFP} and Kundu--Lei--Sprung \cite[Thms.~A--C]{KLS} give prime-density results in radical and quadratic composita for Hilbert's tenth problem. Shnidman--Weiss bound new rank in radical extensions and obtain positive-proportion vanishing in pure sextic fields \cite[Thms.~1.1--1.2]{SW}.
+
+The cubic twists in \cite[Thm.~1.3]{ABS} and \cite[Thm.~1.5]{KS} concern rational ranks and Selmer groups for $j=0$. Their associated pure cubic fields share the resolvent $\Q(\sqrt{-3})$, a density-zero subfamily in discriminant order. Michel--Venkatesh obtain nonvanishing for many class-group characters as the quadratic discriminant grows \cite[Thm.~2]{MV}; the character needed here must have order three.
+\end{appendices}
+\begin{thebibliography}{99}
+\bibitem{BD} M. Bertolini and H. Darmon, Kolyvagin's descent and Mordell--Weil groups over ring class fields, \emph{J. Reine Angew. Math.} \textbf{412} (1990), \href{https://doi.org/10.1515/crll.1990.412.63}{63--74}.
+\bibitem{BKLOS} M. Bhargava, Z. Klagsbrun, R. J. Lemke Oliver and A. Shnidman, Three-isogeny Selmer groups and ranks of abelian varieties in quadratic twist families over a number field, \emph{Duke Math. J.} \textbf{168} (2019), \href{https://doi.org/10.1215/00127094-2019-0031}{2951--2989} (numbering of the November 2017 author manuscript).
+\bibitem{Brau} J. Brau, Selmer groups of elliptic curves in degree $p$ extensions, \href{https://arxiv.org/abs/1401.3304}{arXiv:1401.3304}.
+\bibitem{CST} L. Cai, J. Shu and Y. Tian, Explicit Gross--Zagier and Waldspurger formulae, \emph{Algebra Number Theory} \textbf{8} (2014), \href{https://doi.org/10.2140/ant.2014.8.2523}{2523--2572}.
+\bibitem{CGLS} F. Castella, G. Grossi, J. Lee and C. Skinner, On the anticyclotomic Iwasawa theory of rational elliptic curves at Eisenstein primes, \emph{Invent. Math.} \textbf{227} (2022), \href{https://doi.org/10.1007/s00222-021-01072-y}{517--580}.
+\bibitem{CGS} F. Castella, G. Grossi and C. Skinner, Mazur's main conjecture at Eisenstein primes, \href{https://doi.org/10.1007/s00208-025-03239-x}{Math. Ann. \textbf{393} (2025), 2451--2506} (numbering of the September 2023 author manuscript).
+\bibitem{Ces} K. \v Cesnavi\v cius, The Manin constant in the semistable case, \emph{Compos. Math.} \textbf{154} (2018), \href{https://arxiv.org/abs/1703.02951}{1889--1920}.
+\bibitem{SW} A. Shnidman and A. Weiss, Rank growth of elliptic curves over $N$-th root extensions, \href{https://doi.org/10.1090/btran/149}{Trans. Amer. Math. Soc. Ser. B \textbf{10} (2023), 482--506}.
+\bibitem{BST} M. Bhargava, A. Shankar and J. Tsimerman, On the Davenport--Heilbronn theorems and second order terms, \emph{Invent. Math.} \textbf{193} (2013), \href{https://www.math.toronto.edu/~ila/BST.pdf}{439--499}.
+\bibitem{KP} D. Keliher and S. Park, Rank growth of elliptic curves over $S_3$ extensions with fixed quadratic resolvents, \href{https://arxiv.org/abs/2502.05705}{arXiv:2502.05705}.
+\bibitem{GFP} N. Garc\'ia-Fritz and H. Pasten, Towards Hilbert's tenth problem for rings of integers through Iwasawa theory and Heegner points, \emph{Math. Ann.} \textbf{377} (2020), \href{https://doi.org/10.1007/s00208-020-01991-w}{989--1013}.
+\bibitem{KLS} D. Kundu, A. Lei and F. Sprung, Studying Hilbert's 10th problem via explicit elliptic curves, \emph{Math. Ann.} \textbf{390} (2024), \href{https://doi.org/10.1007/s00208-024-02879-9}{5153--5183}.
+\bibitem{PR} S. Pathak and A. Ray, Rank stability of elliptic curves in certain non-abelian extensions, \emph{Math. Nachr.} \textbf{298} (2025), \href{https://arxiv.org/abs/2401.13582}{730--753}.
+\bibitem{KP26} D. Keliher and S. W. Park, Distribution of Selmer ranks in prime cyclic extensions, \href{https://arxiv.org/abs/2607.01126}{arXiv:2607.01126}.
+\bibitem{AU} A. Abbes and E. Ullmo, \`A propos de la conjecture de Manin pour les courbes elliptiques modulaires, \emph{Compos. Math.} \textbf{103} (1996), \href{https://www.numdam.org/item/CM_1996__103_3_269_0/}{269--286}.
+\bibitem{James} K. James, $L$-series with nonzero central critical value, \emph{J. Amer. Math. Soc.} \textbf{11} (1998), 635--641.
+\bibitem{Vatsal} V. Vatsal, Rank-one twists of a certain elliptic curve, \emph{Math. Ann.} \textbf{311} (1998), 791--794.
+\bibitem{KL} D. Kriz and C. Li, Goldfeld's conjecture and congruences between Heegner points, \emph{Forum Math. Sigma} \textbf{7} (2019), \href{https://doi.org/10.1017/fms.2019.9}{e15}.
+\bibitem{LOT} R. J. Lemke Oliver and F. Thorne, Rank growth of elliptic curves in nonabelian extensions, \emph{Int. Math. Res. Not.} \textbf{2021}, \href{https://doi.org/10.1093/imrn/rnz307}{18411--18441}.
+\bibitem{NH} J. Nakagawa and K. Horie, Elliptic curves with no rational points, \emph{Proc. Amer. Math. Soc.} \textbf{104} (1988), \href{https://doi.org/10.1090/S0002-9939-1988-0958035-0}{20--24}.
+\bibitem{Taya} H. Taya, Iwasawa invariants and class numbers of quadratic fields for the prime 3, \emph{Proc. Amer. Math. Soc.} \textbf{128} (2000), \href{https://doi.org/10.1090/S0002-9939-99-05177-1}{1285--1292}.
+\bibitem{DH71} H. Davenport and H. Heilbronn, On the density of discriminants of cubic fields II, \emph{Proc. Roy. Soc. London Ser. A} \textbf{322} (1971), 405--420.
+\bibitem{Gross87} B. H. Gross, Heights and the special values of $L$-series, \emph{CMS Conf. Proc.} \textbf{7} (1987), 115--187.
+\bibitem{Gross91} B. H. Gross, Kolyvagin's work on modular elliptic curves, in \emph{$L$-functions and arithmetic}, London Math. Soc. Lecture Note Ser. \textbf{153} (1991), 235--256.
+\bibitem{GZ} B. H. Gross and D. B. Zagier, Heegner points and derivatives of $L$-series, \emph{Invent. Math.} \textbf{84} (1986), 225--320.
+\bibitem{YZZ} X. Yuan, S.-W. Zhang and W. Zhang, \emph{The Gross--Zagier Formula on Shimura Curves}, Ann. of Math. Stud. \textbf{184} (2013).
+\bibitem{Cassels} J. W. S. Cassels, Arithmetic on curves of genus 1. VIII. On conjectures of Birch and Swinnerton-Dyer, \emph{J. Reine Angew. Math.} \textbf{217} (1965), 180--199.
+\bibitem{Schaefer} E. F. Schaefer, Class groups and Selmer groups, \emph{J. Number Theory} \textbf{56} (1996), 79--114.
+\bibitem{Mazur72} B. Mazur, Rational points of abelian varieties with values in towers of number fields, \emph{Invent. Math.} \textbf{18} (1972), 183--266.
+\bibitem{Mazur78} B. Mazur, Rational isogenies of prime degree, \emph{Invent. Math.} \textbf{44} (1978), 129--162.
+\bibitem{Serre} J.-P. Serre, Propri\'et\'es galoisiennes des points d'ordre fini des courbes elliptiques, \emph{Invent. Math.} \textbf{15} (1972), 259--331.
+\bibitem{Maier} R. S. Maier, On rationally parametrized modular equations, \emph{J. Ramanujan Math. Soc.} \textbf{24} (2009), 1--73, \href{https://arxiv.org/abs/math/0611041}{arXiv:math/0611041}.
+\bibitem{MR} B. Mazur and K. Rubin, Diophantine stability, \emph{Amer. J. Math.} \textbf{140} (2018), 571--616.
+\bibitem{Keliher} D. Keliher, Rank growth of elliptic curves in $S_4$ and $A_4$ quartic extensions of the rationals, \emph{Pacific J. Math.} \textbf{331} (2024), \href{https://arxiv.org/abs/2208.09497}{arXiv:2208.09497}.
+\bibitem{ABS} L. Alp\"oge, M. Bhargava and A. Shnidman, Integers expressible as the sum of two rational cubes, \href{https://arxiv.org/abs/2210.10730}{arXiv:2210.10730v3}.
+\bibitem{KS} P. Koymans and A. Smith, Sums of rational cubes and the $3$-Selmer group, \href{https://arxiv.org/abs/2405.09311}{arXiv:2405.09311v1}.
+\bibitem{MV} P. Michel and A. Venkatesh, Heegner points and non-vanishing of Rankin/Selberg $L$-functions, \emph{Clay Math. Proc.} \textbf{7} (2007), 169--183.
+\end{thebibliography}
+\end{document}

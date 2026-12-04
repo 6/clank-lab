@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## cubic-ranks-over-twists v1 (December 4, 2026)
+
+- Proves matching analytic and algebraic ranks over two positive proportions of cubic fields for each qualifying quadratic twist.
+- Includes two computations of the calibration at conductor seven and a Lean proof of the integer period identities.
+
 ## morphic-word-cost-zero v1 (December 4, 2026)
 
 - Proves that every morphic infinite word has cost zero by constructing one dictionary and a bounded number of pieces for all its finite factors. Lean checks this uniform bound and the cost theorem using three cited results.

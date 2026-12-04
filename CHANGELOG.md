@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## modular-homomorphisms v1 (December 4, 2026)
+
+- Reduces counting modulo a prime power to pinned counts on induced targets modulo the prime, in both directions.
+- Classifies counting into graph targets without a four-cycle at every positive modulus.
+- Includes the paper, the Lean proof with its published weighted counting input, and checks of the classifications on small graphs.
+
 ## consistent-approval-winner-hardness v1 (December 3, 2026)
 
 - Proves that finding a winning committee is NP-hard for every consistent approval rule with the specified two-party winners.

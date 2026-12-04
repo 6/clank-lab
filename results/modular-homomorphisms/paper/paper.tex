@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[title]{appendix}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Counting homomorphisms modulo prime powers and classifying square-free graph targets}}
+\title{Counting homomorphisms modulo prime powers and classifying square-free graph targets}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 4, 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\SAT}{\operatorname{\#SAT}}
+\newcommand{\teq}{\equiv_{\mathrm T}^{\mathrm P}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix a finite relational target. Counting homomorphisms to it modulo a prime power $p^a$ is polynomial-time Turing equivalent to counting modulo $p$ with some images prescribed. The latter counts use a computable list of targets induced by vertex subsets. Once $p^a$ exceeds the largest power of $p$ dividing the number of automorphisms, only the original target occurs.
+
+Kazeminia and Bulatov classified square-free graphs (graphs with no four-cycle) at prime moduli. We extend their dichotomy to every positive modulus. A test finds a prime set $B$. If $B$ is empty, counting takes polynomial time. Otherwise the count is polynomial-time Turing equivalent to the whole tagged family of satisfying-assignment counts modulo primes in $B$, with the prime supplied in each query. We use their cycle gadget and the weighted independent-set dichotomy of Göbel, Lagodzinski and Seidel, who singled out prime powers. Lean verifies the equivalences, threshold and graph classification. The hardness proof assumes an axiom transcribing the weighted dichotomy with counting-class membership, SAT completeness and encoding translations.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 68Q17, 05C60.
+\quad\textit{Keywords.} Homomorphism counting, modular counting, graph dichotomy.
+
+\section{Introduction}
+For a prime power $q$, group induced subgraphs of $H$ by isomorphism. Start with coefficient one on $H$ and zero elsewhere. In decreasing order of size, reduce the coefficient $c$ at $T$ to its least nonnegative residue $r_T$ modulo $q/\gcd(q,|\Aut T|)$, where $\Aut T$ is its automorphism group. For each nonempty vertex subset $D$, add $(-1)^{|D|+1}(c-r_T)$ to the coefficient of $T-D$. The graphs with $r_T>0$ form the \emph{support at $q$}.
+
+Call a forest \emph{$p$-prunable to stars} if some sequence of deletions of $p$ leaves with a common neighbor ends in a union of stars with no further deletion possible. An isolated vertex is a star.
+
+\begin{theorem}[Square-free graphs]\label{dichotomy}
+Fix a finite simple graph $H$ with no four-cycle as a subgraph and a positive integer $m$. Let $B$ consist of the primes $p\mid m$ for which, at the largest power of $p$ dividing $m$, some graph in the support contains a cycle or is a forest that is not $p$-prunable to stars. Counting homomorphisms from finite simple graphs to $H$ modulo $m$ takes deterministic polynomial time if $B$ is empty. Otherwise it is polynomial-time Turing equivalent to the tagged family $(\SAT_p)_{p\in B}$, whose oracle on $(p,F)$ counts satisfying assignments of the CNF formula $F$ modulo $p$.
+\end{theorem}
+
+For the triangle $K_3$ modulo three, its six automorphisms give $r_{K_3}=0$. Deleting one, two or three vertices contributes $3,-3,1$ to the edge, the vertex and the empty graph, respectively. Only the empty graph survives reduction. Modulo nine the triangle has coefficient one and survives intact. Thus the triangle is easy at six (the modulus-two support is a single vertex), while at eighteen it is equivalent to counting satisfying assignments modulo three. Write $\SAT_p$ for counting satisfying assignments of a CNF formula modulo $p$. For a prime power with $B=\{p\}$, Theorem~\ref{dichotomy} gives equivalence to this $\#_p\mathrm P$-complete problem (parity SAT at $p=2$).
+
+The reflection of the four-vertex path $P_4$ pairs the homomorphisms from any nonempty graph to $P_4$. Their number is therefore always even. Göbel showed that counting modulo four is as hard as counting satisfying assignments modulo two \cite[Cor.~3.22, Lem.~3.27]{thesis}, \cite[author version, Lem.~8.3, Prop.~8.6]{gls}. Thus knowing that the parity count is easy need not settle the count at higher powers.
+
+\paragraph{Relational structures and the transfer.}
+Fix finitely many relation symbols, each of positive arity. A homomorphism from $G$ to $T$ is a vertex map carrying each tuple to a tuple of the corresponding relation. Write $h_T(G)$ for their number and $U_q(T)$ for the function $G\mapsto h_T(G)\bmod q$. The unary vertex count and indexed tuples in an input record isolated vertices. There is one map from the empty source to any target and none from a nonempty source to the empty target.
+
+The induced structure $H[S]$ retains the vertices in $S$ and precisely the tuples lying wholly in $S$. Use the graph coefficient rule with induced restrictions. For each isomorphism type use one representative subset of the labeled vertex set of $H$, with the original labels identifying its vertices. Write $\mathcal S_q$ for the support. Let $P_p(T)$ count homomorphisms modulo $p$ extending a given partial map $\pi:V(G)\rightharpoonup V(T)$. Distinct pinned vertices may have the same prescribed image. A \emph{tagged family} is one oracle whose query specifies both a member of the family and its input. Write $\teq$ for polynomial-time Turing reducibility in both directions between such functions.
+
+\begin{theorem}[Prime-power transfer]\label{transfer}
+Fix a finite target $H$, a prime $p$ and $q=p^a$ with $a\ge1$. The computable support and its positive coefficients satisfy
+\[
+ h_H(G)\equiv\sum_{T\in\mathcal S_q} r_T h_T(G)\pmod q,\qquad
+ U_q(H)\teq (P_p(T))_{T\in\mathcal S_q}.
+\]
+If $a>v_p(|\Aut H|)$, where $v_p(n)$ is the exponent of $p$ in $n$, the support consists of $H$ on its original vertices with coefficient one. At any fixed $m>0$, $U_m(H)$ is equivalent to the tagged family with members $(p,T)$ for each $p^a\parallel m$ and $T\in\mathcal S_{p^a}$, each answering $P_p(T)$. Here $p^a\parallel m$ means $p^a\mid m$ and $p^{a+1}\nmid m$.
+\end{theorem}
+
+The target calculation returns the support, its coefficients and $B$. The theorems assert the existence of the reductions and algorithms, with running times polynomial in the source size.
+
+For example, join the centers of two two-leaf stars. At eight the signed deletions give coefficients $2,-1,-4$ at the claw, edge and empty graph. The respective moduli are four, four and eight, leaving coefficients $2,3,4$. All three pass the forest test at two. At sixteen the whole tree survives and prunes to an edge. At three and nine the tree survives and admits no deletion, giving $\SAT_3$.
+
+\paragraph{Prior work.}
+Faben and Jerrum's $K_5$ example after Theorem~3.4 \cite{fj} shows why the prime fixed-point reduction fails at composite moduli. At parity, the subsequent graph dichotomies include cactus graphs, square-free graphs and graphs excluding a $K_4$ minor \cite[author version, Thm.~6]{cactus}, \cite[author version, Thm.~1.2]{parity}, \cite[author version, Thm.~4]{minor}. At prime moduli Göbel, Lagodzinski and Seidel treated trees \cite[author version, Thm.~1.2]{gls}, Kazeminia and Bulatov treated square-free targets \cite[author version, Thm.~1.3]{square}, and Bulatov and Kazeminia treated all graphs \cite[author version, Thm.~1.4]{graph}. Theorem~\ref{dichotomy} extends the square-free classification to prime powers and their products.
+
+For Boolean constraints Faben classified counting modulo integers \cite[Thm.~4.11]{boolean}. In the weighted Boolean setting Guo, Huang, Lu and Xia lift their tractable classes modulo an odd prime $p$ to $p^r$ \cite[Lem.~16]{weighted}. Their power-of-two case has its own criterion (Lemma~18), and Theorem~19 gives the composite classification. Göbel's thesis \cite[§3.6]{thesis} and the trees paper \cite[author version, §§1.4, 8]{gls} explain the obstruction for graph homomorphisms through $P_4$ and leave the prime-power question open. Theorem~\ref{transfer} works over any finite domain and identifies exactly which pinned problems occur in its reduction to the prime.
+
+Lagodzinski, Göbel, Casel and Friedrich separate constituents of graph combinations at a prime \cite[author version, Thm.~1.1, Cor.~1.4]{quantum}. Removing pins modulo $p$ by \cite[author version, Thm.~2.1]{graph} requires a target with no automorphism of order $p$. A member of $\mathcal S_q$ can have such an automorphism. The STACS~2025 reduction for definable relations also fixes a prime \cite[Thm.~3]{st25}. The STACS~2026 results treat three-element and conservative domains \cite[author version, Thms.~1.2--1.3]{st26}. Prescribing individual images does not supply all the unary subsets available on a conservative domain.
+
+\paragraph{Proof overview.}
+The automorphism group acts freely on maps that use every target vertex. This divisibility lets us move part of a coefficient onto smaller induced structures. Lucas's congruence then reads the digits of a count from lists of distinct maps. The difficulty is recovering a \emph{single} pinned count from the unpinned sum when the target has an order-$p$ symmetry. Gluing a copy of the target to the pins isolates that count up to a known factor. Normalization leaves just enough precision to divide out the factor and recover a residue modulo $p$. On graphs, sibling-leaf deletions preserve pinned counts modulo $p$. Stars have a direct counting algorithm. A cycle or a remaining nonstar tree realizes a weighted independent-set problem with both weights nonzero.
+
+\section{Proof of the transfer}
+In the next three lemmas $H,p,q$ are fixed as in Theorem~\ref{transfer}. The reductions also hold on simple graph inputs when $H$ is a simple graph.
+
+\begin{lemma}[Normalization]\label{normal}
+The support gives the stated congruence, and $v_p(r_T|\Aut T|)<a$ for every member $T$.
+\end{lemma}
+\begin{proof}
+Let $s_T(G)$ count homomorphisms whose images cover $V(T)$. An automorphism fixing such a map fixes every vertex. Hence $b_T=|\Aut T|$ divides $s_T(G)$ and $d_T=q/\gcd(q,b_T)$ satisfies $d_Ts_T(G)\equiv0\bmod q$. Inclusion--exclusion on the omitted vertices gives the update
+\[
+ c h_T=r_T h_T+(c-r_T)s_T+
+           \sum_{\varnothing\ne D\subseteq V(T)}(c-r_T)(-1)^{|D|+1}h_{T-D}.
+\]
+The middle term vanishes modulo $q$ since $d_T\mid c-r_T$. Each update therefore preserves $h_H$ modulo $q$. A positive residue has $0<r_T<d_T=p^{a-v_p(b_T)}$, proving the valuation bound. Above the stated threshold $d_H>1$, so the initial coefficient one survives in full.
+\end{proof}
+
+\begin{lemma}[Digits]\label{digits}
+For each fixed $T$, the count modulo $p^a$ with any prescribed images reduces to $P_p(T)$.
+\end{lemma}
+\begin{proof}
+If a query has $N$ solutions, its $j$th base-$p$ digit is $\binom{N}{p^j}\bmod p$ by Lucas's congruence \cite{lucas}. This is the digit argument behind the prime-power counting-class equality of Beigel and Gill \cite[§8]{bg}. Here each digit must be obtained using the \emph{same} target. Order the source vertices and the target labels. These orders compare maps lexicographically. For the second digit, for example, count increasing lists of $p$ solutions by taking $p$ copies of the pinned source, one for each map.
+
+In general use $p^j$ copies. For each consecutive pair guess the first source vertex on which the two maps differ and its two images in increasing order. Identify the corresponding vertices before that position and prescribe the two guessed images. Conflicts contribute zero. Each increasing list fits exactly one set of guesses, so summing the pinned counts gives the digit. For $0\le j<a$ there are constantly many copies and polynomially many guesses.
+\end{proof}
+
+\begin{lemma}[Isolation]\label{isolate}
+For each $T\in\mathcal S_q$, $P_p(T)$ reduces to $U_q(H)$.
+\end{lemma}
+\begin{proof}
+Use the triangular ordering of injective homomorphism counts due to Lovász \cite{lovasz} and its modular use by Faben and Jerrum \cite[§3]{fj}. For a pinned input $(G,\pi)$, attach a copy of $T$ by identifying each pinned vertex with its prescribed vertex in the copy. Call the vertices of this copy anchors. Into any target $R$, count maps which are injective on the anchors by inclusion--exclusion over pairs of anchors with equal images. Each summand is an ordinary count on the quotient obtained by identifying those pairs. The resulting number $A_T(R)$ counts pairs $e:T\hookrightarrow R$, $f:G\to R$ with $f$ extending $e\pi$. By Lemma~\ref{normal}, the same signed queries to $U_q(H)$ give $\sum_R r_RA_T(R)\bmod q$.
+
+Order the support by decreasing vertex count, breaking ties by decreasing total number of relation tuples. An injective homomorphism into a smaller member is impossible. At equal vertex count it maps each relation injectively into the corresponding relation, so equality of the tuple totals forces an isomorphism. The diagonal term is $A_T(T)=b_T N$, where $N$ is the required exact pinned count, since $e^{-1}f$ extends $\pi$ for each automorphism $e$.
+
+Induct in this order. For any earlier member $R$, its pinned oracle is available by induction. Lemma~\ref{digits} on the anchor quotients gives $A_T(R)\bmod q$. Subtract these contributions to obtain the least residue $z$ of $r_Tb_TN$. For $v=v_p(r_Tb_T)<a$, $p^v\mid z$, so $N\equiv (z/p^v)(r_Tb_T/p^v)^{-1}\pmod p$.
+Each level increases input size by at most a constant factor plus a constant and uses polynomially many queries of fixed degree. The fixed support bounds the depth. In both reductions a quotient with a loop contributes zero into a loopless graph, and repeated edges impose the same constraint as one edge.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{transfer}]
+Lemmas~\ref{normal} and~\ref{digits} recover the unpinned sum from the tagged family. Lemma~\ref{isolate} gives the reverse reduction. For composite $m$, project the residue modulo $m$ to each full prime power and combine those residues by the Chinese remainder theorem \cite[Thm.~3.20]{thesis}. At $m=1$ the family is empty and the count modulo one is zero.
+\end{proof}
+
+\section{Proof of the graph classification}
+For a bipartite graph with specified sides $L,R$ (including its isolated vertices), weight each independent set $I$ by $\lambda^{|I\cap L|}\rho^{|I\cap R|}$ and write $Z_{\lambda,\rho}$ for the sum modulo $p$. Göbel, Lagodzinski and Seidel's weighted counting dichotomy gives a polynomial-time algorithm if either weight is zero and $\#_p\mathrm P$-completeness if both are nonzero \cite[journal, Problem~1.5 and Thm.~1.6]{gls}. In the hard case their reduction recovers $\SAT_p$ by division by a known nonzero factor. Conversely, give each occupied vertex as many possible labels as its weight's least residue and apply Simon's parsimonious SAT completeness theorem \cite[as stated in the author version, Thm.~3.10]{gls}.
+
+\begin{proof}[Proof of Theorem~\ref{dichotomy}]
+Consider a member $T$ of the support at $p^a$. Every $P_p(T)$ reduces to $\SAT_p$. Give each source--target vertex pair a Boolean variable, require exactly one image for each source vertex, impose the pins and forbid incompatible images at each edge. Each map gives one assignment.
+
+For the reverse reductions, at each vertex of a bipartite input place a graph with a distinguished \emph{root}. One possible root image (color) means the vertex is outside the independent set, or unoccupied. All other colors mean occupied. We join the roots along input edges, either directly or by paths. We need zero extensions when both ends are occupied and one modulo $p$ otherwise, for each fixed pair of colors. Summing then gives $Z_{\lambda,\rho}$, with weights the numbers of occupied colors on the two sides.
+
+\emph{Cycles.} Suppose $c_0,\ldots,c_{\ell-1}$ form a cycle in $T$, with subscripts modulo $\ell$. Use the pinned cycle of Kazeminia and Bulatov \cite[author version, Lems.~5.3, 5.5]{square}. Its source vertices $v_i$ form an $\ell$-cycle, each adjacent to a leaf pinned to $c_i$. If the image of $v_0$ differs from $c_1$, these two vertices of $T$ have a common neighbor $c_0$. As $T$ has no four-cycle, this is their unique common neighbor, forcing $v_1$ to $c_0$. Continuing around the cycle forces $v_i$ to $c_{i-1}$. Reversing direction gives the other rotation if the image of $v_0$ differs from $c_{-1}$. Thus the root $v_0$ takes precisely the colors $c_1,c_{-1}$, each with one extension.
+
+On the left use $v_0$ as root, with $c_1$ unoccupied. On the right use $v_1$, with $c_0$ unoccupied and $c_2$ occupied. Join adjacent roots by an edge. The three allowed pairs are cycle edges. An edge between the occupied colors $c_{-1},c_2$ would be a loop for $\ell=3$ or complete a four-cycle for $\ell\ge5$. This realizes $Z_{1,1}$.
+
+\emph{Forests.} Deleting $p$ leaves with a common neighbor preserves the pinned problem up to equivalence. For a query with images prescribed at deleted leaves, remove the corresponding source vertices and force their neighbors to the common parent, rejecting inconsistent pins, including those on neighboring removed vertices. This preserves the count into the original target because each removed image is fixed. Rotation of the leaves now acts on the remaining solutions. Its fixed solutions avoid the deleted leaves, and all other orbits have size $p$. Queries pinned to retained vertices give the reverse reduction by the same congruence.
+
+In a star with an edge, a connected source with an edge must be bipartite to admit a map. Try both orientations toward center and leaves. Discard those conflicting with pins. Each unpinned leaf-side vertex chooses any leaf, and all other images are fixed. Isolated targets receive no such map. For a single source vertex count its allowed images directly. Sum over target components, then multiply over source components, using the empty product for the empty source. This gives the polynomial-time algorithm whenever some deletion sequence terminates in stars.
+
+Otherwise take a maximal deletion sequence. A remaining nonstar tree has a diameter of length at least three. The two vertices one step inside its ends are distinct. Their neighbors off the diameter are leaves by maximality, so each has degree between $2$ and $p$ by terminality. Both degrees differ from $1\bmod p$. Along the diameter choose two consecutive vertices among those of degree different from $1\bmod p$, and call the intervening path $x_0,\ldots,x_k$, including its ends. Use the path construction of Göbel, Lagodzinski and Seidel \cite[author version, §6, Lem.~6.6]{gls}. At each left root attach a leaf pinned to $x_0$, allowing all neighbors of $x_0$ as colors, with $x_1$ unoccupied. On the right pin the leaf to $x_k$ and take $x_{k-1}$ unoccupied. This confines every root to the chosen component even at isolated input vertices. Replace each input edge by a fresh length-$k$ path.
+
+With both ends occupied the distance is $k+2$, and with exactly one occupied it is $k$. The path therefore has zero or one extension, respectively. With neither occupied there is one extension for $k=1$. For $k\ge2$ the unique shortest path has length $k-2$. A length-$k$ walk traverses one incident off-path edge twice or one shortest-path edge three times. Each such edge determines the walk, giving $\sum_{i=1}^{k-1}\deg(x_i)-(k-2)\equiv1\pmod p$.
+The paths extend independently for fixed root colors. The two weights are $\deg(x_0)-1$ and $\deg(x_k)-1$, both nonzero modulo $p$. The weighted dichotomy now supplies $\SAT_p$ for every prime in $B$. Theorem~\ref{transfer} combines the reductions. Queries outside $B$ have polynomial-time answers, and each $p\in B$ supplies its $\SAT_p$ through the original count.
+\end{proof}
+
+\begin{appendices}
+\section{Formal verification}
+In the Lean development, \texttt{prime\_power\_printed} and \texttt{fixed\_modulus\_printed} give both directions of the counting equivalences in Theorem~\ref{transfer}. Above the automorphism threshold, \texttt{spectrum\_above} identifies the sole term and its coefficient, and \texttt{above\_threshold\_original} gives the equivalence on the original labels. Lemma~\ref{normal} proves the coefficient congruence for induced restrictions. In Lean the supporting modules build the induced representatives and justify normalization. The congruence and induced-restriction property do not appear as conclusions in the eight statements of \texttt{Challenge.lean}.
+
+For Theorem~\ref{dichotomy}, \texttt{prime\_power\_easy} and \texttt{composite\_all\_easy} give the polynomial-time implications. These and the four relational declarations use Lean's standard axioms. The two remaining declarations, \texttt{prime\_power\_dichotomy} and \texttt{fixed\_modulus\_dichotomy}, also use \texttt{gls\_theorem\_1\_5}. This axiom transcribes the weighted dichotomy (journal Theorem~1.6, author version Theorem~1.5 of \cite{gls}) together with modular counting-class membership, parsimonious SAT completeness and translation to the formal model. Bipartite edge lists and matrices convert in polynomial time with isolated vertices retained. Tautologies retain unused SAT variables, and fixed tapes and stacks simulate one another with polynomial overhead. The accompanying README gives replay instructions for the proof and the finite examples.
+
+\end{appendices}
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{bg} R. Beigel and J. Gill. Counting classes: thresholds, parity, mods, and fewness. \href{https://doi.org/10.1016/0304-3975(92)90084-S}{\emph{Theoret. Comput. Sci.} 103 (1992), 3--23}. Preliminary version with U. Hertrampf, STACS 1990.
+\bibitem{graph} A. A. Bulatov and A. Kazeminia. Complexity classification of counting graph homomorphisms modulo a prime number. \href{https://doi.org/10.1137/23M1548633}{\emph{SIAM J. Comput.} (2024)}. \href{https://arxiv.org/abs/2106.04086v2}{Author version}.
+\bibitem{st26} A. A. Bulatov and A. Kazeminia. Modular counting over 3-element and conservative domains. \href{https://doi.org/10.4230/LIPIcs.STACS.2026.22}{STACS 2026, Art.~22}. \href{https://arxiv.org/abs/2510.09950}{Author version}.
+\bibitem{boolean} J. Faben. \emph{The complexity of counting solutions to generalised satisfiability problems modulo $k$}. \href{https://arxiv.org/abs/0809.1836}{arXiv:0809.1836 (2008)}.
+\bibitem{fj} J. Faben and M. Jerrum. The complexity of parity graph homomorphism: an initial investigation. \href{https://doi.org/10.4086/toc.2015.v011a002}{\emph{Theory of Computing} 11 (2015), 35--57}.
+\bibitem{minor} J. Focke, L. A. Goldberg, M. Roth and S. Živný. Counting homomorphisms to $K_4$-minor-free graphs, modulo 2. \href{https://doi.org/10.1137/20M1382921}{\emph{SIAM J. Discrete Math.} 35 (2021), 2749--2814}. \href{https://arxiv.org/abs/2006.16632v4}{Author version}.
+\bibitem{thesis} A. Göbel. \href{https://doi.org/10.5287/ora-xqjndmmex}{\emph{Counting, modular counting and graph homomorphisms}}. DPhil thesis, University of Oxford, 2016.
+\bibitem{cactus} A. Göbel, L. A. Goldberg and D. Richerby. The complexity of counting homomorphisms to cactus graphs modulo 2. \href{https://doi.org/10.1145/2635825}{\emph{ACM Trans. Comput. Theory} 6 (2014), Art.~17}. \href{https://arxiv.org/abs/1307.0556v4}{Author version}.
+\bibitem{parity} A. Göbel, L. A. Goldberg and D. Richerby. Counting homomorphisms to square-free graphs, modulo 2. \href{https://doi.org/10.1145/2898441}{\emph{ACM Trans. Comput. Theory} 8 (2016)}. \href{https://arxiv.org/abs/1501.07539v4}{Author version}.
+\bibitem{gls} A. Göbel, J. A. Gregor Lagodzinski and K. Seidel. Counting homomorphisms to trees modulo a prime. \href{https://doi.org/10.1145/3460958}{\emph{ACM Trans. Comput. Theory} 13 (2021), Art.~19}. \href{https://arxiv.org/abs/1802.06103}{Author version}.
+\bibitem{weighted} H. Guo, S. Huang, P. Lu and M. Xia. The complexity of weighted Boolean \#CSP modulo $k$. \href{https://doi.org/10.4230/LIPIcs.STACS.2011.249}{STACS 2011, 249--260}.
+\bibitem{square} A. Kazeminia and A. A. Bulatov. Counting homomorphisms modulo a prime number. \href{https://doi.org/10.4230/LIPIcs.MFCS.2019.59}{MFCS 2019, Art.~59}. \href{https://arxiv.org/abs/1905.10682}{Author version}.
+\bibitem{st25} A. Kazeminia and A. A. Bulatov. Modular counting CSP: reductions and algorithms. \href{https://doi.org/10.4230/LIPIcs.STACS.2025.60}{STACS 2025, Art.~60}. \href{https://arxiv.org/abs/2501.04224}{Author version}.
+\bibitem{quantum} J. A. Gregor Lagodzinski, A. Göbel, K. Casel and T. Friedrich. On counting (quantum-)graph homomorphisms in finite fields of prime order. \href{https://doi.org/10.4230/LIPIcs.ICALP.2021.91}{ICALP 2021, Art.~91}. \href{https://arxiv.org/abs/2011.04827}{Author version}.
+\bibitem{lovasz} L. Lovász. Operations with structures. \emph{Acta Math. Acad. Sci. Hungar.} 18 (1967), 321--328.
+\bibitem{lucas} É. Lucas. Théorie des fonctions numériques simplement périodiques. \emph{Amer. J. Math.} 1 (1878), 184--240, 289--321.
+\end{thebibliography}
+\end{document}

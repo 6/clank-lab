@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that every normalized Suleimanova spectrum of even order has a symmetric doubly stochastic realization, including at trace zero.
 - Proves that the sharp trace guarantee for every list in odd order is $1/n$, including the endpoint with arbitrary multiplicities. The full theorem is checked in Lean.
+- Zenodo: [10.5281/zenodo.24937156](https://doi.org/10.5281/zenodo.24937156)
 
 ## cubic-ranks-over-twists v1 (December 4, 2026)
 

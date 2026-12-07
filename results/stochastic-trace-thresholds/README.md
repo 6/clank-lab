@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24937156](https://doi.org/10.5281/zenodo.24937156)
+
 ## Abstract
 
 Which lists with one positive eigenvalue, normalized to one, are spectra of symmetric doubly stochastic matrices? Johnson, Marijuán and Pisonero posed the doubly stochastic question for lists of nonnegative sum. Johnson and Paparella proved symmetric realization at orders admitting a Hadamard matrix. We extend it to every even order, including trace zero. In odd order $n\geq3$, Raeisi Sarkhoni, Momenaee Kermani and Rivaz found the sharp cutoff for lists with a single negative eigenvalue. Concurrent work by Zixuan He classifies that family and its endpoint realizations. We prove that the same trace bound, $1/n$, suffices for every list, with any number of negative or zero entries. Gnacik and Kania proved that $1/2$ suffices in all orders. Our construction lowers their uniform bound to $1/3$, attaining the obstruction from Perfect and Mirsky in order three. Both parity bounds include equality. We construct a matrix with prescribed eigenvalues and zero row sums whose diagonal controls nonnegativity of the realization. The theorem is checked in Lean.
@@ -39,6 +41,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Sharp trace thresholds for symmetric doubly stochastic matrices with one positive eigenvalue}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/stochastic-trace-thresholds-v1/results/stochastic-trace-thresholds}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/stochastic-trace-thresholds-v1/results/stochastic-trace-thresholds}},
+  doi          = {10.5281/zenodo.24937156}
 }
 ```

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## stochastic-trace-thresholds v1 (December 7, 2026)
+
+- Proves that every normalized Suleimanova spectrum of even order has a symmetric doubly stochastic realization, including at trace zero.
+- Proves that the sharp trace guarantee for every list in odd order is $1/n$, including the endpoint with arbitrary multiplicities. The full theorem is checked in Lean.
+
 ## cubic-ranks-over-twists v1 (December 4, 2026)
 
 - Proves matching analytic and algebraic ranks over two positive proportions of cubic fields for each qualifying quadratic twist.

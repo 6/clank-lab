@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24982251](https://doi.org/10.5281/zenodo.24982251)
+
 ## Abstract
 
 Oelze, Vandaele and Weltge asked whether every rational polytope has a minimum-size extended formulation with rational coefficients. The answer is no. We construct a bounded rational polytope of dimension 847 that needs 1,686 inequalities over the reals and 1,687 over the rationals. The question for 0/1-polytopes remains open. Chistikov, Kiefer, Marušić, Shirmohammadi and Worrell proved that a particular rational matrix has real nonnegative rank five and rational nonnegative rank six. Liu proved that, over the reals, the extension complexity after wedging over omitted facets equals the nonnegative rank of the selected facet rows plus two per omitted facet. We prove this formula over the rationals and construct a polytope that realizes the nonnegative rank of any rational nonnegative matrix up to an explicit constant common to both fields. This gives every positive integer as an additive gap. Lean checks the example’s matrix ranks assuming the published matrix theorem and finite incidence hypotheses verified by exact rational computation.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{A rational polytope whose rational extension complexity exceeds its real extension complexity}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/rational-extension-gap-v1/results/rational-extension-gap}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/rational-extension-gap-v1/results/rational-extension-gap}},
+  doi          = {10.5281/zenodo.24982251}
 }
 ```

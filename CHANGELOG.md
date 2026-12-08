@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves all three parts of Sakumi Sugawara’s Conjecture 1.4 on finite-order first homology classes of the Milnor fiber boundary of a line arrangement.
 - Gives a finite incidence presentation. The proof is written; Lean checks the cokernel comparison, the local point relations, the string identities and the arithmetic inequalities. Exact computations reproduce all 29 rows of Sugawara’s eight-line table.
+- Zenodo: [10.5281/zenodo.24981229](https://doi.org/10.5281/zenodo.24981229)
 
 ## stochastic-trace-thresholds v1 (December 7, 2026)
 

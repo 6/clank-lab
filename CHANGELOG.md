@@ -9,6 +9,7 @@ Zenodo records.
 - Gives a bounded rational polytope with real and rational extension complexities 1,686 and 1,687.
 - Transfers nonnegative matrix ranks to full slack matrices with a common offset over both fields and obtains every positive additive gap.
 - Includes exact hull and incidence checks, conditional Lean ranks and both formal factorization directions.
+- Zenodo: [10.5281/zenodo.24982251](https://doi.org/10.5281/zenodo.24982251)
 
 ## milnor-boundary-torsion v1 (December 8, 2026)
 

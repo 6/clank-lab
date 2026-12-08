@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## rational-extension-gap v1 (December 8, 2026)
+
+- Gives a bounded rational polytope with real and rational extension complexities 1,686 and 1,687.
+- Transfers nonnegative matrix ranks to full slack matrices with a common offset over both fields and obtains every positive additive gap.
+- Includes exact hull and incidence checks, conditional Lean ranks and both formal factorization directions.
+
 ## milnor-boundary-torsion v1 (December 8, 2026)
 
 - Proves all three parts of Sakumi Sugawara’s Conjecture 1.4 on finite-order first homology classes of the Milnor fiber boundary of a line arrangement.

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24981229](https://doi.org/10.5281/zenodo.24981229)
+
 ## Abstract
 
 Sugawara conjectured three properties of the torsion subgroup $T$ of the integral first homology of the Milnor fiber boundary of a central arrangement of $n$ planes in $\mathbb{C}^3$, that is, of $n$ lines in the complex projective plane. We prove all three. Every element of $T$ has order dividing $n$. If every point where three or more lines meet lies on a number of lines coprime to $n$, then $T$ is a direct sum of copies of $\mathbb{Z}/n$, their number being the Euler characteristic of the complement of the lines in the projective plane. The homology is torsion free exactly when all lines pass through one point, or all but one do (pencils and near-pencils). Sugawara proved the formula for generic arrangements and, for even $n$ under the hypothesis of the second statement, that $T$ has at least that many summands of even order. Starting from the plumbing graph of the boundary, constructed by Némethi and Szilárd and made explicit for arrangements by Sugawara, we present $T$ as a quotient of the $\mathbb{Z}/n$-valued circulations on the bipartite graph of lines and intersection points. Langer's incidence inequality and a separate count at a point on many lines give the vanishing criterion. The proof is written; Lean checks the abstract cokernel comparison, the local point relations, the continued-fraction identities and the arithmetic inequalities.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Milnor fiber boundary torsion for complex line arrangements}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/milnor-boundary-torsion-v1/results/milnor-boundary-torsion}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/milnor-boundary-torsion-v1/results/milnor-boundary-torsion}},
+  doi          = {10.5281/zenodo.24981229}
 }
 ```

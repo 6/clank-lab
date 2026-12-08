@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={A rational polytope whose rational extension complexity exceeds its real extension complexity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\title{A rational polytope whose rational extension complexity exceeds its real extension complexity}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Oelze, Vandaele and Weltge asked whether every rational polytope has a minimum-size extended formulation with rational coefficients. The answer is no. We construct a bounded rational polytope of dimension 847 that needs 1,686 inequalities over the reals and 1,687 over the rationals. The question for 0/1-polytopes remains open. Chistikov, Kiefer, Maru\v{s}i\'c, Shirmohammadi and Worrell proved that a particular rational matrix has real nonnegative rank five and rational nonnegative rank six. Liu proved that, over the reals, the extension complexity after wedging over omitted facets equals the nonnegative rank of the selected facet rows plus two per omitted facet. We prove this formula over the rationals and construct a polytope that realizes the nonnegative rank of any rational nonnegative matrix up to an explicit constant common to both fields. This gives every positive integer as an additive gap. Lean checks the example’s matrix ranks assuming the published matrix theorem and finite incidence hypotheses verified by exact rational computation.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 52B11, 15A23.\\
+\textit{Keywords.} Extended formulation, nonnegative rank, rational polytope.
+
+\section{Introduction}
+Fix $F=\mathbb Q$ or $\mathbb R$. An extension of a polytope $P$ over $F$ is a real polyhedron in variables $(x,y)$, given by linear inequalities and equations over $F$, whose projection onto $x$ is $P$. Its size is the number of inequalities. Write $\operatorname{xc}_F(P)$ for the minimum size.
+
+The slack matrix $\Sigma_P$ has one row for each facet inequality $c_i x\le b_i$ in the affine hull of $P$, one column for each vertex $v$, and entries $b_i-c_i v$. Write $r_F(A)$ for the fewest nonnegative rank-one matrices over $F$ whose sum is $A$. Yannakakis's factorization theorem \cite[Theorem~3]{yan} gives $\operatorname{xc}_F(P)=r_F(\Sigma_P)$ for a positive-dimensional rational polytope with rational facet slacks (Lemma~\ref{factor}).
+
+Oelze, Vandaele and Weltge asked whether “for any rational polytope $P$ there exists a rational extension of size $\mathrm{xc}(P)$” \cite[p.~1]{ovw}. The answer is no.
+
+\begin{theorem}\label{main}
+There is an explicit bounded rational polytope $P$ of dimension $847$ with $\operatorname{xc}_{\mathbb R}(P)=1686$ and $\operatorname{xc}_{\mathbb Q}(P)=1687$. For every positive integer $h$ there is a bounded rational polytope $P_h$ with $\operatorname{xc}_{\mathbb Q}(P_h)-\operatorname{xc}_{\mathbb R}(P_h)=h$.
+\end{theorem}
+The $0/1$ case singled out in \cite[p.~1]{ovw} remains open. Aprile, Averkov, Di Summa and Hojny also record the question for rational polyhedra \cite[\S1]{aadh}.
+
+Cohen and Rothblum \cite{cr} asked whether a rational matrix always attains its real nonnegative rank over $\mathbb Q$. Chistikov, Kiefer, Maru\v{s}i\'c, Shirmohammadi and Worrell (CKMSW) gave a rational matrix $M$ with $r_{\mathbb R}(M)=5$ and $r_{\mathbb Q}(M)=6$ \cite[Theorem~3.1]{ckmsw}. Shitov exhibited field dependence for a subfield of $\mathbb R$ \cite{part1} and independently gave a $21\times21$ integer example for $\mathbb Q$ \cite{shitov}.
+
+Shitov's universality theorem for nonnegative factorizations \cite{universality} has a counterpart for simplices between two nested polytopes \cite[Theorem~2 and Corollary~7]{s65}. In Shitov's tetrahedron example \cite[pp.~1--2]{s66}, the unique intermediate tetrahedron is irrational, but the inner and outer rational polytopes each have extension complexity five over both fields.
+
+\begin{theorem}\label{transfer}
+For every finite rational nonnegative matrix $A$ one can construct a bounded rational polytope $P_A$ and compute an integer $c(A)$ such that
+\[
+ \operatorname{xc}_F(P_A)=c(A)+r_F(A)\qquad(F=\mathbb Q,\mathbb R).
+\]
+\end{theorem}
+\emph{Proof overview.} A block of a slack matrix does not determine the rank of the full matrix, which must account for every facet and vertex. We construct a polytope $Q$ in which selected facet rows contain a matrix obtained from $A$ by rank-preserving operations and the addition of one rank-one block. Lemma~\ref{block} shows that the rank of the selected rows exceeds the rank of that block matrix by exactly $p=\dim Q$. Liu's construction then lifts each remaining facet into one more dimension, adding exactly two to the rank per facet. We prove this increment over both fields and apply Yannakakis's identity to the resulting full slack matrix.
+
+Shitov obtained a one-sided realization $\operatorname{xc}_{\mathbb R}(P_0)\ge r_{\mathbb R}(N)-1$ for a matrix $N$ by evaluating affine functions \cite[pp.~6--7]{s64}. Liu's real wedge formula gives the equivalence of Cartesian-product additivity and the corresponding additivity for selected facet rows \cite[Theorem~3 and Corollary~4]{liu}. The construction of $Q$ lets us start with an arbitrary rational matrix and determine the same exact offset over both fields. Its size can be exponential.
+
+\section{The polytope \texorpdfstring{$Q$}{Q}}
+Suppose $A\ne0$. Discard its zero rows and columns and append a diagonal block $[1]$, so that every row has both a zero and a positive entry. Divide each column by its sum to obtain points $b_j$ in a simplex. Write $B=(b_j)$ with $m$ rows, set $p=2m$, and use coordinates indexed by $(i,s)$ with $1\le i\le m$ and $s=\pm1$. Put $(z_j)_{i,s}=b_{ij}/2$. In the affine space $\sum_{i,s}x_{i,s}=1$ with height $t$, form
+\[
+ Q=\operatorname{conv}\bigl(\{(e_{i,s},0)\}_{i,s}\cup\{(z_j,1)\}_j\bigr).
+\]
+The simplex at $t=0$ has dimension $p-1$, so $\dim Q=p$. Its vertices and the extreme points of the face $T=Q\cap\{t=1\}$ give all vertices of $Q$. Write $Z$ for the distinct extreme columns $z_j$ of the upper face, suppressing their height.
+
+\begin{lemma}\label{prep}
+$r_F(B)=r_F(Z)=r_F(A)+1$.
+\end{lemma}
+\begin{proof}
+Deleting zero rows and columns and scaling columns by positive rational numbers preserve both ranks. A nonnegative rank-one summand of a block diagonal matrix has support in one block, since its support is a rectangle. Thus ranks add across blocks. Duplicating and halving rows also preserves rank, since one can recover the original rows by deletion and scaling. Finally each discarded $z_j$ is a rational convex combination of extreme points by rational linear feasibility. Their factorizations extend by the same combination.
+\end{proof}
+
+Each coordinate inequality $x_{i,s}\ge0$ defines a facet. Its zero set contains $p-1$ affinely independent vertices at height zero and a point of $T$, since row $i$ of $B$ has a zero. These facets are distinct, and each coordinate is positive somewhere on $T$. Select the $p$ coordinate facets and every facet containing $T$. Evaluating the latter's rational slacks on the bottom vertices gives a matrix $D$. The selected rows of $\Sigma_Q$ form the partial slack matrix
+\[
+ S=\begin{pmatrix} I_p&Z\\ D&0\end{pmatrix}.
+\]
+
+\begin{lemma}\label{facets}
+Besides $t\ge0$ and the coordinate facets, the facets of $Q$ have slacks $d\cdot x-t$. To obtain them, take a vertex $u$ of $\{u\ge0:B^Tu\ge\mathbf1\}$ and distribute each $2u_i$ to either $d_{i,-}$ or $d_{i,+}$, setting the other coordinate to zero. Such a facet contains $T$ exactly when $B^Tu=\mathbf1$.
+\end{lemma}
+\begin{proof}
+An affine slack has the unique form $d\cdot x+at$, since $\sum x_{i,s}=1$. Validity means $d\ge0$ and $d\cdot z_j+a\ge0$ for all $j$. The slacks defining facets span the extreme rays of this cone. If $a>0$, every upper inequality is strict, so the only possible extreme ray is $t$. If $a=0$, the slack is a nonnegative sum of coordinate slacks. For $a<0$ scale to $a=-1$. A ray is extreme precisely when its normalized point is a vertex of this slice, since a nonproportional variation preserving the tight equalities can be adjusted by the ray itself to fix $a$.
+
+Put $u_i=(d_{i,-}+d_{i,+})/2$. The upper inequalities become $B^Tu\ge\mathbf1$. If both coordinates of a pair are positive, adding to one and subtracting from the other gives a two-sided variation. Otherwise fix one zero in each pair. This defines a face of the slice affinely isomorphic to the polyhedron in $u$, so its vertices give exactly the stated slacks. Evaluating them at the points of $T$ gives the last assertion.
+\end{proof}
+
+\section{Nonnegative rank of the partial slack matrix}
+\begin{lemma}\label{block}
+$r_F(D)=p$ and $r_F(S)=p+r_F(Z)$.
+\end{lemma}
+\begin{proof}
+For $\epsilon\in\{-1,1\}^m$, the function $1-t-\sum_i\epsilon_i(x_{i,+}-x_{i,-})$ vanishes on $T$ and is nonnegative on the bottom vertices. By the affine Farkas lemma, an affine function nonnegative on $Q$ equals a nonnegative constant plus a nonnegative combination of facet slacks on its affine hull. The coefficients may be rational by linear feasibility. At a relative interior point of $T$, every facet not containing $T$ has positive slack. The constant and the coefficients of these facets must vanish. Evaluating on the bottom vertices gives $L=HD$ for some nonnegative rational $H$, where $L_{\epsilon,(i,s)}=1-s\epsilon_i$.
+
+For each column $(i,s)$ choose the row with $\epsilon_j=-s$ for $j\le i$ and $\epsilon_j=s$ for $j>i$. The entry there is two. For any two chosen entries at least one of the two opposite corners of their rectangle is zero. For opposite signs at the same index this follows directly. For $i<j$ and equal signs the earlier row vanishes in the later column, and for opposite signs the later row vanishes in the earlier column. Thus a rank-one nonnegative summand covers at most one chosen entry. This gives $p\le r_F(L)\le r_F(D)\le p$.
+
+In a nonnegative factorization of $S$, the columns of the left factor generate the columns of $S$ by nonnegative combinations. At least $p$ generators have a nonzero lower part to generate $D$. None can occur with positive coefficient in a column above the zero block. The other generators therefore project to generators of $Z$. Conversely, the $p$ bottom-vertex columns of $S$ together with generators for $Z$ padded with zeros suffice.
+\end{proof}
+
+\section{Lifting the remaining facets and proof of Theorem \ref{transfer}}
+Let $f_1,\ldots,f_k$ be the rational slacks of the omitted facets of $Q$. Following Liu \cite[Theorem~3]{liu}, wedge over each of these facets to form
+\[
+ P_A=\{(q,y):q\in Q,\quad 0\le y_i\le f_i(q)\ (1\le i\le k)\}.
+\]
+
+\begin{lemma}\label{geometry}
+$P_A$ is a bounded rational polytope of dimension $p+k$. Its facets are the selected inequalities and the two bounds for each $y_i$. Its vertices are the points above vertices $v$ of $Q$ with each $y_i$ equal to $0$ or $f_i(v)$.
+\end{lemma}
+\begin{proof}
+The two bounds imply $f_i(q)\ge0$, so the listed inequalities suffice. All fibers are bounded. Over an interior point of $Q$ every interval has positive length, giving the dimension. Over a relative interior point of a selected facet choose every $y_i$ strictly between its bounds. This makes just that facet tight. For either bound on $y_i$, choose its endpoint over an interior point of $Q$ and keep every other interval strict. Thus every listed inequality gives a facet. At a vertex no interval coordinate can be strictly between its bounds. Conversely, fixing one endpoint in each interval defines a face affinely isomorphic to $Q$. The vertices of these faces are precisely the asserted lifts.
+\end{proof}
+
+The following argument extends Liu's real rank calculation \cite[Lemma~5]{liu} to both fields. Liu credits Shitov's earlier splitting bound \cite[Lemma~6]{s61}.
+
+\begin{lemma}\label{wedge}
+Let $V=(v_j)_j$ have nonnegative columns over $F$. Suppose $w\ge0$ over $F$ is nonzero and for every nonzero row $a$ of $V$ some $j$ satisfies $a_j=0<w_j$. The matrix with columns $(v_j,w_je_i)$ for $i=1,2$ has nonnegative rank $r_F(V)+2$.
+\end{lemma}
+\begin{proof}
+Pad generators of $V$ with zeros and adjoin two unit vectors for the upper bound. Suppose at most $r_F(V)+1$ generators are used. For $i=1,2$ let $G_i$ consist of those positive in new coordinate $i$. Both sets are nonempty. They are disjoint because every column has a zero in one new coordinate. The first endpoint copies project to all old columns and use no generator in $G_2$. Hence $|G_2|\le1$, and likewise $|G_1|\le1$. The unique generator in $G_i$ must occur in copy $i$ for every $j$ with $w_j>0$. Every nonzero old row has a zero at such a $j$, forcing that coordinate of this generator to vanish. Identically zero rows vanish in every used generator. The other generators would therefore generate $V$ with at most $r_F(V)-1$ vectors, a contradiction.
+\end{proof}
+
+\begin{lemma}[Yannakakis over $F$]\label{factor}
+For a bounded positive-dimensional rational polytope $P$ with rational full slack matrix $\Sigma_P$, $\operatorname{xc}_F(P)=r_F(\Sigma_P)$.
+\end{lemma}
+\begin{proof}
+Write $Cx\le b$ for the facets in the affine hull. Given $\Sigma_P=UV$ with $U,V\ge0$ over $F$, impose $b-Cx=Uz$, $z\ge0$ and the affine hull equations. The projection lies in $P$ and the columns of $V$ lift its vertices. Conversely, in an extension over $F$ choose a lift over $F$ for each vertex, using rational linear feasibility when $F=\mathbb Q$. By the affine Farkas lemma each pulled-back facet slack equals, modulo the equations, a nonnegative combination of extension slacks plus a nonnegative constant. The coefficients can again be chosen in $F$. At a lift of a tight vertex the constant vanishes. Evaluating the identities on all lifts gives a factorization with one factor per extended inequality \cite[Theorem~3]{yan}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{transfer}]
+Start with $S^{(0)}=S$. The rows of $S^{(\ell)}$ are the selected slacks and $y_i,f_i(q)-y_i$ for $1\le i\le\ell$. Its columns run over all vertices $v$ of $Q$ with all choices of endpoints of those $\ell$ intervals. Thus $S^{(\ell)}$ is the matrix of Lemma~\ref{wedge} for $V=S^{(\ell-1)}$ and $w_j=f_\ell(v)$ at each copy $j$ of $v$. Every selected facet has a vertex outside the distinct facet $f_\ell=0$, giving an old zero where $w_j>0$. For either row of an earlier interval choose the endpoint making that row zero over any vertex with $f_\ell(v)>0$. This proves the hypotheses at every step.
+
+By Lemma~\ref{geometry}, $S^{(k)}$ is the full $\Sigma_{P_A}$ after merging repeated columns at intervals of width zero, which preserves rank. Lemmas~\ref{prep}, \ref{block}, \ref{wedge} and \ref{factor} give $\operatorname{xc}_F(P_A)=r_F(A)+p+1+2k$. Here $p$ is the dimension of $Q$ and $k$ is its number of omitted facets, computable by exact facet enumeration. For a zero matrix (including an empty dimension), take a segment and $c(A)=2$, since its identity slack matrix has rank two.
+\end{proof}
+
+\paragraph{Remark (linear projections).}
+Theorem~\ref{transfer} also holds under the convention of \cite[p.~1]{ovw} allowing any linear projection of a rational extending polyhedron. Write the polyhedron as the convex hull of rational points plus a cone on rational rays, including both signs for lineality. Boundedness of $P$ forces the map to kill the rays. Each vertex of $P$ is the image of some listed point. Requiring a new map to match one such representative per vertex, send the other points into $P$ and kill all rays gives a feasible rational linear system. A rational solution still maps onto $P$ and can be imposed by equations at the same size.
+
+\section{The explicit example and proof of Theorem \ref{main}}
+CKMSW \cite[p.~289]{ckmsw} give the column-stochastic matrix
+\begingroup\small\setlength{\arraycolsep}{2.5pt}\renewcommand{\arraystretch}{1.6}
+\[
+M=\left(\begin{array}{*{11}{c}}
+
+\frac{5}{44} & \frac{5}{11} & \frac{85}{121} & 0 & 0 & 0 & 0 & \frac{133}{165} & \frac{640}{2233} & 0 & 0\\
+0 & 0 & 0 & \frac{2}{11} & \frac{3}{11} & \frac{7}{33} & \frac{1}{111540} & 0 & 0 & \frac{17209}{58047} & \frac{997}{5082}\\
+\frac{1}{11} & \frac{1}{44} & \frac{2}{121} & \frac{1}{44} & \frac{15}{88} & \frac{17}{88} & \frac{114721}{892320} & \frac{1}{146850} & \frac{17}{506} & \frac{385}{1759} & \frac{2921}{203280}\\
+\frac{1}{44} & \frac{1}{44} & \frac{8}{121} & \frac{1}{44} & \frac{19}{88} & \frac{5}{24} & \frac{47}{1248} & \frac{413}{5874} & \frac{1}{102718} & \frac{2915}{10554} & \frac{4381}{203280}\\
+\frac{3}{11} & \frac{3}{11} & \frac{12}{121} & \frac{8}{11} & \frac{2}{11} & \frac{2}{33} & \frac{36}{169} & \frac{22}{267} & \frac{18674}{51359} & \frac{1}{116094} & \frac{3252}{4235}\\
+\frac{1}{2} & \frac{5}{22} & \frac{14}{121} & \frac{1}{22} & \frac{7}{44} & \frac{43}{132} & \frac{276953}{446160} & \frac{1009}{24475} & \frac{16239}{51359} & \frac{1100}{5277} & \frac{1}{101640}
+\end{array}\right).
+\]
+\endgroup
+\begin{proof}[Proof of Theorem~\ref{main}]
+Here $m=7$, $p=14$ and $Q$ is the convex hull of $26$ points, all vertices. By Lemma~\ref{facets} and the enumeration in Appendix~\ref{count}, $96$ facets contain $T$, $14$ are coordinate facets, and $k=833$ remain. Thus $\dim P_M=14+833=847$ and $c(M)=14+1+2\cdot833=1681$. Theorem~\ref{transfer} and the CKMSW ranks five and six give the claimed minima. For each $h\ge1$ take $A$ to be the block diagonal sum of $h$ copies of $M$. The support argument of Lemma~\ref{prep} gives ranks $5h$ and $6h$. With $P_h=P_A$ the common offset cancels, giving difference $h$.
+\end{proof}
+
+\section{Verification and reproducibility}
+Exact rational enumeration gives the facets of $Q$ and hence $k$. The computation compares all $943$ facet inequalities, in coprime integer coefficients, with Fukuda's cddlib \cite{cdd} and verifies the $26$ vertices by the reverse conversion. Bagnara, Hill and Zaffanella's Parma Polyhedra Library \cite{ppl} independently recovers both sets from the points. The companion directories \path{checks/} and \path{lean/} give reproduction instructions.
+
+For the matrix $M$, Lean's \path{FieldGap.seed_gap} states the following conditional result. Let $D$ and $H$ be rational matrices of sizes $96\times14$ and $14\times96$, respectively, and let $w_1,\ldots,w_{833}$ be rational width rows on the $26$ columns. Here $H$ uses just the $14$ marked rows in Lemma~\ref{block}. Assume $D,H\ge0$, $L=HD$ has nonzero diagonal, and $L_{ab}L_{ba}=0$ for $a\ne b$. Assume each width is nonnegative, is nonzero, and is positive at a zero of each of the $110$ selected rows. Then
+\[
+ r_{\mathbb R}(S^{(833)})=1686,\qquad r_{\mathbb Q}(S^{(833)})=1687.
+\]
+The finite checker verifies these seven conditions for the enumerated data outside Lean. Lean proves the block and wedge rank lemmas and the iteration. Its transfer lemma \path{instance_rank} specializes to a $6\times11$ input, $96$ facets containing $T$ and $833$ wedges. Lean also proves both factorization directions under their stated hypotheses and the interpolation identity \path{endpoint_weights}, which expresses a point over a convex combination as a convex combination of endpoint lifts in one interval. Lemma~\ref{geometry} and the identification of the iterated matrix with $\Sigma_{P_M}$ are geometric proofs on paper. The arbitrary-input construction of Theorem~\ref{transfer}, the projection remark and the gap-$h$ argument are also hand proofs.
+
+There are two named published inputs. The axiom \path{FieldGap.ckmsw_2017_theorem_3_1} states the ranks of $M$ and its real coercion \cite[Theorem~3.1]{ckmsw}. For the extension-to-factor direction, \path{FieldGap.dvorakKolmogorov_equalityFarkas} states that for finite $A,b$ over a linearly ordered field exactly one of the systems $Ax=b,\ x\ge0$ and $A^Ty\ge0,\ b^Ty<0$ is feasible. Dvo\v{r}\'ak and Kolmogorov proved this in Lean~4 \cite[Theorem~1.1]{dk}. Taking their theorem as a named input keeps Mathlib the only library dependency.
+
+\begin{appendices}
+\section{Counting the facets of the example}\label{count}
+Since $M$ has column sums one, the covering polyhedron for $B$ is $\{u\ge0:M^Tu\ge\mathbf1\}\times[1,\infty)$. Its last coordinate equals one at a vertex. Thus each vertex of the first factor with $s$ positive coordinates gives $2^{s+1}$ facets by Lemma~\ref{facets}. On each candidate support choose an equally large set of tight column constraints. Solve each nonsingular system and keep distinct feasible solutions positive on that support. This lists every vertex, since the active constraints must determine the positive coordinates uniquely.
+
+The $12{,}376$ choices including the empty one yield $65$ vertices. Among those with at least one strict column, $4$, $14$ and $44$ have support sizes one, two and three, respectively. The remaining three vertices have all columns tight and support size four. Thus $3\cdot2^5=96$ facets contain $T$. The bottom facet and the facets from the strict columns give $k=1+4\cdot4+14\cdot8+44\cdot16=833$.
+\end{appendices}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\bibitem{ovw} M. Oelze, A. Vandaele and S. Weltge. \emph{Computing the extension complexities of all 4-dimensional 0/1-polytopes}. \href{https://arxiv.org/abs/1406.4895v1}{arXiv:1406.4895v1}, 2014.
+\bibitem{aadh} M. Aprile, G. Averkov, M. Di Summa and C. Hojny. The role of rationality in integer-programming relaxations. \href{https://doi.org/10.1007/s10107-023-01994-w}{Math. Program.} 205 (2024), 745--771.
+\bibitem{cr} J. E. Cohen and U. G. Rothblum. Nonnegative ranks, decompositions, and factorizations of nonnegative matrices. \href{https://doi.org/10.1016/0024-3795(93)90224-C}{Linear Algebra Appl.} 190 (1993), 149--168.
+\bibitem{ckmsw} D. Chistikov, S. Kiefer, I. Maru\v{s}i\'c, M. Shirmohammadi and J. Worrell. Nonnegative matrix factorization requires irrationality. \href{https://doi.org/10.1137/16M1078835}{SIAM J. Appl. Algebra Geom.} 1 (2017), 285--307. Theorem~3.1 in the journal is Theorem~2 of the \href{https://arxiv.org/abs/1605.06848}{preprint}.
+\bibitem{part1} Y. Shitov. Nonnegative rank depends on the field. \href{https://doi.org/10.1007/s10107-019-01448-2}{Math. Program.} 186 (2021), 479--486. \href{https://arxiv.org/abs/1505.01893}{Preprint}, 2015.
+\bibitem{shitov} Y. Shitov. Nonnegative rank depends on the field II. \href{https://arxiv.org/abs/1605.07173}{arXiv:1605.07173}, 2016.
+\bibitem{universality} Y. Shitov. A universality theorem for nonnegative matrix factorizations. \href{https://arxiv.org/abs/1606.09068}{arXiv:1606.09068}, 2016.
+\bibitem{s61} Y. Shitov. Extension complexity can be strictly subadditive under Cartesian products. Manuscript \S6.1, November 2, 2026, in \emph{Illusions of Stolen Science II --- 24 Accompanying Mathematical Articles}, \href{https://doi.org/10.13140/RG.2.2.23118.63048}{ResearchGate}, November 2026.
+\bibitem{s64} Y. Shitov. A super-square-root lower bound for extension complexity in fixed dimension. Manuscript \S6.4 in \emph{Illusions of Stolen Science II --- 24 Accompanying Mathematical Articles}, \href{https://doi.org/10.13140/RG.2.2.23118.63048}{ResearchGate}, November 2026.
+\bibitem{s65} Y. Shitov. Universality and $\exists\mathbb R$-completeness for the intermediate simplex problem. Manuscript \S6.5, November 1, 2026, in \emph{Illusions of Stolen Science II --- 24 Accompanying Mathematical Articles}, \href{https://doi.org/10.13140/RG.2.2.23118.63048}{ResearchGate}, November 2026.
+\bibitem{s66} Y. Shitov. The smallest solution to a problem of Cohen and Rothblum. Manuscript \S6.6, November 1, 2026, in \emph{Illusions of Stolen Science II --- 24 Accompanying Mathematical Articles}, \href{https://doi.org/10.13140/RG.2.2.23118.63048}{ResearchGate}, November 2026.
+\bibitem{liu} M. Liu. Unbounded savings in the extension complexity of Cartesian products. \href{https://arxiv.org/abs/2611.33631v2}{arXiv:2611.33631v2}, 2026.
+\bibitem{yan} M. Yannakakis. Expressing combinatorial optimization problems by linear programs. \href{https://doi.org/10.1016/0022-0000(91)90024-Y}{J. Comput. System Sci.} 43 (1991), 441--466.
+\bibitem{dk} M. Dvo\v{r}\'ak and V. Kolmogorov. Duality theory in linear optimization and its extensions: formally verified. \href{https://doi.org/10.46298/afm.14253}{Ann. Formaliz. Math.} 2 (2026), 1--37.
+\bibitem{cdd} K. Fukuda. \href{https://github.com/cddlib/cddlib/releases/tag/0.94m}{cddlib}, version 0.94m.
+\bibitem{ppl} R. Bagnara, P. M. Hill and E. Zaffanella. The Parma Polyhedra Library: Toward a complete set of numerical abstractions for the analysis and verification of hardware and software systems. \href{https://doi.org/10.1016/j.scico.2007.08.001}{Sci. Comput. Program.} 72 (2008), 3--21.
+\end{thebibliography}
+\end{document}

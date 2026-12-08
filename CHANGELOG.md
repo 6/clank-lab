@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## milnor-boundary-torsion v1 (December 8, 2026)
+
+- Proves all three parts of Sakumi Sugawara’s Conjecture 1.4 on finite-order first homology classes of the Milnor fiber boundary of a line arrangement.
+- Gives a finite incidence presentation. The proof is written; Lean checks the cokernel comparison, the local point relations, the string identities and the arithmetic inequalities. Exact computations reproduce all 29 rows of Sugawara’s eight-line table.
+
 ## stochastic-trace-thresholds v1 (December 7, 2026)
 
 - Proves that every normalized Suleimanova spectrum of even order has a symmetric doubly stochastic realization, including at trace zero.

@@ -1,0 +1,523 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Milnor fiber boundary torsion for complex line arrangements}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathcal A}
+\newcommand{\bd}{\partial\overline F}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\title{Milnor fiber boundary torsion for complex line arrangements}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sugawara conjectured three properties of the torsion subgroup $T$ of the integral first homology of the Milnor fiber boundary of a central arrangement of $n$ planes in $\C^3$, that is, of $n$ lines in the complex projective plane. We prove all three. Every element of $T$ has order dividing $n$. If every point where three or more lines meet lies on a number of lines coprime to $n$, then $T$ is a direct sum of copies of $\Z/n$, their number being the Euler characteristic of the complement of the lines in the projective plane. The homology is torsion free exactly when all lines pass through one point, or all but one do (pencils and near-pencils). Sugawara proved the formula for generic arrangements and, for even $n$ under the hypothesis of the second statement, that $T$ has at least that many summands of even order. Starting from the plumbing graph of the boundary, constructed by Némethi and Szilárd and made explicit for arrangements by Sugawara, we present $T$ as a quotient of the $\Z/n$-valued circulations on the bipartite graph of lines and intersection points. Langer's incidence inequality and a separate count at a point on many lines give the vanishing criterion. The proof is written; Lean checks the abstract cokernel comparison, the local point relations, the continued-fraction identities and the arithmetic inequalities.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 32S22, 32S55, 57K31.\\
+\textit{Keywords.} Line arrangement, Milnor fiber boundary, plumbing, integral homology.
+
+\section{Introduction}
+Let $Q$ be a product of $n\ge1$ pairwise nonproportional linear forms on $\C^3$.
+Its zero set is a central arrangement $\A$ of $n$ planes, and its projectivization
+is an arrangement of $n$ distinct lines in $\C P^2$; we use both descriptions.
+Truncating the smooth fiber $Q^{-1}(1)$ at a sufficiently large sphere gives the
+compact Milnor fiber $\overline F$, whose boundary $\bd$ is a closed $3$-manifold.
+Write $T=\Tor H_1(\bd;\Z)$ for the torsion subgroup of its first integral homology.
+
+For an intersection point $p$ of the lines, write $I_p$ for the set of lines
+through $p$, $m_p=|I_p|\ge2$ for its multiplicity and $g_p=\gcd(n,m_p)$. Write
+$d_i$ for the number of intersection points on line $i$ and $U$ for the
+complement of the lines in $\C P^2$. A pencil consists of concurrent lines. In a
+near-pencil, $n-1$ lines pass through a point and the last line misses it. An
+arrangement is generic if all its intersection points are double points.
+In Sugawara's notation below, $\overline H$ is the projective line of the plane
+$H$, so the Euler characteristic in part (1) is $\chi(U)$; $L_2(\A)$ is the set of
+lines $X$ in which planes of $\A$ meet, each corresponding to an intersection
+point $p$ with $|\A_X|=m_p$; and $\Z_n=\Z/n$.
+Sugawara stated the following conjecture in the September 2025 revision of \cite{Sug}.
+
+\begin{quote}
+\textbf{Conjecture 1.4.}
+Let $\A$ be a central hyperplane arrangement in $\C^{3}$ with $n$ hyperplanes and $\partial\overline{F}$ be its Milnor fiber boundary.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\theenumi)}
+\item Suppose that $(|\A_X|-2)(\gcd(|\A_X|,n)-1)=0$ for each $X\in L_2(\A)$. Then the torsion of $H_1(\partial\overline{F};\Z)$ is the direct sum of $\Z_n$ with the number equals to the Euler characteristic $\chi(\C P^2\setminus\bigcup_{H\in\A}\overline H)$ of the projectivized complement. In particular, the torsion part is the direct sum of $\Z_n$ for any arrangement if $n$ is prime.
+\item If $\Z_m$ is contained in the torsion of $H_1(\partial\overline{F};\Z)$, then $m\mid n$.
+\item $H_1(\partial\overline{F};\Z)$ is torsion free if and only if $\A$ is either pencil or near pencil.
+\end{enumerate}
+\end{quote}
+
+\begin{theorem}\label{main}
+All three assertions of Conjecture 1.4 hold.
+\end{theorem}
+
+In the notation above, Theorem~\ref{main} says the following.
+(a) $nT=0$; this is part (2).
+(b) If $g_p=1$ at every point with $m_p\ge3$, then $T\cong(\Z/n)^{\chi(U)}$; this
+is part (1), whose hypothesis says exactly that $g_p=1$ whenever $m_p\ge3$.
+For prime $n$, (a) makes $T$ a vector space over $\mathbb F_n$, which is the
+final clause of part (1).
+(c) $T=0$ if and only if the arrangement is a pencil or a near-pencil; this is
+part (3).
+
+\paragraph{Prior work.}
+For a generic arrangement of $n$ planes Suciu wrote ``we expect''
+$H_1(\bd,\Z)=\Z^{n(n-1)/2}\oplus\Z_n^{(n-2)(n-3)/2}$ \cite[eq.~(62)]{Su}.
+For an arbitrary arrangement Suciu asked ``whether all the torsion in
+$H_1(\partial F(\A),\Z)$ consists of $\Z_n$-summands'' \cite[after eq.~(62)]{Su};
+the 2017 survey repeats the question \cite[p.~210]{Survey}. Suciu identified
+$\bd$ for pencils and near-pencils as a connected sum of copies of
+$S^1\times S^2$ and as the product of $S^1$ with a closed surface
+\cite[Prop.~7.11(3) and Exs.~7.4, 7.7]{Su}, so $H_1$ is torsion free in those cases.
+Sugawara proved the generic formula \cite[Thm.~1.3]{Sug}. For the braid
+arrangement $A_3$ (six lines, four triple points and three double points),
+Sugawara computed $H_1(\bd;\Z)=\Z^{19}\oplus(\Z/2)^2$ \cite[Ex.~5.15]{Sug}, which
+answers Suciu's question negatively. Its triple points have $g_p=3$, so it lies
+outside the hypothesis of part (1). For even $n$ under the hypothesis of part (1),
+Sugawara proved $\dim_{\mathbb F_2}(T\otimes\mathbb F_2)\ge\chi(U)$
+\cite[Thm.~1.4]{Even} and tabulated the torsion for the 29 multiplicity patterns
+$(n_3,\ldots,n_8)$ of eight-line arrangements \cite[Table~1]{Even}.
+Sigur{\dh}sson and Viu-Sos recover the intersection poset from the boundary
+\cite[Thm.~A]{SV}. Némethi and Szilárd asked for a nice formula for the torsion of
+$H_1(\bd,\Z)$, at least for arrangements \cite[Problem~24.4.19]{NS}; Suciu restates
+it \cite[Problem~7.12]{Su}. Theorem~\ref{presentation} below reduces the torsion of
+each arrangement to an explicit finite quotient, but it gives no closed formula for
+the invariant factors when the hypothesis of part (1) fails.
+
+\paragraph{What is new, and the proof.}
+Beyond Sugawara's generic formula and even-order bound, we prove the exact group
+under the hypothesis of part (1), the bound on orders for every arrangement, and
+the characterization in part (3), whose torsion-free direction follows from
+Suciu's descriptions. The main step is Theorem~\ref{presentation}. The torsion is
+that of the cokernel of the full plumbing matrix \cite[Thm.~3.2]{Sug}, whose size
+depends on continued-fraction expansions.
+Theorem~\ref{presentation} compresses each continued-fraction string of the
+plumbing graph into an index-$n$ sublattice of $\Z^2$ and applies the snake lemma.
+It identifies $T$ with a quotient $K/\Phi(R_0^n)$, where $K$ is a module of
+$\Z/n$-circulations on the incidence graph subject to congruences at the points.
+Part (2) follows at once. Under the hypothesis of part (1), $K$ is free over $\Z/n$
+and $\Phi$ splits off a free summand of rank $n-2$. For part (3), the presentation
+bounds $|T|$ from below by $n^{\chi(U)}$ divided by a loss at each point with
+$g_p>1$. The difficulty is to beat these losses. When no point lies on more than
+$2n/3$ lines, Langer's inequality and the de Bruijn--Erdős theorem control them.
+Otherwise a direct count at the point of largest multiplicity does.
+Section~\ref{checks} says what Lean and the exact computations check.
+
+\section{A finite incidence presentation}
+Let $n\ge2$. Let $G$ be the bipartite graph whose vertices are the $n$ lines and
+all the intersection points, double points included, with an edge $ip$ when line
+$i$ passes through $p$; orient each edge from $i$ to $p$. For example, the graph
+of a pencil is a star centered at the common point. Every pair of lines meets
+exactly once, so $G$ is connected and $\sum_{p\ni i}(m_p-1)=n-1$ for each line $i$.
+
+Put $R=\Z/n$ and $R_0^n=\{a\in R^n:\sum_i a_i=0\}$, with coordinates indexed by
+the lines, and let $\Delta:R\to R^n$ be the diagonal map $a\mapsto(a,\ldots,a)$;
+then $\Delta R\subseteq R_0^n$. An $R$-circulation $c$ assigns a coefficient
+$c_{ip}\in R$ to each edge so that the coefficients at each vertex sum to zero. The
+$R$-circulations form the group $Z_1(G;R)$. Set
+\begin{align}
+ K&=\{c\in Z_1(G;R): c_{ip}\equiv c_{jp}\pmod{g_p}\ (i,j\in I_p)\},\nonumber\\
+ \Phi(a)_{ip}&=\sum_{j\in I_p}a_j-m_pa_i\qquad(a\in R_0^n).\label{phi}
+\end{align}
+The coefficients of $\Phi(a)$ at a point $p$ sum to zero. At a line $i$ they sum to
+$\sum_ja_j-na_i=0$, because every other line meets $i$ exactly once. Since
+$g_p\mid m_p$, the coefficients at $p$ agree modulo $g_p$. Hence
+$\Phi(R_0^n)\subseteq K$.
+
+\begin{theorem}\label{presentation}
+For every arrangement with $n\ge2$, $T\cong K/\Phi(R_0^n)$.
+\end{theorem}
+
+\begin{proof}
+We model Sugawara's plumbing matrix by a smaller map $D'$, in which each string
+of the plumbing graph is replaced by an index-$n$ sublattice of $\Z^2$. Step~1
+shows that $D'$ and the plumbing matrix have the same cokernel. Step~2 compares
+$D'$ with a simpler map $D$ by the snake lemma, and Step~3 computes the terms.
+
+Give edge $ip$ a lattice $E_{ip}=\Z^2$, with coordinates $(x,y)$, and assign the
+following free vertex lattices:
+\[
+ V_i=\langle f_i,h_{ip}\ (p\ni i)\mid (1-d_i)f_i+\textstyle\sum_p h_{ip}=0\rangle,
+ \qquad V_p=\bigoplus_{i\in I_p}\Z z_{pi},\quad f_p=\sum_{i\in I_p}z_{pi}.
+\]
+Define $\iota_i:E_{ip}\to V_i$ and $\iota_p:E_{ip}\to V_p$ by
+$\iota_i(x,y)=xf_i+yh_{ip}$ and $\iota_p(x,y)=-xz_{pi}-yf_p$, and let
+$D:\bigoplus E_{ip}\to\bigoplus V_v$ be $\iota_i+\iota_p$ on each edge.
+Let $E'_{ip}\subset E_{ip}$ be the index-$n$ sublattice $x+m_py\equiv0\bmod n$, put
+$E'=\bigoplus E'_{ip}$, and let $V'_v\subseteq V_v$ be generated by the images of
+the lattices $E'_{ip}$ of the edges at $v$. Write $D':E'\to V'=\bigoplus V'_v$ for
+the restriction of $D$.
+
+\emph{Step 1: $\coker D'$ is the cokernel of the plumbing matrix.}
+Appendix~\ref{sources} recalls the plumbing graph and quotes the theorems used.
+Fix an edge $ip$ and put $m=m_p$ and $g=g_p$. Suppose first $m<n$. Let
+$k_1,\ldots,k_s\ge2$ be the digits of the negative continued fraction
+$n/(n-m)=k_1-1/(k_2-1/(\cdots-1/k_s))$; for example $6/(6-4)=3$ gives $s=1$ and
+$k_1=3$. In $E'_{ip}$ put
+\[
+ w_0=(n,0),\quad w_1=(n-m,1),\quad w_{j+1}=k_jw_j-w_{j-1}\ (1\le j\le s).
+\]
+Writing $w_j=(a_j,b_j)$, the first coordinates follow the negative Euclidean
+algorithm on $(n,n-m)$, so $a_s=g$ and $a_{s+1}=0$. Each step preserves the
+determinant of consecutive vectors, which is $n=[E_{ip}:E'_{ip}]$, so every
+consecutive pair is a basis of $E'_{ip}$. In particular $w_{s+1}=(0,n/g)$.
+The integers $\mu_j=(a_j+mb_j)/n$ satisfy $\mu_0=\mu_1=1$ and
+$\mu_{j+1}=k_j\mu_j-\mu_{j-1}$, and $\mu_{s+1}=m/g$. These are the recurrence
+and end values of the multiplicities in Sugawara's string
+$\mathrm{Str}_-(1,m;n\mid0,0;1)$ \cite[\S5.2 and Rem.~5.9]{Sug}, so
+$\mu_1,\ldots,\mu_s$ are the multiplicities of its $s$ vertices. If $m=n$, put
+$s=0$ and $w_1=(0,1)$; the string is then a single edge.
+
+In $\coker D'$ the relation $D'(e)=0$ says $\iota_i(e)=-\iota_p(e)$ for
+$e\in E'_{ip}$. Put $u_j=\iota_i(w_j)=-\iota_p(w_j)$ in $\coker D'$. Then
+$u_0=nf_i=:X_i$ and $u_{s+1}=(n/g)f_p=:Y_p$. Because $(w_0,w_1)$ and
+$(w_s,w_{s+1})$ are bases of $E'_{ip}$, the group $V'_i$ is generated by $X_i$ and
+the elements $\iota_i(w_1^{ip})$ for $p\ni i$, and $V'_p$ by $Y_p$ and the elements
+$\iota_p(w_s^{ip})$ for $i\in I_p$. They satisfy
+\[
+ (d_i-1)X_i=\sum_{p\ni i}\iota_i(w_1^{ip}),\qquad
+ g\mu_sY_p=-\sum_{i\in I_p}\iota_p(w_s^{ip}).
+\]
+The first follows by summing $\iota_i(w_1^{ip})=(n-m_p)f_i+h_{ip}$, using
+$\sum_{p\ni i}(n-m_p)=(n-1)(d_i-1)$ and the relation of $V_i$. The second follows
+from $\iota_p(w_s^{ip})=-gz_{pi}-b_sf_p$ and $g+mb_s=n\mu_s$. Each relation has a
+coefficient $\pm1$, so it is primitive. Since $V'_i$ and $V'_p$ have full ranks
+$d_i$ and $m_p$, each relation generates all relations among its generators.
+
+Now present $\coker D'$ by these generators and relations together with the edge
+identifications. On each edge, introduce generators $u_2,\ldots,u_s$ defined by
+$u_{j+1}=k_ju_j-u_{j-1}$ for $1\le j<s$, with $u_1=\iota_i(w_1)$. By linearity
+$u_j=\iota_i(w_j)$ for $j\le s$. The edge identifications for the basis
+$(w_s,w_{s+1})$ read $u_s=-\iota_p(w_s)$, which eliminates the generator
+$\iota_p(w_s)$, and $k_su_s-u_{s-1}=Y_p$. After these Tietze moves the generators
+are $X_i$, $Y_p$ and $u_1,\ldots,u_s$ on each edge, and the relations are
+\[
+ (d_i-1)X_i-\sum_{p\ni i}u_1^{ip}=0,\qquad g\mu_sY_p-\sum_{i\in I_p}u_s^{ip}=0,\qquad
+ k_ju_j-u_{j-1}-u_{j+1}=0\ (1\le j\le s),
+\]
+with $u_0=X_i$ and $u_{s+1}=Y_p$. For $s=0$ the same moves give
+$\iota_i(w_1)=Y_p$ and $-\iota_p(w_0)=X_i$, so line and point are joined directly.
+There are as many relations as generators, one for each vertex of the plumbing
+graph. The relation matrix is symmetric, with diagonal entries $k_j$, $d_i-1$ and
+$g\mu_s$ and an entry $-1$ for each edge. These are the edge signs and the Euler
+numbers that Sugawara's formula $e_v\mu_v+\sum_{w\sim v}\varepsilon_{vw}\mu_w=0$
+gives. At a string vertex $\mu_{j-1}+\mu_{j+1}=k_j\mu_j$. At a line the neighbors
+are the positive arrow and $d_i$ string vertices of multiplicity $\mu_1=1$. At a
+point of multiplicity $m/g$ the neighbors are $m$ string vertices of multiplicity
+$\mu_s$. So $\coker D'$ is the cokernel of the plumbing matrix $A$, and
+Sugawara's Theorems~3.2 and 5.10 give $T\cong\Tor\coker D'$.
+
+\emph{Step 2: the snake lemma.}
+The maps $D'$, $D$ and the induced map $\bar D:E/E'\to V/V'$ connect the short
+exact sequences $0\to E'\to E\to E/E'\to0$ and $0\to V'\to V\to V/V'\to0$. The
+snake lemma gives an exact sequence
+\[
+ \ker D\to\ker\bar D\xrightarrow{\ \delta\ }\coker D'\to\coker D .
+\]
+The connecting map $\delta$ sends $[e]$ to the class of $De$. Its image is finite,
+since $E/E'$ is, so it lies in $\Tor\coker D'$. If $\coker D$ is torsion free,
+then $\Tor\coker D'$ maps to zero in $\coker D$, hence lies in the image of
+$\delta$. Then $\Tor\coker D'\cong\ker\bar D/\operatorname{im}(\ker D)$.
+
+\emph{Step 3: the terms.}
+In $\coker D$ the edge relations give $z_{pi}=f_i$ and $h_{ip}=f_p$, so
+$h_{ip}=\sum_{j\in I_p}f_j$. Every line relation becomes $\sum_jf_j=0$, so
+$\coker D\cong\Z^n/\Z(1,\ldots,1)$ is free.
+
+Each edge quotient $E_{ip}/E'_{ip}$ is $R$ via $c_{ip}=x+m_py$. The line
+quotient $V_i/V'_i$ is $Rf_i$, since $nf_i=0$ and $h_{ip}=m_pf_i$, and the line
+relation then says $nf_i=0$. The edge $ip$ maps to $c_{ip}f_i$, so the line
+component of $\bar D(c)$ vanishes exactly when $\sum_{p\ni i}c_{ip}=0$. The point
+quotient $V_p/V'_p$ has generators $z_{pi}$ and relations $nz_{pi}=0$ and
+$m_pz_{pi}=\sum_{j\in I_p}z_{pj}$, and the edge $ip$ maps to $-c_{ip}z_{pi}$. Label
+the generators $z_1,\ldots,z_m$ and subtract $z_1$ from the others. The quotient is
+\[
+ R z_1\ \oplus\
+ \big((\Z/g)^{m-1}/\langle(1,\ldots,1)\rangle\big).
+\]
+So the point component vanishes exactly when $\sum_ic_{ip}=0$ in $R$ and
+$c_{2p},\ldots,c_{mp}$ agree modulo $g$. As $g\mid m$, the first coefficient then
+has the same residue. Hence $\ker\bar D=K$.
+
+Finally, the integral equations $D(x,y)=0$ at line $i$ give
+$y_{ip}=-a_i$ and $\sum_{p\ni i}x_{ip}=(d_i-1)a_i$ for some $a_i\in\Z$.
+At $p$ they give $x_{ip}=\sum_{j\in I_p}a_j$. Summing this equality over the
+points of $i$ counts every other line once, leaving $\sum_i a_i=0$. Conversely
+these formulas give every solution. Reduction of the integral sum-zero lattice
+surjects onto $R_0^n$ by adjusting one lift by a multiple of $n$. Its edge
+image $x_{ip}+m_py_{ip}$ is exactly \eqref{phi}, so the image of $\ker D$ in
+$\ker\bar D$ is $\Phi(R_0^n)$. Steps~1--3 give $T\cong K/\Phi(R_0^n)$.
+\end{proof}
+
+\section{Invariant factors and vanishing}
+\paragraph{Proof of (2).}
+$K$ is an $R$-module, so Theorem~\ref{presentation} gives $nT=0$. Hence every
+cyclic summand $\Z_m$ of $T$ has $m\mid n$.
+
+\paragraph{Proof of (1).}
+A spanning tree identifies $Z_1(G;R)$ with $R^b$, where
+$b=1-n+\sum_p(m_p-1)$. Inclusion--exclusion in the projective plane gives
+$\chi(U)=3-2n+\sum_p(m_p-1)=b-n+2$. Under the hypothesis of (1),
+$K=Z_1(G;R)\cong R^b$: at a double point the two coefficients are opposite, so
+they agree modulo $\gcd(n,2)$, and at higher points $g_p=1$.
+
+Since $\Phi$ vanishes on $\Delta R$, it factors through
+$\bar\Phi:R_0^n/\Delta R\to K$. The module $R_0^n/\Delta R$ is free of rank $n-2$:
+normalize a representative by $a_n=0$; its first $n-2$ coordinates are free and
+determine $a_{n-1}$. We recover each $a_i-a_n$, $i\le n-2$, at the intersection $p$
+of lines $i$ and $n$. At a double point it is $\Phi(a)_{np}$. At a higher point it
+is $m_p^{-1}(\Phi(a)_{np}-\Phi(a)_{ip})$, since $g_p=1$. The same operations on
+\emph{any} circulation define an $R$-linear left inverse of $\bar\Phi$. So
+$\bar\Phi$ is split injective, and $K\cong\Phi(R_0^n)\oplus C$ with $C\cong T$.
+The complement $C$ is projective, hence free on each local factor
+$\Z/\ell^{v_\ell(n)}$ of $R$. Reducing modulo $\ell$ shows that its rank there is
+$b-(n-2)=\chi(U)$. The Chinese remainder theorem gives $T\cong(\Z/n)^{\chi(U)}$,
+including composite $n$.
+
+For prime $n$, part (2) makes $T\cong(\Z/n)^r$ for some $r\ge0$, which is the
+final clause of part (1). The value $r=\chi(U)$ needs the hypothesis of (1). For a
+pencil of $n>2$ lines it fails, and $r=0$ while $\chi(U)=2-n$.
+
+\paragraph{The order of $T$.}
+At $p$ reduce the incident coefficients of a circulation modulo $g_p$ and
+pass to
+\[
+ L_p=\ker\big((\Z/g_p)^{m_p}\xrightarrow{\ \sum\ }\Z/g_p\big)/
+           \langle(1,\ldots,1)\rangle .
+\]
+The diagonal lies in the kernel since $g_p\mid m_p$, and $|L_p|=g_p^{m_p-2}$.
+The kernel of the joint map $Z_1(G;R)\to\bigoplus_pL_p$ is $K$, so the index of $K$
+divides $\prod_p g_p^{m_p-2}$. Also $|\Phi(R_0^n)|$ divides
+$|R_0^n/\Delta R|=n^{n-2}$. Theorem~\ref{presentation} gives
+\begin{equation}
+ |T|\ge\frac{n^{\chi(U)}}{\prod_p g_p^{m_p-2}},\qquad
+ v_\ell(|T|)\ge v_\ell(n)\chi(U)-\sum_p(m_p-2)v_\ell(g_p)
+ \label{order}
+\end{equation}
+for every prime $\ell$.
+
+\paragraph{Proof of (3).}
+For a pencil $G$ is a tree, hence $T=0$. For a near-pencil every point away
+from the center is double, $\gcd(n,n-1)=1$ at the center, and $\chi(U)=0$. Part
+(1) gives $T=0$, in agreement with Suciu's manifold descriptions. For $n=1$ the
+fiber is $\C^2$ with compact boundary $S^3$ and $\Z/1=0$, giving all three
+assertions.
+
+Let $M=\max_pm_p$. If $M=n$ the arrangement is a pencil. If $M=n-1$, the
+remaining line meets the $n-1$ lines through a point of multiplicity $n-1$ in
+distinct points, since two of those lines share only that point; so the
+arrangement is a near-pencil. It remains to prove $T\ne0$ when $M\le n-2$, so $n\ge4$. Choose a
+point $p$ with $m_p=M$. Call the $M$ lines through $p$ centered and the other
+$k=n-M\ge2$ lines outside lines. A point $q\ne p$ on a centered line lies on
+exactly one centered line and on $m_q-1$ outside lines, and each of the $Mk$
+pairs of a centered and an outside line meets at exactly one such point. So these
+points contribute $Mk$ to $\chi(U)=3-2n+\sum_q(m_q-1)$, the point $p$ contributes
+$M-1$, and
+\begin{equation}
+ \chi(U)=(M-2)(k-1)+\sum_{q\ {\rm on\ no\ centered\ line}}(m_q-1).
+ \label{chi}
+\end{equation}
+Thus $\chi(U)>0$ for $M\ge3$. For $M=2$ the arrangement is generic
+and $\chi(U)=(n-2)(n-3)/2>0$.
+Langer's inequality applies when no point lies on more than $2n/3$ lines, so we
+treat $3M>2n$ and $3M\le2n$ separately.
+
+\emph{A point on more than $2n/3$ lines.}
+If $3M>2n$, then $M\ge2k+1$. Each $q\ne p$ lies on at most one centered
+line. If $s$ outside lines meet there, then $m_q-2\le\binom{s}{2}$. Two outside
+lines meet only once, so $\sum_{q\ne p}(m_q-2)\le\binom{k}{2}$. At $p$ we have
+$g_p=\gcd(n,k)\le k<n$. By \eqref{order} and \eqref{chi}, for $k\ge3$,
+\[
+ \log_n|T|>(M-2)(k-2)-\binom{k}{2}
+ \ \ge\ (2k-1)(k-2)-\binom{k}{2}>0 .
+\]
+The last expression is $(3k^2-9k+4)/2$. For $k=2$,
+$\log_n|T|\ge(M-2)(1-\log_n2)-1>0$, since $M\ge5$ and $n\ge7$.
+
+\emph{No point on more than $2n/3$ lines.}
+Suppose $3M\le2n$. Let $t$ be the number of points and $I=\sum_p m_p$ the number
+of incidences. Put $c=\log_n2$. Every $g_p$ is a proper divisor of $n$, so
+$g_p\le n/2$, and \eqref{order} gives $\log_n|T|\ge3-2n+(1-2c)t+cI$.
+For the line-by-point incidence matrix $B$, the identity
+$BB^{\mathsf T}=\mathbf1\mathbf1^{\mathsf T}+\operatorname{diag}(d_i-1)$
+and $d_i\ge2$ give positive definiteness, hence $t\ge n$; this is the
+de Bruijn--Erdős theorem \cite{dBE}.
+Langer's Proposition~11.3.1 (Appendix~\ref{sources}) gives $I\ge n+n^2/3$,
+including $3M=2n$. Since $n\ge4$ and $1-2c\ge0$,
+\[
+ \log_n|T|\ge(n-3)(cn/3-1).
+\]
+This is positive for $n\ge10$ since $2^{10}>10^3$ and $2^n/n^3$ increases for
+$n\ge10$. For $n=9$ every proper divisor is at most $3$, so the same argument
+uses $c=1/2$ and is again positive. Appendix~\ref{small} proves the remaining
+cases. This completes the proof of Theorem~\ref{main}.
+
+\section{Verification and reproducibility}\label{checks}
+The proof above is written. Lean~4 with Mathlib checks the following steps as
+stand-alone statements whose hypotheses the written proof supplies.
+\begin{itemize}
+\item \nolinkurl{BoundaryComparison.quotientKernelEquivTorsion}: for a homomorphism
+$D:E\to V$ of $\Z$-modules, submodules $E'\subseteq E$ and $V'\subseteq V$ with
+$D(E')\subseteq V'$, $E/E'$ finite and $\coker D$ torsion free,
+$\ker\bar D/\operatorname{im}(\ker D)\cong\Tor\coker D'$ (Step~2).
+\item In the point quotient (theorems
+\nolinkurl{IntegralPointPresentation.integralPointQuotient_mk_eq_zero_iff} and
+\nolinkurl{PointRelations.pointQuotient_mk_eq_zero_iff}), $\sum_ic_iz_{pi}=0$ exactly when $\sum_ic_i\equiv0\bmod n$ and
+$c_i\equiv c_j\bmod\gcd(n,m)$ (the point condition in Step~3).
+\item \nolinkurl{PlumbingString.normalized_string}: for $0<n$ and $m\le n$ the last
+two string vectors satisfy $a_{s+1}=0$, $a_s=\gcd(n,m)$ and $\gcd(n,m)\,b_{s+1}=n$,
+and they span the lattice $x+my\equiv0\bmod n$ (Step~1).
+\item \nolinkurl{ArrangementOrder}: theorems \nolinkurl{noRich_large},
+\nolinkurl{noRich_nine}, \nolinkurl{rich_k_ge_three}, \nolinkurl{rich_k_two} and the
+\nolinkurl{small_} theorems derive $|T|>1$ in each case of the proof of (3) and of
+Appendix~\ref{small}. Their hypotheses are the order bound \eqref{order}, the
+identity $\chi(U)+2n+t=I+3$, the count \eqref{chi}, the outside-line bound, and
+$t\ge n$ with $3I\ge n(n+3)$. Two finite-set lemmas give the bounds on quadruple
+points used for $n=8$.
+\end{itemize}
+Everything else is written proof only, and the Lean theorems take it as hypotheses.
+This includes the cited geometric inputs, Sugawara's Theorems 3.2 and 5.10 and
+Langer's Proposition 11.3.1. It also includes the identification of $\coker D'$
+with the plumbing matrix in Step~1 (Lean checks only the string identities), the
+computation of $\coker D$, $\ker D$ and of $\ker\bar D=K$ from the local
+conditions in Step~3, the splitting in part (1), the order bound \eqref{order},
+the identity for $\chi(U)$ and the count \eqref{chi}, the outside-line bound, the
+inequality $t\ge n$, the reduction of (3) to $M\le n-2$, and the count of triple
+points for $n=6$ in Appendix~\ref{small}.
+
+After fetching the Mathlib cache, $\texttt{lake build}$ in the accompanying
+$\texttt{lean/}$ project checks these statements. The command
+$\texttt{python3 checks/replay.py}$ takes about twenty seconds. In exact integer
+arithmetic it computes both the Smith form of Sugawara's plumbing matrix and the
+invariant factors of $K/\Phi(R_0^n)$ for 63 explicit arrangements, including
+generic arrangements, pencils and near-pencils with up to twelve lines, the braid
+arrangement and the Hesse arrangement. The two computations agree. The program
+realizes one arrangement for each of the 29 multiplicity patterns in Sugawara's
+Table~1 and matches the listed torsion.
+
+\begin{appendices}
+\section{The cited geometric inputs}\label{sources}
+For a plumbed $3$-manifold $M$ represented by a simple plumbing graph
+$\Gamma$ (no loops or multiple edges), take $g(\Gamma)=\sum_v g_v$. Index the
+weighted matrix $A$ by the non-arrowhead vertices. Its diagonal consists of
+the Euler numbers and its off-diagonal entries are edge signs, zero for
+nonadjacent vertices. Sugawara \cite[Thm.~3.2]{Sug} states, citing
+\cite[Ch.~15]{NS} and \cite[Lemma~3.4]{ACM}:
+\begin{quote}
+The first Betti number of $M$ is computed as
+\[
+ b_1(M)=\operatorname{corank}(A)+2g(\Gamma)+b_1(\Gamma),
+\]
+and the torsion of $H_1(M;\Z)$ coincides with the torsion of the cokernel of
+a $\Z$-module homomorphism represented by the matrix $A$.
+\end{quote}
+For a reduced central arrangement in $\C^3$, use Sugawara's construction
+\cite[\S\S5.1--5.3]{Sug} from its line--point incidence graph. The graph
+$\Gamma_C$ adds an arrow to each line vertex \cite[Thm.~5.1]{Sug}. Each line
+has multiplicity one, genus zero and one positive arrow of multiplicity one.
+A point of multiplicity $m$ has plumbing multiplicity $m/g$ and genus
+$(g-1)(m-2)/2$, where $g=\gcd(n,m)$. Each incidence carries the negative
+string $\mathrm{Str}_{-}(1,m;n\mid 0,0;1)$ \cite[\S5.2, Rem.~5.9 and \S5.3,
+Edges~(i)]{Sug}. All edges along the string have sign $-1$. The Euler number
+$e_v$ is determined before removing arrows by
+$e_v\mu_v+\sum_{w\sim v}\varepsilon_{vw}\mu_w=0$.
+Sugawara \cite[Thm.~5.10]{Sug}, which is the Main Algorithm of Némethi and
+Szilárd \cite[Thm.~10.2.10]{NS} for arrangements, states:
+\begin{quote}
+The plumbing graph of the Milnor fiber boundary is obtained by the above
+procedures and by removing arrowheads.
+\end{quote}
+In this arrangement case the covering data satisfy
+$\mathfrak n_w=\mathfrak n_e=1$ \cite[Rem.~5.11]{Sug}. The resulting graph is
+closed, and it is simple, as required in \cite[Thm.~3.2]{Sug}: each pair $(i,p)$
+gets one string, and when $m_p=n$ the string is a single edge.
+
+For $k$ distinct lines in the complex projective plane, $t_r$ denotes the
+number of points on exactly $r$ lines. Langer \cite[Prop.~11.3.1]{Lan} states
+(Langer's $k$ is our $n$):
+\begin{quote}
+If $t_r=0$ for $r>\frac23 k$ (i.e., the arrangement \textquotedblleft does not
+contain large pencils\textquotedblright) then
+\[
+ \sum_{r\ge2}rt_r\ge\left\lceil\tfrac13 k^2+k\right\rceil
+ \quad\hbox{and}\quad
+ \sum_{r\ge2}r^2t_r\ge\left\lceil\tfrac43 k^2\right\rceil .
+\]
+\end{quote}
+The following examples show that Langer's bound holds at $3M=2n$ but can fail
+above it, which is why Section~3 treats $3M>2n$ separately. For six lines with
+one ordinary quadruple point and nine double points, $3M=2n$ and $I=22\ge18$.
+A six-line near-pencil has $M=5$ and $I=15<18$.
+Figure~\ref{threshold} gives coordinates realizing both counts.
+\begin{figure}[htb]
+\centering\includegraphics[width=.80\linewidth]{../data/threshold.pdf}
+\caption{Two six-line arrangements, shown in a real affine chart. On the
+left the lines through the origin have slopes $-3/2,-1/2,1/2,3/2$ and the
+other lines are $x=1$, $y=1$. On the right add the slope $1$ to the four
+centered lines and retain $y=1$. Every intersection appears in the chart.}
+\label{threshold}
+\end{figure}
+
+\section{The cases with at most eight lines}\label{small}
+For $n\le3$ all arrangements are pencils or near-pencils. Suppose
+$M\le n-2$ and $3M\le2n$. For $n=4$ all crossings are double. For $n=5,7$
+the multiplicity hypothesis holds since $n$ is prime. Part (1) gives the
+claim in each case. For $n=6$, $M\le3$ gives no $2$-primary defect in
+\eqref{order}, so $v_2(|T|)\ge\chi(U)>0$. At $M=4$ there are two outside
+lines. A triple point away from the center must use both of them, so there is
+at most one. Equation~\eqref{chi} gives $\chi(U)\ge2$ and
+$v_3(|T|)\ge\chi(U)-1>0$.
+
+For $n=8$, $M\le3$ gives (1). If $M=4$, three quadruple points would use
+at least $12-3=9$ lines, since any two incidence sets intersect in at most
+one line. If $M=5$, any quadruple point away from the center uses all three
+outside lines, so there is at most one. In both cases $\chi(U)\ge6$ by
+\eqref{chi}. Only quadruple points contribute a defect, and \eqref{order}
+gives $\log_8|T|\ge\chi(U)-2t_4\log_8 4>0$. The possibility $M=6$ belongs
+to the case $3M>2n$.
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{ACM} E. Artal Bartolo, J. I. Cogolludo-Agustín and D. Matei,
+Characteristic varieties of graph manifolds and quasi-projectivity of fundamental
+groups of algebraic links, \emph{Eur. J. Math.} \textbf{6} (2020), 624--645.
+\bibitem{dBE} N. G. de Bruijn and P. Erdős, On a combinatorial problem,
+\emph{Indag. Math.} \textbf{10} (1948), 421--423.
+\href{https://users.renyi.hu/~p_erdos/1948-01.pdf}{Paper}.
+\bibitem{Lan} A. Langer, Logarithmic orbifold Euler numbers of surfaces with
+applications, \emph{Proc. London Math. Soc.} (3) \textbf{86} (2003), 358--396.
+\href{https://arxiv.org/abs/math/0012180}{arXiv:math/0012180}.
+\bibitem{NS} A. N\'emethi and \'A. Szil\'ard, \emph{Milnor Fiber Boundary of a
+Non-isolated Surface Singularity}, Lecture Notes in Mathematics 2037,
+Springer, 2012. \href{https://doi.org/10.1007/978-3-642-23647-1}{Monograph};
+\href{https://arxiv.org/abs/0909.0354v2}{arXiv:0909.0354v2}.
+\bibitem{SV} B. Sigur{\dh}sson and J. Viu-Sos, The Milnor fiber boundary of an
+arrangement determines its combinatorics, 2025.
+\href{https://arxiv.org/abs/2512.05891}{arXiv:2512.05891}.
+\bibitem{Su} A. I. Suciu, Hyperplane arrangements and Milnor fibrations,
+\emph{Ann. Fac. Sci. Toulouse Math.} (6) \textbf{23} (2014), 417--481.
+\href{https://arxiv.org/abs/1301.4851v2}{arXiv:1301.4851v2}; equation, example,
+proposition and problem numbers follow this version.
+\bibitem{Survey} A. I. Suciu, On the topology of the Milnor fibration of
+a hyperplane arrangement, \emph{Rev. Roumaine Math. Pures Appl.} \textbf{62} (2017), 191--215.
+\href{https://arxiv.org/abs/1607.06340}{arXiv:1607.06340}.
+\bibitem{Sug} S. Sugawara, First homology groups of the Milnor fiber boundary
+for generic hyperplane arrangements in $\C^3$, \emph{Bull. Lond. Math. Soc.}
+\textbf{57} (2025), 4015--4036. \href{https://doi.org/10.1112/blms.70196}{Journal};
+\href{https://arxiv.org/abs/2404.01555v2}{arXiv:2404.01555v2}.
+\bibitem{Even} S. Sugawara, Even torsions in the homology group of the Milnor
+fiber boundary of hyperplane arrangements in $\C^3$, 2026 revision.
+\href{https://arxiv.org/abs/2512.01371v2}{arXiv:2512.01371v2}.
+\end{thebibliography}
+\end{document}

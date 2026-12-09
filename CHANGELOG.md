@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that E6, E6\*, E7, E7\* and the laminated lattice Λ23 are strict local minima of the normalized second moment among lattices, from symmetry certificates and certified upper bounds.
 - Proves, with explicit constants and in Lean, the case of the symmetry criterion that Deeb posted on December 7, 2026 in which the symmetries act absolutely irreducibly, and checks again the cases E8, BW16 and the Leech lattice, which Deeb proved earlier.
+- Zenodo: [10.5281/zenodo.24989653](https://doi.org/10.5281/zenodo.24989653)
 
 ## rational-extension-gap v1 (December 8, 2026)
 

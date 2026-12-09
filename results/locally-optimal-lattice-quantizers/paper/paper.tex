@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fontspec,fancyvrb}
+\usepackage{unicode-math}
+\usepackage{enumitem}
+\usepackage[title]{appendix}
+\setmonofont{DejaVu Sans Mono}[Scale=0.8]
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={E6, E7, their duals and Λ23 are locally optimal lattice quantizers}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\title{$E_6$, $E_7$, their duals and $Λ_{23}$ are locally optimal lattice quantizers}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The normalized second moment $G(L)$ of a lattice $L\subset\R^n$ is the mean squared distance from a random point to $L$, scaled to be invariant under rotations and dilations; lattices with small $G$ are good quantizers. We prove that $E_6$, $E_6^*$, $E_7$, $E_7^*$ and the laminated lattice $\Lambda_{23}$ are strict local minima of $G$ among lattices; Agrell and Eriksson had found the first four numerically. Deeb proved that $L$ is a strict local minimum if its automorphism group acts irreducibly on the traceless symmetric matrices and $G(L)<n\lambda/(2(n+1)(n+2)\vol(L)^{2/n})$, where $\lambda$ is the minimal squared length of a nonzero vector of $L$ and $\vol(L)$ its covolume, and deduced this for $E_8$, the Barnes--Wall lattice $BW_{16}$ and the Leech lattice; with published values of $G$, the criterion also gives $E_6$, $E_6^*$, $E_7$ and $E_7^*$. We prove the criterion when the action is absolutely irreducible, by a lower bound, with explicit constants, for the second moment of the Voronoi cell of a deformed lattice in terms of integrals over the facets of the original cell, and we obtain all five lattices from symmetry certificates and upper bounds for $G$ that use no published value of $G$. The criterion, the lower bound and the step from the certificates to the criterion's hypotheses are proved in Lean from the definitions; the bounds for $G$ rest on a proposition proved in the paper.
+
+This work has not yet been reviewed by experts. The proofs, computations, code and text, including the Lean formalization, were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\small\textit{Mathematics Subject Classification (2020).} 52C07, 11H06, 94A29.
+\quad\textit{Keywords.} Lattice quantizer, normalized second moment, Voronoi cell, local optimality, root lattices, laminated lattices, Lean.\normalsize
+
+\section{Introduction}
+
+Let $L\subset\R^n$ be a lattice of rank $n$ with covolume $\vol(L)$, and let
+\[
+V(L)=\{x\in\R^n:\ |x|\le|x-z|\ \text{for all } z\in L\}
+\]
+be its Voronoi cell. The \emph{normalized second moment} of $L$ is
+\[
+G(L)=\frac{1}{n\,\vol(L)^{1+2/n}}\int_{V(L)}|x|^2\,dx .
+\]
+It is the mean squared error of the quantizer that rounds a point to its nearest lattice point, at unit density, divided by $n$; it does not change when $L$ is rotated or dilated, and $G(\Z^n)=1/12$. The \emph{lattice quantizer problem} asks for the minimum of $G$ over lattices in $\R^n$ \cite[Chapter~2]{SPLAG}. It is solved in dimension~$2$ (the hexagonal lattice $A_2$ \cite{FT59,New82}), in dimension~$3$ (the body-centered cubic lattice, which is also the only local minimum \cite{BS83}) and in dimension~$4$ ($D_4$, uniquely up to similarity \cite[Theorem~A]{Liu26}).
+
+We call $L$ a \emph{strict local minimum} of $G$ if there is $\varepsilon>0$ such that $G(TL)\ge G(L)$ for every invertible linear map $T$ with $\|T-I\|<\varepsilon$ (operator norm), with equality only when $T^{\mathsf T}T$ is a multiple of $I$, that is, when $TL$ is a rotated and dilated copy of $L$. The \emph{norm} of a vector is its squared length, and the \emph{minimal norm} of $L$ is $\lambda(L)=\min\{|z|^2: z\in L\setminus\{0\}\}$.
+
+\subsection{Main results}
+
+Let $\Sym_n$ be the space of real symmetric $n\times n$ matrices with the inner product $\langle K,K'\rangle=\tr(KK')$. An orthogonal map $g$ acts on $\Sym_n$ by $K\mapsto gKg^{\mathsf T}$. For a set $\Gamma$ of orthogonal maps, the identity and the projection $\pi(K)=(\tr K/n)I$ commute with this action of every $g\in\Gamma$, so the space of linear maps $\Sym_n\to\Sym_n$ commuting with it, the \emph{commutant} of $\Gamma$, has dimension at least $2$ when $n\ge2$. It has dimension exactly $2$ when $\Gamma$ acts absolutely irreducibly on the traceless symmetric matrices, that is, irreducibly and with only scalar equivariant maps. The following theorem is the case of Deeb's criterion \cite[Theorem~2]{D1} in which a set of automorphisms has a commutant of dimension $2$.
+
+\begin{theorem}[Deeb]\label{thm:criterion}
+Let $L\subset\R^n$, $n\ge2$, be a lattice and let $\Gamma$ be a set of orthogonal maps with $gL=L$ for $g\in\Gamma$, whose commutant on $\Sym_n$ has dimension $2$. If
+\begin{equation}\label{eq:five}
+G(L)<\frac{n\,\lambda(L)}{2(n+1)(n+2)\vol(L)^{2/n}},
+\end{equation}
+then $L$ is a strict local minimum of $G$.
+\end{theorem}
+
+Since $\lambda(L)/\vol(L)^{2/n}$ is the Hermite invariant $\gamma(L)$, condition~\eqref{eq:five} reads $G(L)<n\gamma(L)/(2(n+1)(n+2))$: the lattice must quantize well compared with how densely it packs.
+
+\begin{theorem}\label{thm:lattices}
+The lattices $E_6$, $E_6^*$, $E_7$, $E_7^*$ and the laminated lattice $\Lambda_{23}$ are strict local minima of $G$.
+\end{theorem}
+
+Deeb posted Theorem~\ref{thm:criterion} in a more general form on December 7, 2026 \cite[Theorem~2]{D1}. There the automorphism group of $L$ is assumed to act irreducibly on the traceless symmetric matrices, which is slightly weaker than absolute irreducibility, since a real irreducible representation may have commutant $\mathbb C$ or $\mathbb H$, and~\eqref{eq:five} is written at covolume~$1$ with $\rho_{\min}^2=\lambda/4$. This work began after that posting, without knowledge of it; we learned of Deeb's papers after our proofs, certificates and Lean formalization were complete. With the exact values of $G$ for $E_6$ and $E_7$ \cite{CS82} and for $E_6^*$ and $E_7^*$ \cite{Wor87,Wor88} and the irreducibility of their automorphism groups, Deeb's criterion also gives these four cases of Theorem~\ref{thm:lattices}, which \cite{D1,D4,D5,D6} do not state. For $\Lambda_{23}$ we prove the upper bound for $G$ that the criterion needs, and our bounds for all five lattices use no published value of $G$. The same certificates show that $A_2$, $D_4$, $E_8$, $BW_{16}$ and $\Lambda_{24}$ are strict local minima, which was known: $A_2$ from \cite[Theorem~2(a)]{D4}, $D_4$ from \cite{VS12,Zim17,Liu26}, and $E_8$, $BW_{16}$ and $\Lambda_{24}$ from \cite{D1}.
+
+What this paper adds is Theorem~\ref{thm:A}, a one-sided form (a lower bound only) of \cite[Lemma~2.2 and Proposition~2.4]{D1} with explicit constants and no assumption on the combinatorics of $V(L)$, from which we derive Theorem~\ref{thm:criterion}; a Lean proof of Theorems~\ref{thm:criterion} and~\ref{thm:A} from definitions of lattices, Voronoi cells and $G$, together with the step from certificate data (an integer Gram matrix and automorphisms, a commutant bound modulo a prime, a lower bound for $\lambda$ and an upper bound for $G$) to the hypotheses of Theorem~\ref{thm:criterion} (Section~\ref{sec:verification}); and certified upper bounds for $G$ (Proposition~\ref{prop:pair}, proved in Appendix~\ref{app:pair}), which give Theorem~\ref{thm:lattices}.
+
+\subsection{Prior work}
+
+Zamir and Feder showed that an optimal lattice quantizer has white quantization error \cite{ZF96}, see \cite[Theorem~1]{AA23}: the covariance matrix $\vol(L)^{-1}\int_{V(L)}xx^{\mathsf T}dx$ of the error is a multiple of $I$. Agrell and Allen proved the same for every locally optimal lattice \cite[Theorem~2]{AA23} and showed that this first-order condition is not sufficient: $G$ has saddle points at suitably scaled product lattices \cite[Section~V]{AA23}. Local minima have been certified through explicit formulas for $G$ on each combinatorial type of Voronoi cell: in dimension~$3$ \cite{BS83}, and in dimension~$4$ for $D_4$ \cite[Theorem~4.7.2, stated for $D_4^*$, which is similar to $D_4$]{VS12}, \cite[Theorem~6.4.3]{Zim17} and for $A_4^*$ \cite[Theorem~4.7.1]{VS12}, \cite[Theorem~6.4.4]{Zim17}; for the body-centered cubic lattice, see also \cite{Luo26,BCR26,AI26,LX26}. Agrell and Eriksson's numerical optimization, run ten times in each dimension, found $E_6^*$ and $E_7^*$ as the principal and $E_6$ and $E_7$ as secondary local minima in dimensions $6$ and $7$, and, in dimension~$8$, no local minimum other than $E_8$ \cite[Section~3.1]{AE96}, \cite[Section~III]{AE98}. Agrell, Pook-Kolb and Allen write that, ``according to a 1998 conjecture'' of Agrell and Eriksson \cite{AE98}, ``there is a unique local optimum: the Gosset lattice $E_8$'' \cite[Section~III]{APA25}.
+
+With the criterion of \cite[Theorem~2]{D1}, Deeb proved that $E_8$ is a strict local minimum among lattices and also among periodic configurations \cite[Theorem~1]{D1}, the local-optimality part of that conjecture, and that so are $\Lambda_{24}$ and $BW_{16}$ among lattices \cite[Theorems~3 and~4]{D1}. Deeb also extended the criterion to the $p$-th moment, of which $A_2$, $D_4$ and $E_8$ are strict local minima for $0<p<p_*$, where $p_*=\infty$ for $A_2$ and $p_*$ is computed for $D_4$ and $E_8$ \cite[Theorems~1 and~2]{D4}; extended the $BW_{16}$ and $\Lambda_{24}$ results to periodic configurations \cite[Theorems~1 and~2]{D5}; and proved irreducibility for every Barnes--Wall lattice \cite[Theorem~1]{D6}.
+
+\subsection{The proof}
+
+For a small symmetric matrix $K$ of operator norm $\delta$, Theorem~\ref{thm:A} (Section~\ref{sec:bound}) bounds the second moment of the Voronoi cell of the deformed lattice $(I+K)^{1/2}L$, divided by $\det(I+K)^{1/2}$ (see~\eqref{eq:one}), from below by its first-order value minus $\Phi_L(K)/(2(1-\delta))$, where $\Phi_L$ is a quadratic form given by integrals over the facets of $V(L)$, with an error of third order. The bound is uniform in the direction of the deformation and needs no knowledge of the combinatorics of $V(L)$. The hard step is to control, uniformly in that direction, the lattice vectors that are not \emph{facet vectors} (lattice vectors whose bisector meets $V(L)$ in a facet); Deeb's Lemma~2.2(a) bounds their effect for the two-sided expansion \cite{D1}. Symmetry then does the rest, as in Deeb's proof (Section~\ref{sec:criterion}): the commutant condition makes the first-order term vanish and $\Phi_L$ a multiple $c\tr(K^2)$ on traceless $K$, and Conway and Sloane's decomposition of $V(L)$ into pyramids over its facets \cite[Theorem~3]{CS82} bounds $c$ by the minimal norm, which gives~\eqref{eq:five}. Theorem~\ref{thm:lattices} follows by finite computations (Section~\ref{sec:certificates}): three or five explicit automorphisms of each lattice whose commutant has dimension $2$, certified by linear algebra modulo a prime, and an upper bound for $G(L)$ from a pair-correlation bound.
+
+Second derivatives given by facet integrals appear in related settings: for centroidal Voronoi tessellations, where the generating points move \cite{LWL09} (citing \cite{IMO84,Asa91}), and where Urschel gives ``a full characterization of the second variation'' \cite{Urs17}; for three-dimensional lattices, where Bourne, Cagnetti and Roper show that ``the one-sided second derivatives can be expressed in terms of face and edge integrals'' \cite[Section~5]{BCR26}; and in every dimension, where Deeb's Lemma~2.2 shows that $G$ is twice Fréchet differentiable at every lattice along volume-preserving lattice and periodic deformations, and Proposition~2.4 gives the quadratic term by integrals over the facets of $V(L)$ when the quantization error is white \cite{D1}. The use of symmetry follows Sarnak and Strömbergsson, who proved that $D_4$, $E_8$ and $\Lambda_{24}$ are strict local minima of Epstein's zeta function, for every $s>0$, and of the height of flat tori \cite[Theorem~1]{SS06}; see also Coulangeon's spherical-design criterion \cite{Cou06}, Coulangeon and Schürmann's ``sufficient conditions under which a point lattice locally minimizes the energy'' \cite{CS12}, Aydın and Iacobelli's ``analysis of the lattice symmetries via representation theory'' for the body-centered cubic quantizer \cite{AI26}, and, for coverings, Schürmann and Vallentin's proof that the Leech lattice ``gives a sphere covering which is locally least dense among lattice coverings'' \cite{SV05}.
+
+Theorem~\ref{thm:lattices} says nothing about global optimality, and uniqueness in dimension~$8$ remains open. When the commutant is larger, $\Phi_L$ may have several eigenvalues on the traceless symmetric matrices, and this method then needs the facets of $V(L)$; Deeb gives such an expansion, a ``Two-Eigenvalue Hessian'', for a lattice $L_5$ in dimension~$32$ \cite[Theorem~7]{D4}.
+
+\section{A second-order lower bound}\label{sec:bound}
+
+Fix $L$ with Voronoi cell $V=V(L)$, covolume $\vol=\vol(L)$, covering radius $R=\max_{x\in V}|x|$ and minimal norm $\lambda$. For $z\in L\setminus\{0\}$ let $H_z=\{x: 2x\cdot z=|z|^2\}$ be the bisector of $0$ and $z$, $F_z=V\cap H_z$, and $h_z=|z|/2$, the distance from $0$ to $H_z$; let $\sigma$ be the $(n-1)$-dimensional Lebesgue measure on $H_z$. Since $2x\cdot z\le 2R|z|<|z|^2$ for $x\in V$ when $|z|>2R$, only the finite set $Z_0=\{z\in L: 0<|z|\le 2R\}$ has $F_z\neq\emptyset$. For a symmetric positive definite $Q$ write $Q[x]=x^{\mathsf T}Qx$ and
+\[
+m_L(Q)=\frac{1}{\vol}\int_V \min_{z\in L}Q[x-z]\,dx .
+\]
+If $T$ is invertible and $Q=T^{\mathsf T}T$, then $\min_z Q[x-z]$ is the squared distance from $Tx$ to $TL$, and $TV$ is a fundamental domain of $TL$; hence
+\begin{equation}\label{eq:one}
+G(TL)=\frac{m_L(Q)}{n\,\det(Q)^{1/n}\vol^{2/n}} .
+\end{equation}
+For symmetric $K$ define the quadratic form
+\[
+\Phi_L(K)=\sum_{z\in Z_0}\frac{1}{|z|}\int_{F_z}\bigl((p-z/2)^{\mathsf T}Kz\bigr)^2\,d\sigma(p).
+\]
+Only the facet vectors $z$, those with $\sigma(F_z)>0$, contribute.
+
+\begin{theorem}\label{thm:A}
+There are $\delta_0>0$ and $C\ge0$, depending on $L$, such that for every symmetric $K$ with operator norm $\delta\le\delta_0$,
+\[
+\vol\cdot m_L(I+K)\ \ge\ \int_V (I+K)[x]\,dx-\frac{\Phi_L(K)}{2(1-\delta)}-C\delta^3 .
+\]
+\end{theorem}
+
+The proof rests on Conway and Sloane's decomposition of $V$ into the pyramids $P_v=\{sp: p\in F_v,\ 0\le s\le1\}$, $v\in Z_0$, which cover $V$ and overlap in null sets \cite[Theorem~3]{CS82}.
+
+\begin{lemma}\label{lem:radial}
+For every continuous $f$ on $\R^n$, $n\ge1$,
+\[
+\int_V f\,dx=\sum_{v\in Z_0}h_v\int_{F_v}\int_0^1 s^{n-1}f(sp)\,ds\,d\sigma(p).
+\]
+In particular $\vol=\frac1n\sum_v h_v\sigma(F_v)$ and $\int_V|x|^2dx=\frac{1}{n+2}\sum_v h_v\bigl(h_v^2\sigma(F_v)+J_v\bigr)$, where $J_v=\int_{F_v}|p-v/2|^2d\sigma(p)$; these two identities are \cite[Theorem~3]{CS82}.
+\end{lemma}
+
+The proof (Appendix~\ref{app:A}) uses that the map $(s,p)\mapsto sp$ has Jacobian $h_v s^{n-1}$ and that $|p|^2=h_v^2+|p-v/2|^2$ on $H_v$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $Q=I+K$, whose eigenvalues lie in $[1-\delta,1+\delta]$, and take $\delta_0=\min(1/2,\lambda/(49R^2))$. For $x\in V$ put $\psi_z(x)=Q[x]-Q[x-z]=2x^{\mathsf T}Qz-Q[z]$. Then $\min_zQ[x-z]=Q[x]-D(x)$ with $D(x)=\max_z \psi_z(x)\le\sum_{z\ne0}\max(\psi_z(x),0)$, since $\psi_0=0$. If $|z|\ge6R$, then $\psi_z(x)\le|z|\bigl(2R(1+\delta)-(1-\delta)|z|\bigr)\le0$, so only the finite set $Z=\{z\in L:0<|z|<6R\}$ contributes, and it suffices to bound $\int_V\max(\psi_z,0)$ for $z\in Z$.
+
+For $p\in F_v$ and $0\le s\le1$ we have $\psi_z(sp)=s\,\psi_z(p)-(1-s)Q[z]$, which is at most $\max(\psi_z(p),0)-(1-s)Q[z]$. Since $s^{n-1}\le1$ and $\int_0^\infty\max(a-uc,0)\,du=a^2/(2c)$, Lemma~\ref{lem:radial} gives
+\begin{equation}\label{eq:four}
+\int_V\max(\psi_z,0)\,dx\le\sum_{v\in Z_0}\frac{h_v}{2Q[z]}\int_{F_v}\max(\psi_z(p),0)^2\,d\sigma(p).
+\end{equation}
+
+\emph{Terms with $z=v$.} On $H_v$ we have $\psi_v(p)=2y^{\mathsf T}Kv$ with $y=p-v/2$. The facet $F_v$ is symmetric about $v/2$: if $p\in F_v$, then for every $z\in L$, $|(v-p)-z|=|p-(v-z)|\ge|p|=|v-p|$, so $v-p\in F_v$. The reflection changes the sign of $y$, so the integral of $\max(2y^{\mathsf T}Kv,0)^2$ over $F_v$ is half that of $(2y^{\mathsf T}Kv)^2$. With $Q[v]\ge(1-\delta)|v|^2$, the term of \eqref{eq:four} with $z=v$ is at most $\frac{1}{2(1-\delta)|v|}\int_{F_v}(y^{\mathsf T}Kv)^2d\sigma$, and these terms add up to $\Phi_L(K)/(2(1-\delta))$.
+
+\emph{Terms with $z\ne v$.} For $p\in F_v$ put $t=|z|^2-2p\cdot z\ge0$. Then $\psi_z(p)=-t+(2p-z)^{\mathsf T}Kz$ and $|(2p-z)^{\mathsf T}Kz|\le\delta(2R+|z|)|z|\le 8R\delta|z|<48R^2\delta$, so $\psi_z(p)>0$ only where $t<8R\delta|z|$. If $z=\kappa v$ with $\kappa\neq0,1$ real, then either $0<\kappa<1$, and $F_v$ is empty because $t<0$ on $H_v$, or $t=\kappa(\kappa-1)|v|^2=|z|\,|z-v|\ge\lambda>48R^2\delta$ on $H_v$, and $\psi_z\le0$ on $F_v$. Otherwise $t$ is an affine function on $H_v$ whose gradient has length $2|w|$, where $w\ne0$ is the component of $z$ orthogonal to $v$; so $\psi_z(p)>0$ only on a slab of $H_v$ of width $4R\delta|z|/|w|$, which meets $F_v$ (a subset of a ball of radius $R$) in a set of measure $O(\delta)$. There $\max(\psi_z,0)^2\le64R^2\delta^2|z|^2$, so the term is $O(\delta^3)$, with a constant depending only on $L$ (Appendix~\ref{app:A} gives one). Summing \eqref{eq:four} over $z\in Z$ and integrating $Q[x]-D(x)$ over $V$ proves the theorem.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:criterion}}\label{sec:criterion}
+
+The steps are those of Deeb's proof of \cite[Theorem~2]{D1}, whose curvature formula is identity~\eqref{eq:six} below, rewritten. Let $\mathcal E=\int_V|x|^2dx$, so that $G(L)=\mathcal E/(n\vol^{1+2/n})$, let $\Sym_n^0$ be the traceless symmetric matrices, of dimension $d=(n-1)(n+2)/2$, and let $\Gamma$ be as in Theorem~\ref{thm:criterion}. Since the commutant has dimension~$2$ and contains the identity and~$\pi$, it is spanned by them.
+
+\emph{First order.} Each $g\in\Gamma$ maps $L$, hence $V$, onto itself. The linear functional $\ell(K)=\int_V x^{\mathsf T}Kx\,dx$ therefore satisfies $\ell(gKg^{\mathsf T})=\ell(K)$, and the map $K\mapsto\ell(K)I$ lies in the commutant. It is a combination $a\,\mathrm{id}+b\pi$, and evaluating at a nonzero traceless $K$ gives $a=0$, so $\ell(K)=(\mathcal E/n)\tr K$. Hence $\int_V(I+K)[x]\,dx=\mathcal E$ for traceless $K$.
+
+\emph{Second order.} Since $gF_z=F_{gz}$, $gZ_0=Z_0$ and $g$ preserves lengths and $\sigma$, the form $\Phi_L$ is invariant: $\Phi_L(gKg^{\mathsf T})=\Phi_L(K)$. The self-adjoint map of $\Sym_n$ that represents $\Phi_L$ therefore commutes with the action, so it is $a\,\mathrm{id}+b\pi$, and $\Phi_L(K)=c\,\tr(K^2)$ on $\Sym_n^0$ for a constant $c$. Summing over an orthonormal basis $K_1,\dots,K_d$ of $\Sym_n^0$ gives $cd=\sum_i\Phi_L(K_i)$. If $y$ is orthogonal to $z$, then the matrix $(yz^{\mathsf T}+zy^{\mathsf T})/2$ is traceless with squared norm $|y|^2|z|^2/2$, so $\sum_i(y^{\mathsf T}K_iz)^2=|y|^2|z|^2/2$. With $y=p-z/2$ on $F_z$, each facet therefore contributes $h_zJ_z$, and with Lemma~\ref{lem:radial} and $h_z^2\ge\lambda/4$,
+\begin{equation}\label{eq:six}
+cd=\sum_{z\in Z_0}h_zJ_z=(n+2)\mathcal E-\sum_{z\in Z_0}h_z^3\sigma(F_z)\le(n+2)\mathcal E-\frac{n\lambda\vol}{4}.
+\end{equation}
+
+\emph{Conclusion.} Let $K\in\Sym_n^0$, $K\neq0$, $\delta=\|K\|$ and $\tau=\tr(K^2)$, so $\delta^2\le\tau\le n\delta^2$. By Theorem~\ref{thm:A}, $\vol\cdot m_L(I+K)\ge \mathcal E-c\tau/(2(1-\delta))-C\delta\tau$. The eigenvalues $k$ of $K$ satisfy $\log(1+k)\le k-k^2/2+k^3/3$, and $\sum k=0$, so $\det(I+K)^{1/n}\le\exp(-\tau(1/2-\delta/3)/n)$. By \eqref{eq:one}, for small $\delta$ (so that the first factor below is positive),
+\[
+\frac{G\bigl((I+K)^{1/2}L\bigr)}{G(L)}\ge\Bigl(1-\frac{c\tau}{2(1-\delta)\mathcal E}-\frac{C\delta\tau}{\mathcal E}\Bigr)\Bigl(1+\frac{\tau(1/2-\delta/3)}{n}\Bigr)=1+\frac{\tau}{2}\Bigl(\frac1n-\frac c{\mathcal E}\Bigr)+O(\delta\tau).
+\]
+By \eqref{eq:six}, $c<\mathcal E/n$ follows from $\bigl((n+2)\mathcal E-n\lambda\vol/4\bigr)/d<\mathcal E/n$, that is, from $\mathcal E<n^2\lambda\vol/(2(n+1)(n+2))$, which is \eqref{eq:five}. So the ratio exceeds $1$ for all small $K\ne0$. Finally, if $\|T-I\|$ is small, then we can write ${T^{\mathsf T}T=s(I+K)}$ with $s>0$ and $K\in\Sym_n^0$ small, and by \eqref{eq:one} $G(TL)=G((I+K)^{1/2}L)$, which equals $G(L)$ only if $K=0$. \qed
+
+\begin{remark}
+In a root lattice every facet vector is a root \cite[Section~III-B]{CS82}, so $h_z^2=\lambda/4$ for all facets, \eqref{eq:six} is an equality and \eqref{eq:five} is equivalent to $c<\mathcal E/n$. With $G(E_8)=929/12960$ \cite{CS82}, the coefficient $\frac1n-\frac c{\mathcal E}$ above equals $2007/52024$ for $E_8$. This agrees with Deeb's exact curvature $223/40320$ for $E_8$, the coefficient of $t^2\tr(A^2)$ in $G(e^{tA}E_8)$ \cite[Theorem~1]{D1}: if $e^{2tA}=s(I+K)$ with $s>0$ and $K$ traceless, then $\tr(K^2)=4t^2\tr(A^2)+O(t^3)$, and $2G(E_8)\cdot2007/52024=223/40320$.
+\end{remark}
+
+\section{Certificates and the proof of Theorem~\ref{thm:lattices}}\label{sec:certificates}
+
+Each lattice is given by an integer Gram matrix $A$ of a basis $b_1,\dots,b_n$ (Appendix~\ref{app:data}). An integer matrix $U$ with $UAU^{\mathsf T}=A$ defines an orthogonal map $O_U$ by $O_Ub_i=\sum_jU_{ij}b_j$, and $O_UL=L$ because $\det U=\pm1$. In the basis $b$, the action $K\mapsto O_U^{-1}KO_U$ becomes $S\mapsto USU^{\mathsf T}$ on the symmetric matrices $S_{ij}=b_i^{\mathsf T}Kb_j$, so the commutant of $\Gamma=\{O_{U_k}^{-1}\}$ has the dimension of the space $\mathrm{Com}_{\R}(U_1,\dots,U_r)$ of linear maps of symmetric matrices commuting with every $\rho(U_k):S\mapsto U_kSU_k^{\mathsf T}$.
+
+\begin{lemma}\label{lem:C}
+Let $U_1,\dots,U_r$ be integer $n\times n$ matrices, $p$ a prime, and $\mathrm{Com}_F$ the commutant of the maps $\rho(U_k)$ on symmetric matrices over a field $F$.
+\begin{enumerate}[label=(\alph*)]
+\item $\dim_{\R}\mathrm{Com}_{\R}\le\dim_{\mathbb F_p}\mathrm{Com}_{\mathbb F_p}$.
+\item Over any field, let $R_1,\dots,R_r$ be linear maps of a finite-dimensional space $\mathcal W$, $w\in\mathcal W$, and $T_1,\dots,T_q$ products of the $R_k$ (the identity included) such that the vectors $T_iw$ span $\mathcal W$, with $R_k(T_iw)=\sum_ja_{kij}T_jw$. Then the commutant of the $R_k$ has dimension at most that of the common kernel of the maps $R_kT_i-\sum_ja_{kij}T_j$, over any set of pairs $(k,i)$.
+\end{enumerate}
+\end{lemma}
+
+Part (a) holds because both commutants are kernels of one integer matrix reduced to the field, and a nonzero minor modulo $p$ is a nonzero integer; part (b) because a map commuting with the $R_k$ is determined by its value at $w$, which lies in that common kernel (Appendix~\ref{app:C}).
+
+Upper bounds for $G$ come from the identity $n\vol^{2/n}G(L)=\int_0^\infty\Pr\bigl(\operatorname{dist}(x,L)^2>t\bigr)\,dt$ for $x$ uniform in $V(L)$. The number of lattice points within distance $\sqrt t$ of $x$ has mean $S(t)$ and second factorial moment $S(t)W(t)$, defined below, and the Dawson--Sankoff inequality \cite{DS67} turns these two moments into a lower bound for $\Pr\bigl(\operatorname{dist}(x,L)^2\le t\bigr)$.
+
+\begin{proposition}[pair bound]\label{prop:pair}
+Let $L$ have an integer Gram matrix, let $c_m$ be the number of vectors of norm $m$, and let $N$ be an integer. For a grid $0=t_0<\ldots<t_M$ with $4t_M\le N+1$, so that only the $c_m$ with $m\le N$ enter, put $S(t)=\omega_nt^{n/2}/\vol$ and $W(t)=\sum_{m<4t}c_mI_{1-m/(4t)}\bigl((n+1)/2,1/2\bigr)$, with $\omega_n$ the volume of the unit ball and $I$ the regularized incomplete beta function, which gives the volume of the intersection of two balls (Appendix~\ref{app:pair}). If $0\le\varphi_i\le\min\bigl(1,\max_{j\le i}S(t_j)\frac{2k_j-W(t_j)}{k_j(k_j+1)}\bigr)$ for integers $k_j\ge1$, and $\beta$ is at least the squared covering radius, then
+\[
+n\vol^{2/n}G(L)\le\sum_{i<M}(1-\varphi_i)(t_{i+1}-t_i)+(1-\varphi_M)\max(\beta-t_M,0).
+\]
+\end{proposition}
+
+Torquato noted that from bounds on $\Pr\bigl(\operatorname{dist}(x,L)^2>t\bigr)$, the void probability, ``we can, in principle, derive corresponding bounds on the minimal error'' \cite[Section~VII]{Tor10}. Deeb applies the Dawson--Sankoff inequality to the caps that the facets of $V(L)$ cut from a ball, for lower bounds on $G$ \cite{D4}, and uses it again in \cite[Lemma~4.1]{D5} and \cite{D6}. The bound $\beta$ comes from Babai's nearest-plane bound \cite{Bab86} or from the pair bound itself (Appendix~\ref{app:pair}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:lattices}]
+For each lattice, the certificate gives three or five integer matrices $U_k$ with $U_kAU_k^{\mathsf T}=A$, and Lemma~\ref{lem:C}(b), computed exactly modulo $p=1000003$, bounds $\dim\mathrm{Com}_{\mathbb F_p}$ by $2$. By Lemma~\ref{lem:C}(a) and the discussion above, the commutant of $\Gamma$ has dimension $2$. The counts $c_m$, $m\le N$, from a complete enumeration of the short vectors give $\lambda$, and Proposition~\ref{prop:pair}, evaluated in ball (midpoint-radius interval) arithmetic, gives an upper bound $\overline G>G(L)$ below the right side of~\eqref{eq:five} (Table~\ref{tab:margins}). Theorem~\ref{thm:criterion} applies.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrcc}
+\toprule
+Lattice & $n$ & $\det A$ & $\lambda$ & right side of \eqref{eq:five} & certified $\overline G>G(L)$\\
+\midrule
+$E_6$ & 6 & 3 & 2 & 0.089216 & 0.081807\\
+$E_6^*$ (scaled by $\sqrt3$) & 6 & 243 & 4 & 0.085781 & 0.080710\\
+$E_7$ & 7 & 2 & 2 & 0.088056 & 0.079413\\
+$E_7^*$ (scaled by $\sqrt2$) & 7 & 64 & 3 & 0.080507 & 0.077979\\
+$\Lambda_{23}$ & 23 & 4 & 4 & 0.072182 & 0.068292\\
+\midrule
+$A_2$ & 2 & 3 & 2 & 0.096225 & 0.080215\\
+$D_4$ & 4 & 4 & 2 & 0.094281 & 0.083737\\
+$E_8$ & 8 & 1 & 2 & 0.088889 & 0.075494\\
+$BW_{16}$ & 16 & 256 & 4 & 0.073946 & 0.071092\\
+$\Lambda_{24}$ & 24 & 1 & 4 & 0.073846 & 0.072310\\
+\bottomrule
+\end{tabular}
+\caption{The threshold of \eqref{eq:five}, computed with $\vol^2=\det A$, and the certified upper bound for $G(L)$. Below the line are lattices proved locally optimal earlier: $A_2$ \cite[Theorem~2(a)]{D4}, $D_4$ \cite{VS12,Zim17,Liu26}, $E_8$ \cite[Theorem~1]{D1}, $BW_{16}$ \cite[Theorem~4]{D1} and $\Lambda_{24}$ \cite[Theorem~3]{D1}. The margin $1-\text{bound}/\text{threshold}$ is smallest above the line for $E_7^*$, $3.1\%$, and below it for the Leech lattice, $2.1\%$.}
+\label{tab:margins}
+\end{table}
+
+\section{Formal and computational verification}\label{sec:verification}
+
+\emph{Lean.} Theorems~\ref{thm:criterion} and~\ref{thm:A}, Lemmas~\ref{lem:radial} and~\ref{lem:C}, and the passage from the matrices $U_k$ to $\Gamma$ are proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, from definitions of lattices, Voronoi cells and $G$. In the Lean files, Theorems~A and~B are this paper's Theorems~\ref{thm:A} and~\ref{thm:criterion}, and \texttt{E n} is \texttt{EuclideanSpace ℝ (Fin n)}. A lattice is given by a basis $b$ of $\R^n$; $G(b)$ is the integral of the squared distance to the lattice over the fundamental parallelepiped of $b$, divided by $n$ times its volume to the power $1+2/n$, which equals $G(L)$ by periodicity; \texttt{IsStrictLocalMinNSM b} is the definition above, with $\|T-1\|<\varepsilon$ and equality only if $\langle Tx,Ty\rangle=c\langle x,y\rangle$ for some $c>0$. Theorem~\ref{thm:criterion} is
+\begin{verbatim}
+example (b : Module.Basis (Fin n) ℝ (E n)) {Γ : Set (E n ≃ₗᵢ[ℝ] E n)}
+    (hn : 2 ≤ n) (hL : ∀ g ∈ Γ, (g : E n → E n) '' (lattice b) = lattice b)
+    (hcom : Module.finrank ℝ (commutant Γ) = 2)
+    (h5 : G b < n * minNorm b /
+      (2 * (n + 1) * (n + 2) * covol b ^ (2 / (n : ℝ)))) :
+    IsStrictLocalMinNSM b := theoremB_spec b hn hL hcom h5
+\end{verbatim}
+and the statement used for the certificates is
+\begin{verbatim}
+theorem certificate_endpoint_int (b : Module.Basis (Fin n) ℝ (E n))
+    (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℤ)
+    (hA : gram b = A.map (Int.cast : ℤ → ℝ))
+    {r : ℕ} (U : Fin r → Matrix (Fin n) (Fin n) ℤ)
+    (hU : ∀ k, U k * A * (U k)ᵀ = A)
+    (p : ℕ) [Fact p.Prime]
+    (hcom : Module.finrank (ZMod p) (comZ (ZMod p) U) ≤ 2)
+    {lam g : ℝ} (hlam0 : 0 ≤ lam) (hlam : lam ≤ minNorm b)
+    (hg : 0 < g) (hG : G b < g)
+    (h7 : (2 * (n + 1) * (n + 2) * g) ^ n * (A.det : ℝ) ≤ (n * lam) ^ n) :
+    IsStrictLocalMinNSM b
+\end{verbatim}
+where \texttt{comZ (ZMod p) U} is the commutant of the maps $S\mapsto U_kSU_k^{\mathsf T}$ on symmetric matrices over $\mathbb F_p$, and $g$ is the upper bound $\overline G$. The last hypothesis says that $g$ is at most the right side of~\eqref{eq:five}, with $\lambda$ in place of $\lambda(L)$ and $\vol^2=\det A$, both sides raised to the $n$-th power; with $G(L)<g$ it gives~\eqref{eq:five}. Lean's statement of Theorem~\ref{thm:A} has existential constants $\delta_0$ and $C$. A short file restates Theorems~\ref{thm:criterion} and~\ref{thm:A} and \texttt{certificate\_endpoint\_int} and spells out each definition they use in terms of Mathlib's; building it checks that every theorem uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The build takes three to seven minutes of processor time with Mathlib's cache.
+
+\emph{Outside Lean.} Two programs check the hypotheses of \texttt{certificate\_endpoint\_int} for the ten lattices. The first, in exact integer and modular arithmetic, checks that $A$ is positive definite, that $U_kAU_k^{\mathsf T}=A$, the bound of Lemma~\ref{lem:C}(b) modulo $p$, and the last hypothesis in rational arithmetic. The second recomputes the counts $c_m$ by a Fincke--Pohst enumeration \cite{FP85} of all vectors of norm at most $N$, which gives $\lambda$, and evaluates Proposition~\ref{prop:pair} in ball arithmetic with Arb \cite{Arb}, which gives $G(L)<\overline G$. The certified bounds lie above the known values of $G$, for example ${G(A_2)=5/(36\sqrt3)\approx0.080188}$ and ${G(E_8)=929/12960\approx0.071682}$ \cite{CS82}. The programs reject deliberately corrupted certificates, and the checks take five to eleven minutes of processor time. Proposition~\ref{prop:pair} is proved in~Appendix~\ref{app:pair} and not in Lean, and the identification of the Gram matrices with the named lattices, checked by a third program, is in~Appendix~\ref{app:data}. The Lean proof, the certificates and the programs are in the \href{https://github.com/6/clank-lab/tree/locally-optimal-lattice-quantizers-v1/results/locally-optimal-lattice-quantizers}{versioned archive} of this paper, with instructions for reproducing each check.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+\bibitem{AA23} E.~Agrell and B.~Allen, On the best lattice quantizers, \emph{IEEE Trans. Inform. Theory} 69 (2023), 7650--7658. arXiv:2202.09605v2.
+\bibitem{AE96} E.~Agrell and T.~Eriksson, Lattice-based quantization, Part~I, Technical report no.~17, Department of Information Theory, Chalmers University of Technology, October 1996.
+\bibitem{AE98} E.~Agrell and T.~Eriksson, Optimization of lattices for quantization, \emph{IEEE Trans. Inform. Theory} 44 (1998), 1814--1828.
+\bibitem{APA25} E.~Agrell, D.~Pook-Kolb and B.~Allen, Optimization and identification of lattice quantizers, \emph{IEEE Trans. Inform. Theory} 71 (2025), no.~8, 6490--6501. arXiv:2401.01799v4.
+\bibitem{Asa91} Y.~Asami, A note on the derivation of the first and second derivatives of objective functions in geographical optimization problems, \emph{J. Fac. Eng. Univ. Tokyo (B)} 41 (1991), 1--13.
+\bibitem{AI26} A.~D.~Aydın and M.~Iacobelli, Local crystallization in three-dimensional quantization, arXiv:2610.28547v1, October 20, 2026.
+\bibitem{Bab86} L.~Babai, On Lovász' lattice reduction and the nearest lattice point problem, \emph{Combinatorica} 6 (1986), 1--13.
+\bibitem{BS83} E.~S.~Barnes and N.~J.~A.~Sloane, The optimal lattice quantizer in three dimensions, \emph{SIAM J. Algebraic Discrete Methods} 4 (1983), 30--41.
+\bibitem{BCR26} D.~P.~Bourne, F.~Cagnetti and S.~M.~Roper, Optimality of the BCC lattice among 3D lattice quantizers, arXiv:2610.39705v1, October 29, 2026.
+\bibitem{CS82} J.~H.~Conway and N.~J.~A.~Sloane, Voronoi regions of lattices, second moments of polytopes, and quantization, \emph{IEEE Trans. Inform. Theory} 28 (1982), 211--226.
+\bibitem{SPLAG} J.~H.~Conway and N.~J.~A.~Sloane, \emph{Sphere Packings, Lattices and Groups}, 3rd ed., Springer, 1999.
+\bibitem{Cou06} R.~Coulangeon, Spherical designs and zeta functions of lattices, \emph{Int. Math. Res. Not.} 2006, Art. ID 49620. arXiv:math/0611735.
+\bibitem{CS12} R.~Coulangeon and A.~Schürmann, Energy minimization, periodic sets and spherical designs, \emph{Int. Math. Res. Not. IMRN} 2012, no.~4, 829--848. arXiv:1005.4373.
+\bibitem{DS67} D.~A.~Dawson and D.~Sankoff, An inequality for probabilities, \emph{Proc. Amer. Math. Soc.} 18 (1967), 504--507.
+\bibitem{D1} M.~Deeb, Quantization locks what covering breaks: local crystallization of $E_8$ and strict lattice optimality of $BW_{16}$ and $\Lambda_{24}$, preprint, folder research/01-quantization-locks-what-covering-breaks of \url{https://github.com/mikewolfd/fast-silicon}, first commit 6d464355f3, December 7, 2026, 02:49 UTC; revised December 7, 2026 (commit 08f2cc3) and December 8, 2026 (commit b2ebc17).
+\bibitem{D4} M.~Deeb, Where optimal lattices break: exact $L^p$ phase transitions in $D_4$ and $E_8$, $BW_{16}$ facet isotropy, and breaking Zador's bound beyond $BW_{32}$, preprint, folder research/04-where-optimal-lattices-break of \url{https://github.com/mikewolfd/fast-silicon}, first commit 3be4f77387, December 7, 2026, 05:01 UTC; revised December 7, 2026 (commit 6966684, the Dawson--Sankoff bounds) and December 8, 2026 (commit d30af1c, Theorem~7).
+\bibitem{D5} M.~Deeb, Crystallization beyond $E_8$: unconditional periodic local optimality of $BW_{16}$ and $\Lambda_{24}$ and the complete all-$p$ $L^p$ phase diagram, preprint, folder research/05-crystallization-beyond-e8 of \url{https://github.com/mikewolfd/fast-silicon}, commit 3f52813ac3, December 8, 2026.
+\bibitem{D6} M.~Deeb, The Barnes--Wall quantizer tower beyond dimension 32: all-$m$ strain rigidity, zero-Monte-Carlo bounds from the norm spectrum, bent-strain escape, and the 64D Zador--Poisson floor, preprint, folder research/06-barnes-wall-tower-and-64d-zador-wall of \url{https://github.com/mikewolfd/fast-silicon}, commit 7d6f6b35ba, December 8, 2026.
+\bibitem{FT59} L.~Fejes Tóth, Sur la représentation d'une population infinie par un nombre fini d'éléments, \emph{Acta Math. Acad. Sci. Hungar.} 10 (1959), 299--304.
+\bibitem{FP85} U.~Fincke and M.~Pohst, Improved methods for calculating vectors of short length in a lattice, including a complexity analysis, \emph{Math. Comp.} 44 (1985), 463--471.
+\bibitem{IMO84} M.~Iri, K.~Murota and T.~Ohya, A fast Voronoi-diagram algorithm with applications to geographical optimization problems, in \emph{System Modelling and Optimization (Copenhagen, 1983)}, Lecture Notes in Control and Inform. Sci. 59, Springer, 1984, 273--288.
+\bibitem{Arb} F.~Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} 66 (2017), 1281--1292.
+\bibitem{LLL82} A.~K.~Lenstra, H.~W.~Lenstra, Jr. and L.~Lovász, Factoring polynomials with rational coefficients, \emph{Math. Ann.} 261 (1982), 515--534.
+\bibitem{Liu26} T.~Liu, Optimality of the $D_4$ lattice quantizer, arXiv:2611.00100v2, November 3, 2026 (v1 October 26, 2026).
+\bibitem{LWL09} Y.~Liu, W.~Wang, B.~Lévy, F.~Sun, D.-M.~Yan, L.~Lu and C.~Yang, On centroidal Voronoi tessellation---energy smoothness and fast computation, \emph{ACM Trans. Graph.} 28 (2009), no.~4, article~101.
+\bibitem{Luo26} S.~Luo, The BCC lattice is the optimal 3D lattice quantizer for all $p\ge1$, arXiv:2611.09523v1, November 6, 2026.
+\bibitem{LX26} S.~Luo and B.~Xie, On sharp stability of the BCC quantizer, arXiv:2610.26553v1, October 19, 2026.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, 2020, 367--381.
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{NS} G.~Nebe and N.~J.~A.~Sloane, \emph{A catalogue of lattices}, \url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/}.
+\bibitem{New82} D.~J.~Newman, The hexagon theorem, \emph{IEEE Trans. Inform. Theory} 28 (1982), 137--139.
+\bibitem{SS06} P.~Sarnak and A.~Strömbergsson, Minima of Epstein's zeta function and heights of flat tori, \emph{Invent. Math.} 165 (2006), 115--151.
+\bibitem{SV05} A.~Schürmann and F.~Vallentin, Local covering optimality of lattices: Leech lattice versus root lattice $E_8$, \emph{Int. Math. Res. Not.} 2005, no.~32, 1937--1955.
+\bibitem{Tor10} S.~Torquato, Reformulation of the covering and quantizer problems as ground states of interacting particles, \emph{Phys. Rev. E} 82 (2010), 056109.
+\bibitem{Urs17} J.~C.~Urschel, On the characterization and uniqueness of centroidal Voronoi tessellations, \emph{SIAM J. Numer. Anal.} 55 (2017), 1525--1547.
+\bibitem{VS12} J.~M.~Velásquez Soto, \emph{Retículos en $\R^4$ y el problema del cuantizador óptimo}, doctoral thesis, Universidad Nacional de Córdoba, 2012.
+\bibitem{Wor87} R.~T.~Worley, The Voronoi region of $E_6^*$, \emph{J. Austral. Math. Soc. Ser. A} 43 (1987), 268--278.
+\bibitem{Wor88} R.~T.~Worley, The Voronoi region of $E_7^*$, \emph{SIAM J. Discrete Math.} 1 (1988), 134--141.
+\bibitem{ZF96} R.~Zamir and M.~Feder, On lattice quantization noise, \emph{IEEE Trans. Inform. Theory} 42 (1996), 1152--1159.
+\bibitem{Zim17} M.~C.~Zimmermann, \emph{Configurations of sublattices and Dirichlet--Voronoi cells of periodic point sets}, doctoral thesis, Technische Universität Dortmund, 2017.
+\end{thebibliography}
+
+\begin{appendices}
+
+\section{Details for Section~\ref{sec:bound}}\label{app:A}
+
+\emph{Proof of Lemma~\ref{lem:radial}.} The argument is Conway and Sloane's, who prove \cite[Theorem~3]{CS82} ``by dividing each generalized pyramid $0F_i$ into slabs parallel to the cell $F_i$''. Every $x\in V\setminus\{0\}$ is $sp$ with $0<s\le1$ and $p$ on the boundary of $V$. A boundary point $p$ lies in some $F_v$ with $v\in Z_0$: only finitely many $z\in L$ have $|z|^2\le 4\,p\cdot z$, so $|z|^2/(2p\cdot z)$ attains its minimum over the $z$ with $p\cdot z>0$, at some $v$ with $2p\cdot v=|v|^2$ because $p\in\partial V$, and then $|v|\le2|p|\le2R$. So the pyramids $P_v$ cover $V$. For $v\ne v'$ the intersection $P_v\cap P_{v'}$ lies in the hyperplane $x\cdot(|v|^2v'-|v'|^2v)=0$, a null set. Splitting $\R^n=\R v\oplus v^\perp$ isometrically, the slice of $P_v$ at height $u\in[0,h_v]$ along $v/|v|$ is the dilate $(u/h_v)F_v$, of measure $(u/h_v)^{n-1}\sigma(F_v)$ and on which $f$ is $f(sp)$ with $s=u/h_v$; Fubini's theorem and the substitution $u=h_vs$ give the formula. With $f=1$ and $f=|x|^2$, and $|p|^2=h_v^2+|p-v/2|^2$ on $H_v$, the two identities follow.
+
+\emph{The constant~$C$.} In the slab case of the proof of Theorem~\ref{thm:A}, let $w$ be the component of $z$ orthogonal to $v$, so that $|w|=|z|\sin\angle(z,v)$. The slab meets the ball of radius $R$ in $H_v$ in a set of measure at most
+\[
+\frac{4R\delta|z|}{|w|}\,\omega_{n-2}R^{n-2},
+\]
+where $\omega_k$ is the volume of the unit ball of $\R^k$. With $h_v\le R$, $Q[z]\ge(1-\delta)|z|^2$ and $1-\delta\ge1/2$, the term of \eqref{eq:four} is therefore at most $256\,\omega_{n-2}R^{n+2}\delta^3/\sin\angle(z,v)$, and one can take
+\[
+C=256\,\omega_{n-2}R^{n+2}\sum\frac{1}{\sin\angle(z,v)},
+\]
+the sum running over the pairs $v\in Z_0$, $z\in Z$ with $z$ not parallel to $v$. The Lean proof bounds the slab by a packing argument instead and obtains another constant.
+
+\section{Proof of Lemma~\ref{lem:C}}\label{app:C}
+
+\emph{(a)} Choose the basis $E_{ii}$, $E_{ij}+E_{ji}$ ($i<j$) of the symmetric matrices over any commutative ring. In it each $\rho(U_k)$ is an integer matrix, and $X$ lies in $\mathrm{Com}_F$ exactly when the entries of $X$ satisfy the linear equations $X\rho(U_k)-\rho(U_k)X=0$, whose coefficients are integers independent of $F$. So $\mathrm{Com}_F$ is the kernel of $\Delta_F$, the image in $F$ of one integer matrix $\Delta$, and by rank--nullity it suffices to show $\operatorname{rank}_{\mathbb F_p}\Delta_{\mathbb F_p}\le\operatorname{rank}_{\R}\Delta_{\R}$. If $\Delta_{\mathbb F_p}$ has rank $r$, it has $r$ linearly independent columns, and these have $r$ linearly independent rows; the corresponding $r\times r$ minor of $\Delta$ is an integer that is nonzero modulo $p$, so it is nonzero in $\R$, and $\operatorname{rank}_{\R}\Delta_{\R}\ge r$.
+
+\emph{(b)} Let $X$ commute with every $R_k$ and put $u=Xw$. Then $X$ commutes with every $T_i$, so $X(T_iw)=T_iu$; as the $T_iw$ span $\mathcal W$, $X$ is determined by $u$. Moreover $(R_kT_i-\sum_ja_{kij}T_j)u=X\bigl(R_kT_iw-\sum_ja_{kij}T_jw\bigr)=0$. So $X\mapsto Xw$ is an injective linear map from the commutant into the common kernel.
+
+\section{The pair bound}\label{app:pair}
+
+Let $x$ be uniform in a fundamental domain, $F(t)=\Pr(\operatorname{dist}(x,L)^2\le t)$ and $N_t=\#\{v\in L:|x-v|^2\le t\}$, so $F(t)=\Pr(N_t\ge1)$ and $n\vol^{2/n}G(L)=\int_0^\infty(1-F(t))\,dt$, with $F(t)=1$ beyond the squared covering radius. Each lattice point contributes the volume of a ball of radius $\sqrt t$, so $\mathbb E N_t=S(t)$. Two balls of radius $r$ whose centers are at distance $s<2r$ meet in two caps of total volume $\omega_nr^nI_{1-s^2/(4r^2)}\bigl((n+1)/2,1/2\bigr)$, so $\mathbb E[N_t(N_t-1)]=S(t)W(t)$; all norms $m<4t$ are at most $N$ because $4t\le N+1$. For integers $N'\ge0$ and $k\ge1$, $\mathbf 1[N'\ge1]\ge\frac{2N'}{k+1}-\frac{N'(N'-1)}{k(k+1)}$, since for $N'\ge1$ this is $(N'-k)(N'-k-1)\ge0$ \cite{DS67}; taking expectations, $F(t)\ge S(t)\frac{2k-W(t)}{k(k+1)}$. As $F$ is nondecreasing, $F(t)\ge\varphi_i$ for $t\ge t_i$, which bounds $\int_0^{t_M}(1-F)$, and $\int_{t_M}^\infty(1-F)\le(1-\varphi_M)\max(\beta-t_M,0)$. For $\beta$ one may take $\frac14\sum_ir_i$, where $r_i$ are the squared Gram--Schmidt lengths of the basis, because Babai's nearest-plane procedure \cite{Bab86} moves every point to a lattice point whose difference from it has, along the $i$-th Gram--Schmidt direction, a component of length at most $\frac12r_i^{1/2}$; or, if $1-\varphi_M<\omega_n(\sqrt\lambda/2)^n/\vol$, the bound $(\sqrt{t_M}+((1-\varphi_M)\vol/\omega_n)^{1/n})^2$, since a ball of radius $\eta=\min(R-\sqrt{t_M},\sqrt\lambda/2)$ around a deepest hole, $R$ the covering radius, has disjoint lattice translates at distance more than $\sqrt{t_M}$ from $L$. Their density $\omega_n\eta^n/\vol$ is then at most $\Pr(\operatorname{dist}(x,L)^2>t_M)\le1-\varphi_M$, which forces $\eta<\sqrt\lambda/2$, so $R-\sqrt{t_M}=\eta\le((1-\varphi_M)\vol/\omega_n)^{1/n}$; if $R\le\sqrt{t_M}$ there is nothing to prove.
+
+The program evaluates these sums in ball arithmetic and recomputes the counts $c_m$, comparing them with the certificate. Its enumeration prunes with floating-point partial sums against $N+\frac12$ and computes the norm of every visited vector exactly in integers; a rounding-error bound evaluated for each lattice, below $2^{-10}$, shows that no vector of norm at most $N$ is pruned.
+
+\section{The lattices}\label{app:data}
+
+The Gram matrices of $A_2$, $D_4$, $E_6$ and $E_7$ are their Cartan matrices. Those of $E_6^*$ and $E_7^*$ are $Y(3C_{E_6}^{-1})Y^{\mathsf T}$ and $Y'(2C_{E_7}^{-1})Y'^{\mathsf T}$, LLL-reduced \cite{LLL82} forms of $3$ and $2$ times the inverse Cartan matrices, where $Y$ and $Y'$ are integer matrices of determinant $\pm1$; so they are $\sqrt3E_6^*$ and $\sqrt2E_7^*$. That of $BW_{16}$ is $BB^{\mathsf T}/2$, where the rows of an integer matrix $B$ with $|\det B|=2^{12}$ lie in $L_{16}=\{x\in\Z^{16}: x\bmod2\in\mathrm{RM}(1,4),\ \sum x_i\equiv0\bmod 4\}$; as $L_{16}$ has index $2^{12}$ in $\Z^{16}$, they are a basis of $L_{16}$, which with norm $x\cdot x/2$ is $BW_{16}$ \cite[Chapter~4]{SPLAG}. The Gram matrices of $E_8$, $\Lambda_{23}$ and $\Lambda_{24}$ are LLL-reduced, and those of $\Lambda_{23}$ and $\Lambda_{24}$ come from the catalog of Nebe and Sloane \cite{NS}. The enumeration gives, in the order of Table~\ref{tab:margins}, the kissing numbers $72$, $54$, $126$, $56$, $93150$, $6$, $24$, $240$, $4320$ and $196560$, with the determinants and minimal norms of the table; all ten Gram matrices are even except that of $E_7^*$. An even unimodular lattice of rank $8$ is isometric to $E_8$ \cite[Chapter~16]{SPLAG}, and one of rank $24$ without vectors of norm $2$ is isometric to the Leech lattice $\Lambda_{24}$ \cite[Chapter~12]{SPLAG}, which the determinants, parities and minimal norms confirm for those two.
+
+The laminated lattice $\Lambda_{23}$ is the section of $\Lambda_{24}$ by a hyperplane \cite[Chapter~6]{SPLAG}. As $\Lambda_{24}$ is unimodular, a primitive sublattice and its orthogonal complement in it have the same determinant, so the vectors of $\Lambda_{24}$ orthogonal to that hyperplane are the multiples of a vector of norm $\det\Lambda_{23}=4$, a minimal vector; and as the automorphism group of $\Lambda_{24}$ is transitive on minimal vectors \cite[Chapter~10]{SPLAG}, $\Lambda_{23}$ is isometric to the lattice of vectors of $\Lambda_{24}$ orthogonal to any minimal vector. Let $A$ be our Gram matrix of $\Lambda_{24}$; its first basis vector $e_1$ has norm $4$. Our Gram matrix of $\Lambda_{23}$ is $B'AB'^{\mathsf T}$ for an integer $23\times24$ matrix $B'$ with $B'Ae_1=0$ whose rows, with one more integer row, form a matrix of determinant $\pm1$; so the rows of $B'$ are a basis of the vectors of $\Lambda_{24}$ orthogonal to $e_1$.
+
+A third program, \texttt{identify.py}, checks these identities for the matrices $Y$, $Y'$, $B$ and $B'$, which accompany the certificates, and that the Gram matrices of $A_2$, $D_4$, $E_6$ and $E_7$ are Cartan matrices and those of $E_8$ and $\Lambda_{24}$ even and unimodular; it rejects altered copies of these data.
+
+\end{appendices}
+\end{document}

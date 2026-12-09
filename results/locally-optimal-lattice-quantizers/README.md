@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.24989653](https://doi.org/10.5281/zenodo.24989653)
+
 ## Abstract
 
 The normalized second moment $G(L)$ of a lattice $L\subset\mathbb{R}^n$ is the mean squared distance from a random point to $L$, scaled to be invariant under rotations and dilations; lattices with small $G$ are good quantizers. We prove that $E_6$, $`E_6^*`$, $E_7$, $`E_7^*`$ and the laminated lattice $\Lambda_{23}$ are strict local minima of $G$ among lattices; Agrell and Eriksson had found the first four numerically. Deeb proved that $L$ is a strict local minimum if its automorphism group acts irreducibly on the traceless symmetric matrices and $G(L)<n\lambda/(2(n+1)(n+2)\mathrm{vol}(L)^{2/n})$, where $\lambda$ is the minimal squared length of a nonzero vector of $L$ and $\mathrm{vol}(L)$ its covolume, and deduced this for $E_8$, the Barnes–Wall lattice $BW_{16}$ and the Leech lattice; with published values of $G$, the criterion also gives $E_6$, $`E_6^*`$, $E_7$ and $`E_7^*`$. We prove the criterion when the action is absolutely irreducible, by a lower bound, with explicit constants, for the second moment of the Voronoi cell of a deformed lattice in terms of integrals over the facets of the original cell, and we obtain all five lattices from symmetry certificates and upper bounds for $G$ that use no published value of $G$. The criterion, the lower bound and the step from the certificates to the criterion's hypotheses are proved in Lean from the definitions; the bounds for $G$ rest on a proposition proved in the paper.
@@ -50,6 +52,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{E6, E7, their duals and Λ23 are locally optimal lattice quantizers}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/locally-optimal-lattice-quantizers-v1/results/locally-optimal-lattice-quantizers}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/locally-optimal-lattice-quantizers-v1/results/locally-optimal-lattice-quantizers}},
+  doi          = {10.5281/zenodo.24989653}
 }
 ```

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## locally-optimal-lattice-quantizers v1 (December 8, 2026)
+
+- Proves that E6, E6\*, E7, E7\* and the laminated lattice Λ23 are strict local minima of the normalized second moment among lattices, from symmetry certificates and certified upper bounds.
+- Proves, with explicit constants and in Lean, the case of the symmetry criterion that Deeb posted on December 7, 2026 in which the symmetries act absolutely irreducibly, and checks again the cases E8, BW16 and the Leech lattice, which Deeb proved earlier.
+
 ## rational-extension-gap v1 (December 8, 2026)
 
 - Gives a bounded rational polytope with real and rational extension complexities 1,686 and 1,687.

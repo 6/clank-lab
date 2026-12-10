@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25070355](https://doi.org/10.5281/zenodo.25070355)
+
 ## Abstract
 
 A coin on the square grid can jump to any empty site beside at least two other coins. Demaine, Demaine and Verrill asked how hard it is to find a shortest solution. We prove that deciding whether a puzzle can be solved within a given move budget is NP-complete for a unary budget. Hardness persists when the input includes a winning play. For a binary budget the problem is NP-complete on the class where the cubic construction of Demaine, Demaine and Verrill guarantees a solution under the equal-span condition identified by Galliot, Gravier and Sivignon.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Finding a shortest solution to a square-grid coin-moving puzzle is NP-hard even when a solution is given}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/square-grid-shortest-coin-moves-v1/results/square-grid-shortest-coin-moves}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/square-grid-shortest-coin-moves-v1/results/square-grid-shortest-coin-moves}},
+  doi          = {10.5281/zenodo.25070355}
 }
 ```

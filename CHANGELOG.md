@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## vertex-transitive-sperner v1 (December 10, 2026)
+
+- A vertex-transitive graph on 16 vertices has an antichain of 80 independent sets, while its largest layer has 64. This refutes Falgas-Ravry's conjecture that the largest layer is always a largest antichain for vertex-transitive graphs.
+- Includes a short proof, the explicit certificate and two independently written exact checkers. The conjectures for paths and cycles remain open.
+
 ## maximal-hyperplane-lp v1 (December 10, 2026)
 
 - Disproves Lesław Skrzypek's 2009 conjecture on the hyperplane of largest relative projection constant in real ℓ_p^n, with a counterexample in ℓ_4^14 that persists for nearby normals.

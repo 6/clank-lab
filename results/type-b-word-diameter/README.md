@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25059085](https://doi.org/10.5281/zenodo.25059085)
+
 ## Abstract
 
 For a signed permutation $w$, let $G(w)$ be the graph of reduced words joined by braid moves. Reiner and Roichman conjectured that its diameter lies between $|L_2(w)|/3$ and $|L_2(w)|$. Here $L_2(w)$ consists of the codimension-two flats of the type-$`B`$ reflection arrangement for which every containing hyperplane separates the fundamental chamber $C$ from $wC$. We prove the lower bound in every rank. Their rank-three example attains equality. The upper bound remains open.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{A sharp lower bound for diameters of type-B reduced-word graphs}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/type-b-word-diameter-v1/results/type-b-word-diameter}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/type-b-word-diameter-v1/results/type-b-word-diameter}},
+  doi          = {10.5281/zenodo.25059085}
 }
 ```

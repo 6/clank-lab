@@ -20,6 +20,7 @@ Zenodo records.
 
 - Proves the sharp lower diameter bound that Reiner and Roichman proposed for the reduced words of every signed permutation.
 - Three pairs of galleries suffice. An exact checker verifies the inequality for the 440 signed patterns used in the written reduction.
+- Zenodo: [10.5281/zenodo.25059085](https://doi.org/10.5281/zenodo.25059085)
 
 ## stochastic-trace-thresholds v2 (December 10, 2026)
 

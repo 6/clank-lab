@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Cartesian products of two nontrivial connected graphs are freely solvable in peg solitaire}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{claim}{Claim}
+\newcommand{\cp}{\mathbin{\square}}
+\title{Cartesian products of two nontrivial connected graphs are freely solvable in peg solitaire}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 10, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In peg solitaire a jump removes a peg. A graph is freely solvable if play can end with one peg from every choice of starting hole. We prove that the Cartesian product of any two finite connected graphs with at least two vertices each is freely solvable. This settles Conjecture 2 of Kreh and de Wiljes (2021) and, as a corollary, Conjecture 1. They solved products of two stars from some starting hole, joined grids across a square, and paused ladder plays at a pair of sites with one peg and one hole to attach further paths along a tree. They suggested splitting the factors into stars and paths. We cover each factor by disjoint stars. On each resulting tile we can start with any hole, finish at any chosen neighbor, and find a peg and a hole together in each row and column during the play. Starting from four small boards, we build these plays by removing two leaves at a time and treating two-site rows separately. We join the tiles along a spanning tree. Python and Lean check the finite plays. Lean also checks how the plays fit together, assuming two facts about their placement that we prove on paper.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 05C57, 91A46.\\
+\textit{Keywords.} Peg solitaire, Cartesian product, star graph.
+
+\section{Introduction}
+Beeler and Hoilman introduced peg solitaire on graphs \cite{bh}. The graph is the \emph{board}, and each vertex is a \emph{site}. A configuration specifies which sites contain pegs. A jump $a,b,c$ uses three distinct sites with edges $ab,bc$. It removes the pegs at $a,b$ and places one at the vacant site $c$. A \emph{play} is a finite sequence of legal jumps.
+
+The sites of the Cartesian product $G\cp H$ are the pairs $(g,h)$. Two are adjacent when they agree in one coordinate and are adjacent in the other. A jump may therefore turn a corner. A \emph{fiber} is the row or column obtained by fixing one coordinate and ranging over the other.
+\begin{theorem}\label{th:main}
+Let $G,H$ be finite connected simple graphs, each with at least two vertices. For every vertex $x$ of $G\cp H$, there is a sequence of jumps from the configuration with just $x$ vacant to a single peg.
+\end{theorem}
+This is Conjecture~2 of Kreh and de Wiljes \cite{kdw}. They call a graph \emph{freely solvable} ``if for all $v\in V$ the starting state $S=\{v\}$ has an associated terminal state consisting of a single vertex'' \cite[\S1]{kdw}. Here $S$ records initial vacancies. Ordinary solvability asks for some starting hole.
+Beeler and Hoilman proved that the product is solvable if each factor is either solvable or distance 2-solvable \cite[Theorems~3.3--3.5]{bh}. The latter means that from some single hole one can finish with exactly two pegs at graph distance two. Beeler, Gray and Hoilman restated the product theorem as Theorem~1.2(iii) and asked \lq\lq Can Theorem 1.2 (iii) be extended to unsolvable graphs?'' \cite[question (i), manuscript p.~7]{bgh}. Theorem~\ref{th:main} answers yes for every pair of nontrivial connected factors, even from every starting hole. The later survey asks \lq\lq Is the Cartesian product of any two connected graphs (freely) solvable? [11] Partial answer in [38].'' \cite[\S4.4]{survey} Its references [11] and [38] are Beeler--Gray--Hoilman \cite{bgh} and Kreh--de Wiljes \cite{kdw}, respectively.
+
+\begin{corollary}
+Products of two stars with positive leaf counts are freely solvable (Remark~1 of \cite{kdw}). If $G$ is connected and solvable and $H$ is nontrivial and connected, $G\cp H$ is freely solvable (Conjecture~1 of \cite{kdw}). Both products are also solvable in the ordinary sense.
+\end{corollary}
+\begin{proof}
+The connectedness assumption on $G$ follows the game's convention in \cite[\S1]{kdw}. A solvable graph has at least two vertices, since its one initial hole would leave no peg on a single vertex. Theorem~\ref{th:main} therefore applies to both products. Free solvability implies ordinary solvability by choosing any starting hole.
+\end{proof}
+
+The proof has three steps. First, cover each factor by vertex-disjoint stars. Each pair of stars gives one tile of the product. Second, on each tile start with any single hole $x$ and finish with a single peg at any prescribed neighbor $y$. During this play every row and column must at some time contain both a peg and a hole. This is the hardest step. Theorem~5 of \cite{kdw} gives one solution on a product of stars, whereas joining tiles requires control of both endpoints and of every possible attachment. We obtain that control for stars of arbitrary size by removing two leaves at a time. Third, link the tiles along a spanning tree. Pause the play on a parent tile, clear a child subtree, and return to the same position on the parent. Section~4 describes the parts of the proof checked in Lean and by a Python program.
+
+Several special cases were known. Beeler and Gray proved free solvability for grids $P_m\cp P_n$ with $m,n\ge2$ \cite[\S3, especially Theorem~8 for odd $m,n$]{bg}. Kreh and de Wiljes proved that on every such grid except $C_4$, one can prescribe \emph{any} final site as well as the starting hole \cite[Theorem~2]{kdw}. Their Theorem~3 states that $P_2\cp G$ is freely solvable for every connected graph $G$ \cite{kdw}. The proof of Theorem~2, case~3 (p.~910), opens a second grid across a square and returns after solving it to a corner. We use those two boundary jumps to attach a tile. In the proof of Theorem~3 (pp.~910--911), pausing a ladder play at a two-site fiber with one peg and one hole permits path products to be joined along a tree. We use this pause in Lemma~\ref{lem:thin} to clear a new leaf row, and in Section~3 on each attachment fiber. After Conjecture~2 the authors suggest decomposing the factors into stars and paths; our cover needs only stars.
+
+\section{Plays on products of stars}
+Write $S_m=K_{1,m}$ for the star with center 0 and leaves $1,\ldots,m$. A \emph{row} fixes the first coordinate and a \emph{column} the second. Call a fiber \emph{mixed} when it contains both a peg and a vacancy. Say $P(m,n)$ holds if, for every ordered adjacent pair $x,y$ in $S_m\cp S_n$, there is a play starting with only $x$ empty and ending with only $y$ occupied during which every row and column is mixed at some time. Different fibers can use different times, including the endpoints of the play.
+
+\begin{lemma}\label{lem:basis}
+$P(m,n)$ holds for $(m,n)=(1,1),(2,2),(2,3),(3,3)$ and for their transposes.
+\end{lemma}
+\begin{proof}
+Table~\ref{tab:basis} gives four plays for each board, one for each choice of moving coordinate and of center or leaf in the fixed coordinate. Permute the leaves in each factor to obtain every edge in the center-to-leaf direction. To reverse the prescribed edge, read the states backwards and interchange pegs and vacancies. On a single jump, the pattern $110\to001$ again reads $110\to001$ after these two operations. The complement of the old final state has only $y$ vacant, and the complement of the old initial state has only $x$ occupied. Mixed states stay mixed. Swapping coordinates gives the transposed boards.
+\end{proof}
+
+\begin{lemma}\label{lem:thin}
+For every $m\ge1$, $P(m,1)$ and $P(1,m)$ hold.
+\end{lemma}
+\begin{proof}
+Among the first coordinates of $x$ and $y$, at most one is a leaf of $S_m$. Choose that leaf if it occurs and any leaf otherwise. Its row and the central row form a square containing the edge. Use Lemma~\ref{lem:basis} there. At a mixed time on the central row, write $a,b$ for its occupied and vacant vertices. On each unused leaf row let $a',b'$ be the vertices in their columns. Both are occupied (Figure~\ref{fig:rung}). Jump $a',a,b$ and then $b',b,a$. The first jump mixes the new row; the second empties it and restores the square. Repeat at this same instant for all unused rows and finish the square play. Whenever a row or column of the square is mixed, its peg and hole are still present in the full row or column. Coordinate exchange gives the other assertion.
+\end{proof}
+
+\begin{figure}[htbp]\centering\begin{tikzpicture}[x=0.77cm,y=0.67cm]
+\draw (0.0,-0.0) -- (1.9,-0.0);
+\draw (0.0,-1.6) -- (1.9,-1.6);
+\draw (0.0,-0.0) -- (0.0,-1.6);
+\draw (1.9,-0.0) -- (1.9,-1.6);
+\draw[fill=black] (0.0,-0.0) circle (2.8pt) node[above=2pt] {$a$};
+\draw[fill=white] (1.9,-0.0) circle (2.8pt) node[above=2pt] {$b$};
+\draw[fill=black] (0.0,-1.6) circle (2.8pt) node[below=2pt] {$a'$};
+\draw[fill=black] (1.9,-1.6) circle (2.8pt) node[below=2pt] {$b'$};
+\node[font=\small] at (0.95,-2.65) {Mixed central row};
+\draw (5.1,-0.0) -- (7.0,-0.0);
+\draw (5.1,-1.6) -- (7.0,-1.6);
+\draw (5.1,-0.0) -- (5.1,-1.6);
+\draw (7.0,-0.0) -- (7.0,-1.6);
+\draw[fill=white] (5.1,-0.0) circle (2.8pt) node[above=2pt] {$a$};
+\draw[fill=black] (7.0,-0.0) circle (2.8pt) node[above=2pt] {$b$};
+\draw[fill=white] (5.1,-1.6) circle (2.8pt) node[below=2pt] {$a'$};
+\draw[fill=black] (7.0,-1.6) circle (2.8pt) node[below=2pt] {$b'$};
+\node[font=\small] at (6.05,-2.65) {After the opening jump};
+\draw (10.2,-0.0) -- (12.1,-0.0);
+\draw (10.2,-1.6) -- (12.1,-1.6);
+\draw (10.2,-0.0) -- (10.2,-1.6);
+\draw (12.1,-0.0) -- (12.1,-1.6);
+\draw[fill=black] (10.2,-0.0) circle (2.8pt) node[above=2pt] {$a$};
+\draw[fill=white] (12.1,-0.0) circle (2.8pt) node[above=2pt] {$b$};
+\draw[fill=white] (10.2,-1.6) circle (2.8pt) node[below=2pt] {$a'$};
+\draw[fill=white] (12.1,-1.6) circle (2.8pt) node[below=2pt] {$b'$};
+\node[font=\small] at (11.15,-2.65) {After the return jump};
+\end{tikzpicture}\caption{Clearing a new leaf row. A solid dot is a peg. The new row has one peg and one hole between the two jumps.}\label{fig:rung}\end{figure}
+
+\begin{lemma}\label{lem:pump}
+For $m,n\ge2$, $P(m,n)$ implies $P(m+2,n)$.
+\end{lemma}
+\begin{proof}
+Fix an ordered adjacent pair $x,y$ on the larger board. Keep the central row and one leaf row, choosing the latter to contain whichever first-coordinate leaf label occurs among $x,y$. At most one such label occurs: a changing first coordinate follows a star edge, and a fixed first coordinate is just one label. Thus $x$ and $y$ both lie in the center row or the retained leaf row. Since $m+2\ge4$, we can choose two other leaf rows for deletion. Locally number the center, retained leaf and two rows for deletion $0,1,2,3$, respectively. The remaining $m-1$ rows stay full during these moves. Reserve the leaf column of $x$ if $x$ has one, and any leaf column otherwise. Call the central column the hub. The $k=n-1$ other leaf columns are initially full on all four rows.
+
+For each chosen leaf column $\ell$ the eight-site board embeds as
+\[
+ r\longmapsto(\text{row }r,\text{hub}),\qquad
+ 4+r\longmapsto(\text{row }r,\ell)\qquad(0\le r\le3).
+\]
+The four sites in either column carry the three edges from row 0 to its leaves, and corresponding rows in the two columns are adjacent. The map is injective and preserves every edge of $S_3\cp S_1$. Consequently every legal local jump has a legal image when the eight occupancies agree, whatever the state off those sites.
+
+For setup and finish take $\ell$ to be the reserved column. The hole $x$ lies in row 0 or 1 and in the hub or reserved column, so its local index is $h\in\{0,1,4,5\}$. Table~\ref{tab:macro} gives four move lists for this $h$ and the parity of $k$. The strings $A,B,R$ give occupancies in row order $0,1,2,3$, with 1 for a peg. Every transition below specifies all eight sites, and each intermediate jump is legal, as can be checked one triple at a time in Appendix~\ref{app:tables}. Setup takes the full eight sites except $h$ to $(A,R)$. On a fresh column the type-A step takes $(A,1111)$ to $(B,1100)$; the type-B step takes $(B,1111)$ to $(A,1100)$.
+
+Process the $k$ columns in any order. After $j$ columns the reserved pattern is still $R$, the $j$ processed columns have pattern $1100$, unprocessed columns are full, and the hub is $A$ for even $j$, $B$ for odd $j$. Setup gives $j=0$. For $j<k$ use a type-A step for even $j$ and a type-B step for odd $j$ on the next fresh column. Their support is confined to it and the hub, proving the invariant at $j+1$. At $j=k$ the parity selects the finishing hub pattern, paired with $R$ on the reserved column. The finish leaves rows 2 and 3 empty and rows 0 and 1 full except for $x$, across all columns. Every other row is still full.
+
+Removing the two cleared leaves from the first factor gives a copy of $S_m\cp S_n$ containing the same ordered edge $xy$. Embed its play from $P(m,n)$ by keeping the two unused rows empty. It ends at $y$. Here we used only the endpoints of the smaller play. Mixing is automatic for any such play on the larger board. Each full-size row or column has at least three sites. If it contains $x$ it starts mixed, and if it contains $y$ it ends mixed. Otherwise it goes from full to empty, and one jump decreases its occupancy by at most two. Some intervening state is mixed. This applies to the composite play, including the deleted fibers.
+\end{proof}
+
+\begin{lemma}\label{lem:all}
+For all $m,n\ge1$, $P(m,n)$ holds.
+\end{lemma}
+\begin{proof}
+Induct on $m+n$. A count of one is Lemma~\ref{lem:thin}. If either count is at least four, reduce it by two using Lemma~\ref{lem:pump} and coordinate exchange. The remaining counts are two or three, covered by Lemma~\ref{lem:basis}.
+\end{proof}
+
+\section{Joining the star products}
+\begin{lemma}\label{lem:cover}
+Every finite connected graph on at least two vertices has a spanning subgraph whose components are stars with at least one edge.
+\end{lemma}
+\begin{proof}
+In the graph choose an inclusion-minimal set of edges covering all vertices. It exists by finiteness and absence of isolated vertices. Every chosen edge has an endpoint of degree one in the chosen edge set, since otherwise it could be discarded. A component therefore has at most one vertex of degree greater than one: on a shortest path between two such vertices the first edge would have two endpoints of degree at least two. Every component is thus a star with at least one edge, including the single-edge case. \end{proof}
+
+Apply Lemma~\ref{lem:cover} in both factors. A \emph{tile} is the product of one selected star in $G$ and one in $H$, using only their chosen edges. The tiles partition the sites. Other edges of $G\cp H$ can be ignored unless chosen below to connect two tiles.
+
+Contract the selected stars in each factor. The quotient is connected because any original path projects to a walk after consecutive equal vertices are suppressed. The Cartesian product of the quotients is connected by moving in one coordinate at a time. Take a spanning tree of that product, rooted at the tile containing the prescribed hole. Each tree edge differs in just one factor. Fix an actual factor edge joining the corresponding stars there. If the factor edge is $uu'$ in $G$ and the common star in $H$ is $T$, the \emph{attachment fibers} are $\{u\}\times T$ and $\{u'\}\times T$, matched at equal second coordinates. Interchange coordinates for an edge in $H$. In each case the unchanged coordinate ranges over the \emph{same selected star} on both sides.
+
+\begin{claim}
+For every ordered edge $xy$ of the selected star product at the top of a subtree, a play confined to the subtree takes it from full except for $x$ to a single peg at $y$.
+\end{claim}
+\begin{proof}
+Induct on subtree height. Choose the local play of Lemma~\ref{lem:all}. With no children it suffices. Otherwise, for each child choose a time on this local play at which its attachment fiber is mixed. Mark these times on the original play and process them in order, allowing ties. At a marked time the connected selected star in the fiber contains an edge $ab$ with $a$ occupied and $b$ vacant: follow a path of selected edges from a peg to a vacancy and take its first change. The corresponding sites $a',b'$ in the child form an edge of the child's \emph{selected} star, and the cross edges $aa',bb'$ belong to $G\cp H$. Other edges of $G\cp H$ do not affect these jumps.
+
+The child subtree is still full. Jump $a',a,b$, opening the child at $a'$. Use the induction hypothesis with ordered endpoints $a',b'$; it leaves just $b'$ occupied in that subtree. During this play the parent retains its peg at $b$ and vacancy at $a$. Jump $b',b,a$. The child subtree is empty, the parent is restored site for site, and every sibling is untouched. Consequently another child can use exactly the same marked time, even at the first or final state. Advancing the local play between marked times and to its end empties all descendant tiles and leaves just $y$. \end{proof}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Choose any selected neighbor $y$ of the root hole; every root tile has one. The subtree assertion for the root gives the required play.
+\end{proof}
+\section{Formal and computational verification}
+The Lean declaration \texttt{conjecture\_of\_spanning\_and\_pump} takes two hypotheses,
+\texttt{SpanningGeometry} and \texttt{PumpGeometry}. For all $g,h\ge2$ and boards $G,H$ on $\mathrm{Fin}\,g$ and $\mathrm{Fin}\,h$ with irreflexive, symmetric adjacency and connected underlying graphs, its conclusion is
+\[
+  \forall x\in V\;\exists y\in V,\ \exists \sigma,\quad
+  \operatorname{Trace}_{G\cp H}(V\setminus\{x\},\sigma,\{y\}),
+  \qquad V=V(G)\times V(H).
+\]
+Here $\mathrm{Fin}\,g$ numbers the sites $0,\ldots,g-1$, and the trace records a finite sequence of legal jumps between the indicated occupied sets. Numbering the vertices of any finite graph therefore gives exactly the statement of Theorem~\ref{th:main}.
+
+\texttt{SpanningGeometry} says that for every starting hole the board has a rooted tree of star-product tiles with the matching attachment fibers constructed in Section~3. \texttt{PumpGeometry} says that the moves of Table~\ref{tab:macro} and the smaller board can be placed as in Lemma~\ref{lem:pump} for every prescribed edge. Sections~2 and~3 prove these two hypotheses in writing. Appendix~\ref{app:geometry} matches the constructions to the formal inputs.
+
+Lean 4.34.0 checks the local moves and their endpoints, all 114 ordered base edges, the construction for fibers of length two, mixing on longer fibers, induction on the leaf counts, and insertion of child plays in chronological order. The displayed theorem uses the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separate Python program checks the 16 representative base plays and eight rows of Table~\ref{tab:macro}.
+
+In the \href{https://github.com/6/clank-lab/tree/peg-solitaire-products-v1/results/peg-solitaire-products}{versioned code and data bundle}, \path{lean/Challenge.lean} gives the statement and \path{lean/Extensions.lean} defines the hypotheses. From the bundle root run
+\begin{small}
+\begin{verbatim}
+(cd lean && lake build)
+python3 checks/check.py --macros data/macros.json --bases data/basis.json
+\end{verbatim}
+\end{small}
+\begin{appendices}
+\section{Finite move lists}\label{app:tables}
+In both tables a word $abc$ means jump from $a$ over $b$ into $c$.
+Read words from left to right. A base site $(i,j)$ is printed as the
+hexadecimal digit for $i(n+1)+j$. Begin each row of Table~\ref{tab:basis} with just $x$ empty. For each triple check that its three sites are distinct, that each consecutive pair forms an edge, and that the first two sites are occupied and the third vacant. Empty the first two and fill the third, leaving all other sites alone. Inspect every row and column initially and after each jump, marking a fiber whenever it has both a peg and a hole. At the end check that $y$ is the only peg and that every fiber has been marked.
+\begin{center}\small
+\begin{tabular}{cccc@{\quad}l}\toprule
+$m$&$n$&$x$&$y$&Jumps\\\midrule
+1&1&0&2&\texttt{320 102}\\
+1&1&1&3&\texttt{231 013}\\
+1&1&0&1&\texttt{310 201}\\
+1&1&2&3&\texttt{132 023}\\
+2&2&0&3&\texttt{410 034 253 341 682 710 203}\\
+2&2&1&4&\texttt{201 352 143 671 825 530 014}\\
+2&2&0&1&\texttt{410 034 253 341 682 710 201}\\
+2&2&3&4&\texttt{103 341 253 682 710 025 534}\\
+2&3&0&4&\texttt{510 045 264 451 374 8A2 198 B80 046 264}\\
+2&3&1&5&\texttt{201 462 154 730 026 462 891 2A8 B80 015}\\
+2&3&0&1&\texttt{510 045 264 451 374 8A2 198 B8A A20 401}\\
+2&3&4&5&\texttt{104 451 264 730 046 8A2 198 264 B80 045}\\
+3&3&0&4&\texttt{510 045 264 451 374 8A2 198 8B3 CD1 2EC F30 015 540 C04}\\
+3&3&1&5&\texttt{201 462 154 730 026 462 891 2A8 8B3 CE2 3FC DCE E20 015}\\
+3&3&0&1&\texttt{510 045 264 451 374 8A2 198 8B3 CD1 2EC F30 015 540 C01}\\
+3&3&4&5&\texttt{104 451 264 730 015 451 8A2 198 8B3 CD1 2EC F30 0CD D15}\\
+\bottomrule\end{tabular}
+\refstepcounter{table}\label{tab:basis}\par Table \thetable. Plays on the four base products.
+\end{center}
+For the eight-site table the digits instead use the hub and leaf numbering
+in Lemma~\ref{lem:pump}. For setup start with just $h$ vacant and check that the two resulting columns are $(A,R)$. Start the type-A and type-B lists with $(A,1111)$ and $(B,1111)$ respectively; check their ends against $(B,1100)$ and $(A,1100)$. Start the finish with $(A,R)$ for even $k$, $(B,R)$ for odd $k$. Its end must be $(1100,1100)$ with $h$ cleared. Apply the same distinctness, adjacency and occupancy tests at each jump.
+\begin{center}\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccc@{\quad}llll}\toprule
+$h$&$k\bmod2$&$A$&$B$&$R$&Setup&Type A&Type B&Finish\\\midrule
+0&0&1110&1101&0100&\texttt{540 374 645}&\texttt{473 264}&\texttt{462 374}&\texttt{204}\\
+0&1&1110&1101&0100&\texttt{540 374 645}&\texttt{473 264}&\texttt{462 374}&\texttt{304}\\
+1&0&1110&1101&1010&\texttt{451 374}&\texttt{473 264}&\texttt{462 374}&\texttt{015 620}\\
+1&1&1001&1010&0110&\texttt{201 510 745}&\texttt{462 374}&\texttt{473 264}&\texttt{264}\\
+4&0&0110&0101&0110&\texttt{104 730 401}&\texttt{473 264}&\texttt{462 374}&\texttt{620}\\
+4&1&1110&1101&0110&\texttt{304 740}&\texttt{473 264}&\texttt{462 374}&\texttt{302 620}\\
+5&0&1110&1101&1100&\texttt{645 374}&\texttt{473 264}&\texttt{462 374}&\texttt{546 264}\\
+5&1&1110&1101&1100&\texttt{645 374}&\texttt{473 264}&\texttt{462 374}&\texttt{547 374}\\
+\bottomrule\end{tabular}
+\refstepcounter{table}\label{tab:macro}\par Table \thetable. Clearing two leaf rows.
+\end{center}
+\section{The two geometric inputs}\label{app:geometry}
+For \texttt{SpanningGeometry}, number each selected star with center zero;
+the inclusion of each tile in the product is injective and preserves edges.
+At each node take the region to be the union of its descendant tiles,
+including the node itself. The child regions are disjoint from one another
+and from the top tile, and together these sets partition the region.
+For a boundary in the first coordinate, send $(i,j)$ to $(i',j)$ in
+the child, where $i'$ is its chosen bridge endpoint; use the same
+numbering of the unchanged star on both sides. This map on the whole
+parent tile restricts on the attachment fiber to the matching, so it
+preserves its selected edges. Reverse the coordinates for the other
+boundary direction. The root contains the given
+hole and its region is the entire board. These are exactly the data of the
+rooted tile tree used by the theorem.
+
+For \texttt{PumpGeometry}, use the numbering and the four-row embeddings
+of Lemma~\ref{lem:pump}. The \emph{exterior} is the set of occupied sites outside the local board. A \emph{window} consists of an injective edge-preserving
+map and a common exterior occupancy before and after the local play.
+A \emph{stage} is a configuration of the larger board. At index $j$ use the configuration described by the invariant in that proof, including
+the full rows outside the four selected ones; for $j>k$ extend it by its
+last value. Setup and finish use the reserved column. The step at index
+$j<k$ uses the $(j+1)$st fresh column. For each window take its exterior
+to be the restriction of the incoming state to the complement of its eight
+sites. The coordinate description proves that the outgoing state has
+the same exterior. Finally, number the retained rows, map them back by
+inclusion, and take the smaller endpoints to be the preimages of $x,y$.
+They are still adjacent, and the exterior for this last window is empty.
+These maps supply every stage, endpoint and equality in the pump plan.
+
+\end{appendices}
+\begin{thebibliography}{9}
+\bibitem{bh} Robert A. Beeler and D. Paul Hoilman, \href{https://doi.org/10.1016/j.disc.2011.07.006}{Peg solitaire on graphs}, \emph{Discrete Mathematics} 311 (2011), 2198--2202.
+\bibitem{bg} Robert A. Beeler and Aaron D. Gray, \href{https://doi.org/10.1155/2013/605279}{Freely solvable graphs in peg solitaire}, \emph{ISRN Combinatorics} 2013 (2013), Article 605279.
+\bibitem{kdw} Martin Kreh and Jan-Hendrik de Wiljes, \href{https://doi.org/10.1007/s00373-021-02289-7}{Peg solitaire on Cartesian products of graphs}, \emph{Graphs and Combinatorics} 37 (2021), 907--917.
+\bibitem{survey} J.-H. de Wiljes and M. Kreh, \href{https://doi.org/10.1142/S1793557123500596}{Peg solitaire on graphs---a survey}, \emph{Asian-European Journal of Mathematics} 16 (2023), 2350059.
+\bibitem{bgh} Robert A. Beeler, Aaron D. Gray and D. Paul Hoilman, \href{https://zbmath.org/1271.05061}{Constructing solvable graphs in peg solitaire}, \emph{Bulletin of the Institute of Combinatorics and its Applications} 66 (2012), 89--96.
+\end{thebibliography}
+\end{document}

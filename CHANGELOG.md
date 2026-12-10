@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## peg-solitaire-products v1 (December 10, 2026)
+
+- Proves that every starting hole leads to a one-peg solution on the Cartesian product of two finite connected graphs with at least two vertices each.
+- Gives the local move lists, their replay and the conditional Lean theorem.
+
 ## siegel-misere-maximal-subgroup-p v1 (December 10, 2026)
 
 - A counterexample to the maximal-subgroup question in impartial misère play, with the seven game rules and two exact checkers.

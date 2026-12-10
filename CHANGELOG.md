@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## maximal-hyperplane-lp v1 (December 10, 2026)
+
+- Disproves Lesław Skrzypek's 2009 conjecture on the hyperplane of largest relative projection constant in real ℓ_p^n, with a counterexample in ℓ_4^14 that persists for nearby normals.
+- The proof is written. Lean checks the fourteen-dimensional comparison over all linear projections, assuming Timofte's half-degree principle, and exact rational checks confirm the certificate.
+
 ## type-b-word-diameter v1 (December 10, 2026)
 
 - Proves the sharp lower diameter bound that Reiner and Roichman proposed for the reduced words of every signed permutation.

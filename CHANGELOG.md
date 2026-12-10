@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## square-grid-shortest-coin-moves v1 (December 10, 2026)
+
+- Proves that meeting a move budget in the square-grid coin puzzle is NP-complete for unary budgets, and for binary budgets on a family with an efficiently constructible winning play.
+- Gives the written reduction, two Lean lemmas, an independent kernel replay and an exact junction certificate.
+
 ## peg-solitaire-products v1 (December 10, 2026)
 
 - Proves that every starting hole leads to a one-peg solution on the Cartesian product of two finite connected graphs with at least two vertices each.

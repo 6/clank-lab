@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24937156](https://doi.org/10.5281/zenodo.24937156)
+Archived on Zenodo: [doi:10.5281/zenodo.25042727](https://doi.org/10.5281/zenodo.25042727)
 
 ## Abstract
 
@@ -42,6 +42,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{Sharp trace thresholds for symmetric doubly stochastic matrices with one positive eigenvalue}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/stochastic-trace-thresholds-v2/results/stochastic-trace-thresholds}},
-  doi          = {10.5281/zenodo.24937156}
+  doi          = {10.5281/zenodo.25042727}
 }
 ```

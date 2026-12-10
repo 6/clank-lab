@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## plambeck-siegel-unfaithful-quotient v1 (December 10, 2026)
+
+- An order-14 normal impartial misère quotient whose quotient map merges games of Grundy values 2 and 1, answering Siegel and Plambeck–Siegel's faithfulness question (E12(1)) in the negative.
+
 ## square-grid-shortest-coin-moves v1 (December 10, 2026)
 
 - Proves that meeting a move budget in the square-grid coin puzzle is NP-complete for unary budgets, and for binary budgets on a family with an efficiently constructible winning play.

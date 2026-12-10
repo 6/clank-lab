@@ -1,0 +1,11 @@
+# Independent checkers and certificate
+
+Run `sh run.sh` from this directory with Python 3, a C++17 compiler (`g++`), and a POSIX shell. The local file `certificate.json` stores the four generator option rules ($`A = \{0\}`$, $`B = \{0, A\}`$, $`C = \{B, 2B, 2A\}`$, $`D = \{B+C, 2B\}`$), the $14 \times 4$ generator action table on states $0, \dots, 13$, and the losing set $`P = \{1, 6, 8, 10\}`$.
+
+- `transitions.py` (Python 3): verifies single-game follower closure from $D$ (14 followers including $0, A, B, C$), monoid commutativity and associativity, Myhill–Nerode minimality of all 14 translation rows, exact all-sums transition-pair closure across all 64 reachable `(class, option-class-set)` pairs, kernel normality ($`K = \{8, 11, 12, 13\}`$, $`K \cap P = \{8\}`$), and the faithfulness collision $\Phi(B) = \Phi(D) = 2$ with $\mathcal{G}(B) = 2 \neq 1 = \mathcal{G}(D)$.
+- `box_check.cpp` (C++17): independently evaluates recursive misère outcomes and direct game-tree Sprague–Grundy values (without XOR shortcuts), computes generator preperiods $\mu = (0, 1, 2, 1)$ and periods $p = (2, 2, 2, 2)$, checks direct and one-step $\Phi$-recursion across all 240 folding-box vectors $[0, \mu_i + p_i]$, and confirms minimality and unfaithfulness.
+- `run.sh`: runs both checkers on `certificate.json` and verifies that both reject two planted corruptions (`--corrupt-flip-p 6` and `--corrupt-act 0 3 0`) with nonzero exit status and expected diagnostics.
+
+## Further credits
+
+The transition-pair closure implements Plambeck and Siegel's transition algebra (Definition 5.3 and Lemma 5.4 of [arXiv:math/0609825v5](https://arxiv.org/abs/math/0609825v5); [JCTA 2008](https://doi.org/10.1016/j.jcta.2007.07.008)) and specializes Siegel's valid transition tables (Theorem 7.4 of [GONC4 2015](https://library.slmath.org/books/Book63/files/131105-Siegel.pdf)). The underlying 14-element reduced bipartite monoid was first realized faithfully by Thane E. Plambeck's heptagon coin game ([Advances in losing, GONC3 2009, §9.5 and Figs. 14–15](https://library.slmath.org/books/Book56/files/11plambeck.pdf#page=22)) and tabulated among the 9 quotients of order 14 in Siegel's classification ([GONC4 2015, Table 3](https://library.slmath.org/books/Book63/files/131105-Siegel.pdf#page=24)).

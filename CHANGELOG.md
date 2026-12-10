@@ -16,6 +16,7 @@ Zenodo records.
 ## four-file-fox-geese v1 (December 10, 2026)
 
 - Values for the four- and six-file Fox and Geese formations in B9(6) and (7), with a paper and two checkers for each certificate.
+- Zenodo: [10.5281/zenodo.25065763](https://doi.org/10.5281/zenodo.25065763)
 
 ## vertex-transitive-sperner v1 (December 10, 2026)
 

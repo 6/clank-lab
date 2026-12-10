@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## type-b-word-diameter v1 (December 10, 2026)
+
+- Proves the sharp lower diameter bound that Reiner and Roichman proposed for the reduced words of every signed permutation.
+- Three pairs of galleries suffice. An exact checker verifies the inequality for the 440 signed patterns used in the written reduction.
+
 ## stochastic-trace-thresholds v2 (December 10, 2026)
 
 - Correction: credit was corrected after a second review. Hayden, Reams and Wells (1999) gave the Hadamard-order case. Raeisi Sarkhoni, Momenaee Kermani and Rivaz (2025) gave the odd endpoint matrix and, through their Corollary 2.3, order five, so the new odd orders are seven and above. Reams (2002), Perfect and Friedland are credited further.

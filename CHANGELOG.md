@@ -12,6 +12,7 @@ Zenodo records.
 ## siegel-misere-maximal-subgroup-p v1 (December 10, 2026)
 
 - A counterexample to the maximal-subgroup question in impartial misère play, with the seven game rules and two exact checkers.
+- Zenodo: [10.5281/zenodo.25068729](https://doi.org/10.5281/zenodo.25068729)
 
 ## four-file-fox-geese v1 (December 10, 2026)
 

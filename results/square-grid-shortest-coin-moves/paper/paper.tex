@@ -1,0 +1,206 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\usepackage{tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Finding a shortest solution to a square-grid coin-moving puzzle is NP-hard even when a solution is given},pdfauthor={Peter Graham}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Finding a shortest solution to a square-grid coin-moving puzzle is NP-hard even when a solution is given}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 10, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A coin on the square grid can jump to any empty site beside at least two other coins. Demaine, Demaine and Verrill asked how hard it is to find a shortest solution. We prove that deciding whether a puzzle can be solved within a given move budget is NP-complete for a unary budget. Hardness persists when the input includes a winning play. For a binary budget the problem is NP-complete on the class where the cubic construction of Demaine, Demaine and Verrill guarantees a solution under the equal-span condition identified by Galliot, Gravier and Sivignon.
+
+Following the Steiner tree approach of C\u{a}linescu, Dumitrescu and Pach for chip reconfiguration, we arrange the puzzle around designated sites. Each new landing in the work region must touch an earlier site, so the sites visited connect all the designated sites. Conversely, filling a scaled tree gives a play whose length matches the lower bound up to a bounded error. Lean checks the counting and the comparison with the budget. A computer verifies the junction where four tracks meet.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 68Q17, 05C85, 91A46.\\
+\textit{Keywords.} Coin-moving puzzles, shortest reconfiguration, rectilinear Steiner tree.
+
+\section{Introduction}
+Two finite sets $S,G\subset\mathbb Z^2$ of the same size specify the start and goal of a puzzle with indistinguishable coins. Neighbors share a grid edge. A move lifts one coin and places it on a previously empty site with at least two occupied neighbors after the lift. In \emph{Square-Grid Coin Moving with a Move Budget}, the input lists the sites of $S$ and $G$ in signed binary coordinates and gives a nonnegative integer $B$. Can $S$ reach $G$ in at most $B$ moves? A unary budget uses $B$ tally marks, whereas a binary budget uses base-two digits. A winning play supplied with the input guarantees the goal is reachable, but its length may exceed $B$.
+
+Write $\operatorname{span}(X)$ for the closure of $X$ under adding sites with at least two occupied neighbors. For example, a vacant site between two coins in a row belongs to their span. A pair $(S,G)$ of equal size belongs to the class $\mathcal C$ when all three conditions hold:
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item[(i)] $\operatorname{span}(S)=\operatorname{span}(G)$.
+\item[(ii)] There are distinct $x,y\in S$ with $\operatorname{span}(S\setminus\{x,y\})\supseteq\operatorname{span}(G)$.
+\item[(iii)] There are distinct $u,v\in G$ such that $u$ has at least two neighbors in $G$ and $v$ has at least two neighbors in $G\setminus\{u\}$.
+\end{enumerate}
+These are the hypotheses of the two-extra-coin theorem of Demaine, Demaine and Verrill~\cite[Theorem~2]{ddv} with the equal-span condition identified by Galliot, Gravier and Sivignon~\cite[Theorem~3.1, p.~380]{ggs}. Under these hypotheses the canonical construction finds a winning play in polynomial time.
+
+\begin{theorem}\label{main}
+Square-Grid Coin Moving with a Move Budget is NP-complete for a unary budget. On the polynomial-time recognizable class $\mathcal C$, it is NP-complete for a binary budget. Both hardness results hold even when every instance produced by the reduction comes with an explicit winning play.
+\end{theorem}
+
+Demaine, Demaine and Verrill asked for the complexity of finding a shortest solution~\cite[\S6(i)]{ddv}. Discussing solvable square-grid puzzles, Demaine and Demaine wrote that “it remains an open problem how to find the fewest moves to solve such a puzzle”~\cite[\S1]{font}. Galliot listed the question again in his thesis~\cite[p.~59]{thesis}. Theorem~\ref{main} shows that finding a shortest such play is NP-hard. For an unrestricted binary budget the theorem gives NP-hardness. Membership in NP remains open.
+
+\paragraph{Proof overview.}
+C\u{a}linescu, Dumitrescu and Pach reduced rectilinear Steiner tree to chip reconfiguration by tracing clear paths between successive positions of a chip~\cite[Theorem~5]{chips}. Dumitrescu and Jiang used collision-free paths for disks~\cite[Theorem~4]{disks}. Both reductions extract a connected network spanning the terminals. A jumping coin leaves no such path. The difficulty here is to force connectivity using only the two neighbors at a landing, even though every coin on the board can move. Our scaffold gives each free site in the work rectangle at most one neighboring scaffold site. Every first landing there outside the scaffold must therefore adjoin an earlier occupied site outside the scaffold. Starting from a single seed, these sites form a connected network through the terminals. A separate bank supplies coins to fill a tree and forces $D$ additional moves. We space junctions $L$ units apart, farther than the total overhead $\Delta$ for routing inside them. A Steiner tree of length at most $K$ then exists exactly when the puzzle has a solution within $D+LK+\Delta$ moves.
+
+A computer verifies the finite junction in Lemma~\ref{geometry}. Lean checks the first-arrival count used in Lemma~\ref{bounds} and the final comparison with the move budget. Appendix~\ref{checks} describes both checks.
+
+
+\section{The board and its tracks}
+In \emph{Rectilinear Steiner Tree}, the input is a nonempty set $T$ of integer terminal points and a nonnegative integer $K$. Is there a tree of horizontal and vertical segments through $T$ of total length at most $K$? Garey and Johnson proved strong NP-completeness: the problem remains NP-complete when the terminal coordinates are polynomially bounded~\cite[Theorem~1 and pp.~830--832]{gj}. The unary-coordinate form is also used in the proof of Theorem~5 of~\cite{chips} and in~\cite[\S4]{disks}.
+
+Take the smallest axis-parallel rectangle containing $T$ and translate its lower left corner to the origin. The \emph{original grid} is the graph on its $N$ lattice sites with edges between neighbors. By Hanan's theorem~\cite[Theorem~4]{hanan}, a shortest tree lies on the horizontal and vertical lines through the terminals, within their bounding rectangle. Subdividing the segments gives a tree in the original grid with one unit edge per unit of length. Hence the minimum length $R$ is integral and $R\le N-1$, since the whole grid has a spanning tree. We may replace $K$ by $\min(K,N-1)$.
+
+Set the junction overhead $\Delta=169N$ and spacing $L=\Delta+20$. At each original grid point $v$ place a junction with center $Lv$ and box $Lv+[-6,6]^2$. Relative to this center put eleven isolated coins at the dots in Figure~\ref{junction} and eight coins on the sites $(j,1),(1,j)$ for $j=-6,-5,5,6$. The latter form four two-coin arms. For each horizontal grid edge join the facing arms with a wall of coins occupying every site from $(5,1)$ to $(L-5,1)$ relative to the left center. Exchange coordinates for a vertical edge. All junctions carry all four arms, so arms facing out of the grid remain two-site stubs. The \emph{scaffold} $A$ is the set of wall and isolated-coin sites, and $\Omega$ is its bounding grid rectangle. A site is supported by $A$ if it has a neighbor in $A$. The coins initially at those sites can move. Each blue \emph{track} is a path of free sites from a center to a port.
+
+
+\begin{figure}[ht]
+\centering
+\resizebox{.27\linewidth}{!}{%
+\begin{tikzpicture}[x=0.34cm,y=0.34cm,font=\small\sffamily]
+\definecolor{track}{RGB}{0,90,138}
+\definecolor{wall}{RGB}{73,79,86}
+\draw[step=1,gray!25,very thin] (-6,-6) grid (6,6);
+\draw[track,line width=1.7pt,rounded corners=1pt] (0,0) -- (-1,0) -- (-2,0) -- (-2,1) -- (-3,1) -- (-4,1) -- (-4,0) -- (-5,0) -- (-6,0);
+\draw[track,line width=1.7pt,rounded corners=1pt] (0,0) -- (1,0) -- (1,-1) -- (2,-1) -- (3,-1) -- (3,0) -- (4,0) -- (5,0) -- (6,0);
+\draw[track,line width=1.7pt,rounded corners=1pt] (0,0) -- (1,0) -- (1,-1) -- (2,-1) -- (2,-2) -- (2,-3) -- (1,-3) -- (1,-4) -- (0,-4) -- (0,-5) -- (0,-6);
+\draw[track,line width=1.7pt,rounded corners=1pt] (0,0) -- (-1,0) -- (-1,1) -- (-1,2) -- (-1,3) -- (-2,3) -- (-2,4) -- (-2,5) -- (-1,5) -- (0,5) -- (0,6);
+\fill[black] (-3,0) circle[radius=2.2pt];
+\fill[black] (-3,5) circle[radius=2.2pt];
+\fill[black] (-2,2) circle[radius=2.2pt];
+\fill[black] (-1,-4) circle[radius=2.2pt];
+\fill[black] (-1,-1) circle[radius=2.2pt];
+\fill[black] (-1,4) circle[radius=2.2pt];
+\fill[black] (0,1) circle[radius=2.2pt];
+\fill[black] (1,-2) circle[radius=2.2pt];
+\fill[black] (2,0) circle[radius=2.2pt];
+\fill[black] (3,-3) circle[radius=2.2pt];
+\fill[black] (4,-1) circle[radius=2.2pt];
+\fill[wall] (-6.23,0.77) rectangle (-5.77,1.23);
+\fill[wall] (0.77,-6.23) rectangle (1.23,-5.77);
+\fill[wall] (-5.23,0.77) rectangle (-4.77,1.23);
+\fill[wall] (0.77,-5.23) rectangle (1.23,-4.77);
+\fill[wall] (4.77,0.77) rectangle (5.23,1.23);
+\fill[wall] (0.77,4.77) rectangle (1.23,5.23);
+\fill[wall] (5.77,0.77) rectangle (6.23,1.23);
+\fill[wall] (0.77,5.77) rectangle (1.23,6.23);
+\filldraw[fill=white,draw=track,line width=.9pt] (0,0) circle[radius=2.1pt];
+\foreach \p/\pos/\txt in {{(-6,0)}/left/W,{(6,0)}/right/E,{(0,-6)}/below/S,{(0,6)}/above/N}{
+  \node[\pos,inner sep=3pt] at \p {\txt};
+}
+\end{tikzpicture}%
+}\hspace{.07\linewidth}
+\begin{tikzpicture}[x=.52cm,y=.5cm,font=\scriptsize]
+\draw[gray] (0,1.9) rectangle (3,4.9);
+\draw[line width=1.3pt] (.5,2.4) rectangle (2.5,4.4);
+\foreach \x in {.5,2.5}\foreach \y in {2.4,4.4}
+  \draw[fill=white] (\x-.18,\y-.18) rectangle (\x+.18,\y+.18);
+\node[right] at (3.15,3.5) {work rectangle};
+\foreach \y in {0,.35,.7} \draw (0,\y) rectangle (3,\y+.35);
+\draw (1.8,.35)--(1.8,.7);
+\node at (.9,.525) {$M$};
+\node at (2.4,.525) {$D$};
+\node[right] at (3.15,.52) {bank};
+\end{tikzpicture}
+\caption{Left: black dots are isolated coins. The eight squares form the ends of four walls. Each blue track runs from the center to a port (W, E, S or N), and each of its sites has exactly one scaffold neighbor. Right: four junctions joined by walls, with a separate three-row bank (schematic, not to scale). The outer rows are full throughout the constructed play. In the middle row the start occupies the $M$ sites on the left and the goal occupies the $D$ sites on the right.}\label{junction}
+
+\end{figure}
+\begin{lemma}\label{geometry}
+Every site outside $A$ has at most one neighbor in $A$. For every tree with $r$ edges in the original grid, there is a connected set $U\subseteq\Omega\setminus A$ containing the scaled centers of its vertices. Every site of $U$ is adjacent to $A$, and $|U|-1\le Lr+\Delta$.
+\end{lemma}
+\begin{proof}
+Regard each isolated coin and each maximal wall segment as a piece. An outside site has at most one neighbor on a single piece. Distinct pieces have distance at least three in the grid metric. Within a box this is a finite check of distances between isolated coins and from them to the four incident wall rays. Between boxes, isolated coins are at least $L-10$ apart. A nonincident wall on a different parallel grid line is at least $L-6$ away in the transverse coordinate, or its interval is at least $L-10$ away along the line. Parallel wall lines are $L$ apart. Consecutive segments on the same line have endpoints ten units apart, with nine grid sites strictly between them. A horizontal wall interval stays at least four horizontal units from every vertical wall line, including at exterior stubs. This proves the first claim.
+
+For each tree edge take its two tracks inside the boxes and the straight track between them. The four possible tracks, listed in the appendix, avoid $A$ and have a supporting neighbor at every site. The straight track has its wall beside it. The tracks meet at the vertex centers, so their union is connected. For a one-vertex tree take the center alone. All the boxes together contain at most $13^2N=\Delta$ sites and each intervening track adds at most $L$ sites.
+\end{proof}
+
+\section{A budget that measures tree length}
+Choose a terminal as the seed, with scaled center $s$, and put $t=|T|-1$. To supply the tree with donors and leave at least two bank coins for each two-coin condition, set
+\[
+ M=L(N-1)+\Delta+t+2,\qquad D=M-t .
+\]
+Place a second rectangle, the bank, at grid distance at least three from $\Omega$; two empty rows between the rectangles suffice. The bank has three rows of width $M+D$. Its top and bottom rows are fully occupied in both the start and the goal. In its middle row the first $M$ sites hold coins at the start and are empty at the goal. The remaining $D$ sites are empty at the start and occupied at the goal. In $\Omega$ start with $A\cup\{s\}$ and finish with $A$ and all scaled terminal centers. Both configurations have the same number of coins.
+
+\begin{lemma}\label{bounds}
+The minimum move count satisfies
+\[
+ D+LR\ \le\ \operatorname{OPT}\ \le\ D+LR+\Delta .
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{geometry} to a tree of length $R$ and use the resulting set $U$. Populate the $|U|-1$ sites other than its seed in an order that adds a neighbor of an occupied site at each step. Use a fresh middle-row donor each time. Its landing has two distinct supports, the previously reached parent and a coin of $A$. Since $R\le N-1$, there are enough donors. Leave the terminal and scaffold coins in place. There are $|U|-(t+1)$ temporary work coins and $M-(|U|-1)$ unused donors. Their sum is $D$. Move each to a different bank destination, supported above and below. This proves the upper bound. Using the full grid tree gives a winning sequence for every output, independently of $K$.
+
+For the lower bound, a site outside a rectangle has at most one neighbor in it, so the set of sites in a rectangle is closed under two-neighbor additions. The union of $\Omega$ and the bank rectangle is also closed, because their distance is at least three and no site can have neighbors in both. Thus every occupied site in any play lies in their union. Let $V$ consist of the sites in $\Omega\setminus A$ ever occupied, including $s$. When a new site of $V$ is occupied, its two supports are in $\Omega$ and at most one belongs to $A$. The other is an earlier site of $V$ at distance one. Attach the new site to one such predecessor. The resulting tree has $|V|-1$ unit edges and contains every scaled terminal. Scaling it down gives a rectilinear network for $T$ of length $(|V|-1)/L$, so $|V|-1\ge LR$. Each of these new sites requires its own move. So does each of the $D$ initially empty destinations in the disjoint bank. The count applies even if a scaffold coin or a bank support has moved.
+\end{proof}
+
+\section{Recognition and verification of a play}
+\begin{lemma}[Coordinate compression]\label{compress}
+For the span comparisons in (i) and (ii), each gap between consecutive coordinate values of $S\cup G$ on either axis may be shortened to three if it is larger. The same compression preserves the neighbor tests in (iii).
+\end{lemma}
+\begin{proof}
+The closure of any subset of $S\cup G$ stays in its bounding rectangle: an outside site has at most one neighbor inside. Two consecutive entirely empty columns also stay empty. At a proposed first addition in this strip, neither vertical neighbor nor the horizontal neighbor toward the other column could already be occupied. The same holds for rows. A gap of three or more therefore leaves a permanent empty strip of width at least two. Shortening wider strips to two empty lines translates the rectangles between strips, leaving all their internal adjacencies unchanged. Additions occur independently inside these rectangles on both boards, and no pair of occupied sites becomes adjacent across a strip.
+\end{proof}
+
+\begin{lemma}[Recognition]\label{recognize}
+Membership in $\mathcal C$ can be decided in polynomial time, even for binary coordinates.
+\end{lemma}
+\begin{proof}
+Sort the at most $2n$ coordinates on each axis for $n=|S|=|G|$. Lemma~\ref{compress} gives a grid with $O(n)$ rows and columns. On this grid compute each span by repeatedly adding eligible sites until none remain. Compare the two full spans, try every pair of deletions in $S$ for (ii), and test every ordered pair in $G$ for (iii). Each closure takes polynomial time and there are only $O(n^2)$ pairs. An empty input pair fails (ii).
+\end{proof}
+
+\begin{lemma}[Witness length]\label{witness}
+For a unary move budget, or for a binary move budget on $\mathcal C$, every yes-instance has a winning play within budget whose description has polynomial length.
+\end{lemma}
+\begin{proof}
+For a unary budget a play of at most $B$ moves has polynomially many moves by definition. On $\mathcal C$, apply the construction in~\cite[Corollary~2.8]{ggs}. Pick up the two coins from (ii). The remaining start coins and the goal coins left after the two removals in (iii) have the same span: (i) and (ii) give this for the start, and both removed goal coins can be added back in reverse order. Thus the two configurations have the same canonical form. Canonicalize the start and reverse the goal canonicalization, using the two coins in hand~\cite[Lemma~2.7]{ggs}. Finally drop the two goal coins in reverse removal order~\cite[Proposition~1.20]{ggs}. The cubic bound of Demaine, Demaine and Verrill~\cite[Theorem~2, p.~417, and \S5.3]{ddv} applies to each canonicalization. Keeping each coin on its old site until it is needed implements the in-hand operations by ordinary moves~\cite[Proposition~1.5]{ggs}. If a required destination already holds a deferred coin, that coin serves as the dropped coin. This gives an ordinary winning play in $p(n)=O(n^3)$ moves, independent of coordinate magnitudes. A shortest play for a yes-instance therefore takes at most $\min(B,p(n))$ moves.
+
+In either case every destination remains in the start's bounding rectangle, so the coordinates of each move have polynomial bit length. A verifier checks occupancy, removes the source, checks the two neighbors at the destination, and compares the final configuration with $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Given $(T,K)$, output the start and goal built above, the move budget $B=D+LK+\Delta$, and the winning play obtained from a spanning tree of the entire original grid. The work start and work goal are the restrictions of $S$ and $G$ to $\Omega$. The work start is contained in the work goal. Filling the tree from the seed shows by successive additions that every terminal belongs to the span of the work start, so these two spans agree. The full outer rows of the bank fill the middle row by closure in both configurations. Removing two donors together at the start leaves this closure unchanged. At the goal, two distinct middle-row bank coins can be removed in succession because the occupied outer rows support both. Hence every output is in $\mathcal C$.
+
+Lemma~\ref{bounds}, $\Delta<L$ and integrality give $\operatorname{OPT}\le B$ exactly when $R\le K$: for $R\ge K+1$ even the lower bound exceeds $B$. The coordinate lists, the supplied play and the unary move budget have size polynomial in $N$, itself polynomial on the hard source instances. This proves both hardness assertions. Lemmas~\ref{recognize} and~\ref{witness} give the required polynomial-time verifiers.
+\end{proof}
+
+
+\begin{appendices}
+\section{Verification and reproducibility}\label{checks}
+Relative to a junction center, the eleven isolated coins have coordinates
+\[
+\begin{gathered}
+(-3,0),(-3,5),(-2,2),(-1,-4),(-1,-1),(-1,4),\\
+(0,1),(1,-2),(2,0),(3,-3),(4,-1).
+\end{gathered}
+\]
+All four tracks start at $(0,0)$. The subsequent sites, in order, are
+\begin{center}\small
+\begin{tabular}{ll}
+West & $(-1,0),(-2,0),(-2,1),(-3,1),(-4,1),$\\
+ & $(-4,0),(-5,0),(-6,0)$\\[2pt]
+East & $(1,0),(1,-1),(2,-1),(3,-1),(3,0),$\\
+ & $(4,0),(5,0),(6,0)$\\[2pt]
+South & $(1,0),(1,-1),(2,-1),(2,-2),(2,-3),$\\
+ & $(1,-3),(1,-4),(0,-4),(0,-5),(0,-6)$\\[2pt]
+North & $(-1,0),(-1,1),(-1,2),(-1,3),(-2,3),$\\
+ & $(-2,4),(-2,5),(-1,5),(0,5),(0,6)$\\[2pt]
+\end{tabular}
+\end{center}
+ The Python checker verifies distance at least three for every dot pair and for each dot against the four wall rays. It checks each walk's endpoints, each unit step, membership in the box, avoidance of occupied sites, and exactly one scaffold neighbor at every site. The west, east, south and north walks have lengths $8,8,10,10$. Deleting the origin's support $(0,1)$ fails the walk test. Adding $(0,-1)$ fails the pair-distance test.
+
+In Lean, \texttt{CoinMoving.firstArrival} takes a closed arena, a work region in which every pair of supports contains a work predecessor, and a disjoint set of initially empty bank targets. Here the arena is $\Omega$ together with the bank rectangle, the work region is $\Omega\setminus A$, and the bank targets are the $D$ initially empty goal sites in its middle row. Starting with at most the designated seed in the work region, a play of $m$ moves gives a rooted list covering the final work sites and a repetition-free list covering the final bank targets, of total length at most $m+1$. The move relation requires both supports to survive the lift. The theorem \texttt{CoinMoving.separated} deduces the move-budget comparison from the two inequalities of Lemma~\ref{bounds} and $\Delta<L$. An independent kernel checks the exported proofs. The geometry, construction of the upper bound, complexity reduction and witness-size argument are proved in the text. Running \texttt{lake build} in the Lean directory and \texttt{python3 checks/check\_junction.py} from the bundle reproduces the formal and finite checks.
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{chips} G.~C\u{a}linescu, A.~Dumitrescu and J.~Pach, \href{https://doi.org/10.1137/060652063}{Reconfigurations in graphs and grids}, SIAM J. Discrete Math. 22 (2008), 124--138.
+\bibitem{font} E.~D.~Demaine and M.~L.~Demaine, \href{https://erikdemaine.org/papers/CoinSlidingFont_G4G13/}{2,664 coin-sliding font puzzles}, G4G13 Exchange Book (2018).
+\bibitem{ddv} E.~D.~Demaine, M.~L.~Demaine and H.~A.~Verrill, \href{https://library.slmath.org/books/Book42/files/decoins.pdf}{Coin-moving puzzles}, More Games of No Chance, MSRI Publications 42 (2002), 405--431.
+\bibitem{disks} A.~Dumitrescu and M.~Jiang, \href{https://adriandumitrescu.org/coins3.pdf}{On reconfiguration of disks in the plane and related problems}, Comput. Geom. 46 (2013), 191--202.
+\bibitem{thesis} F.~Galliot, \href{https://dumas.ccsd.cnrs.fr/dumas-03160998}{A coin-moving game on graphs}, master's thesis, Universit\'e Grenoble Alpes (2019).
+\bibitem{ggs} F.~Galliot, S.~Gravier and I.~Sivignon, \href{https://library.slmath.org/books/Book71/files/GONC6-16.pdf}{An update on the coin-moving game on the square grid}, Games of No Chance 6, MSRI Publications 71 (2025), 369--404.
+\bibitem{gj} M.~R.~Garey and D.~S.~Johnson, \href{https://doi.org/10.1137/0132071}{The rectilinear Steiner tree problem is NP-complete}, SIAM J. Appl. Math. 32 (1977), 826--834.
+\bibitem{hanan} M.~Hanan, \href{https://doi.org/10.1137/0114025}{On Steiner's problem with rectilinear distance}, SIAM J. Appl. Math. 14 (1966), 255--265.
+\end{thebibliography}
+\end{document}

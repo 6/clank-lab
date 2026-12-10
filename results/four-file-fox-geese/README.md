@@ -10,6 +10,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25065763](https://doi.org/10.5281/zenodo.25065763)
+
 ## Abstract
 
 Siegel conjectured value diagrams for Fox and Geese on four and six columns from experimental evidence. The questions appear as B9(6) and B9(7) in the Guy–Nowakowski problem list. On four columns, with the northern geese at the top edge and at least five ranks, every free fox square has value over except the staggered formation's unlabeled corner, worth the board height minus one. The three exceptions drawn in the level formation (one zero and two switches from over to zero) occur when at least one rank lies behind the geese and at least five ranks remain from the northern geese through the bottom. On six columns, if that depth is at least eight, the labeled free squares alternate by rank between zero and star, with opposite parities in the two formations, as conjectured. Total height alone does not imply either backfield pattern. Deleting pairs of empty ranks gives finite certificates for the comparison games.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Fox and geese on four and six files}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/four-file-fox-geese-v1/results/four-file-fox-geese}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/four-file-fox-geese-v1/results/four-file-fox-geese}},
+  doi          = {10.5281/zenodo.25065763}
 }
 ```

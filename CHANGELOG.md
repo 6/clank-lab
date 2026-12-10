@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: missing credit. Version 3 did not credit Kurihara 2014 (Theorem 2.2.2) and 2002, or Vavasour and Wuthrich's Lemma 37, Proposition 30 and Corollary 12, which already express the fixed group, and called its descent standard. It also overstated the density of eligible primes, and Corollary 3's proof had a rank-one gap. No theorem statement changes, including the main theorem.
 - New section: a corollary of Kurihara's theorem gives the group over the subfield of degree $p^j$ of $\mathbb Q(\zeta_q)$ when $p$ divides $`\#E(\mathbb F_q)`$ once; for 11a1, $p=7$ and $q=3{,}294{,}173$ it is $(\mathbb Z/7^j)^2$ for $1\le j\le7$. A new Lean module and new programs check its numerical steps.
 - A remark gives the group $(\mathbb Z/49)^2$ for the degree-49 entry of the table, which lies outside the whole-group theorem, and the 7-part of the Birch–Swinnerton-Dyer formula there.
+- Zenodo: [10.5281/zenodo.25073540](https://doi.org/10.5281/zenodo.25073540)
 
 ## plambeck-siegel-unfaithful-quotient v1 (December 10, 2026)
 

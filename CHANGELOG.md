@@ -8,6 +8,7 @@ Zenodo records.
 
 - A vertex-transitive graph on 16 vertices has an antichain of 80 independent sets, while its largest layer has 64. This refutes Falgas-Ravry's conjecture that the largest layer is always a largest antichain for vertex-transitive graphs.
 - Includes a short proof, the explicit certificate and two independently written exact checkers. The conjectures for paths and cycles remain open.
+- Zenodo: [10.5281/zenodo.25059060](https://doi.org/10.5281/zenodo.25059060)
 
 ## maximal-hyperplane-lp v1 (December 10, 2026)
 

@@ -14,6 +14,7 @@ Zenodo records.
 
 - Disproves Lesław Skrzypek's 2009 conjecture on the hyperplane of largest relative projection constant in real ℓ_p^n, with a counterexample in ℓ_4^14 that persists for nearby normals.
 - The proof is written. Lean checks the fourteen-dimensional comparison over all linear projections, assuming Timofte's half-degree principle, and exact rational checks confirm the certificate.
+- Zenodo: [10.5281/zenodo.25059083](https://doi.org/10.5281/zenodo.25059083)
 
 ## type-b-word-diameter v1 (December 10, 2026)
 

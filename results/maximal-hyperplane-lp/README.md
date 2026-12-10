@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25059083](https://doi.org/10.5281/zenodo.25059083)
+
 ## Abstract
 
 For a hyperplane $H$ of the real space $\ell_p^n$, that is, $\mathbb{R}^n$ with the norm $(\sum_i|x_i|^p)^{1/p}$, the relative projection constant $\lambda(H,\ell_p^n)$ is the least operator norm of a linear projection of $\ell_p^n$ onto $H$. In 2009 Skrzypek conjectured that, for $1<p<\infty$, the hyperplane of vectors with coordinate sum zero has the largest relative projection constant among all hyperplanes of $\ell_p^n$. Skrzypek computed the constant of the zero-sum hyperplane for $n=3,4$. Lewicki and Skrzypek treated it in every dimension, with an explicit formula for all sufficiently large $n$, and in 2024 they proved maximality for $n=3$. We show that the conjecture fails in $\ell_4^{14}$: requiring only the first thirteen coordinates to sum to zero gives a larger constant than requiring all fourteen to sum to zero. Precisely, $H=\lbrace x: x_1+\dots+x_{13}=0\rbrace$ satisfies $\lambda(H,\ell_4^{14})^4\ge 111656559/51820639$, while the zero-sum hyperplane $K$ satisfies $\lambda(K,\ell_4^{14})^4\le 1077/500$. Moreover $\lambda(\ker f,\ell_4^{14})>\lambda(K,\ell_4^{14})$ for every normal $f$ close enough to $(1,\dots,1,0)$, including normals with no zero coordinate. The proof rests on two known facts. Subtracting the coordinate mean from each entry gives a projection of least norm onto a zero-sum hyperplane (Lewicki and Skrzypek, 2007), and adding free coordinates does not change a relative projection constant (a special case of a direct-sum formula of Shekhtman and Skrzypek, 2009). Hence the conjecture fails whenever this centering norm decreases from one dimension to a larger one. We add a certified decrease from dimension $13$ to $14$. Its upper bound uses Timofte's half-degree principle, which reduces it to vectors with at most two distinct coordinate values, and seven positive definite rational $3\times3$ matrices. Lean checks the comparison over all linear projections, assuming the half-degree principle as a cited input.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Skrzypek's maximal hyperplane conjecture is false}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/maximal-hyperplane-lp-v1/results/maximal-hyperplane-lp}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/maximal-hyperplane-lp-v1/results/maximal-hyperplane-lp}},
+  doi          = {10.5281/zenodo.25059083}
 }
 ```

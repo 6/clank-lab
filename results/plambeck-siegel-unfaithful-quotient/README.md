@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25072623](https://doi.org/10.5281/zenodo.25072623)
+
 ## Abstract
 
 We answer a question of Siegel and of Plambeck and Siegel in the negative: an impartial misère quotient map need not preserve normal-play Sprague–Grundy values, even when the quotient is finite and normal. Plambeck and Siegel called a misère quotient map faithful if games in the same class have equal normal-play Grundy values. They noted that no unfaithful map was known, and proved that for a finite regular quotient with a faithful map, multiplying by the kernel identity determines the Grundy value. Siegel asked whether every quotient map is faithful and observed that an unfaithful map requires more than two losing classes; the question is problem E12(1) in Nowakowski's list of unsolved problems in combinatorial games. We construct a single finite impartial game whose closure under moves and sums has a normal misère quotient of order 14 with four losing classes; as a monoid with its losing set, this quotient is isomorphic to that of Plambeck's heptagon coin game, where the quotient map is faithful. In our realization, two generators map to the same misère class while having normal-play Grundy values 2 and 1, showing that faithfulness cannot be dropped from Plambeck and Siegel's kernel theorem. The game-theoretic core of the theorem is formally verified from the definitions in Lean 4 without external libraries and independently confirmed by two standalone programs.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{An unfaithful impartial misère quotient map}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/plambeck-siegel-unfaithful-quotient-v1/results/plambeck-siegel-unfaithful-quotient}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/plambeck-siegel-unfaithful-quotient-v1/results/plambeck-siegel-unfaithful-quotient}},
+  doi          = {10.5281/zenodo.25072623}
 }
 ```

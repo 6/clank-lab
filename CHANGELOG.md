@@ -7,6 +7,7 @@ Zenodo records.
 ## plambeck-siegel-unfaithful-quotient v1 (December 10, 2026)
 
 - An order-14 normal impartial misère quotient whose quotient map merges games of Grundy values 2 and 1, answering Siegel and Plambeck–Siegel's faithfulness question (E12(1)) in the negative.
+- Zenodo: [10.5281/zenodo.25072623](https://doi.org/10.5281/zenodo.25072623)
 
 ## square-grid-shortest-coin-moves v1 (December 10, 2026)
 

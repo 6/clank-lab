@@ -1,7 +1,7 @@
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,longtable}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
 \usepackage[margin=1in]{geometry}
 \usepackage[title]{appendix}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={The p-primary Tate--Shafarevich groups of elliptic curves in cyclic extensions and their invariant parts}]{hyperref}
@@ -16,91 +16,92 @@
 \DeclareMathOperator{\Gal}{Gal}
 \title{The $p$-primary Tate--Shafarevich groups of elliptic curves in cyclic extensions and their invariant parts}
 \author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
-\date{December 1, 2026}
+\date{December 2, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $E/\mathbb Q$ be an elliptic curve with $L(E,1)\ne0$, and let $p\ge7$ be a good ordinary prime with $p\nmid\#E(\mathbb F_p)$; finitely many such $p$ are excluded for each $E$. For a cyclic field $L$ of $p$-power degree that is unramified at the bad primes, with $E(L)$ finite and the local norm at $p$ onto, we show that the part of $\Sha(E/L)[p^\infty]$ fixed by $\mathrm{Gal}(L/\mathbb Q)$ is a direct sum, over the ramified primes $q\ne p$, of the fixed modules on $E[p^k]$ of a Frobenius element at $q$, where $p^k$ is the ramification index. Every such sum occurs in all large degrees for fields with $L(E/L,1)\ne0$. Without complex multiplication and for large $p$ this gives every finite abelian $p$-group, on the fewest possible ramified primes; with complex multiplication, exactly the groups $B\oplus B$. For the fields we construct we also determine the whole group past an explicit degree: a ramified $q$ of ramification index $p^a$ contributes $2p^{v_p(q-1)-1}$ copies of $\mathbb Z/p^a\mathbb Z$ if $p\mid\#E(\mathbb F_q)$, and nothing otherwise. For these fields and large $p$, the groups that occur are those in which each multiplicity of $\mathbb Z/p^a\mathbb Z$ is divisible by $2p^{a-1}$. Ray showed that such a $q$ forces nonzero classes at rank zero. We use the descent of González--Avilés and of Vavasour and Wuthrich, Serre's open image theorem, theorems of Rohrlich and Kato, and Greenberg's Euler characteristic formula with Mazur's control theorem. Lean checks the counting, congruence and matrix steps from stated arithmetic inputs.
+We determine which $p$-primary Tate--Shafarevich groups occur over cyclic extensions of $p$-power degree at analytic rank zero. For a curve without complex multiplication and sufficiently large eligible $p$, every finite abelian $p$-group occurs as the fixed group on the fewest possible primes ramified away from $p$. With complex multiplication, exactly the groups $B\oplus B$ occur, for finite abelian $p$-groups $B$. In our extensions of sufficiently large degree, a prime $q\ne p$ of ramification index $p^k$ contributes $2p^{v_p(q-1)-1}$ cyclic factors of order $p^k$ to the whole group when $p$ divides the number of points of the reduction at $q$. Other primes contribute nothing. In a single-prime cyclotomic tower, Kurihara's Fitting ideal formula determines the group from a modular symbol element and gives the $p$-part of Birch--Swinnerton-Dyer under explicit hypotheses. The proofs use local norms and Selmer descent. Lean checks the counting and matrix steps.
 
-This work has not yet been reviewed by experts. The proofs, Lean formalization, code, text and mathematical reviews were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+This work has not yet been reviewed by experts. The proofs, Lean formalization, code, text and reviews were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 \end{abstract}
 \medskip
 \noindent\textit{2020 Mathematics Subject Classification.} 11G05, 11G40.
 \quad\textit{Keywords.} Tate--Shafarevich groups, cyclic extensions, local norms.
 
 \section{Introduction}\label{sec:intro}
-The Tate--Shafarevich group $\Sha(E/K)$ of an elliptic curve $E$ over a number field $K$ consists of the classes of torsors under $E$ that have a point in every completion of $K$. Write $M[p^\infty]$ for the elements of a group $M$ killed by a power of $p$.
+Over a number field $K$, $\Sha(E/K)$ consists of everywhere locally trivial torsor classes for $E$. Write $M[p^\infty]$ for the $p$-primary torsion of $M$. For cyclic $p$-power $L/\Q$, we study $\Sha(E/L)[p^\infty]$ and its \emph{fixed group} under $\Gal(L/\Q)$.
 
-Fix $E/\Q$ with $L(E,1)\ne0$. We ask which groups occur as $\Sha(E/L)[p^\infty]$, and as its part fixed by $\Gal(L/\Q)$, as $L$ runs over cyclic fields of $p$-power degree. Theorem~\ref{thm:main} below describes the possible fixed parts for every eligible $p$ through the Galois image. For a curve without complex multiplication and all but finitely many $p$, every finite abelian $p$-group occurs as the fixed part, in every sufficiently large degree and with as few ramified primes as possible. For a curve with complex multiplication exactly the groups $B\oplus B$ occur as fixed parts. For the fields we construct, Theorem~\ref{thm:whole} then determines the whole group (see the display after Corollary~\ref{cor:cm}).
+Fix $E/\Q$ with $L(E,1)\ne0$. Modularity and the rank-zero theorem give finiteness of $E(\Q)$ and $\Sha(E/\Q)$ \cite{bcdt,gz,kolyvagin,bfh,murty} \cite[Theorem~4.4]{miller}. For a good prime $\ell$, write $E(\F_\ell)$ for $\tilde E(\F_\ell)$, the points of the reduction. Let $c_\ell$ be the Tamagawa number (the number of rational components of the N\'eron special fiber). Call $p$ \emph{eligible} if $p\ge7$, reduction at $p$ is good ordinary, and $p$ divides none of $\#E(\F_p)$, $\#E(\Q)$, $\#\Sha(E/\Q)$, the $c_\ell$, and the nonzero modular symbol integer $c$ of Section~\ref{sec:nonvanishing}.
 
-Call a prime $p$ \emph{eligible} for $E$ if $p\ge7$, $E$ has good ordinary reduction at $p$, $p\nmid\#E(\F_p)$, and $p$ divides none of $\#E(\Q)$, $\#\Sha(E/\Q)$, the Tamagawa numbers and an explicit nonzero integer $c$ attached to the modular symbols of $E$ (Section~\ref{sec:nonvanishing}). Eligible primes have positive density (Appendix~\ref{app:more}). For $k\ge1$ let $G_k\subseteq\mathrm{GL}(E[p^k])$ be the image of $\Gal(\overline\Q/\Q)$ and $G_k^1$ its elements of determinant $1$. For $g\in G_k^1$ let $\mathrm{Fix}(g)=\ker(g-1)\subseteq E[p^k]$. The \emph{comparison class} consists of the cyclic extensions $L/\Q$ of $p$-power degree such that (i) $L$ is unramified at the bad primes of $E$, (ii) $E(L)$ is finite, and (iii) $N_{L_w/\Q_p}E(L_w)=E(\Q_p)$ at a place $w$ above $p$. We call the ramified primes $q\ne p$ of such a field its tame primes; ramification there is tame since the degree is a power of $p$.
+The \emph{tame primes} of $L$ are its ramified primes $q\ne p$. The \emph{comparison class} consists of these extensions unramified at bad primes, with $E(L)$ finite and $N_{L_w/\Q_p}$ onto. This norm sums conjugates of points over the completion $L_w$ at $w\mid p$. On the geometric $p^k$-torsion $E[p^k]$, write $G_k$ for the Galois image, $G_k^1$ for its determinant-one subgroup, and $\mathrm{Fix}(g)=\ker(g-1)$.
 
 \begin{theorem}\label{thm:main}
 Let $E/\Q$ satisfy $L(E,1)\ne0$ and let $p$ be eligible.
 \begin{enumerate}
-\item Let $L$ be in the comparison class, with ramified primes $q_1,\dots,q_m$ other than $p$ and ramification indices $p^{k_1},\dots,p^{k_m}$. Then the Frobenius $g_j$ of $q_j$ on $E[p^{k_j}]$ lies in $G^1_{k_j}$, and
+\item Let $L$ be in the comparison class, with tame primes $q_1,\dots,q_m$ and ramification indices $p^{k_1},\dots,p^{k_m}$. Then the Frobenius $g_j$ of $q_j$ on $E[p^{k_j}]$ lies in $G^1_{k_j}$, and
 \[
  \Sha(E/L)[p^\infty]^{\Gal(L/\Q)}\simeq\bigoplus_{j=1}^m\mathrm{Fix}(g_j).
 \]
-\item Conversely, let $k_1,\dots,k_m\ge1$ and $g_j\in G^1_{k_j}$. There exist distinct primes $q_1,\dots,q_m$ of good reduction for $E$, all different from $p$, and an integer $n_0$ such that for every $n\ge n_0$ there is a totally real cyclic extension $L_n/\Q$ of degree $p^n$, totally ramified at $p$, whose ramified primes other than $p$ are exactly $q_1,\dots,q_m$, with ramification index $p^{k_j}$ at $q_j$. It lies in the comparison class, and writing $G_n=\Gal(L_n/\Q)$,
+\item Conversely, let $m\ge0$, $k_1,\dots,k_m\ge1$ and $g_j\in G^1_{k_j}$. There exist distinct primes $q_1,\dots,q_m$ of good reduction for $E$, all different from $p$, and an integer $n_0$ such that for every $n\ge n_0$ there is a totally real cyclic extension $L_n/\Q$ of degree $p^n$, totally ramified at $p$, whose tame primes are exactly $q_1,\dots,q_m$, with ramification index $p^{k_j}$ at $q_j$. It lies in the comparison class and satisfies
 \[
  L(E/L_n,1)\ne0,\qquad \#E(L_n)<\infty,\qquad
  \#\Sha(E/L_n)[p^\infty]<\infty,
 \]
 and
 \[
- \Sha(E/L_n)[p^\infty]^{G_n}\simeq \bigoplus_{j=1}^m\mathrm{Fix}(g_j) .
+ \Sha(E/L_n)[p^\infty]^{\Gal(L_n/\Q)}\simeq \bigoplus_{j=1}^m\mathrm{Fix}(g_j) .
 \]
 \item If a field of the comparison class has fixed group $A$, it has at least $\lceil d/2\rceil$ tame primes, where $d=\dim_{\F_p}A/pA$.
 \end{enumerate}
 \end{theorem}
 
 
+Write $v_\ell$ for the valuation normalized by $v_\ell(\ell)=1$ and $j(E)$ for the $j$-invariant. We abbreviate complex multiplication to CM. The eligible primes contain a set of positive density (Appendix~\ref{app:more}).
+
 \begin{corollary}\label{cor:noncm}
-Suppose $E$ has no complex multiplication. For all eligible $p$ outside a finite set, every finite abelian $p$-group $A$ occurs as in Theorem~\ref{thm:main}(2) with $m=\lceil d/2\rceil$, the minimum. The same holds for every eligible $p$ if $E$ has multiplicative reduction at a prime $\ell$ with $p\nmid v_\ell(j(E))$ (Appendix~\ref{app:more}).
+Suppose $E$ has no complex multiplication. For all eligible $p$ outside a finite set, every finite abelian $p$-group $A$ occurs as in Theorem~\ref{thm:main}(2) with $m=\lceil d/2\rceil$, the minimum, where $d$ is the minimal number of generators of $A$. The same holds for every eligible $p$ if $E$ has multiplicative reduction at a prime $\ell$ with $p\nmid v_\ell(j(E))$ (Appendix~\ref{app:more}).
 \end{corollary}
 
 \begin{corollary}\label{cor:cm}
-Suppose $E$ has complex multiplication and $p$ is eligible. Every fixed group of the comparison class is isomorphic to $B\oplus B$ for a finite abelian $p$-group $B$ needing at most as many generators as there are tame primes. Conversely, if $B$ needs $r$ generators, then $B\oplus B$ occurs as in Theorem~\ref{thm:main}(2) with $m=r$, the minimum.
+Call a group a \emph{square} if it has the form $B\oplus B$. Suppose $E$ has CM and $p$ is eligible. Every fixed group of the comparison class is isomorphic to $B\oplus B$ for a finite abelian $p$-group $B$ needing at most as many generators as there are tame primes. Conversely, if $B$ needs $r$ generators, then $B\oplus B$ occurs as in Theorem~\ref{thm:main}(2) with $m=r$, the minimum.
 \end{corollary}
 
-In particular, for a CM curve no field of the comparison class has fixed group $\Z/p\Z$, while for a non-CM curve one tame prime realizes it whenever $G_1^1$ has an element of order $p$, in particular for all eligible $p$ outside a finite set.
+Theorem~\ref{thm:whole} computes the whole group from tame local data in the fields $L_n$ beyond an explicit degree. Theorem~\ref{thm:tower} specializes Kurihara's modular-symbol formula to compute the whole group and prove the $p$-part of Birch--Swinnerton-Dyer in a tame tower. Corollary~\ref{cor:tower} reaches degree $7^7$.
 
-For the fields $L_n$ of Theorem~\ref{thm:main}(2), put $v_j=v_p(q_j-1)$. Theorem~\ref{thm:whole} shows that for every $n$ at least an explicit $n_1$,
-\[
- \Sha(E/L_n)[p^\infty]\simeq\bigoplus_{j:\ p\mid\#E(\F_{q_j})}\bigl(\Z/p^{k_j}\Z\bigr)^{2p^{v_j-1}} .
-\]
-For large $p$, the groups that occur for these fields are exactly those in which each multiplicity of $\Z/p^a\Z$ is divisible by $2p^{a-1}$ (Corollary~\ref{cor:mult}).
+\paragraph{Comparison with prior work.}
+Ray constructs cyclic fields of every $p$-power degree with zero $p$-primary $\Sha$, and detects nonzero $\Sha$ at certain tame primes \cite[Theorem~4.7 and Proposition~5.7]{ray}. Creutz bounds the fixed group in degree $p$ \cite[Theorem~1.4]{creutz}; Ouyang and Xie show unbounded $p^k$-rank in degree $p^k$ \cite[Theorem~5.4]{ox}. We classify the fixed groups and realize them on a minimal set of tame primes across all large degrees. The CM obstruction may be known to experts.
 
-The fixed part matters because, in this setting, its elements are precisely the locally trivial classes over $L$ that descend from a torsor over $\Q$ (Lemma~\ref{lem:norm}). Compared with the work cited below, what is new is the exact list of fixed groups at analytic rank zero, realized on one minimal set of tame primes for all sufficiently large degrees, the obstruction for complex multiplication, and the whole group over the fields we construct. For curves without a multiplicative prime, Serre's open image theorem supplies the needed Frobenius elements.
-
-For a non-CM elliptic curve of rank zero with finite base $\Sha$, Ray obtained $E(L)=E(\Q)$ and $\Sha(E/L)[p^\infty]=0$ in infinitely many cyclic fields of each degree $p^n$ for a density-one set of $p$ \cite[Theorem~4.7 and Remark~4.8]{ray}. For $p$ in the set $\mathcal P_E$ of \cite[Definition~4.3]{ray}, which at rank zero requires a trivial $p$-primary Selmer group over the cyclotomic $\Z_p$-extension, Ray also showed that a ramified good prime $q\ne p$ with $p\mid\#E(\F_q)$ forces $\Sha(E/L)[p^\infty]\ne0$ if the rank stays zero \cite[Proposition~5.7]{ray}. Beneish, Kundu and Ray prove the corresponding statement in degree $p$ \cite[Proposition~4.1]{bkr}. Ray makes the group vanish or detects it; we prescribe its fixed part and, for our fields, compute the whole group.
-
-Vavasour and Wuthrich count the tame primes $q$ with $p\mid\#E(\F_q)$ in a lower bound on $\dim_{\F_p}\Sha(E/L)[p]$ in cyclic degree $p$ when the primitive twist has nonzero central value \cite[Theorem~2]{vw}. Their descent sequence and ordinary norm calculation, and the descent of González--Avilés, give the local description in Section~\ref{sec:local} \cite[Lemmas 28, 37 and Propositions 11, 29]{vw}\cite[proof of Theorem~4.4]{ga}.
-
-Creutz named \emph{potential} $\Sha$ the intersection of $\Sha$ over an extension with the image of $H^1(\Q,E)$, the group of classes of torsors over $\Q$ \cite[\S1]{creutz}, following Clark and Sharif \cite{clark}; its $p$-primary part is the fixed group here (Lemma~\ref{lem:norm}), and Creutz bounds its order in cyclic degree $p$ \cite[Theorem~1.4]{creutz}. For a fixed abelian variety over a global field of characteristic different from $p$, Ouyang and Xie make the $p^k$-rank arbitrarily large in cyclic degree-$p^k$ fields, both for $\Sha$ and for potential $\Sha$ \cite[Theorems 4.11 and 5.4 and Definition~5.1]{ox}. What remains open is which groups occur in a given degree $p^n$ with $n<n_0$.
-
-For the whole group, Hachimori and Matsuno's Kida-type formula gives the $\lambda$-invariant over the cyclotomic $\Z_p$-extension \cite[Theorem~3.1]{hm}. Greenberg proves that, under his hypotheses, the dual of the non-primitive Selmer group over that extension is a projective $\Z_p[\Delta]$-module \cite[Theorem~1]{greenberg11}. Burns, Macias Castillo and Wuthrich study Galois structure at finite level \cite[Theorem~2.7]{bmcw} and note that descending such structure from the infinite level ``appears to be difficult'' \cite[Remark~2.4]{bmcw}. At supersingular $p$, Kurihara \cite[Theorem~0.1]{kurihara} and Pollack \cite[Theorem~1.1]{pollack} determine $\Sha(E/\Q_n)[p^\infty]$ along the cyclotomic tower, and Pollack writes that ``the analogue of Theorem~1.1 in the ordinary case follows from Mazur's control theorem'' \cite[\S1]{pollack}. Theorem~\ref{thm:whole} works over cyclic fields ramified at tame primes.
+Kurihara's theorem already applies to tamely ramified abelian $p$-extensions unramified at the bad primes \cite[Theorem~2.2.2]{kurihara14}. Our descent in Theorem~\ref{thm:whole} follows Kurihara's and gives a formula using tame local data. The check notes discuss further prior work.
 
 \paragraph{Proof overview.}
-Lemma~\ref{lem:norm} identifies the fixed group with the dual of a sum of local norm quotients. At a good prime $q\ne p$ of ramification index $p^a$ the quotient is the fixed module of Frobenius on $E[p^a]$, which Chebotarev prescribes (Section~\ref{sec:pairs}); for CM curves determinant one forces it to be a square (Section~\ref{sec:cm}). For part~2, $L_n$ is cut out by $\chi_n=\psi_n\eta$, with $\eta$ a fixed product of characters of the tame primes and $\psi_n$ of conductor $p^{n+1}$ and order $p^n$; Rohrlich's theorem and a modular-symbol congruence keep every central value nonzero (Section~\ref{sec:nonvanishing}). Section~\ref{sec:whole} passes to the whole group through the cyclotomic $\Z_p$-extension. Its key input is that the Selmer group over that extension vanishes, by Greenberg's Euler characteristic formula; from there the method is standard.
+Local duality reduces the fixed group to Frobenius fixed points, which Chebotarev prescribes. Rohrlich's theorem and a modular-symbol congruence give nonvanishing. Cyclotomic descent proves Theorem~\ref{thm:whole}. For Theorem~\ref{thm:tower}, Kurihara's Fitting ideal formula and Weierstrass preparation turn the module calculation into a length over a discrete valuation ring.
 
-\section{Local norms and the fixed subgroup}\label{sec:local}
-Modularity \cite{bcdt} and the rank-zero theorem of Gross--Zagier \cite{gz} and Kolyvagin \cite{kolyvagin} imply that $E(\Q)$ and $\Sha(E/\Q)$ are finite \cite[Theorem~4.4]{miller}. Throughout, $p$ is eligible in the sense of Section~\ref{sec:intro}.
+\section{Local norms and the fixed group}\label{sec:local}
+In Sections~\ref{sec:intro}--\ref{sec:whole}, $p$ is eligible. We call good reduction at $p$ \emph{non-anomalous} if $p\nmid\#E(\F_p)$.
 \begin{lemma}\label{lem:norm}
-For an eligible $p$, let $L/\Q$ be cyclic of $p$-power degree with $E(L)$ finite, and put $G=\Gal(L/\Q)$. For one place $w$ above each $v$, there is an isomorphism
+For an eligible $p$, let $L/\Q$ be cyclic of $p$-power degree with $E(L)$ finite, and put $G=\Gal(L/\Q)$. There is an isomorphism
 \[
  \Sha(E/L)[p^\infty]^G \simeq
  \bigoplus_v\bigl(E(\Q_v)/N_{L_w/\Q_v}E(L_w)\bigr)^\vee ,
 \]
-where the superscript $\vee$ denotes the Pontryagin dual. At a good $q\ne p$ of ramification index $e$, the norm quotient is isomorphic to $E(\F_q)/eE(\F_q)$.
+where $v$ runs over the places of $\Q$, including $\infty$, $w$ is one place of $L$ above $v$, and $\vee$ denotes the Pontryagin dual. At a good $q\ne p$ of ramification index $e$, the norm quotient is isomorphic to $E(\F_q)/eE(\F_q)$.
 \end{lemma}
-The exact sequence behind Lemma~\ref{lem:norm} is in the proof of González--Avilés's Theorem~4.4 \cite{ga} and in Vavasour and Wuthrich's Lemmas~28, 37 and Proposition~29 \cite{vw}, and the tame factor is their calculation \cite[Propositions~9 and 15]{vw}. Appendix~\ref{app:more} gives the proof.
+The descent sequence is due to Gonz\'alez--Avil\'es and Yu \cite[proof of Theorem~4.4]{ga} \cite[\S2, (2)]{yu04}. Vavasour and Wuthrich use it in Lemma~37 and compute the tame factors in Proposition~15 \cite{vw}. Their Proposition~30 also includes component-group terms at bad primes when there is no wild ramification at $p$ and the bad ramification indices are prime to $p$.
+
+\begin{proof}
+If $E(L)[p]$ were nonzero, the $p$-group $G$ would fix a nonzero point, contrary to $E(\Q)[p]=0$. As $E(L)$ is finite of order prime to $p$, its positive-degree $G$-cohomology vanishes. Inflation--restriction identifies the invariant $p$-primary torsor classes over $L$ with the $p$-primary torsor classes over $\Q$. Localization over $\Q$ is an isomorphism on these classes by Cassels--Tate duality, since the base $\Sha$ and $E(\Q)$ both have order prime to $p$ \cite[Theorem~I.6.13 and Remark~I.6.14(b)]{milne}. The fixed group is thus the sum of the local restriction kernels. Tate local duality makes these kernels dual to the norm quotients. This argument also identifies the fixed classes as the $p$-primary classes that descend from $\Q$.
+
+At good $q\ne p$, multiplication by the local degree is an automorphism on the formal group, the kernel of reduction, so all formal points are norms. Reduction takes the norm to $e$ times the trace on residue points. For residue degree $f$ and Frobenius $F$, Lang's theorem gives $(F^f-1)u=y$ for each $y\in E(\F_q)$. Then $(F-1)u$ is defined over $\F_{q^f}$ and has trace $y$. Smooth lifting yields the quotient $E(\F_q)/eE(\F_q)$.
+\end{proof}
 
 \begin{lemma}\label{lem:outside}
 Let $p$ be eligible and $L/\Q$ cyclic of $p$-power degree. The norm on points is surjective at an unramified prime of bad reduction, at the real place, and at $p$ if $L$ is totally ramified there.
 \end{lemma}
-At $p$ this is Vavasour and Wuthrich's Proposition~11 and Corollary~12 \cite{vw}; Appendix~\ref{app:more} gives the proof.
+\begin{proof}
+At bad unramified primes the same trace argument applies to the connected special fiber, and the formal group is again in the norm image. The remaining quotient is killed by the Tamagawa number and by the local degree, which are coprime. The real place splits in odd degree.
+
+At $p$ with total ramification, the norm is multiplication by the local degree on $E(\F_p)$, so it is onto. Mazur's formal norm formula gives the quotient $G_w/(1-\alpha)G_w$, where $G_w=\Gal(L_w/\Q_p)$ and $\alpha$ is the ordinary unit root of $x^2-a_px+p$, with $a_p=p+1-\#E(\F_p)$. Since $\alpha\equiv a_p\not\equiv1\bmod p$, the formal norm is onto as well \cite[Corollaries~4.30 and~4.37]{mazur}\cite[Appendix~B]{local}\cite[Proposition~11 and Corollary~12]{vw}.
+\end{proof}
 
 \section{Tame primes with prescribed Frobenius}\label{sec:pairs}
 \begin{lemma}[Prescribed Frobenius]\label{lem:frob}
@@ -109,8 +110,8 @@ Let $k\ge1$. If a good prime $q\ne p$ has arithmetic Frobenius $g$ on $E[p^k]$, 
 \begin{proof}
 Since $E(\F_q)[p^k]=E[p^k]^{\mathrm{Frob}_q}$, and quotienting a finite abelian group by $p^k$ gives the same invariant factors as its $p^k$-torsion, the isomorphisms hold. Chebotarev in $\Q(E[p^k])/\Q$ supplies the primes, and the determinant is the cyclotomic character, so $q\equiv1\bmod p^k$.
 \end{proof}
-\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
-Let $L$ be in the comparison class. Lemmas~\ref{lem:norm} and~\ref{lem:outside} remove all unramified and infinite places, and the norm at $p$ is onto by hypothesis. The remaining primes $q_j$ are good, and tame inertia in an abelian extension of $\Q$ is a quotient of $\F_{q_j}^\times$, so $p^{k_j}\mid q_j-1$ and $g_j\in G^1_{k_j}$. Their local quotients are $E(\F_{q_j})/p^{k_j}E(\F_{q_j})\simeq\mathrm{Fix}(g_j)$ by Lemma~\ref{lem:frob}. Dualizing a finite abelian group preserves its invariant factors. Each $\mathrm{Fix}(g_j)$ needs at most two generators since $\dim_{\F_p}E[p]=2$, which gives part~3.
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1) and (3)]
+Let $L$ be in the comparison class. Lemma~\ref{lem:norm} at good primes and Lemma~\ref{lem:outside} remove all unramified and infinite places, and the norm at $p$ is onto by hypothesis. The remaining primes $q_j$ are good, and tame inertia in an abelian extension of $\Q$ is a quotient of $\F_{q_j}^\times$, so $p^{k_j}\mid q_j-1$ and $g_j\in G^1_{k_j}$. Their local quotients are $E(\F_{q_j})/p^{k_j}E(\F_{q_j})\simeq\mathrm{Fix}(g_j)$ by Lemma~\ref{lem:frob}, and dualizing preserves invariant factors. Each $\mathrm{Fix}(g_j)$ needs at most two generators since $\dim_{\F_p}E[p]=2$, which gives part~3.
 \end{proof}
 
 \paragraph{Proof of Corollary~\ref{cor:noncm}: pairs of cyclic factors.} For $a\ge b\ge0$ with $a\ge1$, the matrix
@@ -119,81 +120,16 @@ Let $L$ be in the comparison class. Lemmas~\ref{lem:norm} and~\ref{lem:outside} 
 \]
 has determinant $1$ and $\mathrm{Fix}(U_b)\simeq \Z/p^a\Z\oplus\Z/p^b\Z$, including the identity case $b=a$. Write $A=\bigoplus_{i=1}^d \Z/p^{e_i}\Z$ with $e_1\ge\cdots\ge e_d\ge1$. If $d$ is odd, put $e_{d+1}=0$. Pair the exponents as $(a_i,b_i)=(e_{2i-1},e_{2i})$ for $1\le i\le\lceil d/2\rceil$. When every $U_{b_i}$ lies in $G_{a_i}$, Theorem~\ref{thm:main}(2) with these elements realizes $A$ on $\lceil d/2\rceil$ tame primes.
 
-\paragraph{Proof of Corollary~\ref{cor:noncm}: large $p$.} By Serre's open image theorem $G_1=\mathrm{GL}_2(\F_p)$ for all but finitely many $p$ \cite[Th\'eor\`eme~2]{serre72}, and the exceptional primes are effectively bounded in terms of the conductor \cite{cojocaru}. Let $H$ be the closure of the commutator subgroup of the $p$-adic image. It lies in $\mathrm{SL}_2(\Z_p)$ and maps onto $[\mathrm{GL}_2(\F_p),\mathrm{GL}_2(\F_p)]=\mathrm{SL}_2(\F_p)$. For $p\ge5$ such a closed subgroup is all of $\mathrm{SL}_2(\Z_p)$ \cite[IV-23, Lemma~3]{serreladic}. The determinant is onto $\Z_p^\times$, so the $p$-adic image is $\mathrm{GL}_2(\Z_p)$ and $G_a=\mathrm{GL}_2(\Z/p^a\Z)$ contains every $U_b$. This proves Corollary~\ref{cor:noncm} for these $p$, given Theorem~\ref{thm:main}. Appendix~\ref{app:more} treats a multiplicative prime.
+\paragraph{Proof of Corollary~\ref{cor:noncm}: large $p$.} By Serre's Th\'eor\`eme~2 \cite{serre72}, $G_1=\mathrm{GL}_2(\F_p)$ for all but finitely many $p$, and a lemma of Serre \cite[IV-23, Lemma~3]{serreladic} lifts this to the $p$-adic image $\mathrm{GL}_2(\Z_p)$ (Appendix~\ref{app:more}), so $G_a=\mathrm{GL}_2(\Z/p^a\Z)$ contains every $U_b$. This proves Corollary~\ref{cor:noncm} for these $p$, given Theorem~\ref{thm:main}. Appendix~\ref{app:more} also treats a multiplicative prime.
 
 \section{Construction in all sufficiently large degrees}\label{sec:nonvanishing}
 Given $g_j\in G^1_{k_j}$ for $1\le j\le m$, choose distinct primes $q_j$ as in Lemma~\ref{lem:frob} and put $S=\{q_1,\ldots,q_m\}$. At each $q_j$ take a Dirichlet character $\eta_{q_j}$ of conductor $q_j$ and order $p^{k_j}$, possible since $\F_{q_j}^\times$ is cyclic. Their product $\eta$ has order $p^t$, with $t$ the largest $k_j$. For $m=0$ take $\eta=1$ and $t=0$.
 
-The weight-two newform of $E$ has a plus modular symbol $\lambda(x)$ at each rational cusp $x$, which we scale so that its values at the cusps are integers with greatest common divisor $1$ (Appendix~\ref{app:more}). Put $c=\lambda(0)$. Since $L(E,1)\ne0$, $c$ is a nonzero integer, so only finitely many $p$ divide it.
+For $x\in\Q$ let $\lambda(x)$ be the real part of $2\pi i\int_{i\infty}^{x}f(z)\,dz$, where $f$ is the weight-two newform of $E$, multiplied by a real constant chosen so that the values $\lambda(x)$ are integers with greatest common divisor $1$ (Appendix~\ref{app:more}). This is the plus modular symbol of $E$. Put $c=\lambda(0)$. Since $L(E,1)\ne0$, $c$ is a nonzero integer, so only finitely many $p$ divide it.
 \begin{lemma}\label{lem:pure}
 For an eligible $p$, every Dirichlet character $\theta$ of $p$-power order and $p$-power conductor satisfies $L(E,\theta,1)\ne0$.
 \end{lemma}
-The proof, in Appendix~\ref{app:more}, uses the Hecke relation for $\lambda$ to compute the sums of $\lambda$ over primitive residues modulo $p^m$, and the Birch--Stevens formula \cite[\S8]{mtt}\cite[Proposition~3.2]{kriz}.
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
-Fix the set $S$ and the character $\eta$ chosen above. For $n>t$ take a primitive character $\psi_n$ of conductor $p^{n+1}$ and order $p^n$, and let $L_n$ be the field cut out by $\chi_n=\psi_n\eta$. At $p$ the inertia order is $p^n$, the order of the character. At each $q_j\in S$ the inertia order is the prescribed $p^{k_j}$. These are all the ramified primes. The field is totally real since $\chi_n$ has odd order.
-
-Rohrlich's Theorem~1 gives a finite set containing all primitive characters ramified only in $S\cup\{p\}$ whose central values vanish \cite[Theorem~1]{rohrlich}. Kato restates the imprimitive version in \cite[\S13.5(2)]{kato}. For $0\le j<p^n$ use the primitive representative of $\chi_n^j$. If $\eta^j=1$, Lemma~\ref{lem:pure} applies. Otherwise $v_p(j)<t$, and the order on inertia at $p$ is $p^{n-v_p(j)}\ge p^{n-t+1}$. For every sufficiently large $n$, even this lower bound exceeds the orders of all the exceptional characters. Artin factorization now gives $L(E/L_n,1)\ne0$.
-
-Kato's characterwise theorem for finite abelian extensions gives finite Mordell--Weil and finite $p$-primary Selmer group \cite[Theorem~14.2(2), the convention following it, and Corollary~14.3]{kato}. Every character and its inverse have nonzero central value. The Euler factors omitted at the ramified primes are nonzero at $1$, since these primes are good and the Frobenius roots at $q$ have absolute value $\sqrt q$. Over $\overline{\Q}_p$ the rationalized Mordell--Weil group and the rationalized Pontryagin dual of the cofinitely generated Selmer group decompose into character spaces. Kato's integral character-part conclusion kills each such space, even though $p$ divides the degree. This proves the required finiteness of $\Sha(E/L_n)[p^\infty]$.
-
-The fields $L_n$ are unramified at the bad primes and totally ramified at $p$, so they lie in the comparison class by Lemma~\ref{lem:outside}, with ramification index $p^{k_j}$ at $q_j$. Part~1 computes their fixed group.
-\end{proof}
-
-\section{Complex multiplication}\label{sec:cm}
-\begin{proof}[Proof of Corollary~\ref{cor:cm}]
-Let $E$ have complex multiplication by an order $\mathcal O$ of conductor $f$ in the imaginary quadratic field $K$. Since $j(E)\in\Q$, the order has class number one, so $f\le3<p$. Good ordinary reduction at $p$ forces $p$ to split in $K$ \cite{deuring}, so $\mathcal O\otimes\Z_p\simeq\Z_p\times\Z_p$ with idempotents $e_1,e_2$. The ring $\mathcal O$ acts faithfully on the Tate module $T=T_pE$, so $T=e_1T\oplus e_2T$ with both summands of rank one. The endomorphisms are defined over $K$. Hence $\Gal(\overline\Q/K)$ acts $\mathcal O$-linearly, diagonally in a basis adapted to the splitting, while the other elements of $\Gal(\overline\Q/\Q)$ act semilinearly for complex conjugation, exchanging $e_1T$ and $e_2T$, and so antidiagonally. Every $g\in G_k^1$ is the reduction of such a matrix.
-
-If $g=\mathrm{diag}(\alpha,\beta)$ with $\alpha\beta\equiv1\bmod p^k$, then $\mathrm{Fix}(g)\simeq \Z/p^s\Z\oplus\Z/p^{s'}\Z$ with $s=\min(v_p(\alpha-1),k)$ and $s'=\min(v_p(\beta-1),k)$. The identities $\beta-1=(\alpha\beta-1)-\beta(\alpha-1)$ and $\alpha-1=(\alpha\beta-1)-\alpha(\beta-1)$ show that $p^j$ divides $\alpha-1$ exactly when it divides $\beta-1$, for $j\le k$. So $s=s'$. If $g=\begin{pmatrix}0&x\\y&0\end{pmatrix}$ with $-xy\equiv1\bmod p^k$, a fixed vector satisfies $v_1=xv_2$ and $v_2=yv_1$, so $(1-xy)v_2=2v_2=0$. As $p$ is odd, $\mathrm{Fix}(g)=0$; for Frobenius at an inert prime (Appendix~\ref{app:more}) this is $\#E(\F_q)=q+1\equiv2\bmod p$.
-
-Thus every $\mathrm{Fix}(g)$ with $g\in G_k^1$ is a square $(\Z/p^s\Z)^2$, and by Theorem~\ref{thm:main}(1) every fixed group of the comparison class is $\bigoplus_j (\Z/p^{s_j}\Z)^2\simeq B\oplus B$ with $B=\bigoplus_j \Z/p^{s_j}\Z$. Conversely, if $B=\bigoplus_{i=1}^r \Z/p^{k_i}\Z$, apply Theorem~\ref{thm:main}(2) to the identity elements $g_i=1\in G^1_{k_i}$, for which $\mathrm{Fix}(g_i)\simeq (\Z/p^{k_i}\Z)^2$. The tame primes are then primes splitting completely in $\Q(E[p^{k_i}])$. Since $B\oplus B$ needs $2r$ generators, Theorem~\ref{thm:main}(3) shows that $r$ is the minimum.
-\end{proof}
-
-\begin{remark}
-When finite, the whole group $\Sha(E/L)[p^\infty]$ is always a square, since $p$ is odd and the Cassels--Tate pairing of an elliptic curve is alternating \cite{cassels62} and nondegenerate on finite primary parts \cite[Theorem~I.6.13(a)]{milne}. Corollary~\ref{cor:cm} shows that for CM curves its Galois-fixed part is also a square, while Corollary~\ref{cor:noncm} shows that for non-CM curves it can be any group.
-\end{remark}
-
-\section{The whole primary group}\label{sec:whole}
-For the fields $L_n$ of Section~\ref{sec:nonvanishing}, built from characters of conductor $q_j$ and order $p^{k_j}$, put $v_j=v_p(q_j-1)\ge k_j$ and
-\[
- A=\bigoplus_{j:\ p\mid\#E(\F_{q_j})}\bigl(\Z/p^{k_j}\Z\bigr)^{2p^{v_j-1}} .
-\]
-Let $b\ge0$ be the least integer with $p^b\ge\dim_{\F_p}A/pA$, and $e$ the largest $k_j$ in the sum ($b=e=0$ if $A=0$). Recall that $t$ is the largest of all the $k_j$. Put $n_1=t+\max(1,b+e)$.
-
-\begin{theorem}\label{thm:whole}
-Let $p$ be eligible. For every $n\ge n_1$ and every choice of $\psi_n$, the group $E(L_n)$ is finite and $\Sha(E/L_n)[p^\infty]\simeq A$.
-\end{theorem}
-
-Each $q_j$ with $p\mid\#E(\F_{q_j})$ has $p^{v_j-1}$ places in the cyclotomic $\Z_p$-extension. At each, the residue field eventually contains all of $E[p^{k_j}]\simeq(\Z/p^{k_j}\Z)^2$, which contributes two copies of $\Z/p^{k_j}\Z$.
-
-\begin{corollary}\label{cor:mult}
-Let $p$ be eligible with $\Q(E[p])\cap\Q(\mu_{p^2})=\Q(\mu_p)$. This holds for all but finitely many $p$ if $E$ has no complex multiplication, and for every eligible $p$ if it has. As the tame primes $q_j$ and exponents $k_j$ vary, the groups $A$ of Theorem~\ref{thm:whole} are exactly the finite abelian $p$-groups in which, for every $a\ge1$, the multiplicity of $\Z/p^a\Z$ is divisible by $2p^{a-1}$. Each occurs for fields $L_n$ with $L(E/L_n,1)\ne0$, in all large degrees.
-\end{corollary}
-
-\paragraph{Proof outline.} Let $F$ be the field cut out by $\eta$, $\Q_n$ the layer of degree $p^n$ in the cyclotomic $\Z_p$-extension, and $F_n=F\Q_n\supseteq L_n$. Greenberg's Euler characteristic formula makes the $p$-primary Selmer group of every $\Q_n$ trivial. Genus theory over $\Q_n$, through the Poitou--Tate sequence, then gives $A$ as the $\Gal(F_n/\Q_n)$-invariants of the Selmer group of $F_n$: only the places above the $q_j$ with $p\mid\#E(\F_{q_j})$ contribute. Since $F_n/L_n$ is unramified, the Selmer group of $L_n$ consists of the $\Gal(F_n/L_n)$-invariants. Generators of the two Galois groups differ by a high power of a generator of $\Gal(F_\infty/F)$, and Nakayama's lemma identifies the two invariant parts once $n\ge n_1$. Appendix~\ref{app:whole} gives the details and the proof of Corollary~\ref{cor:mult}.
-
-\section{Formal and computational verification}\label{sec:check}
-The Lean files and programs are archived with this paper at \href{https://doi.org/10.5281/zenodo.24720912}{doi:10.5281/zenodo.24720912}. The formal theorems \texttt{CyclicFixedSha.main\_of\_inputs} and \texttt{cm\_main\_of\_inputs} have the shape $\mathtt{Inputs}\Rightarrow\mathtt{Claim}$. Here \texttt{Claim} is Corollary~\ref{cor:noncm} (resp.~\ref{cor:cm}) stated for abstract fields, and \texttt{Inputs} lists the arithmetic facts of Theorem~\ref{thm:main} and Lemmas~\ref{lem:norm}, \ref{lem:outside} and~\ref{lem:pure} as hypotheses (Appendix~\ref{app:lean}). Lean proves the congruence, counting and packing steps, and the two matrix calculations of Section~\ref{sec:cm}. In \texttt{cm\_main\_of\_inputs} the hypothesis \texttt{squareLocal} asserts that every local term is a square, which Section~\ref{sec:cm} derives from those calculations. For Section~\ref{sec:whole}, Lean proves the $p$-adic lifting lemma from which the place count follows, and both directions of the multiplicity count in Corollary~\ref{cor:mult}. Theorems~\ref{thm:main} and~\ref{thm:whole} are not formalized. The Lean build and the finite-field checks take seconds; the exact central values behind Appendix~\ref{app:examples} take about 25 CPU minutes.
-
-\begin{appendices}
-\section{Proofs of the lemmas, and complements}\label{app:more}
-\begin{proof}[Proof of Lemma~\ref{lem:norm}]
-The exact sequence used here is the one in the proof of González--Avilés's Theorem~4.4 \cite{ga} and in Vavasour and Wuthrich's Lemmas~28, 37 and Proposition~29 \cite{vw}. Their hypothesis that $E(L)\otimes\Z_p$ is free holds, since it is zero: $E(L)$ is finite of order prime to $p$, as shown next.
-
-A nonzero $\F_p$-representation of a finite $p$-group has a fixed vector. Applied to $E(L)[p]$, this would give a point of order $p$ in $E(\Q)$, so $E(L)$ has order prime to $p$. Its positive-degree $G$-cohomology vanishes. Inflation--restriction thus identifies the $p$-primary Weil--Ch\^atelet group over $\Q$ with the invariant part of the $p$-primary group over $L$. By Cassels--Tate duality over $\Q$, localization has kernel $\Sha(E/\Q)$ and cokernel $E(\Q)^\vee$ since the base Tate--Shafarevich group is finite \cite[Theorem I.6.13 and Remark I.6.14(b)]{milne}. Taking primary parts gives an isomorphism onto the direct sum of the local $p$-primary groups. A class becomes locally trivial over $L$ precisely when each localization restricts to zero at $w$. Tate local duality identifies these kernels with the duals of the norm quotients, which are killed by the local degrees.
-
-The tame factor is Vavasour and Wuthrich's calculation \cite[Propositions~9 and 15]{vw}. Matsuno had already used local torsion and ramification to produce a cyclic subgroup of the local kernel and bound Selmer and Tate--Shafarevich ranks \cite[Lemma~4.2 and Corollary~3.3]{matsuno}. At good $q\ne p$, with residue degree $f$, multiplication by $ef$ is an automorphism on the base formal group, so formal points are norms. Reduction takes the norm to $e(1+F+\cdots+F^{f-1})$, with $F$ the arithmetic Frobenius on points. The trace maps onto $E(\F_q)$. For $Fy=y$, Lang's theorem gives $u$ with $(F^f-1)u=y$. Then $(F-1)u$ is defined over $\F_{q^f}$ and has trace $y$. Smooth lifting gives the asserted quotient, including when $f>1$.
-\end{proof}
-
-\begin{proof}[Proof of Lemma~\ref{lem:outside}]
-At an unramified bad prime the trace argument of Lemma~\ref{lem:norm} applies to the connected special fiber of the Néron model, and multiplication by the local degree is invertible on the formal group. The remaining quotient is killed by both the rational Tamagawa number and the local degree, which are coprime. The real place splits since $p$ is odd.
-
-The assertion at $p$ is Vavasour and Wuthrich's Proposition~11 and Corollary~12 \cite{vw}. Brau proves the degree-$p$ case \cite[Proposition~5.9(i)]{brau}. Appendix~\ref{app:more} explains how non-anomalous reduction enters.
-\end{proof}
-
-\begin{proof}[Proof of Lemma~\ref{lem:pure}]
-The weight-two newform attached to $E$ has a plus modular symbol $\lambda(x)$, the real part of its modular integral from $i\infty$ to a rational cusp $x$, scaled by a real period factor \cite[\S2.2]{bms}. We can normalize it to be integral at every cusp because under a modular parametrization the finitely many cusp images differ from the image of infinity by torsion points by Manin--Drinfeld \cite{manin}\cite{drinfeld}. A common multiple of all the integrals is then in the period lattice up to one fixed real scalar. Twice the real part of any period belongs to the real period lattice. So the values at the cusps lie in a discrete subgroup of $\mathbf R$, and we scale $\lambda$ so that they are integers with greatest common divisor $1$, which fixes $\lambda$ up to sign. Mellin integration gives $c=\lambda(0)\ne0$ since $L(E,1)\ne0$. Eligibility gives $p\nmid c$.
-
+\begin{proof}
 Integrating the $T_p$ eigenform identity gives
 $a_p\lambda(x)=\lambda(px)+\sum_{r=0}^{p-1}\lambda((x+r)/p)$.
 For $T_m=\sum_{x\bmod p^m}\lambda(x/p^m)$, periodicity gives $T_0=c$, $T_1=(a_p-1)c$, and $T_{m+1}=a_pT_m-pT_{m-1}$ for $m\ge1$. Removing the multiples of $p$ yields, for $m\ge2$,
@@ -201,46 +137,187 @@ For $T_m=\sum_{x\bmod p^m}\lambda(x/p^m)$, periodicity gives $T_0=c$, $T_1=(a_p-
  \sum_{x\in(\Z/p^m\Z)^\times}\lambda(x/p^m)
  =T_m-T_{m-1}\equiv a_p^{m-2}(a_p-1)^2c\pmod p .
 \]
-Both $a_p$ and $a_p-1$ are units modulo $p$. A nontrivial primitive $\theta$ as above is even and has conductor $p^m$ with $m\ge2$. Its values on units reduce to $1$ at a prime above $p$ in its value field, so the $\theta$-weighted sum is nonzero modulo that prime. The primitive Birch--Stevens formula \cite[\S8]{mtt} relates the weighted sum to $L(E,\bar\theta,1)$ by nonzero Gauss-sum and period factors \cite[Proposition~3.2]{kriz}. Since $\theta(-1)=1$, pairing $x$ with $-x$ keeps just the plus symbol \cite[\S2.2 and (2.5)]{bms}. Taking conjugate characters proves the assertion. For the trivial character use $L(E,1)\ne0$.
-
+Both $a_p$ and $a_p-1$ are units modulo $p$. A nontrivial primitive $\theta$ as above is even and has conductor $p^m$ with $m\ge2$. Its values on units reduce to $1$ at a prime above $p$ in its value field, so the $\theta$-weighted sum is nonzero modulo that prime. The primitive Birch--Stevens formula \cite[Chapter~I, (8.6)]{mtt} relates the weighted sum to $L(E,\bar\theta,1)$ by nonzero Gauss-sum and period factors \cite[Proposition~3.2]{kriz}. Since $\theta(-1)=1$, pairing $x$ with $-x$ keeps just the plus symbol \cite[\S2.2 and (2.5)]{bms}. Taking conjugate characters proves the assertion. For the trivial character use $L(E,1)\ne0$.
 \end{proof}
 
-\paragraph{Versions.} The first version of this paper \cite{v1} proved Corollary~\ref{cor:noncm} under multiplicative reduction at some prime. The second \cite{v2} proved Theorem~\ref{thm:main} and Corollaries~\ref{cor:noncm} and~\ref{cor:cm} in general. This version adds Section~\ref{sec:whole} and Appendix~\ref{app:whole}.
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+Fix the set $S$ and the character $\eta$ chosen above. For $n>t$ take a primitive character $\psi_n$ of conductor $p^{n+1}$ and order $p^n$, and let $L_n$ be the field cut out by $\chi_n=\psi_n\eta$. At $p$ the inertia order is $p^n$, the order of the character. At each $q_j\in S$ the inertia order is the prescribed $p^{k_j}$. These are all the ramified primes. The field is totally real since $\chi_n$ has odd order.
+
+Rohrlich's Theorem~1 gives a finite set containing all primitive characters ramified only in $S\cup\{p\}$ whose central values vanish \cite[Theorem~1]{rohrlich}. For $0\le i<p^n$ use the primitive representative of $\chi_n^i$. If $\eta^i=1$, Lemma~\ref{lem:pure} applies. Otherwise $v_p(i)<t$, and the order on inertia at $p$ is $p^{n-v_p(i)}\ge p^{n-t+1}$. For every sufficiently large $n$, even this lower bound exceeds the orders of all the exceptional characters. Artin factorization now gives $L(E/L_n,1)\ne0$.
+
+Kato's characterwise theorem for finite abelian extensions then gives finite Mordell--Weil and finite $p$-primary Selmer groups \cite[Theorem~14.2(2) and Corollary~14.3]{kato} (Appendix~\ref{app:more}).
+
+The fields $L_n$ are unramified at the bad primes and totally ramified at $p$, so they lie in the comparison class by Lemma~\ref{lem:outside}, with ramification index $p^{k_j}$ at $q_j$. Part~1 computes their fixed group.
+\end{proof}
+
+\section{Complex multiplication}\label{sec:cm}
+\begin{proof}[Proof of Corollary~\ref{cor:cm}]
+Let $E$ have complex multiplication by an order $\mathcal O$ of conductor $f$ in the imaginary quadratic field $K$. Since $j(E)\in\Q$, the order has class number one, so $f\le3<p$. Good ordinary reduction at $p$ forces $p$ to split in $K$ \cite{deuring}, so $\mathcal O\otimes\Z_p\simeq\Z_p\times\Z_p$ with idempotents $e_1,e_2$. For the Tate module $T_pE=\varprojlim_k E[p^k]$ (transition maps multiplication by $p$), we have $T_pE=e_1T_pE\oplus e_2T_pE$. The endomorphisms are defined over $K$, so $\Gal(\overline\Q/K)$ acts $\mathcal O$-linearly, and the other elements of $\Gal(\overline\Q/\Q)$ act semilinearly for complex conjugation, which exchanges $e_1$ and $e_2$, so they exchange the summands. Hence both summands have rank one, and in an adapted basis $\Gal(\overline\Q/K)$ acts diagonally and the other elements antidiagonally. Every $g\in G_k^1$ is the reduction of such a matrix.
+
+If $g=\mathrm{diag}(\alpha,\beta)$ with $\alpha\beta\equiv1\bmod p^k$, then $\mathrm{Fix}(g)\simeq \Z/p^s\Z\oplus\Z/p^{s'}\Z$ with $s=\min(v_p(\alpha-1),k)$ and $s'=\min(v_p(\beta-1),k)$. The identities $\beta-1=(\alpha\beta-1)-\beta(\alpha-1)$ and $\alpha-1=(\alpha\beta-1)-\alpha(\beta-1)$ show that $p^j$ divides $\alpha-1$ exactly when it divides $\beta-1$, for $j\le k$. So $s=s'$. If $g=\begin{pmatrix}0&x\\y&0\end{pmatrix}$ with $-xy\equiv1\bmod p^k$, a fixed vector satisfies $v_1=xv_2$ and $v_2=yv_1$, so $(1-xy)v_2=2v_2=0$. As $p$ is odd, $\mathrm{Fix}(g)=0$.
+
+Thus every $\mathrm{Fix}(g)$ with $g\in G_k^1$ is a square $(\Z/p^s\Z)^2$, and by Theorem~\ref{thm:main}(1) every fixed group of the comparison class is $\bigoplus_j (\Z/p^{s_j}\Z)^2\simeq B\oplus B$ with $B=\bigoplus_j \Z/p^{s_j}\Z$. Conversely, if $B=\bigoplus_{i=1}^r \Z/p^{k_i}\Z$, apply Theorem~\ref{thm:main}(2) to the identity elements $g_i=1\in G^1_{k_i}$, for which $\mathrm{Fix}(g_i)\simeq (\Z/p^{k_i}\Z)^2$. The tame primes are then primes splitting completely in $\Q(E[p^{k_i}])$. Since $B\oplus B$ needs $2r$ generators, Theorem~\ref{thm:main}(3) shows that $r$ is the minimum.
+\end{proof}
+
+\begin{remark}
+When finite, the whole group $\Sha(E/L)[p^\infty]$ is always a square, since $p$ is odd and the Cassels--Tate pairing of an elliptic curve is alternating \cite{cassels62} and nondegenerate on finite primary parts \cite[Theorem~I.6.13(a)]{milne}. Corollary~\ref{cor:cm} shows that for CM curves its fixed group is also a square, while Corollary~\ref{cor:noncm} shows that for non-CM curves and all but finitely many eligible $p$ it can be any finite abelian $p$-group.
+\end{remark}
+
+\section{The whole primary group}\label{sec:whole}
+The $p$-primary Selmer group $\mathrm{Sel}(K)$ consists of the classes in $H^1(K,E[p^\infty])$ whose images in $H^1(K_w,E)$ vanish at every place $w$. The Kummer sequence gives
+\[
+ 0\longrightarrow E(K)\otimes\Q_p/\Z_p\longrightarrow
+ \mathrm{Sel}(K)\longrightarrow\Sha(E/K)[p^\infty]\longrightarrow0 .
+\]
+The cyclotomic $\Z_p$-extension $\Q_\infty$ of $\Q$ is the union of the fields $\Q_n$ of degree $p^n$ cut out by primitive characters of conductor $p^{n+1}$ and order $p^n$.
+
+\begin{theorem}\label{thm:whole}
+Let $E/\Q$ satisfy $L(E,1)\ne0$ and let $p$ be eligible. As in Theorem~\ref{thm:main}(2), let $\eta$ be a product of characters of distinct good prime conductors $q_j\ne p$ and orders $p^{k_j}$ with $k_j\ge1$. Write $p^t$ for its order, with $t=0$ for the empty product. For any primitive $\psi_n$ of conductor $p^{n+1}$ and order $p^n$, let $L_n$ be cut out by $\psi_n\eta$. Put $v_j=v_p(q_j-1)$ and
+\[
+ A=\bigoplus_{j:\ p\mid\#E(\F_{q_j})}\bigl(\Z/p^{k_j}\Z\bigr)^{2p^{v_j-1}} .
+\]
+Let $b$ be the least nonnegative integer with $p^b\ge\dim_{\F_p}(A/pA)$ and $p^e$ the exponent of $A$ (take $b=e=0$ for $A=0$). For every $n\ge n_1=t+\max(1,b+e)$, the group $E(L_n)$ is finite and $\Sha(E/L_n)[p^\infty]\simeq A$.
+\end{theorem}
+
+\begin{corollary}\label{cor:mult}
+Let $p$ be eligible with $\Q(E[p])\cap\Q(\zeta_{p^2})=\Q(\zeta_p)$. This holds for all but finitely many $p$ if $E$ has no complex multiplication, and for every eligible $p$ if it has. As the tame primes $q_j$ and exponents $k_j$ vary, the groups $A$ of Theorem~\ref{thm:whole} are exactly the finite abelian $p$-groups in which, for every $a\ge1$, the multiplicity of $\Z/p^a\Z$ is divisible by $2p^{a-1}$. Each occurs for fields $L_n$ with $L(E/L_n,1)\ne0$, in all large degrees.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:whole}]
+Let $F$ be cut out by $\eta$, $F_n=F\Q_n$, $F_\infty=F\Q_\infty$, and let $\sigma,\gamma$ generate $G=\Gal(F/\Q)$ and $\Gamma=\Gal(F_\infty/F)$, respectively. Put $X=\mathrm{Sel}(F_\infty)^\vee$. The localization and control calculations in Appendix~\ref{app:whole}, following Kurihara's descent, give
+\[
+ X/(\sigma-1)X\simeq A^\vee,\qquad
+ \mathrm{Sel}(L_n)^\vee\simeq X/\bigl((\gamma^{p^n}-1)X+(h-1)X\bigr),
+\]
+where $h=\sigma\gamma^{sp^{n-t}}$ generates $\Gal(F_n/L_n)$ in the finite quotient and $s$ is prime to $p$. In the first calculation, Greenberg's Euler characteristic formula makes $\mathrm{Sel}(\Q_n)=0$. Each contributing $q_j$ gives $p^{v_j-1}$ places in large degree, and at each such place both factors of $E[p^{k_j}]$ become rational over the residue field. In the second calculation $F_n/L_n$ is unramified, so its invariants give the Selmer group of $L_n$.
+
+Set $W=(\sigma-1)X$ and let $\mathfrak m$ be the maximal ideal of $\Z_p[G][[\Gamma]]$. If $A=0$, Nakayama's lemma gives $X=0$. Otherwise $(\gamma-1)^{p^b}(X/W)\subseteq p(X/W)$ since $\gamma-1$ acts nilpotently on a space of dimension at most $p^b$ modulo $p$. The binomial theorem then gives $\gamma^{p^{b+e-1}}=1$ on $X/W$. For $n\ge n_1$ the geometric sum factoring $\gamma^{sp^{n-t}}-1$ by $\gamma^{p^{b+e-1}}-1$ lies in $\mathfrak m$. Thus $(h-1)X\subseteq W\subseteq (h-1)X+\mathfrak mW$. Nakayama gives $(h-1)X=W$, and also $(\gamma^{p^n}-1)X\subseteq W$ by the order bound. Hence $\mathrm{Sel}(L_n)^\vee\simeq A^\vee$, and the Kummer sequence proves the result.
+\end{proof}
+
+\section{Subfields of \texorpdfstring{$\Q(\zeta_q)$}{Q(zeta\_q)}, after Kurihara}\label{sec:tower}
+Here we replace eligibility with the hypotheses below. The relaxed Selmer group $\mathrm{Sel}^q(K)$ omits the local conditions above $q$. For a module presented with $d$ generators, its initial Fitting ideal is generated by the $d$-rowed minors of a relation matrix.
+
+\begin{theorem}\label{thm:tower}
+Let $E/\Q$ be an elliptic curve and $p\ge5$ a prime of good ordinary reduction dividing neither $\#E(\F_p)$ nor the Tamagawa numbers. Suppose the Galois action on $T_pE$ surjects onto $\mathrm{GL}(T_pE)$ and $L(E,1)/\Omega_E$ is a $p$-adic unit, where $\Omega_E$ is the N\'eron period.
+
+Let $q\ne p$ be a good prime with $v=v_p(q-1)\ge1$ and $v_p(\#E(\F_q))=1$. Let $K_j$ be the degree-$p^j$ subfield of $\Q(\zeta_q)$, for $1\le j\le v$, and choose a generator $\sigma$ of $\Gal(K_v/\Q)$. Put $T=\sigma-1$. Form the Mazur--Tate element
+\[
+ \theta_q=\sum_{a\in(\Z/q\Z)^\times}\lambda(a/q)\,\sigma_a,\qquad
+ \sigma_a(\zeta_q)=\zeta_q^a,
+\]
+with $\lambda$ as in Section~\ref{sec:nonvanishing}. Let $r$ be the largest exponent for which $T^r$ divides the image of $\theta_q$ in $\F_p[\Gal(K_v/\Q)]$, with $r=\infty$ for a zero image. Suppose $r\le p-2$. Then $r$ is even, and there is a totally ramified extension $\Z_p[\varpi]$ of $\Z_p$ of degree $r$, with uniformizer $\varpi$, such that for $1\le j\le v$:
+\begin{enumerate}
+\item $L(E,\chi,1)\ne0$ for every character $\chi$ of $\Gal(K_j/\Q)$, and $E(K_j)$ is finite;
+\item $\Sha(E/K_j)[p^\infty]^\vee\simeq\Z_p[\varpi]/(p^j)$ as $\Z_p[\Gal(K_j/\Q)]$-modules, with $\sigma$ acting as $1+\varpi$, so that $\Sha(E/K_j)[p^\infty]\simeq(\Z/p^j\Z)^r$;
+\item the $p$-part of the Birch--Swinnerton-Dyer formula holds for $E/K_j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:tower}
+Let $E$ be the curve $y^2+y=x^3-x^2-10x-20$ (Cremona label $11{\rm a}1$) and $p=7$. For $q=3{,}294{,}173$, where $v=7$, and for $q=5881$, where $v=2$, we have $r=2$. So for $1\le j\le v$ the group $\Sha(E/K_j)[7^\infty]$ over the subfield $K_j$ of degree $7^j$ of $\Q(\zeta_q)$ is $(\Z/7^j\Z)^2$, and the $7$-part of the Birch--Swinnerton-Dyer formula holds for $E/K_j$; for $q=3{,}294{,}173$ and $j=7$ the degree is $823{,}543$.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tower}]
+The normalized central value is a unit, so Kato's divisibility makes the dual cyclotomic Selmer group finite. Greenberg's result makes it zero, yielding the main conjecture in this setting (Appendix~\ref{app:tower}, Step~1). Kurihara's Theorem~2.2.2(2) then supplies a Fitting generator $\xi_j$ of $\mathrm{Sel}^q(K_j)^\vee$ over $\Z_p[\Gal(K_j/\Q)]$ \cite{kurihara14}. Descent to $\Q$ identifies the coinvariants of this dual with the dual local term of order $p$, so the dual is cyclic by Nakayama. The augmentation of $\xi_j$ has valuation $1$. Its order modulo $p$ in $T$ is $r$, since Kurihara's correction term has higher order (Appendix~\ref{app:tower}, Steps~2--5).
+
+By Weierstrass preparation a lift of $\xi_j$ is a unit times an Eisenstein polynomial of degree $r$. In the resulting discrete valuation ring $\Z_p[\varpi]$, the relation $(1+\varpi)^{p^j}-1$ has valuation $rj+1$: the term $p^j\varpi$ is the unique term of least valuation when $r\le p-2$. The dual relaxed Selmer group therefore has length $rj+1$. Poitou--Tate removes the unique order-$p$ group-ring submodule by equivariance, leaving $\Z_p[\varpi]/(\varpi^{rj})=\Z_p[\varpi]/(p^j)$, with $\sigma$ acting by $1+\varpi$.
+
+The functional equation of $\theta_q$ makes $r$ even. For a character of order $p^i$, its value on $\theta_q$ has valuation $r$ at the uniformizer $\chi(\sigma)-1$. Birch--Stevens gives nonvanishing and a valuation of $r$ for the product of normalized values over the characters of each order $p^i$. Summing over $1\le i\le j$ gives $rj$, the valuation of the computed group order, and proves the $p$-part of Birch--Swinnerton-Dyer (Appendix~\ref{app:tower}, Steps~6--9).
+\end{proof}
+
+Remark~\ref{rem:degree49} applies the same argument to a field of degree $49$ ramified at $7$ and $5881$, below the range of Theorem~\ref{thm:whole}.
+
+\section{Formal and computational verification}\label{sec:check}
+The Lean files and programs accompany the paper at \href{https://doi.org/10.5281/zenodo.24720912}{doi:10.5281/zenodo.24720912}. Lean proves the counting and matrix steps for Corollaries~\ref{cor:noncm} and~\ref{cor:cm}, with local norms, width bounds and field constructions taken as hypotheses (Appendix~\ref{app:lean}). It also checks the lifting and multiplicity calculations in Section~\ref{sec:whole} and the inequality behind the length $rj+1$ in Section~\ref{sec:tower}. Theorems~\ref{thm:main}, \ref{thm:whole} and~\ref{thm:tower} are outside the formalization. The checks use core Lean and report only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The programs compute $\theta_q$ modulo $7$ from Manin symbols and check the result against Hecke relations and PARI/GP \cite{pari}. They also check the examples' arithmetic hypotheses. The checks run in under a minute, apart from the exact central values (about 25 CPU minutes).
+
+\begin{appendices}
+\section{Complements to the fixed-group proof}\label{app:more}
+\paragraph{Normalization of the plus modular symbol.}
+The weight-two newform attached to $E$ has a plus modular symbol $\lambda(x)$, the real part of its modular integral from $i\infty$ to a rational cusp $x$, scaled by a real period factor \cite[\S2.2]{bms}. We can normalize it to be integral at every cusp because under a modular parametrization the finitely many cusp images differ from the image of infinity by torsion points by Manin--Drinfeld \cite{manin}\cite{drinfeld}. A common multiple of all the integrals is then in the period lattice up to one fixed real scalar. Twice the real part of any period belongs to the real period lattice. So the values at the cusps lie in a discrete subgroup of $\mathbf R$, and we scale $\lambda$ so that they are integers with greatest common divisor $1$, which fixes $\lambda$ up to sign. Mellin integration gives $c=\lambda(0)\ne0$ since $L(E,1)\ne0$. Eligibility gives $p\nmid c$.
+
+
+
+\paragraph{The $p$-adic image.} Suppose that $E$ has no complex multiplication. By Serre's Th\'eor\`eme~2 \cite{serre72}, $G_1=\mathrm{GL}_2(\F_p)$ for all but finitely many $p$, and the exceptional primes are effectively bounded in terms of the conductor \cite{cojocaru}. Suppose $G_1=\mathrm{GL}_2(\F_p)$ and $p\ge5$. Let $H$ be the closure of the commutator subgroup of the $p$-adic image. It lies in $\mathrm{SL}_2(\Z_p)$ and maps onto $[\mathrm{GL}_2(\F_p),\mathrm{GL}_2(\F_p)]=\mathrm{SL}_2(\F_p)$. Such a closed subgroup is all of $\mathrm{SL}_2(\Z_p)$ \cite[IV-23, Lemma~3]{serreladic}. The determinant is onto $\Z_p^\times$, so the $p$-adic image is $\mathrm{GL}_2(\Z_p)$.
+
+\paragraph{Finiteness in Theorem~\ref{thm:main}(2).} Kato restates Rohrlich's theorem for imprimitive characters \cite[\S13.5(2)]{kato}. Kato's characterwise theorem for finite abelian extensions gives finite Mordell--Weil and finite $p$-primary Selmer group for $L_n$ \cite[Theorem~14.2(2), the convention following it, and Corollary~14.3]{kato}. Every character and its inverse have nonzero central value. The Euler factors omitted at the ramified primes are nonzero at $1$, since these primes are good and the Frobenius roots at $q$ have absolute value $\sqrt q$. Over $\overline{\Q}_p$ the rationalized Mordell--Weil group and the rationalized Pontryagin dual of the cofinitely generated Selmer group decompose into character spaces. Kato's integral character-part conclusion kills each such space, even though $p$ divides the degree. This proves the required finiteness of $\Sha(E/L_n)[p^\infty]$.
 
 \paragraph{Multiplicative reduction.} This proves the last sentence of Corollary~\ref{cor:noncm}. Suppose that $E$ has multiplicative reduction at $\ell$ and $p\nmid v_\ell(j(E))$. In a Tate basis at $\ell$ the inertia image on $E[p^a]$ contains $U_b$. The $p$-power roots of unity are unramified at $\ell\ne p$. Roots of the unit part of the Tate parameter $q_E$ of $p$-power index exist over the maximal unramified extension by Hensel lifting. The upper entries in the inertia action therefore range over $v_\ell(q_E)\Z_p$, where $v_\ell(q_E)=-v_\ell(j(E))$ is a $p$-adic unit. For nonsplit multiplicative reduction the splitting twist is unramified, giving the same inertia action.
 
-\paragraph{The norm at $p$.} To see how non-anomalous reduction enters, use Mazur's formal norm calculation \cite[Corollaries 4.30 and 4.37]{mazur} (see also Lubin and Rosen \cite[Theorem~1]{lubinrosen}) in Mazur and Rubin's diagram (B.1) \cite{local}. The formal norm quotient is $G_w/(1-\alpha)G_w$, with $G_w=\Gal(L_w/\Q_p)$ and $\alpha$ the ordinary unit root. Since $\alpha\equiv a_p\not\equiv1\bmod p$, this quotient vanishes. Total ramification makes the norm on $E(\F_p)$ multiplication by the local degree, a unit on this group. The snake lemma for the norm maps on $0\to E_1\to E\to E(\F_p)\to0$ (formal points, local points, residue points) now gives surjectivity on $E(\Q_p)$.
+\paragraph{Density of eligible primes.} The eligible primes contain a set of primes of positive density. At a good $p\ge7$ splitting completely in $\Q(E[3])$, the trace $a_p$ is $2\bmod3$. Hasse's bound $|a_p|<p-1$ rules out $a_p\equiv0,1\bmod p$. Chebotarev gives positive density and the finite exclusions do not affect it. This observation is independent of the construction.
 
-\paragraph{Density of eligible primes.} The conditions of Section~\ref{sec:intro} hold for a positive-density set of primes. At a good $p\ge7$ splitting completely in $\Q(E[3])$, the trace $a_p$ is $2\bmod3$. Hasse's bound $|a_p|<p-1$ rules out $a_p\equiv0,1\bmod p$. Chebotarev gives positive density and the finite exclusions do not affect it. This observation is independent of the construction.
+\paragraph{Good primes and complex multiplication.} For a CM curve, $K\subseteq\Q(E[p])$. Indeed an element acting semilinearly and trivially on $E[p]$ would give $x-\bar x\in p\mathcal O$ for all $x\in\mathcal O$, because an endomorphism killing $E[p]$ factors through multiplication by $p$. With $\mathcal O_K=\Z[\omega]$ and $x=f\omega$, the norm of $x-\bar x$ is $f^2|d_K|$, which $p^2$ does not divide. Hence every good prime $q\ne p$ is unramified in $K$, and the Frobenius of a good $q\ne p$ is diagonal or antidiagonal according as $q$ splits or is inert in $K$. For an inert $q$ this matches $\#E(\F_q)=q+1$, which is $2\bmod p$ when $q\equiv1\bmod p$, as for the tame primes of the construction.
 
-\paragraph{Good primes and complex multiplication.} For a CM curve, $K\subseteq\Q(E[p])$. Indeed an element acting semilinearly and trivially on $E[p]$ would give $x-\bar x\in p\mathcal O$ for all $x\in\mathcal O$, because an endomorphism killing $E[p]$ factors through multiplication by $p$. With $\mathcal O_K=\Z[\omega]$ and $x=f\omega$, the norm of $x-\bar x$ is $f^2|d_K|$, which $p^2$ does not divide. Hence every good prime $q\ne p$ is unramified in $K$, and the Frobenius of a good $q\ne p$ is diagonal or antidiagonal according as $q$ splits or is inert in $K$.
+\paragraph{The group $\Z/p\Z$.} In particular, for a CM curve no field of the comparison class has fixed group $\Z/p\Z$, while for a non-CM curve one tame prime realizes it whenever $G_1^1$ has an element of order $p$, in particular for all eligible $p$ outside a finite set.
 
 \paragraph{A wider comparison class.} Theorem~\ref{thm:main}(3) holds without the condition on bad primes. At any finite $v\ne p$ the local quotient is killed by the local degree and is a quotient of $E(\Q_v)/p^mE(\Q_v)$, which needs at most $\dim_{\F_p}E(\Q_v)[p]\le2$ generators. For a CM curve, Corollary~\ref{cor:cm}'s obstruction also holds without that condition. Such a curve has additive reduction at each bad prime $v$, and then $E(\Q_v)$ has no $p$-torsion for $p\ge5$. Its identity component is an extension of the additive group of $\F_v$ by a pro-$v$ group, and the component group has order at most $4$.
 
 \section{Proof of Theorem~\ref{thm:whole} and Corollary~\ref{cor:mult}}\label{app:whole}
-Section~\ref{sec:whole} gives the outline.
+Section~\ref{sec:whole} gives the outline. Each $q_j$ with $p\mid\#E(\F_{q_j})$ has $p^{v_j-1}$ places in the cyclotomic $\Z_p$-extension. At each, the residue field eventually contains all of $E[p^{k_j}]\simeq(\Z/p^{k_j}\Z)^2$, which contributes two copies of $\Z/p^{k_j}\Z$.
 
 Write $\mathrm{Sel}(K)$ for the $p^\infty$-Selmer group of $E$ over $K$. Let $\Q_n$ be the layer of degree $p^n$ of the cyclotomic $\Z_p$-extension $\Q_\infty$, so that $\psi_n$ cuts out $\Q_n$. Let $F$ be the cyclic field of degree $p^t$ cut out by $\eta$, and put $F_n=F\Q_n$ and $F_\infty=F\Q_\infty$. Since $F$ is unramified at $p$, $F\cap\Q_\infty=\Q$. So $G=\Gal(F_n/\Q_n)\simeq\Gal(F/\Q)$ is cyclic with generator $\sigma$, $\Gal(F_\infty/\Q)=G\times\Gamma$ with $\Gamma=\Gal(F_\infty/F)\simeq\Z_p$ generated by $\gamma$, and $\Gamma_n=\Gamma^{p^n}=\Gal(F_\infty/F_n)$. As in Lemma~\ref{lem:norm}, $E(K)[p]=0$ for every Galois $p$-extension $K$ of $\Q$, and $E(\F_{\ell^f})[p]=0$ for every $p$-power $f$ when $E(\F_\ell)[p]=0$.
 
-\paragraph{Step 1.} Greenberg's Euler characteristic formula \cite[Theorem~4.1 and Lemmas~4.2--4.3]{greenberg} gives
+\paragraph{Step 1.} Let $f_E$ be a characteristic power series of $\mathrm{Sel}(\Q_\infty)^\vee$. Write $c_\ell^{(p)}$ for the largest power of $p$ dividing $c_\ell$. Greenberg's Euler characteristic formula \cite[Theorem~4.1]{greenberg} gives
 \[
- \#\mathrm{Sel}(\Q_\infty)^\Gamma\sim\#\Sha(E/\Q)[p^\infty]\prod_\ell c_\ell^{(p)}\,\frac{(\#\tilde E(\F_p)[p^\infty])^2}{(\#E(\Q)[p^\infty])^2},
+ f_E(0)\sim\#\Sha(E/\Q)[p^\infty]\prod_\ell c_\ell^{(p)}\,\frac{(\#\tilde E(\F_p)[p^\infty])^2}{(\#E(\Q)[p^\infty])^2},
 \]
-a $p$-adic unit by eligibility. So $\mathrm{Sel}(\Q_\infty)=0$, and $\mathrm{Sel}(\Q_n)=0$ for all $n$, because restriction to $\Q_\infty$ is injective. The compact Selmer group of $\Q_n$ also vanishes.
+a $p$-adic unit by eligibility. So $f_E$ is a unit and $\mathrm{Sel}(\Q_\infty)$ is finite. As $E(\Q)[p]=0$, it has no proper $\Z_p[[\Gal(\Q_\infty/\Q)]]$-submodule of finite index \cite[Proposition~4.14]{greenberg}, so $\mathrm{Sel}(\Q_\infty)=0$, and $\mathrm{Sel}(\Q_n)=0$ for all $n$, because restriction to $\Q_\infty$ is injective. The compact Selmer group (the inverse limit of the $p^m$-Selmer groups under multiplication by $p$) of $\Q_n$ also vanishes. Kurihara noted this vanishing of $\Sha(E/\Q_n)[p^\infty]$ in the ordinary case, under similar hypotheses, ``by the control theorem of Mazur'' \cite[Remark~0.2(5)]{kurihara}, and Pollack writes that ``the analogue of Theorem~1.1 in the ordinary case follows from Mazur's control theorem'' \cite[\S1]{pollack}.
 
 \paragraph{Step 2.} Let $\Sigma$ consist of the places above $p$, $\infty$, the bad primes and the $q_j$. Selmer classes over $\Q_n$ and $F_n$ are unramified outside $\Sigma$. By the Poitou--Tate sequence \cite[Theorem~I.4.10]{milne} and Step~1, localization identifies $H^1(\Q_\Sigma/\Q_n,E[p^\infty])$ with $\bigoplus_{u\in\Sigma}H^1(\Q_{n,u},E)[p^\infty]$. By inflation--restriction and Tate local duality,
 \[
  \mathrm{Sel}(F_n)^G\simeq\bigoplus_{u}\bigl(E(\Q_{n,u})/N E(F_{n,w})\bigr)^\vee .
 \]
-The terms at $p$, at the bad primes and at the good primes other than the $q_j$ vanish. There $F_n/\Q_n$ is unramified, the norm is onto for good reduction \cite[Corollary~4.4]{mazur}, and the Tamagawa numbers over unramified extensions of odd degree are prime to $p$ (Lemma~\ref{lem:outside}). At $u\mid q=q_j$ the ramification index is $p^{k}$ with $k=k_j$, and Lemma~\ref{lem:norm}, applied over the unramified base $\Q_{n,u}$, gives $E(k_u)/p^kE(k_u)$. The cyclotomic character sends $\mathrm{Frob}_q$ to $q$, and $v_p(q^{p^i}-1)=v+i$ with $v=v_p(q-1)$. So $q$ has $p^{v-1}$ places in $\Q_n$ for $n\ge v-1$, each with residue field of degree $p^{n+1-v}$ over $\F_q$. If $E(\F_q)[p]\ne0$, Frobenius $\varphi$ on $T_pE$ has determinant $q\equiv1$ and an eigenvalue $1$ modulo $p$. So $\bar\varphi$ is unipotent, $\varphi^p\equiv1\bmod p$, and $\varphi^{p^i}\equiv1\bmod p^i$. For $n\ge v+k-1$ all of $E[p^k]$ is rational over $k_u$, and the term is $(\Z/p^k\Z)^2$. Otherwise it is $0$. Hence $\mathrm{Sel}(F_n)^G\simeq A$ for $n\ge\max_j(v_j+k_j-1)$.
+The terms at $p$, at the bad primes and at the good primes other than the $q_j$ vanish. There $F_n/\Q_n$ is unramified, the norm is onto for good reduction \cite[Corollary~4.4]{mazur}, and at the bad primes the proof of Lemma~\ref{lem:outside} applies over $\Q_{n,u}$, whose Tamagawa numbers are prime to $p$: a split multiplicative prime keeps its Tamagawa number in an unramified extension, and the others have Tamagawa number at most $4$ in odd degree. At $u\mid q=q_j$ the ramification index is $p^{k}$ with $k=k_j$, and Lemma~\ref{lem:norm}, applied over the unramified base $\Q_{n,u}$, gives $E(k_u)/p^kE(k_u)$. The cyclotomic character sends $\mathrm{Frob}_q$ to $q$, and $v_p(q^{p^i}-1)=v+i$ with $v=v_p(q-1)$. So $q$ has $p^{v-1}$ places in $\Q_n$ for $n\ge v-1$, each with residue field of degree $p^{n+1-v}$ over $\F_q$. If $E(\F_q)[p]\ne0$, Frobenius $\varphi$ on $T_pE$ has determinant $q\equiv1$ and an eigenvalue $1$ modulo $p$. So $\bar\varphi$ is unipotent, $\varphi^p\equiv1\bmod p$, and $\varphi^{p^i}\equiv1\bmod p^i$. For $n\ge v+k-1$ all of $E[p^k]$ is rational over $k_u$, and the term is $(\Z/p^k\Z)^2$. Otherwise it is $0$. Hence $\mathrm{Sel}(F_n)^G\simeq A$ for $n\ge\max_j(v_j+k_j-1)$. This step is the form, for Selmer groups with all local conditions, of Kurihara's descent for relaxed Selmer groups \cite[Lemmas~3.2.1 and~3.3.1]{kurihara14}.
 
 \paragraph{Step 3.} Identify $\Gal(F_n/\Q)$ with its image under $(\eta,\psi_n)$. Its inertia groups are $1\times\psi_n(I_p)$ and $\eta_{q_j}(I_{q_j})\times1$, on which $\chi_n=\psi_n\eta$ is injective. So $H=\Gal(F_n/L_n)$ meets no inertia group, and $F_n/L_n$ is unramified. The same local argument then gives $\mathrm{Sel}(L_n)\simeq\mathrm{Sel}(F_n)^H$. Writing $\eta(\sigma)=\psi_n(\gamma)^{-sp^{n-t}}$ with $p\nmid s$, the group $H$ is generated by $h=\sigma\gamma^{sp^{n-t}}$.
 
-\paragraph{Step 4.} Restriction $\mathrm{Sel}(F_n)\to S^{\Gamma_n}$, with $S=\mathrm{Sel}(F_\infty)$, is an isomorphism for every $n$. Its kernel vanishes because $E(F_\infty)[p]=0$. The local kernels in Mazur's control theorem \cite[Lemmas~3.3 and~3.4]{greenberg} also vanish. At $w\mid q_j$ with $E(\F_{q_j})[p]\ne0$, $E[p^\infty]$ is rational over $F_{\infty,w}$, and its coinvariants under a power of $\varphi$ with finite fixed points are $0$. At the other $q_j$ there is no $p$-torsion. At $p$ the bound is $\#\tilde E(k_w)[p^\infty]^2=1$, and at the bad primes it is the $p$-part of a Tamagawa number, which is $1$.
+\paragraph{Step 4.} Restriction $\mathrm{Sel}(F_n)\to S^{\Gamma_n}$, with $S=\mathrm{Sel}(F_\infty)$, is an isomorphism for every $n$. Its kernel vanishes because $E(F_\infty)[p]=0$. The local kernels in Mazur's control theorem \cite[Lemmas~3.3 and~3.4]{greenberg} also vanish. At $w\mid q_j$ with $E(\F_{q_j})[p]\ne0$, $E[p^\infty]$ is rational over $F_{\infty,w}$, and its coinvariants under a power of $\varphi$ with finite fixed points are $0$. At the other $q_j$ there is no $p$-torsion. At $p$ the bound is $\#\tilde E(k_w)[p^\infty]^2=1$, and at the bad primes it is the $p$-part of a Tamagawa number, which is $1$ as in Step~2. Compare the exact control of Kurihara \cite[Remark~2.3.2]{kurihara14} and of Kim and Kurihara \cite[Theorem~2.6]{kimkurihara}.
 
-\paragraph{Step 5.} Let $X=S^\vee$, $\Lambda=\Z_p[G][[\Gamma]]$ with maximal ideal $\mathfrak m$, $W=(\sigma-1)X$, $W'=(h-1)X$ and $\omega_n=\gamma^{p^n}-1$. By Steps 3 and 4, $\mathrm{Sel}(F_n)^{G,\vee}=X/(\omega_nX+W)$ and $\mathrm{Sel}(L_n)^\vee=X/(\omega_nX+W')$. Put $Y=X/W$. By Step 2, $Y/\omega_nY\simeq A^\vee$ for all large $n$. If $A=0$, then $X=W=(\sigma-1)X\subseteq\mathfrak mX$, so $X=0$ by Nakayama's lemma and $\mathrm{Sel}(L_n)=0$; assume from now on that $A\ne0$, so that $b+e\ge1$. Since $Y=\varprojlim Y/\omega_nY$ with surjective transition maps between groups of equal finite order, $Y\simeq A^\vee$, and $X$ is finitely generated over $\Lambda$. A $p$-power-order automorphism $g$ of a finite abelian $p$-group of exponent $p^e$ needing at most $p^b$ generators satisfies $g^{p^{b+e-1}}=1$. Indeed $(g-1)^{p^b}$ maps it into $p$ times itself, the binomial coefficients $\binom{p^b}{i}$ with $0<i<p^b$ are divisible by $p$, and each further $p$-th power gains one factor of $p$. So $(\gamma^{p^a}-1)X\subseteq W$ with $a=b+e-1$. For $n\ge n_1$ write $\gamma^{sp^{n-t}}-1=(\gamma^{p^a}-1)\Phi$, where $\Phi$ is a sum of $sp^{n-t-a}$ powers of $\gamma^{p^a}$, hence $\Phi\in\mathfrak m$. Then $\delta=(h-1)-(\sigma-1)$ maps $X$ into $\mathfrak mW$. So $W'\subseteq W\subseteq W'+\mathfrak mW$, and Nakayama's lemma gives $W'=W$. Also $\omega_nX\subseteq W$. Hence $\mathrm{Sel}(L_n)^\vee=X/W\simeq A^\vee$ is finite, $E(L_n)$ has rank zero, and $\Sha(E/L_n)[p^\infty]=\mathrm{Sel}(L_n)\simeq A$.
+\paragraph{Step 5.} With the notation of Section~\ref{sec:whole}, put $Y=X/(\sigma-1)X$. Steps~3 and~4 give $\mathrm{Sel}(L_n)^\vee=X/((\gamma^{p^n}-1)X+(h-1)X)$. Likewise, $\mathrm{Sel}(F_n)^{G,\vee}=Y/(\gamma^{p^n}-1)Y$. By Step~2 this last quotient is isomorphic to $A^\vee$ for all large $n$. The transition maps are surjective, hence eventually isomorphisms, so $Y=\varprojlim_nY/(\gamma^{p^n}-1)Y\simeq A^\vee$. Lifting generators through the maximal ideal of $\Z_p[G][[\Gamma]]$ and applying compact Nakayama also shows that $X$ is finitely generated over this ring. The proof in Section~\ref{sec:whole} compares the two quotients at the bound $n_1$.
 
-\paragraph{Corollary~\ref{cor:mult}.} Each contribution is $2p^{v-1}$ copies of $\Z/p^{k}\Z$ with $v\ge k$, so every multiplicity of $\Z/p^a\Z$ is a multiple of $2p^{a-1}$. Conversely, a good prime $q\ne p$ with $v_p(q-1)=a$ and $p\mid\#E(\F_q)$, used with $k=a$, contributes exactly $2p^{a-1}$ copies. Chebotarev in $\Q(E[p],\mu_{p^{a+1}})$ gives infinitely many such $q$, as Frobenius classes trivial on $E[p]$ and $\mu_{p^a}$ but not on $\mu_{p^{a+1}}$. These exist because $\mu_{p^{a+1}}\not\subseteq\Q(E[p])\Q(\mu_{p^a})$. Otherwise $M=\Q(E[p])\cap\Q(\mu_{p^{a+1}})$ would satisfy $[M:M\cap\Q(\mu_{p^a})]=p$, so $M$ would contain a degree-$p$ extension of $\Q(\mu_p)$ inside $\Q(\mu_{p^{a+1}})$. Since $\Gal(\Q(\mu_{p^{a+1}})/\Q(\mu_p))$ is cyclic, that extension is $\Q(\mu_{p^2})$, contradicting $\Q(E[p])\cap\Q(\mu_{p^2})=\Q(\mu_p)$. That hypothesis holds when the mod-$p$ image contains $\mathrm{SL}_2(\F_p)$, which is perfect, or has order prime to $p$. The second case covers CM curves at ordinary $p$, which splits in the CM field (Section~\ref{sec:cm}). Analytic rank zero comes from Section~\ref{sec:nonvanishing}.
+\paragraph{Corollary~\ref{cor:mult}.} Each contribution is $2p^{v-1}$ copies of $\Z/p^{k}\Z$ with $v\ge k$, so every multiplicity of $\Z/p^a\Z$ is a multiple of $2p^{a-1}$. Conversely, a good prime $q\ne p$ with $v_p(q-1)=a$ and $p\mid\#E(\F_q)$, used with $k=a$, contributes exactly $2p^{a-1}$ copies. Chebotarev in $\Q(E[p],\zeta_{p^{a+1}})$ gives infinitely many such $q$, as Frobenius classes trivial on $E[p]$ and $\Q(\zeta_{p^a})$ but not on $\Q(\zeta_{p^{a+1}})$. These exist because $\zeta_{p^{a+1}}\notin\Q(E[p])\Q(\zeta_{p^a})$. Otherwise $M=\Q(E[p])\cap\Q(\zeta_{p^{a+1}})$ would satisfy $[M:M\cap\Q(\zeta_{p^a})]=p$, so $M$ would contain a degree-$p$ extension of $\Q(\zeta_p)$ inside $\Q(\zeta_{p^{a+1}})$. Since $\Gal(\Q(\zeta_{p^{a+1}})/\Q(\zeta_p))$ is cyclic, that extension is $\Q(\zeta_{p^2})$, contradicting $\Q(E[p])\cap\Q(\zeta_{p^2})=\Q(\zeta_p)$. That hypothesis holds when the mod-$p$ image contains $\mathrm{SL}_2(\F_p)$, which is perfect, or has order prime to $p$. The second case covers CM curves at ordinary $p$, which splits in the CM field (Section~\ref{sec:cm}). Analytic rank zero comes from Section~\ref{sec:nonvanishing}.
+
+\section{Proof of Theorem~\ref{thm:tower} and Corollary~\ref{cor:tower}}\label{app:tower}
+Section~\ref{sec:tower} gives the outline. Write $\mathrm{Sel}(K)$ for the $p^\infty$-Selmer group of $E$ over $K$, and $\mathrm{Sel}^q(K)=\mathrm{Sel}(\mathcal O_K[1/q],E[p^\infty])$ for the Selmer group with no condition at the places above $q$ \cite[\S2.2]{kurihara14}. Put $\Delta_j=\Gal(K_j/\Q)$, with $\sigma$ also denoting the image of the chosen generator in each quotient. Put $R_j=\Z_p[\Delta_j]=\Z_p[[T]]/(\omega_j)$ with $\omega_j=(1+T)^{p^j}-1$, and $N_j=\sum_{g\in \Delta_j}g\equiv T^{p^j-1}\bmod p$. The hypotheses are Kurihara's (i), (ii) and (iv) \cite[\S1.1]{kurihara14}, and Step~1 gives Kurihara's (iii). Surjectivity makes $E[p]$ irreducible, so $E(K)[p]=0$ for every Galois $p$-extension $K$ of $\Q$, as in the proof of Lemma~\ref{lem:norm}.
+
+\paragraph{Step 1.} Let $\alpha$ be the unit root of $x^2-a_px+p$. Since $\alpha\equiv a_p\not\equiv1\bmod p$, the image $\vartheta_\Q=(1-\alpha^{-1})^2L(E,1)/\Omega_E$ of the $p$-adic $L$-function in $\Z_p$ \cite[(1.1) and (2.4)]{kurihara14} is a unit, so $\vartheta_{\Q_\infty}$ is a unit of $\Z_p[[\Gal(\Q_\infty/\Q)]]$. Kato's theorem puts $\vartheta_{\Q_\infty}$ in the characteristic ideal of $\mathrm{Sel}(\Q_\infty)^\vee$ \cite[Theorem~17.4]{kato}\cite[\S2.2]{kurihara14}. So $\mathrm{Sel}(\Q_\infty)^\vee$ is finite, hence zero, since it has no nonzero finite submodule \cite[Propositions~4.14 and~4.15]{greenberg}. Thus the main conjecture \cite[(2.5)]{kurihara14} and Kurihara's hypothesis (iii) hold, and $\mathrm{Sel}(\Q)=0$.
+
+\paragraph{Step 2.} The field $K_j$ is unramified at the bad primes, and $S=\{q\}$ contains its ramified primes. By Step~1, Kurihara's theorem \cite[Theorem~2.2.2(2), Remark~2.3.2 and (2.14)]{kurihara14} gives $\mathrm{Fitt}_{0,R_j}(\mathrm{Sel}^q(K_j)^\vee)=\xi_jR_j$, with $\xi_j=\xi_{K_j,S}$.
+
+\paragraph{Step 3.} By the definition of $\xi$ with $m=q$ \cite[\S2.1]{kurihara14}, $\xi_j$ is the image of $\vartheta_{\Q(\mu_{qp^\infty})}-\nu_{q,1}(\sigma_q^{-1}\vartheta_{\Q(\mu_{p^\infty})})$, where $\nu_{q,1}$ sends a group element to the sum of its lifts. As $K_j\subseteq\Q(\zeta_q)$, the second term maps to $\frac{q-1}{p^j}\vartheta_\Q N_j$. By \cite[(2.4)]{kurihara14} the first maps to $u\tilde\theta_j$, where $u=(1-\sigma_p/\alpha)(1-\sigma_p^{-1}/\alpha)$ is a unit of $R_j$ and $\tilde\theta_j$ is the image of Kurihara's element $\tilde\theta_{\Q(\zeta_q)}$ \cite[(1.1)]{kurihara14}. That element is $\theta_q/c'$, where $\lambda=c'\,\mathrm{Re}[\,\cdot\,]/\Omega_E$. Kurihara's element has $p$-integral coefficients \cite[\S2.1]{kurihara14}. As $r\le p-2<p^v$, the image of $\theta_q$ in $\F_p[\Gal(K_v/\Q)]$ is nonzero, so some $\lambda(a/q)$ is a $p$-adic unit, and the $p$-integral coefficient $\lambda(a/q)/c'$ gives $v_p(c')\le0$. As $\lambda(0)$ is an integer and $\lambda(0)/c'=L(E,1)/\Omega_E$ is a unit, $v_p(c')\ge0$. So $c'$ is a $p$-adic unit. Since $r<p\le p^j$, the image of $\theta_q$ in $\F_p[\Delta_j]=\F_p[T]/(T^{p^j})$ has order $r$ in $T$, while $N_j$ has order $p^j-1>r$. So $\xi_j\bmod p$ has order $r$ in $T$.
+
+\paragraph{Step 4.} By \cite[(2.1)]{kurihara14}, $\vartheta_{\Q(\mu_{qp^\infty})}$ augments to $(a_q-2)\vartheta_\Q$, and the second term of Step~3 to $(q-1)\vartheta_\Q$. So $\xi_j$ augments to $-\#E(\F_q)\,\vartheta_\Q$, of valuation $1$. By \cite[(2.7)]{kurihara14} the $\xi_j$ are the images of $\xi_v$; lift $\xi_v$ to $\Xi\in\Z_p[[T]]$. By Step~3 and Weierstrass preparation, $\Xi=Uf$ with $U$ a unit and $f$ a distinguished polynomial of degree $r$. As $f(0)$ has valuation $1$, $f$ is Eisenstein. So $\Z_p[T]/(f)=\Z_p[\varpi]$, with $\varpi$ the image of $T$, is a discrete valuation ring, totally ramified of degree $r$ over $\Z_p$ with uniformizer $\varpi$, and $R_j/\xi_jR_j=\Z_p[[T]]/(\omega_j,f)=\Z_p[\varpi]/(\omega_j(\varpi))$.
+
+\paragraph{Step 5.} Kurihara's Lemma~3.3.1 \cite{kurihara14}, for $\Q\subseteq K_j$ and $m=q$, gives $\mathrm{Sel}^q(K_j)^{\Delta_j}\simeq\mathrm{Sel}^q(\Q)$. By global duality \cite[Lemma~3.2.1]{kurihara14} and $\mathrm{Sel}(\Q)=0$, $\mathrm{Sel}^q(\Q)\simeq H^1(\Q_q,E)[p^\infty]$, which is dual to $\tilde E(\F_q)[p^\infty]\simeq\Z/p\Z$. So $\mathrm{Sel}^q(K_j)^\vee/T\,\mathrm{Sel}^q(K_j)^\vee$ is cyclic, and $\mathrm{Sel}^q(K_j)^\vee$ is cyclic by Nakayama's lemma, as in Kurihara's proof of \cite[Proposition~5.2]{kurihara}. A cyclic module is the quotient by its Fitting ideal, so $\mathrm{Sel}^q(K_j)^\vee\simeq\Z_p[\varpi]/(\omega_j(\varpi))$.
+
+\paragraph{Step 6.} In $\omega_j(\varpi)=\sum_{i=1}^{p^j}\binom{p^j}{i}\varpi^i$ the term $i$ has valuation $r(j-m)+i$ with $m=v_p(i)$, by Kummer's theorem and $v_\varpi(p)=r$. For $i=1$ this is $rj+1$. For $i\ge2$ it is larger: if $m\ge1$ then $i\ge p^m\ge rm+2$, because $r\le p-2$. So $\mathrm{Sel}^q(K_j)^\vee\simeq\Z_p[\varpi]/(\varpi^{rj+1})$. Hence $\mathrm{Sel}(K_j)$ is finite, $E(K_j)$ has rank zero, and $\Sha(E/K_j)[p^\infty]=\mathrm{Sel}(K_j)$, as $E(K_j)[p]=0$. For $r=p-1$ the terms $i=1$ and $i=p$ have the same valuation.
+
+\paragraph{Step 7.} As $\mathrm{Sel}(K_j)$ is finite and $E(K_j)[p]=0$, the compact Selmer group of $E/K_j$ vanishes, and the Poitou--Tate sequence \cite[Theorem~I.4.10]{milne} gives
+\[
+ 0\to\mathrm{Sel}(K_j)\to\mathrm{Sel}^q(K_j)\to H^1(K_{j,w},E)[p^\infty]\to0
+\]
+for the place $w$ above $q$. As $q$ is totally ramified in $K_j$, the residue field at $w$ is $\F_q$, and the last group is dual to $\tilde E(\F_q)[p^\infty]\simeq\Z/p\Z$. The localization map is $\Delta_j$-equivariant. Thus the dual of the local term is the unique $\Z_p[\Delta_j]$-submodule of order $p$ (equivalently, the unique $\Z_p[\varpi]$-submodule of that order), namely $(\varpi^{rj})/(\varpi^{rj+1})$. So $\mathrm{Sel}(K_j)^\vee\simeq\Z_p[\varpi]/(\varpi^{rj})=\Z_p[\varpi]/(p^j)$, since $\varpi^r\in p\Z_p[\varpi]^\times$, and $\sigma=1+T$ acts as $1+\varpi$.
+
+
+\paragraph{Step 8.} Let $\iota$ invert group elements, and let $N$ be the conductor of $E$. The functional equation of Mazur--Tate elements \cite[\S1.6]{mt87}, in Ota's form \cite[(5.14), (5.15) and Proposition~5.16]{ota}, gives $\lambda(a/q)=\lambda(a'/q)$ whenever $aa'N\equiv-1\bmod q$, since $L(E,1)\ne0$. Hence $\iota(\theta_q)=\sigma_{-N}\theta_q$. In $R=\F_p[\Gal(K_v/\Q)]=\F_p[T]/(T^{p^v})$ the image of $\theta_q$ lies in $T^rR$ and is $\beta T^r$ modulo $T^{r+1}R$, with $\beta\in\F_p^\times$; here $T^rR/T^{r+1}R$ is a line over $\F_p$, as $r<p^v$. The ring automorphism $\iota$ sends $T$ to $\sigma^{-1}-1=-T(1+T)^{-1}\in-T+T^2R$, so it preserves each ideal $T^iR$ and acts on $T^rR/T^{r+1}R$ as $(-1)^r$. A group element $g$ has $g-1\in TR$, so it acts trivially on $T^rR/T^{r+1}R$. Comparing the classes of $\iota(\theta_q)$ and $\sigma_{-N}\theta_q$ there gives $(-1)^r\beta=\beta$. As $p$ is odd, $r$ is even.
+
+\paragraph{Step 9.} Let $\chi$ be a character of $\Delta_j$ of order $p^i$ with $1\le i\le j$, and put $\pi=\chi(\sigma)-1$, so that $v_\pi(p)=\varphi(p^i)\ge p-1>r$. Writing $\theta_q=\beta T^r+T^{r+1}h+pg$ in $\Z_p[\Delta_v]$ with $\beta\in\Z_p^\times$ gives $v_\pi(\chi(\theta_q))=r$. By the Birch--Stevens formula \cite[Chapter~I, (8.6)]{mtt}\cite[Proposition~3.2]{kriz}, $L(E,\bar\chi,1)/\Omega_E$ is $\chi(\theta_q)/c'$ times a Gauss-sum factor, which for conductor $q$ is a $p$-adic unit. Summing over the $\varphi(p^i)$ characters of each order $p^i$ with $i\le j$, and using that $L(E,1)/\Omega_E$ is a unit, we find that $L(E/K_j,1)\sqrt{|d_{K_j}|}/\Omega_E^{p^j}$ has $p$-adic valuation $rj$; here $K_j$ is totally real and $d_{K_j}$ is a power of $q$. The bad primes are unramified in $K_j$, of odd degree, so a split multiplicative prime keeps its Tamagawa number and the others have Tamagawa number at most $4$; all are prime to $p$. With $E(K_j)[p]=0$ and Step~7, this is the $p$-part of the Birch--Swinnerton-Dyer formula for $E/K_j$, and Theorem~\ref{thm:tower} is proved.
+
+\paragraph{Corollary~\ref{cor:tower}.}
+For $11{\rm a}1$ and $p=7$, PARI/GP gives $a_7=-2$, $\#E(\F_7)=10$, $c_{11}=5$ and isogeny degrees $1$, $5$ and $25$. The curve is semistable with no rational $7$-isogeny. Its mod-$7$ image is $\mathrm{GL}_2(\F_7)$ \cite[Proposition~21]{serre72}, and its $7$-adic image is $\mathrm{GL}_2(\Z_7)$ (Appendix~\ref{app:more}).
+
+The central value $L(E,1)/\Omega_E=1/5$ is the exact plus modular symbol from \texttt{msfromell}. PARI/GP normalizes that symbol by $x^+(\{\infty,0\})=L(E,1)/\Omega^+$, with $\Omega^+=\Omega_E$ because $E(\mathbf R)$ is connected.
+
+For $q=5881$ and $q=3{,}294{,}173$, respectively, $\#E(\F_q)$ is $7\cdot850$ and $7\cdot470{,}965$. The corresponding factorizations of $q-1$ are $2^3\cdot3\cdot5\cdot7^2$ and $4\cdot7^7$. The expansions in Appendix~\ref{app:examples} begin with $6T^2$ and $5T^2$, so $r=2\le5$.
+
+\paragraph{Comparison.} With $q$ as its only tame prime and $k=j$, the field $K_j$ is the field $F$ of Section~\ref{sec:whole}. The part of $\Z_p[\varpi]/(p^j)$ fixed by $\Gal(K_j/\Q)$ is $\Z/p\Z$, as Theorem~\ref{thm:main}(1) predicts for eligible $p$. Theorem~\ref{thm:whole} gives $2p^{v-1}$ copies of $\Z/p^j\Z$ over the fields $L_n$ built from the same tame character, for $n\ge n_1$, against $r$ copies over $K_j$.
+
+\paragraph{The field of Remark~\ref{rem:degree49}.} Take $p=7$, $q=5881$ and a primitive $49$th root $\zeta$. Let $\psi_2$ and $\eta$ be the characters modulo $7^3$ and $q$ with $\psi_2(3)=\zeta$ and $\eta(31)=\zeta$. Here $3$ and $31$ are the primitive roots returned by PARI/GP's \texttt{znprimroot}. For $7\nmid u$ let $L=L^{(u)}$ be the degree-$49$ field cut out by $\psi_2\eta^u$. Another choice of $\zeta$ replaces $\psi_2\eta^u$ by a power prime to $7$, so $L^{(u)}$ depends only on $u\bmod49$; the labels $u$ below refer to this normalization, and exchanging the roles of the generators can permute them. It is totally ramified at $7$ and at $q$ and unramified at $11$.
+
+Kurihara's theorem and Lemmas~3.2.1 and~3.3.1 of \cite{kurihara14} allow ramification at $p$, so Steps~1, 2 and~4--7 hold for $L$ in place of $K_2$. For Step~3, let $\chi'$ be a character of $\Gal(L/\Q)$ of order $7$; it has conductor $7^2q$. Put $\pi=\chi'(\sigma)-1$. The term from $\nu_{q,1}$ is a multiple of the norm element of $\Gal(L/\Q)$, which $\chi'$ kills. Since the elements $\vartheta_{\Q(\mu_{qp^n})}$ form a projective system \cite[\S2.1]{kurihara14}, $\chi'(\xi_L)=\chi'(\vartheta_{\Q(\zeta_{7^2q})})=\alpha^{-2}\chi'(\tilde\theta_{\Q(\zeta_{7^2q})})$.
+
+The program gives $v_\pi$ of this equal to $2$ if $u\not\equiv-1\bmod7$ and $4$ if $u\equiv-1\bmod7$, both below $v_\pi(7)=6$. So $\xi_L\bmod7$ has order $2$ or $4$ in $T$, and Steps~4--7 give $\Sha(E/L)[7^\infty]\simeq(\Z/49\Z)^2$ or $(\Z/49\Z)^4$. Step~9 uses Gauss sums of conductor prime to $p$, which are $p$-adic units.
+
+For $L$ the product formula for Gauss sums in Appendix~\ref{app:examples} takes its place: the table value $4$ for the field with $u=1$ is the $7$-adic valuation of its algebraic part, and the group $(\Z/49\Z)^2$ has order $7^4$, so the $7$-part of the Birch--Swinnerton-Dyer formula holds for $E/L$, as for the bold entries.
 
 \section{Numerical examples}\label{app:examples}
 For the curve $11{\rm a}1$ given by $y^2+y=x^3-x^2-10x-20$ and $p=3$, below the range of Theorem~\ref{thm:main}, two independent programs compute the three rows below, which illustrate the three possibilities for a pair with largest exponent $2$.
@@ -255,7 +332,19 @@ q&\#E(\F_q)&E(\F_q)/9E(\F_q)&(a,b)\\ \hline
 
 Two further computations with PARI/GP 2.17.2 \cite{pari} illustrate the local terms of Corollaries~\ref{cor:noncm} and~\ref{cor:cm}. They check local terms only, and use no eligibility. For each good prime $q\le2\cdot10^6$ and each $k\le\min(2,v_p(q-1))$ the computation gives the type $(s,s')$, $s\ge s'$, of $E(\F_q)/p^kE(\F_q)\simeq\Z/p^s\Z\oplus\Z/p^{s'}\Z$. The curve $y^2+xy=x^3+x^2-2x-7$ of conductor $121$ has $j=-121$, so it has no complex multiplication and no multiplicative prime. At $p=7$, the $24{,}792$ primes $q\equiv1\bmod7$ gave the types $(1,1)$, $(1,0)$ and $(0,0)$ with frequencies $0.0032$, $0.1412$ and $0.8556$. Equidistribution in $\mathrm{SL}_2(\F_7)$ predicts $1/336$, $48/336$ and $287/336$. The smallest primes giving $(1,0)$, $(2,0)$ and $(2,1)$ are $29$, $8527$ and $98981$. For the CM curve $y^2=x^3-x$ at $p=5$ and $p=13$, all $44{,}619$ and $13{,}345$ types were squares. The smallest primes giving $(1,1)$ and $(2,2)$ at $p=5$ are $181$ and $5101$.
 
-\paragraph{The whole group and the Birch--Swinnerton-Dyer formula.} The prime $p=7$ is eligible for $11{\rm a}1$: $a_7=-2$, $\#E(\F_7)=10$, $E(\Q)\simeq\Z/5\Z$, the Tamagawa number is $5$, and $\lambda(0)=2$ for a scaling with integral values at the cusps, so $c$ divides $2$. The prime $p=13$ is eligible for $y^2=x^3-x$: $a_{13}=6$, $\#E(\F_{13})=8$, $E(\Q)\simeq(\Z/2\Z)^2$, the Tamagawa number is $2$, and $\lambda(0)=1$. For $11{\rm a}1$, the $7$-part of the Birch--Swinnerton-Dyer formula holds \cite[Theorem~4.3]{gjpst}, and $L(E,1)/\Omega_E=1/5$, so $\Sha(E/\Q)[7]=0$. For $y^2=x^3-x$, Rubin's theorem over $K=\Q(i)$ \cite[Theorem~11.1]{rubin} gives $\Sha(E/K)[13^\infty]=0$, since $L(E,1)/\Omega_E=1/8$ is prime to $13$, and $\Sha(E/\Q)[13]$ injects into $\Sha(E/K)[13]$ because $[K:\Q]=2$. For each Galois orbit of characters $\chi_n^{p^s}$ of $L_n$ with $\eta^{p^s}\ne1$, the accompanying program computes the exact sum $\theta_s=\sum_a\chi_n^{p^s}(a)\lambda(a/m_s)$ over the conductor $m_s$ in $\Z[\zeta]$, and the valuation $v_\pi(\theta_s)=v_p(N\theta_s)$. By the Birch--Stevens formula, and since the other orbits give units by Lemma~\ref{lem:pure}, $\sum_sv_\pi(\theta_s)$ is the $p$-adic valuation of the algebraic part of $L(E/L_n,1)$. Torsion, Tamagawa numbers and periods contribute $p$-adic units here. Theorem~\ref{thm:whole} gives $v_p\#\Sha(E/L_n)=\sum_j2k_jp^{v_j-1}$ over the $j$ with $p\mid\#E(\F_{q_j})$, for $n\ge n_1$. In the table, entries with $n\ge n_1$ are in bold, and a dash marks a value not computed.
+\paragraph{The whole group and the Birch--Swinnerton-Dyer formula.} The prime $p=7$ is eligible for $11{\rm a}1$: $a_7=-2$, $\#E(\F_7)=10$, $E(\Q)\simeq\Z/5\Z$, the Tamagawa number is $5$, and $\lambda(0)=2$, so $c$ divides $2$. The prime $p=13$ is eligible for $y^2=x^3-x$: $a_{13}=6$, $\#E(\F_{13})=8$, $E(\Q)\simeq(\Z/2\Z)^2$, the Tamagawa number is $2$, and $\lambda(0)=1$. Here $\lambda=sx^+$, where $x^+$ is PARI/GP's plus modular symbol, normalized by $x^+(\{\infty,0\})=L(E,1)/\Omega^+$, and $s=10$ and $4$ respectively.
+
+A program evaluates $x^+$ exactly on the paths that \texttt{mspathgens} returns, which generate the paths between cusps as a $\Z[\Gamma_0(N)]$-module. As $x^+$ is $\Gamma_0(N)$-invariant, its values on all paths form the group generated by these values, $\frac1{10}\Z$ and $\frac14\Z$. So $\lambda$ is integral on every path with coprime values, the scaling of Section~\ref{sec:nonvanishing}, and $s$ is prime to $p$.
+
+For $11{\rm a}1$, the $7$-part of the Birch--Swinnerton-Dyer formula holds \cite[Theorem~4.3]{gjpst}, and $L(E,1)/\Omega_E=1/5$, so $\Sha(E/\Q)[7]=0$.
+
+For $y^2=x^3-x$, Rubin's theorem over $K=\Q(i)$ \cite[Theorem~11.1]{rubin} gives $\Sha(E/K)[13^\infty]=0$: the model is minimal over $K$, with period lattice $\Omega\Z[i]$ for $\Omega=\Omega_E/2$, and $\#E(K)=8$, so the quantity $\#E(K)L(\bar\psi,1)/\Omega$ of that theorem, with $L(\bar\psi,1)=L(E,1)$, is $16L(E,1)/\Omega_E=2$, prime to $13$. Also $\Sha(E/\Q)[13]$ injects into $\Sha(E/K)[13]$ because $[K:\Q]=2$.
+
+For each Galois orbit of characters $\chi_n^{p^s}$ of $L_n$ with $\eta^{p^s}\ne1$, the accompanying program computes the exact sum $\theta_s=\sum_a\chi_n^{p^s}(a)\lambda(a/m_s)$ over the conductor $m_s$ in $\Z[\zeta]$, and the valuation $v_\pi(\theta_s)=v_p(N\theta_s)$. By the Birch--Stevens formula, and since the other orbits give units by Lemma~\ref{lem:pure}, $\sum_sv_\pi(\theta_s)$ is the $p$-adic valuation of the algebraic part $L(E/L_n,1)\sqrt{d_{L_n}}/\Omega_E^{p^n}$.
+
+Here the Gauss sums cancel against the discriminant: over the characters $\chi$ of $L_n$, $\prod_\chi\tau(\chi)=\sqrt{d_{L_n}}$ by the conductor--discriminant formula, since $\tau(\chi)\tau(\bar\chi)=f_\chi$ for even $\chi$ and, the degree being odd, only the trivial character equals its conjugate. The scaling of $\lambda$ is a $p$-adic unit, as $\lambda(0)\Omega_E/L(E,1)$ is, and torsion and Tamagawa numbers contribute $p$-adic units.
+
+Theorem~\ref{thm:whole} gives $v_p(\#\Sha(E/L_n)[p^\infty])=\sum_j2k_jp^{v_j-1}$ over the $j$ with $p\mid\#E(\F_{q_j})$, for $n\ge n_1$. In the table, entries with $n\ge n_1$ are in bold, and a dash marks a value not computed.
 \[
 \begin{array}{l|l|c|c|c|c|c}
 E,\ p & (q,v,k),\ E(\F_q)[p^\infty] & \text{Thm.~\ref{thm:whole}} & n_1 & n=2 & n=3 & n=4\\ \hline
@@ -268,10 +357,21 @@ E,\ p & (q,v,k),\ E(\F_q)[p^\infty] & \text{Thm.~\ref{thm:whole}} & n_1 & n=2 & 
 y^2=x^3-x,\ 13 & (1301,1,1),\ (\Z/13\Z)^2 & 2 & 3 & 2 & \mathbf 2 & -
 \end{array}
 \]
-The bold entries agree with Theorem~\ref{thm:whole}. Since $n_1$ is explicit, they verify the $p$-part of the Birch--Swinnerton-Dyer formula for $E/L_n$ in degrees $7^2$ to $7^4$ and $13^3$. For the row with $k=2$, the entry at $n=2$ has $n\le t$, outside the theorem's range. The other entries illustrate that the bound $n_1$ is not sharp. The row with $v=2$ shows that the multiplicity is governed by $v_p(q-1)$, not by the inertia order. Orders alone cannot distinguish $(\Z/p^2\Z)^{14}$ from $(\Z/p\Z)^{28}$; that rests on the proof.
+The bold entries agree with Theorem~\ref{thm:whole}. Since $n_1$ is explicit, they verify the $p$-part of the Birch--Swinnerton-Dyer formula for $E/L_n$ in degrees $7^2$ to $7^4$ and $13^3$. For the row with $k=2$, the entry at $n=2$ has $n=t$; Remark~\ref{rem:degree49} gives its group. Below $n_1$ the table gives only the valuations of algebraic $L$-values. Where these equal the value of Theorem~\ref{thm:whole} they are numerical evidence, on the analytic side, that $n_1$ is not sharp; they do not determine the groups, and the one group computed below $n_1$, in Remark~\ref{rem:degree49}, is not the stable one. The row with $v=2$ shows that the multiplicity is governed by $v_p(q-1)$, not by the inertia order. Orders alone cannot distinguish $(\Z/p^2\Z)^{14}$ from $(\Z/p\Z)^{28}$; that rests on the proof.
+
+\begin{remark}\label{rem:degree49}
+In the row $(5881,2,2)$ the entry at $n=2$ has $n=t=2$. Section~\ref{sec:nonvanishing} defines $L_n$ only for $n>t$, and Theorem~\ref{thm:whole} needs $n\ge n_1=6$, so its group $(\Z/49\Z)^{14}$ does not apply there. For the field $L^{(1)}$ of degree $49$ that the program uses, cut out by $\psi_2\eta$ with the characters normalized as in Appendix~\ref{app:tower}, the proof of Theorem~\ref{thm:tower} gives $\Sha(E/L)[7^\infty]\simeq(\Z/49\Z)^2$ (Appendix~\ref{app:tower}). Its order $7^4$ matches the table, so the $7$-part of the Birch--Swinnerton-Dyer formula holds for this field (Appendix~\ref{app:tower}), and its fixed group is $\Z/7\Z$, as Theorem~\ref{thm:main}(1) predicts. In the same normalization the fields $L^{(u)}$ have $(\Z/49\Z)^2$ for the $35$ values of $u\bmod49$ with $u\not\equiv0,-1\bmod7$, and $(\Z/49\Z)^4$ for the $7$ values with $u\equiv-1\bmod7$; these counts do not depend on the normalization. The subfield of degree $49$ of $\Q(\zeta_{5881})$ has group $(\Z/49\Z)^2$ by Corollary~\ref{cor:tower}.
+\end{remark}
+
+\paragraph{The tame tower.} For $11{\rm a}1$ and $p=7$, a program computes $\lambda(a/q)$ for all $a$ from the Manin symbols of $\Gamma_0(11)$, checked against $3000$ Hecke relations and against PARI/GP at $600$ points; it gives $\lambda(0)=2$. With $T=\sigma_g-1$ for the least primitive root $g$ modulo $q$, it finds
+\[
+ \theta_{5881}\equiv6T^2+3T^4+4T^5+2T^6,\qquad
+ \theta_{3294173}\equiv5T^2+3T^3+6T^4+T^5+3T^6\pmod{(7,T^7)},
+\]
+and the distribution relation $\sum_a\lambda(a/q)=(a_q-2)\lambda(0)$, with values $-140$ and $-5166$. For each character $\chi$ of $\Gal(K_v/\Q)$ of order $7^i$ with $i\le v$, it finds $v_\pi(\chi(\theta_q))=2$, as in Step~9 of Appendix~\ref{app:tower}; PARI/GP norms confirm this for $i\le4$. The relation $\lambda(a/q)=\lambda(a'/q)$ of Step~8 holds for every $a$ at $q=29$, $5881$, $144{,}061$ and $3{,}294{,}173$. Among the $348$ primes $q\equiv1\bmod7$ below $2\cdot10^5$ with $v_7(\#E(\F_q))=1$, the program finds $r=2$ for $295$, $r=4$ for $46$ and $r\ge6$ for $7$, so Theorem~\ref{thm:tower} applies to $341$ of them.
 
 \section{The conditional Lean statement}\label{app:lean}
-For Lemma~\ref{lem:pure} Lean assumes the initial values $T_0=c$, $T_1=(a_p-1)c$ and the recurrence $T_{i+2}=a_pT_{i+1}$ in the residue field, which is the recurrence in the proof of Lemma~\ref{lem:pure} reduced modulo $p$, where the term $pT_i$ vanishes. From them it proves the closed form $T_{i+1}=a_p^i(a_p-1)c$ and, when $a_p(a_p-1)c\ne0$, nonvanishing of $T_0$ and of every difference $T_i-T_{i-1}$ for $i\ge2$. It also checks the orders of character powers against a finite list of exceptional orders, pairs the cyclic factors and proves Theorem~\ref{thm:main}(3).
+For Lemma~\ref{lem:pure} Lean assumes the initial values $T_0=c$, $T_1=(a_p-1)c$ and the recurrence $T_{i+2}=a_pT_{i+1}$ in the residue field, which is the recurrence in the proof of Lemma~\ref{lem:pure} reduced modulo $p$, where the term $pT_i$ vanishes. From them it proves the closed form $T_{i+1}=a_p^i(a_p-1)c$ and, when $a_p(a_p-1)c\ne0$, nonvanishing of $T_0$ and of every difference $T_i-T_{i-1}$ for $i\ge2$. It also checks the orders of character powers against a finite list of exceptional orders, packs the exponent list into pairs and, assuming \texttt{width}, proves the bound of Theorem~\ref{thm:main}(3). Lean works with exponent lists; the identification of a pair $(a,b)$ with $\mathrm{Fix}(U_b)$ is proved in Section~\ref{sec:pairs} and enters through \texttt{localNormType}.
 
 Fix types of fields $F$, packets $P$ and a coefficient field $K$. A packet is Lean's name for the tame data $(q_j,k_j,g_j)$ of Sections~\ref{sec:pairs} and~\ref{sec:nonvanishing}. The formal theorem \texttt{CyclicFixedSha.main\_of\_inputs} works for every interpretation $o$ of \texttt{Objects} and has type
 \[
@@ -284,111 +384,74 @@ It formalizes the deduction of Corollary~\ref{cor:noncm} from Theorem~\ref{thm:m
  \quad\land\quad
  \bigl(\forall L\ \mathcal D(L,A)\Rightarrow m\le\mathtt{tameCount}(L)\bigr).
 \]
-In $\mathcal C$, $L$ is totally real and cyclic of degree $p^n$, unramified at bad primes and totally ramified at $p$, with surjective norm there. Its tame set is $S$ and has $m$ primes. The analytic rank is zero, the Mordell--Weil group and primary Tate--Shafarevich group are finite, and the invariant factors of the fixed subgroup have exponent list $A$ up to permutation. In $\mathcal D$, $L$ is a totally real cyclic $p$-extension, unramified at bad primes, with surjective norm at $p$, finite Mordell--Weil group and the same prescribed fixed group.
-
-\paragraph{The fields of \texttt{Inputs}.}
-Each row gives the hypothesis supplied by the arithmetic proof.
-{\small
-\begin{longtable}{@{}p{.27\linewidth}p{.68\linewidth}@{}}
-\textbf{Lean input} & \textbf{Arithmetic hypothesis and source}\\\hline
-\endhead
-\texttt{prime} & $p$ is prime (Theorem~\ref{thm:main}).\\
-\texttt{select} & Choose a packet with one prime for each pair of factors (Section~\ref{sec:pairs}).\\
-\texttt{fieldData} & For $n>t$ the field $L_n$ (\texttt{diagonal}) has degree $p^n$, is cyclic and real, has good tame support equal to the packet's primes, one prime per pair, and is totally ramified at $p$ (Section~\ref{sec:nonvanishing}).\\
-\texttt{ordinary}, \texttt{nonanomalous}, \texttt{symbolUnit} & $a\ne0$, $a\ne1$, $c\ne0$ respectively in $K$ (eligibility, Section~\ref{sec:intro}).\\
-\texttt{initial}, \texttt{first}, \texttt{step} & $T_0=c$, $T_1=(a-1)c$, $T_{i+2}=aT_{i+1}$ in $K$ (Hecke calculation, Lemma~\ref{lem:pure}).\\
-\texttt{pureFromSymbols} & Nonzero $T_0$ and primitive differences imply nonzero central values for powers $j$ with $p^t\mid j$ (Birch--Stevens and evenness, Lemma~\ref{lem:pure}).\\
-\texttt{exceptions} & A finite list contains the orders of exceptional characters on each packet (Rohrlich, Section~\ref{sec:nonvanishing}).\\
-\texttt{factor}, \texttt{kato} & Nonvanishing for every power gives analytic rank zero by Artin factorization. Kato then gives both finiteness conclusions (Section~\ref{sec:nonvanishing}).\\
-\texttt{descent}, \texttt{wild} & Descent identifies the fixed and local lists up to permutation (Lemma~\ref{lem:norm}). The norm at $p$ is onto in the constructed fields (Lemma~\ref{lem:outside}).\\
-\texttt{localNormType}, \texttt{width} & The chosen primes give the packed factors (Lemmas~\ref{lem:norm} and~\ref{lem:outside}, Section~\ref{sec:pairs}). Each tame prime contributes at most two factors in the comparison class (proof of Theorem~\ref{thm:main}(1)).\\
-\end{longtable}
-}
+In $\mathcal C$, $L$ is totally real and cyclic of degree $p^n$, unramified at bad primes and totally ramified at $p$, with surjective norm there. Its tame set is $S$ and has $m$ primes. The analytic rank is zero, the Mordell--Weil group and primary Tate--Shafarevich group are finite, and the invariant factors of the fixed group have exponent list $A$ up to permutation. In $\mathcal D$, $L$ is a totally real cyclic $p$-extension, unramified at bad primes, with surjective norm at $p$, finite Mordell--Weil group and the same prescribed fixed group.
 
 \paragraph{The module \texttt{WholeSha}.} It proves, for odd $p=2m+1$, that $x-1=p^ia$ with $i\ge1$ implies $x^p-1=p^{i+1}au$ with $p\mid u-1$, and its iterate. For prime $p\nmid a$ this gives $v_p(x^{p^j}-1)=v_p(x-1)+j$, hence $p^{v-1}$ places above $q$ in $\Q_n$ for $n\ge v-1$. It also proves that sums of the numbers $2p^{v-1}$ with $v\ge a$ are multiples of $2p^{a-1}$, and that $c$ copies with $v=a$ give $c\cdot2p^{a-1}$.
 
-\paragraph{The interpretation of \texttt{Objects}.}
-For a packet, \texttt{blocks} lists the exponent pairs, \texttt{primeSupport} lists its tame primes, \texttt{tameOrderExponent} gives $t=\log_p\operatorname{ord}(\eta)$, and \texttt{diagonal} constructs $L_n$. For a field, \texttt{logDegree} gives the base-$p$ logarithm of its degree, \texttt{tameCount} counts its ramified primes away from $p$, and \texttt{tameSupport} lists them. The predicates \texttt{cyclicReal}, \texttt{goodSupport}, \texttt{totalAtP} and \texttt{wildNormOnto} mean respectively that the extension is cyclic of $p$-power degree and totally real, unramified at the bad primes, totally ramified at $p$, and has surjective local norm at $p$. The predicates \texttt{rankZero}, \texttt{finiteMW} and \texttt{finitePrimarySha} express analytic rank zero and the two finiteness conclusions. The lists \texttt{fixedType} and \texttt{localType} encode the cyclic factors of the fixed group and the direct sum of local norm quotients. Finally, \texttt{centralNonzero} says that $L(E,\chi_n^j,1)\ne0$ for the indicated packet, level and power.
-\paragraph{The complex-multiplication module.} The module \texttt{CmSquare} proves the two matrix calculations of Section~\ref{sec:cm} over the integers. \texttt{split\_cartan\_capped\_eq} shows that $p^k\mid\alpha\beta-1$ makes the numbers of $j\le k$ with $p^j\mid\alpha-1$ and with $p^j\mid\beta-1$ equal. \texttt{antidiagonal\_no\_fixed} shows that for an odd prime $p$, $-xy=q$ and $p\mid q-1$, a vector fixed by the antidiagonal matrix modulo $p^k$ is zero modulo $p^k$. It also proves that the square packets pack to the doubled exponent list and that a list of odd length is never doubled. The theorem \texttt{cm\_main\_of\_inputs} has the same inputs as \texttt{main\_of\_inputs}, except that \texttt{select} supplies only square packets and \texttt{width} is replaced by \texttt{squareLocal}: every field of the comparison class has local exponent list $B\mathbin{+\!\!+}B$ with at most \texttt{tameCount} entries in $B$. It concludes the realization of every square on $|B|$ tame primes in all large degrees, its minimality, and that every fixed group of the comparison class is a square. The general Theorem~\ref{thm:main} is not formalized.
+\paragraph{The module \texttt{TameTower}.} For natural numbers it proves \texttt{length\_step}: if $r+2\le p$ and $m\ge1$, then $rm+2\le p^m$; \texttt{term\_gt}: if $r+2\le p$, $m\le j$, $i\ge2$, and $m=0$ or $p^m\le i$, then $rj+1<r(j-m)+i$, which compares the term $i$ of $\omega_j(\varpi)$ with the term $1$ in Step~6 of Appendix~\ref{app:tower}, with $m=v_p(i)$; and \texttt{length\_sharp}: the first statement fails for $p=7$, $r=6$ and $m=1$. Kummer's formula $v_p\binom{p^j}{i}=j-v_p(i)$ is not formalized.
 
-\section{Further prior work}
-Mazur and Rubin, with an appendix by Larsen, proved stability of rational points for a positive-density set of primes for simple abelian varieties with all geometric endomorphisms defined over the base \cite[Theorem~1.2]{stability}. Ray's Theorem~5.2 gives Selmer growth in infinitely many cyclic degree-$p^n$ fields under residual surjectivity. Ray's Corollary~5.5 gives nonzero $\Sha[p^\infty]$ in infinitely many degree-$p$ fields for $p\ge7$ assuming the David--Fearnley--Kisilevsky conjecture. Brau had obtained the degree-$p$ Selmer comparison for semistable curves with good reduction above $p$ and trivial base $p$-Selmer group \cite[Theorem~1.2]{brau}.
-
-Fischer and Nordentoft obtain rank stability for prescribed abelian Galois groups whose prime divisors are sufficiently large \cite[Theorem~1.1]{fn}. Their orderly primes \cite[Definition~2.1 and proof of Theorem~5.3]{fn}, those of Kriz and Nordentoft \cite[Definition~4.1]{kriz}, and the primes in Ray's vanishing construction \cite[Definition~4.12]{ray} are chosen so that Frobenius has no eigenvalue $1$ on $E[p]$. We need the opposite: tame primes whose Frobenius has eigenvalue $1$, and we prescribe its whole fixed module on $E[p^k]$.
-
-Clark and Sharif obtain at least $r$ elements of order $P$ over a degree-$P$ extension \cite[Theorem~3]{clark}. Creutz proves growth of potential $\Sha$ and bounds it in degree $p$ by local data \cite[Theorems~1.3--1.4]{creutz}. Česnavičius proves Selmer growth in cyclic $p^n$-extensions, including the Galois-invariant part \cite[Theorem~5.6 and Remark~5.10]{ces}. Matsuno obtains unbounded $2$-rank over quadratic fields for a fixed curve \cite[Proposition~B]{matsuno}. For $E(\Q)[2]\simeq C_2$ and no cyclic $4$-isogeny over $\Q(E[2])$, Shiga makes $\#\Sha(E/\Q(\sqrt D))[4]/\#\Sha(E_D/\Q)[2]$ arbitrarily large, with $E_D$ the quadratic twist \cite[Theorem~1.1]{shiga}.
-
-Kloosterman makes the $p$-rank of $\Sha$ unbounded with both the field and the curve varying \cite[Theorem~1.1]{kloosterman}.
+\paragraph{The complex-multiplication module.} The module \texttt{CmSquare} proves the two matrix calculations of Section~\ref{sec:cm} over the integers. \texttt{split\_cartan\_capped\_eq} shows that $p^k\mid\alpha\beta-1$ makes the numbers of $j\le k$ with $p^j\mid\alpha-1$ and with $p^j\mid\beta-1$ equal. \texttt{antidiagonal\_no\_fixed} shows that for an odd prime $p$, $-xy=q$ and $p\mid q-1$, a vector fixed by the antidiagonal matrix modulo $p^k$ is zero modulo $p^k$. It also proves that the square packets pack to the doubled exponent list and that a list of odd length is never doubled. The theorem \texttt{cm\_main\_of\_inputs} has the same inputs as \texttt{main\_of\_inputs}, except that \texttt{select} supplies only square packets and \texttt{width} is replaced by \texttt{squareLocal}: every field of the comparison class has local exponent list $B\mathbin{+\!\!+}B$ with at most \texttt{tameCount} entries in $B$. This input is the forward half of Corollary~\ref{cor:cm}, which Section~\ref{sec:cm} proves; the two matrix lemmas are proved separately and not used to derive it. It concludes the realization of every square on $|B|$ tame primes in all large degrees, its minimality, and that every fixed group of the comparison class is a square. The general Theorem~\ref{thm:main} is not formalized.
 
 \end{appendices}
+
+\paragraph{Credit corrections in version 4.}
+This version credits Kurihara's descent and Fitting ideal formula, and Vavasour and Wuthrich's Proposition~30 for the sum of local norm quotients. The accompanying check notes give the full version history.
 
 \begin{thebibliography}{99}
 \bibitem{bms} J.~S. Balakrishnan, J.~S. Müller and W.~A. Stein,
 \href{https://arxiv.org/abs/1210.2739}{A $p$-adic analogue of the conjecture of Birch and Swinnerton-Dyer for modular abelian varieties}, \emph{Math. Comp.} 85 (2016), 983--1016.
-\bibitem{bkr} L. Beneish, D. Kundu and A. Ray,
-\href{https://doi.org/10.1017/S1446788723000034}{Rank jumps and growth of Shafarevich--Tate groups for elliptic curves in $\Z/p\Z$-extensions}, \emph{J. Aust. Math. Soc.} 116 (2024), no.~1, 1--38.
 \bibitem{bcdt} C. Breuil, B. Conrad, F. Diamond and R. Taylor,
 \href{https://doi.org/10.1090/S0894-0347-01-00370-8}{On the modularity of elliptic curves over $\Q$: wild 3-adic exercises}, \emph{J. Amer. Math. Soc.} 14 (2001), no.~4, 843--939.
-\bibitem{brau} J. Brau,
-\href{https://arxiv.org/abs/1401.3304}{Selmer groups of elliptic curves in degree $p$ extensions}, arXiv:1401.3304 (2014).
-\bibitem{bmcw} D. Burns, D. Macias Castillo and C. Wuthrich,
-\href{https://doi.org/10.1093/imrn/rnv045}{On the Galois structure of Selmer groups}, \emph{Int. Math. Res. Not. IMRN} (2015). Numbering follows the \href{https://www.maths.nottingham.ac.uk/plp/pmzcw/download/selmerstructures.pdf}{author's version}.
-\bibitem{ces} K. Česnavičius,
-\href{https://arxiv.org/abs/1408.1151}{$p$-Selmer growth in extensions of degree $p$}, \emph{J. Lond. Math. Soc.} (2) 95 (2017), no.~3, 833--852.
+\bibitem{bfh} D. Bump, S. Friedberg and J. Hoffstein,
+\href{https://doi.org/10.1007/BF01233440}{Nonvanishing theorems for $L$-functions of modular forms and their derivatives}, \emph{Invent. Math.} 102 (1990), no.~3, 543--618.
 \bibitem{cassels62} J.~W.~S. Cassels,
 \href{https://doi.org/10.1515/crll.1962.211.95}{Arithmetic on curves of genus 1. IV. Proof of the Hauptvermutung}, \emph{J. Reine Angew. Math.} 211 (1962), 95--112.
-\bibitem{clark} P.~L. Clark and S. Sharif,
-\href{https://arxiv.org/abs/0811.3019}{Period, index and potential Sha}, \emph{Algebra Number Theory} 4 (2010), no.~2, 151--174.
 \bibitem{cojocaru} A.~C. Cojocaru, with an appendix by E. Kani,
 \href{https://doi.org/10.4153/CMB-2005-002-x}{On the surjectivity of the Galois representations associated to non-CM elliptic curves}, \emph{Canad. Math. Bull.} 48 (2005), no.~1, 16--31.
 \bibitem{creutz} B. Creutz,
 \href{https://doi.org/10.1016/j.jnt.2011.05.013}{Potential Sha for abelian varieties}, \emph{J. Number Theory} 131 (2011), no.~11, 2162--2174. Theorem numbers follow \href{https://arxiv.org/abs/1010.3349}{arXiv:1010.3349}.
-\bibitem{fn} M. Fischer and A.~C. Nordentoft,
-\href{https://arxiv.org/abs/2606.31646}{Diophantine rank stability and non-vanishing of $L$-functions}, arXiv:2606.31646 (2026).
 \bibitem{deuring} M. Deuring,
 \href{https://doi.org/10.1007/BF02940746}{Die Typen der Multiplikatorenringe elliptischer Funktionenkörper}, \emph{Abh. Math. Sem. Hansischen Univ.} 14 (1941), 197--272.
 \bibitem{drinfeld} V.~G. Drinfeld,
 \href{https://doi.org/10.1007/BF01078890}{Two theorems on modular curves}, \emph{Funct. Anal. Appl.} 7 (1973), 155--156.
 \bibitem{ga} C.~D. González--Avilés,
 \href{https://arxiv.org/abs/math/9804163}{On Tate--Shafarevich groups of abelian varieties}, \emph{Proc. Amer. Math. Soc.} 128 (2000), no.~4, 953--961.
-\bibitem{gz} B.~H. Gross and D.~B. Zagier,
-\href{https://doi.org/10.1007/BF01388809}{Heegner points and derivatives of $L$-series}, \emph{Invent. Math.} 84 (1986), 225--320.
-\bibitem{gjpst} G. Grigorov, A. Jorza, S. Patrikis, W.~A. Stein and C. Tarni\c{t}\u{a},
-\href{https://wstein.org/papers/bsdalg/bsdalg2.pdf}{Computational verification of the Birch and Swinnerton-Dyer conjecture for individual elliptic curves}, \emph{Math. Comp.} 78 (2009), 2397--2425. Numbering follows the linked preprint.
 \bibitem{greenberg} R. Greenberg,
 \href{https://doi.org/10.1007/BFb0093453}{Iwasawa theory for elliptic curves}, in \emph{Arithmetic theory of elliptic curves (Cetraro, 1997)}, Lecture Notes in Math. 1716, Springer, 1999, 51--144. Numbering follows \href{https://arxiv.org/abs/math/9809206}{arXiv:math/9809206}.
-\bibitem{greenberg11} R. Greenberg,
-\href{https://sites.math.washington.edu/~greenber/NewMod.pdf}{Iwasawa theory, projective modules, and modular representations}, \emph{Mem. Amer. Math. Soc.} 211 (2011), no.~992.
-\bibitem{hm} Y. Hachimori and K. Matsuno,
-\href{https://tus.elsevierpure.com/en/publications/an-analogue-of-kidas-formula-for-the-selmer-groups-of-elliptic-cu/}{An analogue of Kida's formula for the Selmer groups of elliptic curves}, \emph{J. Algebraic Geom.} 8 (1999), no.~3, 581--601.
+\bibitem{gjpst} G. Grigorov, A. Jorza, S. Patrikis, W.~A. Stein and C. Tarni\c{t}\u{a},
+\href{https://wstein.org/papers/bsdalg/bsdalg2.pdf}{Computational verification of the Birch and Swinnerton-Dyer conjecture for individual elliptic curves}, \emph{Math. Comp.} 78 (2009), 2397--2425. Numbering follows the linked preprint.
+\bibitem{gz} B.~H. Gross and D.~B. Zagier,
+\href{https://doi.org/10.1007/BF01388809}{Heegner points and derivatives of $L$-series}, \emph{Invent. Math.} 84 (1986), 225--320.
 \bibitem{kato} K. Kato,
 \href{https://www.numdam.org/item/AST_2004__295__117_0/}{$p$-adic Hodge theory and values of zeta functions of modular forms}, \emph{Astérisque} 295 (2004), 117--290.
+\bibitem{kimkurihara} C.-H. Kim and M. Kurihara,
+\href{https://doi.org/10.1093/imrn/rnz129}{On the refined conjectures on Fitting ideals of Selmer groups of elliptic curves with supersingular reduction}, \emph{Int. Math. Res. Not. IMRN} 2021, no.~14, 10559--10599. Numbering follows \href{https://arxiv.org/abs/1804.00418v3}{arXiv:1804.00418v3}.
 \bibitem{kolyvagin} V.~A. Kolyvagin,
 \href{https://doi.org/10.1070/IM1989v032n03ABEH000779}{Finiteness of $E(\Q)$ and $\Sha(E,\Q)$ for a subclass of Weil curves}, \emph{Math. USSR-Izv.} 32 (1989), no.~3, 523--541.
-\bibitem{kloosterman} R. Kloosterman,
-\href{https://arxiv.org/abs/math/0303143}{The $p$-part of Tate--Shafarevich groups of elliptic curves can be arbitrarily large}, \emph{J. Théor. Nombres Bordeaux} 17 (2005), no.~3, 787--800.
+\bibitem{kriz} D. Kriz and A.~C. Nordentoft,
+\href{https://arxiv.org/abs/2310.20678v3}{Horizontal $p$-adic $L$-functions}, arXiv:2310.20678v3 (2025).
 \bibitem{kurihara} M. Kurihara,
 \href{https://doi.org/10.1007/s002220100206}{On the Tate--Shafarevich groups over cyclotomic fields of an elliptic curve with supersingular reduction~I}, \emph{Invent. Math.} 149 (2002), 195--224.
-\bibitem{kriz} D. Kriz and A.~C. Nordentoft,
-\href{https://arxiv.org/abs/2310.20678v3}{Horizontal $p$-adic $L$-functions}, arXiv:2310.20678v3.
-\bibitem{lubinrosen} J. Lubin and M. Rosen,
-\href{https://doi.org/10.1016/0021-8693(78)90271-5}{The norm map for ordinary abelian varieties}, \emph{J. Algebra} 52 (1978), 236--240.
+\bibitem{kurihara14} M. Kurihara,
+\href{https://doi.org/10.1007/978-3-642-55245-8_11}{The structure of Selmer groups of elliptic curves and modular symbols}, in \emph{Iwasawa Theory 2012}, Contrib. Math. Comput. Sci. 7, Springer, 2014, 317--356. Numbering follows \href{https://arxiv.org/abs/1407.2465v1}{arXiv:1407.2465v1}.
 \bibitem{manin} Ju.~I. Manin,
 \href{https://doi.org/10.1070/IM1972v006n01ABEH001867}{Parabolic points and zeta-functions of modular curves}, \emph{Math. USSR-Izv.} 6 (1972), no.~1, 19--64.
-\bibitem{matsuno} K. Matsuno,
-\href{https://doi.org/10.4310/MRL.2009.v16.n3.a6}{Elliptic curves with large Tate--Shafarevich groups over a number field}, \emph{Math. Res. Lett.} 16 (2009), no.~3, 449--461.
 \bibitem{mazur} B. Mazur,
 \href{https://doi.org/10.1007/BF01389815}{Rational points of abelian varieties with values in towers of number fields}, \emph{Invent. Math.} 18 (1972), 183--266.
 \bibitem{local} B. Mazur and K. Rubin,
 \href{https://doi.org/10.4007/annals.2007.166.579}{Finding large Selmer rank via an arithmetic theory of local constants}, \emph{Ann. of Math.} 166 (2007), 579--612.
-\bibitem{stability} B. Mazur and K. Rubin, with an appendix by M. Larsen,
-\href{https://arxiv.org/abs/1503.04642}{Diophantine stability}, \emph{Amer. J. Math.} 140 (2018), 571--616.
+\bibitem{mt87} B. Mazur and J. Tate,
+\href{https://doi.org/10.1215/S0012-7094-87-05431-7}{Refined conjectures of the ``Birch and Swinnerton-Dyer type''}, \emph{Duke Math. J.} 54 (1987), no.~2, 711--750.
 \bibitem{mtt} B. Mazur, J. Tate and J. Teitelbaum,
 \href{https://doi.org/10.1007/BF01388731}{On $p$-adic analogues of the conjectures of Birch and Swinnerton-Dyer}, \emph{Invent. Math.} 84 (1986), 1--48.
 \bibitem{miller} R.~L. Miller,
 \href{https://doi.org/10.1112/S1461157011000180}{Proving the Birch and Swinnerton-Dyer conjecture for specific elliptic curves of analytic rank zero and one}, \emph{LMS J. Comput. Math.} 14 (2011), 327--350.
 \bibitem{milne} J.~S. Milne,
 \href{https://www.jmilne.org/math/Books/ADTnot.pdf}{\emph{Arithmetic Duality Theorems}}, 2nd ed., BookSurge, 2006.
+\bibitem{murty} M. R. Murty and V. K. Murty,
+\href{https://doi.org/10.2307/2944316}{Mean values of derivatives of modular $L$-series}, \emph{Ann. of Math. (2)} 133 (1991), no.~3, 447--475.
+\bibitem{ota} K. Ota,
+\href{https://doi.org/10.1353/ajm.2018.0012}{Kato's Euler system and the Mazur--Tate refined conjecture of BSD type}, \emph{Amer. J. Math.} 140 (2018), no.~2, 495--542. Numbering follows \href{https://arxiv.org/abs/1509.00682v1}{arXiv:1509.00682v1}.
 \bibitem{ox} Y. Ouyang and J. Xie,
 \href{https://doi.org/10.1112/S0010437X22007734}{The growth of Tate--Shafarevich groups in cyclic extensions}, \emph{Compos. Math.} 158 (2022), 2014--2032.
 \bibitem{pari} The PARI~Group, \href{https://pari.math.u-bordeaux.fr/}{PARI/GP version 2.17.2}, Univ. Bordeaux, 2025.
@@ -400,16 +463,12 @@ Kloosterman makes the $p$-rank of $\Sha$ unbounded with both the field and the c
 \href{https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0281/LOG_0061.pdf}{$L$-functions and division towers}, \emph{Math. Ann.} 281 (1988), 611--632.
 \bibitem{rubin} K. Rubin,
 \href{https://doi.org/10.1007/BF01239508}{The ``main conjectures'' of Iwasawa theory for imaginary quadratic fields}, \emph{Invent. Math.} 103 (1991), 25--68.
+\bibitem{serreladic} J.-P. Serre, \emph{Abelian $\ell$-adic representations and elliptic curves}, W.~A. Benjamin, New York, 1968.
 \bibitem{serre72} J.-P. Serre,
 \href{https://doi.org/10.1007/BF01405086}{Propriétés galoisiennes des points d'ordre fini des courbes elliptiques}, \emph{Invent. Math.} 15 (1972), 259--331.
-\bibitem{serreladic} J.-P. Serre, \emph{Abelian $\ell$-adic representations and elliptic curves}, W.~A. Benjamin, New York, 1968.
-\bibitem{shiga} A. Shiga,
-\href{https://doi.org/10.3836/tjm/1502179452}{Behaviors of the Tate--Shafarevich group of elliptic curves under quadratic field extensions}, \emph{Tokyo J. Math.} 49 (2026), no.~1, 199--224.
-\bibitem{v1} P. Graham,
-\href{https://doi.org/10.5281/zenodo.24720913}{Galois-fixed $p$-primary parts of Tate--Shafarevich groups of elliptic curves in cyclic extensions}, first version, Zenodo, December 1, 2026.
-\bibitem{v2} P. Graham,
-\href{https://doi.org/10.5281/zenodo.24729689}{Galois-fixed $p$-primary parts of Tate--Shafarevich groups of elliptic curves in cyclic extensions}, second version, Zenodo, December 1, 2026.
 \bibitem{vw} T. Vavasour and C. Wuthrich,
-\href{https://arxiv.org/abs/2306.13365v2}{Mordell--Weil groups as Galois modules}, arXiv:2306.13365v2 (2025), to appear in \emph{Algebra Number Theory}.
+\href{https://doi.org/10.2140/ant.2026.20.2215}{Mordell--Weil groups as Galois modules}, \emph{Algebra Number Theory} 20 (2026), no.~11, 2215--2253.
+\bibitem{yu04} H. Yu,
+\href{https://doi.org/10.1007/BF02772219}{On Tate--Shafarevich groups over Galois extensions}, \emph{Israel J. Math.} 141 (2004), 211--220.
 \end{thebibliography}
 \end{document}

@@ -1,5 +1,5 @@
 """Exact proportions of fixed-module types of g in SL_2(Z/p^k), the equidistribution
-prediction of the paper, Appendix C. Standard library only. Usage: sl2_types.py P K, e.g. 7 1."""
+prediction of the paper, Appendix D. Standard library only. Usage: sl2_types.py P K, e.g. 7 1."""
 import sys, collections, itertools
 p,k=int(sys.argv[1]),int(sys.argv[2]); m=p**k
 def vp(n):

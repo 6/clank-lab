@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## siegel-misere-maximal-subgroup-p v1 (December 10, 2026)
+
+- A counterexample to the maximal-subgroup question in impartial misère play, with the seven game rules and two exact checkers.
+
 ## four-file-fox-geese v1 (December 10, 2026)
 
 - Values for the four- and six-file Fox and Geese formations in B9(6) and (7), with a paper and two checkers for each certificate.

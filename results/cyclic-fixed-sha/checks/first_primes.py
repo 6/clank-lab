@@ -1,4 +1,4 @@
-"""Smallest good primes q giving each local type in the paper, Appendix C. Usage: first_primes.py"""
+"""Smallest good primes q giving each local type in the paper, Appendix D. Usage: first_primes.py"""
 import cypari2; pari=cypari2.Pari(); pari.allocatemem(10**9, silent=True)
 def vp(n,p):
     v=0

@@ -1,4 +1,4 @@
-"""Types of E(F_q)/p^k E(F_q) for good primes q = 1 mod p^k (paper, Appendix C).
+"""Types of E(F_q)/p^k E(F_q) for good primes q = 1 mod p^k (paper, Appendix D).
 Illustrates local terms only, below the theorem's range. Usage: frobenius_types.py [X], default X = 2000000."""
 import sys, collections, cypari2
 pari = cypari2.Pari()

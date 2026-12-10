@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## four-file-fox-geese v1 (December 10, 2026)
+
+- Values for the four- and six-file Fox and Geese formations in B9(6) and (7), with a paper and two checkers for each certificate.
+
 ## vertex-transitive-sperner v1 (December 10, 2026)
 
 - A vertex-transitive graph on 16 vertices has an antichain of 80 independent sets, while its largest layer has 64. This refutes Falgas-Ravry's conjecture that the largest layer is always a largest antichain for vertex-transitive graphs.

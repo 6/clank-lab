@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that every starting hole leads to a one-peg solution on the Cartesian product of two finite connected graphs with at least two vertices each.
 - Gives the local move lists, their replay and the conditional Lean theorem.
+- Zenodo: [10.5281/zenodo.25068753](https://doi.org/10.5281/zenodo.25068753)
 
 ## siegel-misere-maximal-subgroup-p v1 (December 10, 2026)
 

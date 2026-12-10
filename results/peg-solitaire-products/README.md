@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25068753](https://doi.org/10.5281/zenodo.25068753)
+
 ## Abstract
 
 In peg solitaire a jump removes a peg. A graph is freely solvable if play can end with one peg from every choice of starting hole. We prove that the Cartesian product of any two finite connected graphs with at least two vertices each is freely solvable. This settles Conjecture 2 of Kreh and de Wiljes (2021) and, as a corollary, Conjecture 1. They solved products of two stars from some starting hole, joined grids across a square, and paused ladder plays at a pair of sites with one peg and one hole to attach further paths along a tree. They suggested splitting the factors into stars and paths. We cover each factor by disjoint stars. On each resulting tile we can start with any hole, finish at any chosen neighbor, and find a peg and a hole together in each row and column during the play. Starting from four small boards, we build these plays by removing two leaves at a time and treating two-site rows separately. We join the tiles along a spanning tree. Python and Lean check the finite plays. Lean also checks how the plays fit together, assuming two facts about their placement that we prove on paper.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Cartesian products of two nontrivial connected graphs are freely solvable in peg solitaire}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/peg-solitaire-products-v1/results/peg-solitaire-products}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/peg-solitaire-products-v1/results/peg-solitaire-products}},
+  doi          = {10.5281/zenodo.25068753}
 }
 ```

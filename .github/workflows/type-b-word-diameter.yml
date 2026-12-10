@@ -1,0 +1,36 @@
+name: Type B word diameter checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/type-b-word-diameter/**'
+      - '.github/workflows/type-b-word-diameter.yml'
+  pull_request:
+    paths:
+      - 'results/type-b-word-diameter/**'
+      - '.github/workflows/type-b-word-diameter.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check type-b-word-diameter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+      - name: Check all 440 signed patterns
+        working-directory: results/type-b-word-diameter
+        run: python3 checks/check_galleries.py
+      - name: Reject a two-pair certificate
+        working-directory: results/type-b-word-diameter/checks
+        run: |
+          if output=$(python3 -B -c 'import check_galleries as c; c.CERTIFICATE = c.CERTIFICATE[:2]; c.check()' 2>&1); then
+            echo 'A two-pair certificate was incorrectly accepted' >&2
+            exit 1
+          fi
+          grep -F 'AssertionError: ((1, -3, -2), 4, 6)' <<<"$output"

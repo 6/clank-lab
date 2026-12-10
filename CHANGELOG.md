@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## stochastic-trace-thresholds v2 (December 10, 2026)
+
+- Correction: credit was corrected after a second review. Hayden, Reams and Wells (1999) gave the Hadamard-order case. Raeisi Sarkhoni, Momenaee Kermani and Rivaz (2025) gave the odd endpoint matrix and, through their Corollary 2.3, order five, so the new odd orders are seven and above. Reams (2002), Perfect and Friedland are credited further.
+- Kania's open problem is now stated exactly. A theorem of Alexeev, Jasper and Mixon answers it positively, as the paper now explains. The theorem, proof and checks are unchanged.
+
 ## locally-optimal-lattice-quantizers v1 (December 8, 2026)
 
 - Proves that E6, E6\*, E7, E7\* and the laminated lattice Λ23 are strict local minima of the normalized second moment among lattices, from symmetry certificates and certified upper bounds.

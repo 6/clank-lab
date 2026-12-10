@@ -12,6 +12,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25059060](https://doi.org/10.5281/zenodo.25059060)
+
 ## Abstract
 
 We construct a vertex-transitive graph on 16 vertices with an antichain of 80 independent sets, that is, 80 independent sets no one of which contains another, although at most 64 of its independent sets have any one size. This disproves a conjecture of Falgas-Ravry that in every vertex-transitive graph no antichain of independent sets is larger than the largest family of independent sets of a single size, as Sperner's theorem guarantees for graphs with no edges. The graph is built from the three-dimensional cube: replace each cube vertex by two adjacent vertices, and for each cube edge join both vertices at one end to both at the other. It has 1, 16, 64, 64 and 32 independent sets of sizes 0 to 4 and none larger, and the antichain consists of all 64 independent triples together with the 16 pairs lying over opposite corners of the cube. The proof is a short count. Two independently written programs verify the construction exhaustively. Falgas-Ravry's companion conjecture for paths, which Falgas-Ravry proved up to a constant factor, and the case of cycles remain open.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   author       = {Graham, Peter},
   title        = {{A vertex-transitive graph whose independent sets have an antichain larger than every layer}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/vertex-transitive-sperner-v1/results/vertex-transitive-sperner}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/vertex-transitive-sperner-v1/results/vertex-transitive-sperner}},
+  doi          = {10.5281/zenodo.25059060}
 }
 ```

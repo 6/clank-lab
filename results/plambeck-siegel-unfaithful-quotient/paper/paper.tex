@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
+\usepackage[title]{appendix}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={An unfaithful impartial misère quotient map}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{An unfaithful impartial misère quotient map}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 10, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We answer a question of Siegel and of Plambeck and Siegel in the negative: an impartial misère quotient map need not preserve normal-play Sprague--Grundy values, even when the quotient is finite and normal. Plambeck and Siegel called a misère quotient map faithful if games in the same class have equal normal-play Grundy values. They noted that no unfaithful map was known, and proved that for a finite regular quotient with a faithful map, multiplying by the kernel identity determines the Grundy value. Siegel asked whether every quotient map is faithful and observed that an unfaithful map requires more than two losing classes; the question is problem E12(1) in Nowakowski's list of unsolved problems in combinatorial games. We construct a single finite impartial game whose closure under moves and sums has a normal misère quotient of order 14 with four losing classes; as a monoid with its losing set, this quotient is isomorphic to that of Plambeck's heptagon coin game, where the quotient map is faithful. In our realization, two generators map to the same misère class while having normal-play Grundy values 2 and 1, showing that faithfulness cannot be dropped from Plambeck and Siegel's kernel theorem. The game-theoretic core of the theorem is formally verified from the definitions in Lean~4 without external libraries and independently confirmed by two standalone programs.
+
+This work has not yet been reviewed by experts. The proofs, computations, code, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification.} 91A46.\\
+\textbf{Keywords.} Impartial games, misère quotient, faithful quotient map, Sprague--Grundy value.
+
+\section{Introduction}
+Plambeck and Siegel defined a misère quotient map to be faithful if games in the same quotient class always have the same normal-play Sprague--Grundy value, and Siegel asked whether every impartial misère quotient map is faithful. We show that the answer is no: a single finite impartial game yields a normal misère quotient of order $14$ whose quotient map merges two games with normal-play Grundy values $2$ and $1$.
+
+In an impartial combinatorial game, both players share the same legal moves (options) from every position, and every play terminates in finitely many moves. We identify a game with the set of its options, writing $G = \{G_1, \ldots, G_k\}$ and $0 = \{\}$ for the empty game with no moves. In the disjunctive sum $G + H$, a legal move is a move in exactly one of $G$ or $H$. Under normal play, the player who makes the last move wins, and each position $G$ has a Sprague--Grundy value $\mathcal{G}(G) = \operatorname{mex}\{\mathcal{G}(G') : G' \in \operatorname{Opt}(G)\}$ satisfying $\mathcal{G}(G + H) = \mathcal{G}(G) \oplus \mathcal{G}(H)$. Under misère play, the player who has no move wins: a position is losing ($\mathcal{P}$) if it has at least one option and every option is winning ($\mathcal{N}$), while $0$ is winning.
+
+Let $\mathcal{A}$ be a set of finite impartial games closed under options and disjunctive sums. Following Plambeck and Siegel \cite[\S2, p.~4, and Definition~4.1]{ps}, two games $G, H \in \mathcal{A}$ are indistinguishable modulo $\mathcal{A}$, written $G \equiv_{\mathcal{A}} H$, if $G + X$ and $H + X$ have the same misère outcome for every $X \in \mathcal{A}$. The quotient $Q = \mathcal{A}/{\equiv_{\mathcal{A}}}$ is a commutative monoid with losing subset $P \subset Q$ (a \emph{reduced bipartite monoid} \cite[Definition~3.4]{ps}) and quotient map $\Phi : \mathcal{A} \to Q$. When $Q$ is finite, its smallest ideal is a group $K$, called the kernel of $Q$, with identity $z$; the quotient $(Q,P)$ is called \emph{regular} if $|K \cap P| = 1$ and \emph{normal} if $K \cap P = \{z\}$ \cite[Definition~6.2]{ps}. The map $\Phi : \mathcal{A} \to Q$ is \emph{faithful} if $\Phi(G) = \Phi(H)$ implies $\mathcal{G}(G) = \mathcal{G}(H)$ for all $G, H \in \mathcal{A}$ \cite[Definition~6.3]{ps}.
+
+\begin{theorem}\label{th:main}
+Define four finite impartial games recursively by
+\[
+ A = \{0\},\qquad B = \{0, A\},\qquad C = \{B,\, 2B,\, 2A\},\qquad D = \{B + C,\, 2B\},
+\]
+where integer coefficients denote disjunctive sums of copies. Let $\mathcal{A} = \operatorname{cl}(\{D\})$ be the closure of $D$ under options and disjunctive sums, and let $\Phi : \mathcal{A} \to Q$ be its misère quotient map. Then:
+\begin{enumerate}
+\item Every game in $\mathcal{A}$ is a finite sum $n_A A + n_B B + n_C C + n_D D$ with $n_A, n_B, n_C, n_D \in \mathbb{N}$, and all four generators are followers of $D$.
+\item The misère quotient $(Q,P)$ has exact order $14$ with four losing classes, and $(Q,P)$ is normal: its kernel $K \cong (\mathbb{Z}/2\mathbb{Z})^2$ meets $P$ only in its identity $z$.
+\item $\Phi(B) = \Phi(D)$, so $B + X$ and $D + X$ have the same misère outcome for every $X \in \mathcal{A}$, whereas $\mathcal{G}(B) = 2 \neq 1 = \mathcal{G}(D)$.
+\end{enumerate}
+In particular, $\Phi$ is not faithful, and both directions of the kernel--Grundy correspondence fail: $z\Phi(B) = z\Phi(D)$ with $\mathcal{G}(B) \neq \mathcal{G}(D)$, while $\mathcal{G}(2C) = \mathcal{G}(A + 2C + D) = 0$ with $z\Phi(2C) \neq z\Phi(A + 2C + D)$.
+\end{theorem}
+
+Thus the answer to the faithfulness question is no. Immediately after defining faithfulness, Plambeck and Siegel wrote, ``We are not aware of any example of an unfaithful quotient map,'' and proved that if $\mathcal{A}$ has a finite \emph{regular} misère quotient $(Q,P)$ and a faithful quotient map $\Phi$, then $z\Phi(G) = z\Phi(H)$ if and only if $\mathcal{G}(G) = \mathcal{G}(H)$ \cite[Theorem~6.4, p.~18]{ps} (the normal-quotient special case is also stated in \cite[Theorem~5.20]{lecture}). Because the quotient in Theorem~\ref{th:main} is normal, hence regular, the faithfulness hypothesis in Theorem~6.4 cannot be omitted. Siegel posed ``Is every quotient map faithful?'' as an explicit open problem in lecture notes \cite[Definition~5.19 and the Open Problem after it; arXiv p.~32, GONC5 pp.~204--205]{lecture} and repeated it in the textbook \cite[pp.~268 and 456]{book}. Guy and Nowakowski recorded it as problem A15(2) \cite[p.~473]{list3}, and Nowakowski listed it as E12(1) in 2015 and retained it in 2017 and 2025 \cite[p.~305]{list4}, \cite[p.~156]{list5}, \cite[p.~86]{list}.
+
+Two pieces of prior work frame the order of this example. Every finite misère quotient other than the trivial one has even order \cite[Theorem~4.5]{ps}. Siegel counted the nonisomorphic quotients of each order up to $18$ \cite[Table~1]{classify}: for orders $2, 4, 6, 8, 10$ the counts are $1, 0, 1, 1, 1$, corresponding to $\mathbb{Z}_2$ (order $2$, $P = \{a\}$), $T_2$ (order $6$), $R_8$ (order $8$, \cite[Theorem~6.1, p.~258]{classify}), and $T_3$ (order $10$, \cite[p.~259]{classify}). Each of these four quotients has $|P| \le 2$. In the course of classifying quotients with $|P| = 2$, Siegel observed that ``a careful check of the proofs reveals that every extension under consideration preserves faithfulness. Therefore, if there exists an unfaithful quotient, it must necessarily satisfy $|P| > 2$'' \cite[p.~252]{classify}. Consequently, no quotient of order $10$ or less admits an unfaithful quotient map. We do not know whether an unfaithful realization exists at order $12$ (five of the six order-$12$ quotients have $|P| = 3$ \cite[Table~2]{classify}), so the minimum order of a misère quotient with an unfaithful quotient map is $12$ or $14$.
+
+Second, the pair $(Q,P)$ of Theorem~\ref{th:main} is not new as an abstract monoid with its losing set: it is isomorphic to the order-$14$ quotient of Plambeck's heptagon coin-sliding game \cite[\S9.5 and Figs.~14--15]{plambeck} (one of the nine order-$14$ isomorphism types tabulated by Siegel \cite[Table~3]{classify}), where the quotient map is faithful. Our contribution is an unfaithful game-theoretic realization of this known quotient.
+
+The game-theoretic core of Theorem~\ref{th:main} is formally verified from the definitions in Lean~4 without external libraries and independently confirmed by two standalone programs, described in Section~\ref{sec:verify}.
+
+\section{The four games and the order-14 monoid}
+In normal play, $A = *1$ and $B = *2$ are Nim heaps of sizes $1$ and $2$, with $\mathcal{G}(0) = 0$, $\mathcal{G}(A) = 1$, and $\mathcal{G}(B) = 2$. Because $2A$ and $2B$ are doubles, they have Grundy value $0$, and $\mathcal{G}(B + C) = \mathcal{G}(B) \oplus \mathcal{G}(C)$. Direct evaluation gives
+\begin{align*}
+ \mathcal{G}(C) &= \operatorname{mex}\{\mathcal{G}(B), \mathcal{G}(2B), \mathcal{G}(2A)\} = \operatorname{mex}\{2, 0, 0\} = 1,\\
+ \mathcal{G}(D) &= \operatorname{mex}\{\mathcal{G}(B+C), \mathcal{G}(2B)\} = \operatorname{mex}\{2 \oplus 1, 0\} = \operatorname{mex}\{3, 0\} = 1.
+\end{align*}
+Every option of $A, B, C, D$ is a finite sum of $A, B, C, D$, so the set of all sums $n_A A + n_B B + n_C C + n_D D$ ($n_A, n_B, n_C, n_D \in \mathbb{N}$) is closed under options and disjunctive sums. Conversely, the chain of legal moves
+\[
+ D \longrightarrow B + C \longrightarrow C \longrightarrow B \longrightarrow A \longrightarrow 0
+\]
+shows that $0, A, B, C$ are all followers of $D$. Hence $\mathcal{A} = \operatorname{cl}(\{D\})$ is generated by the single game $D$.
+
+We will show that the misère quotient of $\mathcal{A}$ has $14$ classes. We name these proposed classes by the $14$ words in the multiplicative alphabet $\{a, b, c\}$ listed in Table~\ref{tab:actions} of Appendix~\ref{app:table} (indexed for convenience by states $0, \ldots, 13$, with state $0$ corresponding to the identity word $1$, the class of the empty game $0$). The four columns of Table~\ref{tab:actions} define four maps $t_A, t_B, t_C, t_D : L \to L$ on this $14$-element label set $L$, representing the proposed class after adjoining each generator $A, B, C, D$, with proposed losing subset $P_L = \{a,\, b^2,\, c^2,\, abc\}$ (states $1, 6, 8, 10$).
+
+In Table~\ref{tab:actions}, the generators $a = t_A(1)$, $b = t_B(1) = t_D(1)$, and $c = t_C(1)$ satisfy the four relations
+\[
+ a^2 = 1,\qquad b^3 = b,\qquad b^2 c = c,\qquad c^3 = a c^2.
+\]
+These four relations rewrite every word in $a, b, c$ to a normal form $a^i b^j c^k$ with $i \in \{0, 1\}$, $j \in \{0, 1, 2\}$, $k \in \{0, 1, 2\}$, and $j \in \{0, 1\}$ whenever $k \ge 1$. There are at most $2 \cdot 3 + 2 \cdot 2 + 2 \cdot 2 = 14$ such normal forms, and $L$ has $14$ distinct elements, so the surjection from the presented monoid onto $L$ is an isomorphism:
+\[
+ L \cong \langle a, b, c \mid a^2 = 1,\; b^3 = b,\; b^2 c = c,\; c^3 = a c^2 \rangle.
+\]
+Its kernel is $K = \{c^2,\, ac^2,\, bc^2,\, abc^2\}$ (states $8, 11, 12, 13$).
+
+As a monoid with its losing set, $(L, P_L)$ is isomorphic to the quotient of Plambeck's heptagon coin game \cite[Figs.~14--15]{plambeck}, which has the identical four defining relations and losing set $\{a, b^2, bc, c^2\}$. Indeed, the monoid automorphism fixing $a$ and $c$ and mapping $b \mapsto ab$ preserves all four relations ($a^2 = 1$, $(ab)^3 = a^3 b^3 = ab$, $(ab)^2 c = a^2 b^2 c = c$, $c^3 = a c^2$) and sends $\{a, b^2, bc, c^2\}$ onto $\{a, b^2, abc, c^2\}$. In Plambeck's heptagon game, the five vertex types carry quotient classes $1, a, b, c^2, c$ and normal-play Grundy values $0, 1, 2, 0, 1$, respectively; the homomorphism $a \mapsto 1$, $b \mapsto 2$, $c \mapsto 1$ into $(\mathbb{Z}_{\ge 0}, \oplus)$ respects all four relations and reproduces the Grundy value of every sum, so the quotient map of Plambeck's heptagon game is faithful. In contrast, our game maps both $B$ (Grundy value $2$) and $D$ (Grundy value $1$) to $b$, causing $12$ of the $14$ classes to contain positions of two distinct Grundy values (Table~\ref{tab:actions}).
+
+\section{Proof of Theorem~\ref{th:main}}
+\paragraph{Proof overview.}
+To prove that $(L, P_L)$ is the exact misère quotient of $\mathcal{A}$, we verify four finite conditions on Table~\ref{tab:actions}: the four column maps commute pairwise and reach all $14$ labels from $1$ (giving a commutative monoid structure on $L$ and a homomorphism $\varphi : \mathcal{A} \to L$); closing the empty game's pair $(1, \varnothing)$ under generator moves produces a finite set $\mathcal{T}$ of $64$ pairs of the form (class, option-classes); every pair in $\mathcal{T}$ obeys the misère losing rule (certifying that membership in $P_L$ gives the true outcome of every sum); and the $14$ rows of the outcome table $(x, y) \mapsto \mathbf{1}_{P_L}(xy)$ are pairwise distinct (showing no two labels can merge). This method is Plambeck and Siegel's transition algebra \cite[Definition~5.3 and Lemma~5.4]{ps}, specializing Siegel's valid-transition-table criterion \cite[Theorem~7.4]{classify} to our four generators.
+
+Intuitively, $D = \{B+C, 2B\}$ merges with $B = \{0, A\}$ in misère play despite having different normal-play Grundy values ($1$ vs.\ $2$) because the two options of $D$ lie in classes $bc$ and $b^2$. Across all $14$ context classes $x \in L$, whenever $xb \in P_L$ (namely $x \in \{b, ac, bc^2\}$), multiplying $x$ by $\{bc, b^2\}$ lands strictly outside $P_L$, so moving in $D$ never spoils a losing position; conversely, whenever $xb \notin P_L$, either $x\{bc, b^2\}$ already meets $P_L$ (eight classes) or every representative $X$ of $x$ admits a winning move inside $X$ (the remaining three classes $ab, c, ac^2$). The transition-pair calculation below certifies this uniformly over all sums in $\mathcal{A}$.
+
+For any finite word $u$ over $\{A, B, C, D\}$, let $t_u : L \to L$ be the composite of the corresponding column maps.
+
+\begin{lemma}\label{lem:monoid}
+If the maps $t_A, t_B, t_C, t_D$ commute pairwise on $L$ and every label in $L$ is reached from $1$, then words with the same image of $1$ induce the same map on $L$, and concatenation induces a commutative monoid multiplication on $L$ with identity $1$.
+\end{lemma}
+\begin{proof}
+If $t_u(1) = t_v(1)$ and $x = t_w(1) \in L$, pairwise commutativity gives $t_u(x) = t_u(t_w(1)) = t_w(t_u(1)) = t_w(t_v(1)) = t_v(x)$. Hence the product $t_u(1) \cdot t_v(1) = t_{uv}(1)$ is well-defined, associative, and commutative with identity $1$.
+\end{proof}
+
+Under Lemma~\ref{lem:monoid}, define the table-driven homomorphism $\varphi : \mathcal{A} \to L$ by $\varphi(n_A A + n_B B + n_C C + n_D D) = a^{n_A} b^{n_B + n_D} c^{n_C} = t_A^{n_A} t_B^{n_B} t_C^{n_C} t_D^{n_D}(1)$. For each generator $g \in \{A, B, C, D\}$, let $O_g = \{\varphi(G') : G' \in \operatorname{Opt}(g)\}$ be the set of labels of its options:
+\[
+ O_A = \{1\},\qquad O_B = \{1, a\},\qquad O_C = \{b, b^2, 1\},\qquad O_D = \{bc, b^2\}.
+\]
+For any sum $X \in \mathcal{A}$, record the pair $\tau(X) = (\varphi(X), \{\varphi(X') : X' \in \operatorname{Opt}(X)\})$. Then $\tau(0) = (1, \varnothing)$, and adjoining a generator $g$ updates any pair $(x, E)$ to
+\begin{equation}\label{eq:trans}
+ (x, E) \longmapsto \bigl(t_g(x),\; t_g(E) \cup x O_g\bigr),
+\end{equation}
+accounting for moves in $X$ and moves in the adjoined copy of $g$.
+
+\begin{lemma}\label{lem:trans}
+Under the hypotheses of Lemma~\ref{lem:monoid}, let $\mathcal{T} \subset L \times 2^L$ be the closure of $(1, \varnothing)$ under the four updates~\eqref{eq:trans}. If every $(x, E) \in \mathcal{T}$ satisfies
+\begin{equation}\label{eq:rule}
+ x \in P_L \iff (E \neq \varnothing \text{ and } E \cap P_L = \varnothing),
+\end{equation}
+then for every $X \in \mathcal{A}$, $X$ is a misère $\mathcal{P}$-position if and only if $\varphi(X) \in P_L$. If moreover the translation rows $y \mapsto \mathbf{1}_{P_L}(xy)$ ($y \in L$) are pairwise distinct for $x \in L$, then $(L, P_L)$ is isomorphic to the misère quotient $(Q, P)$ of $\mathcal{A}$ and $\varphi$ is its quotient map $\Phi$ up to that isomorphism.
+\end{lemma}
+\begin{proof}
+Because every sum $X \in \mathcal{A}$ is built from $0$ by repeatedly adjoining generators, $\tau(X) \in \mathcal{T}$ for every $X \in \mathcal{A}$. Strong induction on the maximum length of play from $X$ shows that~\eqref{eq:rule} forces $X$ to be a misère $\mathcal{P}$-position if and only if $\varphi(X) \in P_L$ (for $X = 0$, $E = \varnothing$ gives $1 \notin P_L$, matching the misère convention). By Lemma~\ref{lem:monoid}, $\varphi(G) = \varphi(H)$ implies $\varphi(G + X) = \varphi(H + X)$ for all $X \in \mathcal{A}$, so $G \equiv_{\mathcal{A}} H$. Conversely, distinct labels $x_1 \neq x_2$ are separated by some $y \in L$ with $\mathbf{1}_{P_L}(x_1 y) \neq \mathbf{1}_{P_L}(x_2 y)$, and reachability provides a game $Y \in \mathcal{A}$ with $\varphi(Y) = y$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Part~(1) is proved in Section~2. For Part~(2), direct inspection of Table~\ref{tab:actions} confirms that the four maps $t_A, t_B, t_C, t_D$ commute pairwise on all $14$ labels and reach every label from $1$. Closing $(1, \varnothing)$ under~\eqref{eq:trans} is a finite computation carried out by \texttt{checks/transitions.py} (and the same outcome characterization is independently proved in Lean~4 by the coordinate-box argument of Appendix~\ref{app:box}): it yields exactly $64$ pairs $(x, E)$, every one of which satisfies~\eqref{eq:rule}, and all $14$ translation rows of $(L, P_L)$ are pairwise distinct. By Lemmas~\ref{lem:monoid} and~\ref{lem:trans}, $(L, P_L)$ is the exact misère quotient $(Q, P)$ of order $14$, with $|P_L| = 4$.
+
+In the multiplication table induced by Table~\ref{tab:actions}, the element $z = c^2$ (state $8$) is an idempotent ($z^2 = c^4 = ac^3 = a^2 c^2 = c^2 = z$), and its principal ideal is $K = zL = \{c^2, ac^2, bc^2, abc^2\}$. Every element $k \in K$ satisfies $k^2 = z$, so $K$ is a group isomorphic to $(\mathbb{Z}/2\mathbb{Z})^2$. Because $zL = K$ lies in every ideal of $L$, $K$ is the kernel of $Q$. Its intersection with $P_L = \{a, b^2, c^2, abc\}$ is $\{z\}$, so $(Q, P)$ is normal.
+
+For Part~(3), columns $B$ and $D$ of Table~\ref{tab:actions} are identical, so $\Phi(B) = b = \Phi(D)$. By Lemma~\ref{lem:trans}, $B + X$ and $D + X$ have the same misère outcome for every $X \in \mathcal{A}$, whereas $\mathcal{G}(B) = 2 \neq 1 = \mathcal{G}(D)$. Finally, $z\Phi(B) = bc^2 = z\Phi(D)$ breaks the forward direction of Theorem~6.4, while $\mathcal{G}(2C) = 0 = \mathcal{G}(A + 2C + D)$ with $z\Phi(2C) = c^2 \neq abc^2 = z\Phi(A + 2C + D)$ breaks its reverse direction.
+\end{proof}
+
+\section{Formal and computational verification}\label{sec:verify}
+The game-theoretic core of Theorem~\ref{th:main} is formally verified in Lean~4.34.0 without Mathlib or any external libraries in \texttt{lean/UnfaithfulQuotient.lean} and \texttt{lean/Challenge.lean}. Positions are modeled by \texttt{Pos} (four natural-number multiplicities for $A, B, C, D$), with coordinatewise addition \texttt{add}, legal option list \texttt{options}, misère losing predicate \texttt{isMisereP}, normal-play Sprague--Grundy function \texttt{grundy}, and the $14$-state homomorphism \texttt{phi : Pos -> Fin 14} (with state indices matching Table~\ref{tab:actions}). Termination of \texttt{isMisereP} and \texttt{grundy} uses the strictly decreasing weight $w(n_A, n_B, n_C, n_D) = n_A + 2n_B + 5n_C + 8n_D$.
+
+Each part of Theorem~\ref{th:main} maps to the formal development as follows:
+\begin{itemize}
+\item \emph{Part~(1):} The follower theorems \texttt{follower\_D\_to\_BC} through \texttt{follower\_A\_to\_0} establish the move chain from $D$ to $0$ inside \texttt{Pos}. Identifying $\operatorname{cl}(\{D\})$ with the four-coordinate model \texttt{Pos} is an informal step.
+\item \emph{Part~(2):} In \texttt{Challenge.lean}, \texttt{phi\_sound\_equiv} (proved from \texttt{isMisereP\_eq\_P14} and \texttt{phi\_add} via the $240$-vector coordinate box of Appendix~\ref{app:box}) shows that equal \texttt{phi}-images give equal misère outcomes in every context (at most $14$ classes); \texttt{phi\_rep14} and \texttt{quotient\_minimal} show that all $14$ labels are realized and pairwise distinguishable by added contexts (at least $14$ classes); and \texttt{kernel14\_characterization} proves that $K = \{8, 11, 12, 13\}$ equals $8 \cdot L$, that every element of $K$ squares to $8$, and that $K \cap P = \{8\}$. Reading $K = 8 \cdot L$ as the smallest ideal isomorphic to $(\mathbb{Z}/2\mathbb{Z})^2$, together with the monoid presentation and isomorphism to Plambeck's heptagon quotient, remains informal.
+\item \emph{Part~(3):} \texttt{misere\_equiv\_B\_D}, \texttt{grundy\_B}, and \texttt{grundy\_D} prove that $B + x$ and $D + x$ have the same misère outcome for every $x \in \texttt{Pos}$ while $\mathcal{G}(B) = 2$ and $\mathcal{G}(D) = 1$, and \texttt{kernel\_projection\_collapses\_grundy} proves $z\Phi(B) = z\Phi(D)$ with $\mathcal{G}(B) \neq \mathcal{G}(D)$.
+\end{itemize}
+The combined theorem in \texttt{lean/Challenge.lean} reads:
+\begin{quote}\small\ttfamily
+theorem main\_unfaithful\_quotient\_theorem :\\
+\quad ($\forall$ x : Pos, isMisereP (add posB x) = isMisereP (add posD x)) $\land$\\
+\quad grundy posB = 2 $\land$ grundy posD = 1 $\land$\\
+\quad ($\forall$ x y z : Pos, phi x = phi y $\to$ isMisereP (add x z) = isMisereP (add y z)) $\land$\\
+\quad ($\forall$ q : Fin 14, phi (rep14 q) = q) $\land$\\
+\quad ($\forall$ q1 q2 : Fin 14, ($\forall$ y : Fin 14,\\
+\qquad isMisereP (add (rep14 q1) (rep14 y)) = isMisereP (add (rep14 q2) (rep14 y))) $\to$ q1 = q2) $\land$\\
+\quad ($\forall$ x : Fin 14, (isKernel14 x = true $\land$ P14 x = true) $\leftrightarrow$ x = $\langle$8, by decide$\rangle$)
+\end{quote}
+The proof uses no unproved steps and no compiled evaluation; the only axioms used are Lean's standard \texttt{propext} and \texttt{Quot.sound}.
+
+Two standalone programs in \texttt{checks/} provide independent computational checks. The Python program \texttt{transitions.py} computes the $64$ transition pairs of Lemma~\ref{lem:trans}, checks all $14$ translation rows and kernel normality, and records the Grundy values attained in each class. The C++17 program \texttt{box\_check.cpp} computes misère outcomes and Sprague--Grundy values directly from the game tree for all $240$ sums with $n_g \le \mu_g + p_g$ and verifies agreement with Table~\ref{tab:actions}, providing a second, table-independent proof of the outcome characterization (the same coordinate-box route formalized in Lean~4).
+
+\paragraph{Data and code availability.}
+The \href{https://github.com/6/clank-lab/tree/plambeck-siegel-unfaithful-quotient-v1/results/plambeck-siegel-unfaithful-quotient}{versioned companion bundle} provides the Lean~4 project (\texttt{lean/}, verified by \texttt{lake build} in a few seconds) and both independent checkers (\texttt{checks/}, verified by \texttt{sh checks/run.sh} in under a second).
+
+\begin{appendices}
+\section{Quotient action table and Grundy values}\label{app:table}
+Table~\ref{tab:actions} gives the $14 \times 4$ action table of $(L, P_L)$, indexed by state number ($0$ through $13$) and monoid word in $a, b, c$. Because $\mathcal{G}(n_A A + n_B B + n_C C + n_D D) = ((n_A + n_C + n_D) \bmod 2) \oplus 2(n_B \bmod 2)$ depends only on the parities of $n_A + n_C + n_D$ and $n_B$, and every generator period in Appendix~\ref{app:box} is even, reducing any sum into the $240$-vector box preserves its Grundy value; checking the box therefore determines the exact set of Grundy values attained in every class. All $12$ classes other than $1$ and $a$ contain games of two distinct Grundy values.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{r l c rrrr l}
+\toprule
+State & Word & $\mathcal{P}$ & $+A$ & $+B$ & $+C$ & $+D$ & Grundy values in class (example games) \\
+\midrule
+0  & $1$     & N &  1 &  2 &  3 &  2 & $\{0\}$ ($0$) \\
+1  & $a$     & P &  0 &  4 &  5 &  4 & $\{1\}$ ($A$) \\
+2  & $b$     & N &  4 &  6 &  7 &  6 & $\{1, 2\}$ ($D$; $B$) \\
+3  & $c$     & N &  5 &  7 &  8 &  7 & $\{1, 2\}$ ($C$; $B{+}C{+}D$) \\
+4  & $ab$    & N &  2 &  9 & 10 &  9 & $\{0, 3\}$ ($A{+}D$; $A{+}B$) \\
+5  & $ac$    & N &  3 & 10 & 11 & 10 & $\{0, 3\}$ ($A{+}C$; $A{+}B{+}C{+}D$) \\
+6  & $b^2$   & P &  9 &  2 &  3 &  2 & $\{0, 3\}$ ($2B$; $B{+}D$) \\
+7  & $bc$    & N & 10 &  3 & 12 &  3 & $\{0, 3\}$ ($C{+}D$; $B{+}C$) \\
+8  & $c^2$   & P & 11 & 12 & 11 & 12 & $\{0, 3\}$ ($2C$; $B{+}2C{+}D$) \\
+9  & $ab^2$  & N &  6 &  4 &  5 &  4 & $\{1, 2\}$ ($A{+}2B$; $A{+}B{+}D$) \\
+10 & $abc$   & P &  7 &  5 & 13 &  5 & $\{1, 2\}$ ($A{+}C{+}D$; $A{+}B{+}C$) \\
+11 & $ac^2$  & N &  8 & 13 &  8 & 13 & $\{1, 2\}$ ($A{+}2C$; $A{+}B{+}2C{+}D$) \\
+12 & $bc^2$  & N & 13 &  8 & 13 &  8 & $\{1, 2\}$ ($2C{+}D$; $B{+}2C$) \\
+13 & $abc^2$ & N & 12 & 11 & 12 & 11 & $\{0, 3\}$ ($A{+}2C{+}D$; $A{+}B{+}2C$) \\
+\bottomrule
+\end{tabular}
+\caption{Action table, losing classes ($P_L = \{a, b^2, c^2, abc\}$, states $1, 6, 8, 10$), and exact normal-play Grundy values attained in each class of $\mathcal{Q}(\operatorname{cl}(\{D\}))$.}\label{tab:actions}
+\end{table}
+
+\section{Coordinate reduction to a 240-vector box}\label{app:box}
+For each generator $g \in \{A, B, C, D\}$, let $\mu_g$ and $p_g$ be the preperiod and period of the sequence of maps $(t_g^n)_{n \ge 0}$ on $L$. From Table~\ref{tab:actions}, $(\mu_A, \mu_B, \mu_C, \mu_D) = (0, 1, 2, 1)$ and $(p_A, p_B, p_C, p_D) = (2, 2, 2, 2)$. If a coordinate $n_g$ exceeds $\mu_g + p_g$, replacing $n_g$ by $n_g - p_g$ preserves positivity ($n_g - p_g \ge \mu_g + 1 \ge 1$) and preserves both $t_g^{n_g}$ and $t_g^{n_g - 1}$ on all of $L$. Consequently, the set of $\varphi$-images of all options of a sum depends only on the reduced vector in the finite box $\prod_g [0, \mu_g + p_g]$, which has $(2+1)(3+1)(4+1)(3+1) = 240$ points. Both the Lean formalization (\texttt{UnfaithfulQuotient.lean}) and the C++17 checker (\texttt{box\_check.cpp}) verify the misère outcome rule across these $240$ vectors, and the Lean proof establishes the reduction formally for all $n_A, n_B, n_C, n_D \in \mathbb{N}$.
+\end{appendices}
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{ps} T.~E. Plambeck and A.~N. Siegel, Misère quotients for impartial games, \emph{J. Combin. Theory Ser.~A} 115(4) (2008), 593--622. \href{https://doi.org/10.1016/j.jcta.2007.07.008}{Journal article}. Numbering here follows \href{https://arxiv.org/abs/math/0609825v5}{arXiv:math/0609825v5}.
+\bibitem{lecture} A.~N. Siegel, Misère games and misère quotients, \href{https://arxiv.org/abs/math/0612616}{arXiv:math/0612616} (2006), in \emph{Games of No Chance 5}, MSRI Publications 70 (2017), \href{https://library.slmath.org/books/Book70/files/1006.pdf}{169--206}.
+\bibitem{plambeck} T.~E. Plambeck, Advances in losing, \href{https://arxiv.org/abs/math/0603027}{arXiv:math/0603027} (2006), in \emph{Games of No Chance 3}, MSRI Publications 56 (2009), \href{https://library.slmath.org/books/Book56/files/11plambeck.pdf}{57--89}.
+\bibitem{list3} R.~K. Guy and R.~J. Nowakowski, Unsolved problems in combinatorial games, in \emph{Games of No Chance 3}, MSRI Publications 56 (2009), \href{https://library.slmath.org/books/Book56/files/61guy.pdf}{465--489}.
+\bibitem{book} A.~N. Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics 146, American Mathematical Society, 2013. \href{https://doi.org/10.1090/gsm/146}{Publisher record}.
+\bibitem{classify} A.~N. Siegel, The structure and classification of misère quotients, in \emph{Games of No Chance 4}, MSRI Publications 63 (2015), \href{https://library.slmath.org/books/Book63/files/131105-Siegel.pdf}{241--266}.
+\bibitem{list4} R.~J. Nowakowski, Unsolved problems in combinatorial games, in \emph{Games of No Chance 4}, MSRI Publications 63 (2015), \href{https://library.slmath.org/books/Book63/files/131106-Nowakowski.pdf}{279--308}.
+\bibitem{list5} R.~J. Nowakowski, Unsolved problems in combinatorial games, in \emph{Games of No Chance 5}, MSRI Publications 70 (2017), \href{https://library.slmath.org/books/Book70/files/1005.pdf}{125--168}.
+\bibitem{list} R.~J. Nowakowski, Unsolved problems in combinatorial games, in \emph{Games of No Chance 6}, MSRI Publications 71 (2025), \href{https://library.slmath.org/books/Book71/files/GONC6-04.pdf}{55--98}.
+\end{thebibliography}
+\end{document}

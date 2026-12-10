@@ -8,6 +8,7 @@ Zenodo records.
 
 - Correction: credit was corrected after a second review. Hayden, Reams and Wells (1999) gave the Hadamard-order case. Raeisi Sarkhoni, Momenaee Kermani and Rivaz (2025) gave the odd endpoint matrix and, through their Corollary 2.3, order five, so the new odd orders are seven and above. Reams (2002), Perfect and Friedland are credited further.
 - Kania's open problem is now stated exactly. A theorem of Alexeev, Jasper and Mixon answers it positively, as the paper now explains. The theorem, proof and checks are unchanged.
+- Zenodo: [10.5281/zenodo.25042727](https://doi.org/10.5281/zenodo.25042727)
 
 ## locally-optimal-lattice-quantizers v1 (December 8, 2026)
 

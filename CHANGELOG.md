@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that the relative coinvariant algebra $A(7,4)$ fails both the weak and the Hilbert-function Lefschetz property in characteristic zero.
 - Gives two exact rank calculations and a Lean check of the finite obstruction used in the proof.
+- Zenodo: [10.5281/zenodo.25135439](https://doi.org/10.5281/zenodo.25135439)
 
 ## sturmfels-zworski-cyclic-resultants v1 (December 12, 2026)
 

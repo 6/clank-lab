@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25135439](https://doi.org/10.5281/zenodo.25135439)
+
 ## Abstract
 
 The relative coinvariant algebra $A(m,n)$ is the ring of symmetric polynomials in $n$ variables modulo the elementary symmetric polynomials in their powers of exponent $m$. We show that $A(7,4)$ fails the weak Lefschetz and Hilbert-function Lefschetz properties in characteristic zero. McDaniel, Chen, Iarrobino and Macias Marques conjectured that a linear form attains maximal rank between consecutive degrees in every $A(m,n)$. Abdallah and McDaniel proved in two variables that powers of a linear form attain the least dimension across each symmetric degree interval, and conjectured this for all $n$. In a quotient of $A(7,4)$, four monomials of degree 25 have at most three independent relations. This forces multiplication from degree 24 to 25 and, by factorization, from degree 24 to 36 to fall short of the required rank of 74. Exact computations give rank 73 for both maps for every nonzero linear form. Lean checks the finite obstruction and Hilbert coefficients.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Failure of two Lefschetz properties for a relative coinvariant algebra}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/relative-coinvariant-lefschetz-v1/results/relative-coinvariant-lefschetz}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/relative-coinvariant-lefschetz-v1/results/relative-coinvariant-lefschetz}},
+  doi          = {10.5281/zenodo.25135439}
 }
 ```

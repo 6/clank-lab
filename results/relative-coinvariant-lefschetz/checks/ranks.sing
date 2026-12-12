@@ -1,0 +1,46 @@
+// Singular 4.4.1p5, characteristic zero. Emit weighted Hilbert functions for
+// A, A/(a) and A/(a^k). Their differences give the two multiplication ranks.
+ring auxiliary = 0,(z,t,a,b,c,d),dp;
+ring weighted = 0,(a,b,c,d),wp(1,2,3,4);
+
+proc dimensions(ideal relations, int bound)
+{
+    ideal basis = kbase(std(relations));
+    intvec h;
+    h[bound+1] = 0;
+    int i,j;
+    for (i=1; i<=size(basis); i++)
+    {
+        j = deg(basis[i]);
+        if (j<=bound) { h[j+1] = h[j+1]+1; }
+    }
+    return(h);
+}
+
+proc computeCase(int m, int k)
+{
+    setring auxiliary;
+    // The resultant is the product of (z-x_i^m) over all four roots.
+    poly p = resultant(t^4-a*t^3+b*t^2-c*t+d,z-t^m,t);
+    ideal f;
+    poly coefficient;
+    int i;
+    for (i=1; i<=4; i++)
+    {
+        coefficient = subst(p,z,0);
+        f[i] = coefficient;
+        p = (p-coefficient)/z;
+    }
+    if (p!=1) { ERROR("characteristic polynomial is not monic of degree four"); }
+    setring weighted;
+    map descend = auxiliary,0,0,a,b,c,d;
+    ideal relations = descend(f);
+    int bound = 10*(m-1);
+    print("m="+string(m)+" k="+string(k));
+    print("A "+string(dimensions(relations,bound)));
+    print("W "+string(dimensions(relations+ideal(a),bound)));
+    print("H "+string(dimensions(relations+ideal(a^k),bound)));
+}
+computeCase(2,2);
+computeCase(7,12);
+quit;

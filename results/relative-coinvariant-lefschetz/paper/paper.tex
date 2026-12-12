@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Failure of two Lefschetz properties for a relative coinvariant algebra}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\QQ}{\mathbb Q}
+\title{Failure of two Lefschetz properties for a relative coinvariant algebra}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The relative coinvariant algebra $A(m,n)$ is the ring of symmetric polynomials in $n$ variables modulo the elementary symmetric polynomials in their powers of exponent $m$. We show that $A(7,4)$ fails the weak Lefschetz and Hilbert-function Lefschetz properties in characteristic zero. McDaniel, Chen, Iarrobino and Macias Marques conjectured that a linear form attains maximal rank between consecutive degrees in every $A(m,n)$. Abdallah and McDaniel proved in two variables that powers of a linear form attain the least dimension across each symmetric degree interval, and conjectured this for all $n$. In a quotient of $A(7,4)$, four monomials of degree 25 have at most three independent relations. This forces multiplication from degree 24 to 25 and, by factorization, from degree 24 to 36 to fall short of the required rank of 74. Exact computations give rank 73 for both maps for every nonzero linear form. Lean checks the finite obstruction and Hilbert coefficients.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{Mathematics Subject Classification (2020).} 13E10, 13A50, 13D40.\\
+\textit{Keywords.} Relative coinvariants, weak Lefschetz property, Hilbert function.
+
+\section{Introduction}
+In the relative coinvariant algebra $A(7,4)$, neither multiplication by a linear form from degree 24 to 25 nor multiplication by its twelfth power from degree 24 to 36 can attain the required rank of 74. Both maps have rank 73 for every nonzero linear form.
+
+Let $K$ be a field of characteristic zero and let $e_1,\ldots,e_n$ be the elementary symmetric functions in $x_1,\ldots,x_n$. For positive integers $m,n$ set
+\begin{equation}\label{presentation}
+ A_K(m,n)=K[e_1,\ldots,e_n]/(E_1,\ldots,E_n),\qquad
+ E_i=e_i(x_1^m,\ldots,x_n^m),\quad \deg e_i=i .
+\end{equation}
+Each $E_i$ is symmetric in the $x_j$, so belongs to $K[e_1,\ldots,e_n]$, and has degree $mi$. Over $\mathbb C$ this is the relative coinvariant algebra for the symmetric group $S_n$ inside $G(m,1,n)$, the group of monomial matrices with nonzero entries $m$th roots of unity \cite[Remark 3.13]{mccm}. Abdallah and McDaniel work over $\QQ$ \cite[eq.~(1)]{am}.
+
+For a finite-dimensional graded $K$-algebra $A$, write $A_j$ for the component of degree $j$. Its Hilbert function is the sequence $h_j=\dim_K A_j$. It is unimodal if the sequence first weakly increases and then weakly decreases. The \emph{weak Lefschetz property} (WLP) requires one $\ell\in A_1$ for which each multiplication map $\ell:A_j\to A_{j+1}$ has rank $\min(h_j,h_{j+1})$. McDaniel, Chen, Iarrobino and Macias Marques conjectured that every $A(m,n)$ has WLP \cite[arXiv v2, p.~28, Conjecture 3.15(2)]{mccm}.
+
+The algebra $A_K(m,n)$ is a graded Artinian complete intersection, hence Artinian Gorenstein, as shown in the proof below. Write $D$ for its socle degree, the highest degree with a nonzero component. The \emph{Hilbert-function Lefschetz property} (HLP) requires one $\ell\in A_1$ such that
+\begin{equation}\label{hlp}
+ \rank(\ell^{D-2j}:A_j\longrightarrow A_{D-j})
+ =\min_{j\leq i\leq D-j} h_i\quad(0\leq 2j\leq D).
+\end{equation}
+Each intermediate dimension bounds the rank because the map factors through that component. For the \emph{strong Lefschetz property} (SLP) the same central maps must all be isomorphisms. Abdallah and McDaniel proved HLP for $n=2$ and every $m$ and conjectured it for all $m,n$ \cite[Conjecture 1.2(3) and Theorem 1.4(2)]{am}.
+
+\begin{theorem}\label{failure}
+Let $K$ be a field of characteristic zero and $A=A_K(7,4)$. The socle degree of $A$ is $60$, and $h_{24}=h_{25}=\min_{24\leq i\leq 36}h_i=74$. For every $\ell\in A_1$, both multiplication maps $\ell:A_{24}\to A_{25}$ and $\ell^{12}:A_{24}\to A_{36}$ have rank at most $73$. Thus $A$ fails both the weak Lefschetz property and the Hilbert-function Lefschetz property.
+\end{theorem}
+
+Two substitutions leave four monomials of degree 25 subject to at most three relations. This bounds the rank of both maps because the second factors through the first. Proposition~\ref{exact} computes the exact ranks. Section~\ref{verification} describes the finite checks in Lean.
+
+\section{Proof of Theorem \ref{failure}}
+\begin{proof}
+Over an algebraic closure, every tuple of values for $e_1,\ldots,e_n$ comes from the roots of the corresponding monic polynomial $T^n-e_1T^{n-1}+\cdots+(-1)^ne_n$. At a common zero of $E_1,\ldots,E_n$, the numbers $x_i^m$ are the roots of $T^n$, so all $x_i$ and hence all $e_i$ vanish. Thus the $n$ homogeneous relations cut out only the origin in a polynomial ring in $n$ generators. They form a homogeneous system of parameters and therefore a regular sequence. The quotient is an Artinian complete intersection, hence Gorenstein.
+
+Now write $(a,b,c,d)=(e_1,e_2,e_3,e_4)$ and $A=A_K(7,4)$. The generator degrees are $1,2,3,4$ and the relation degrees are $7,14,21,28$. The Hilbert series is \cite[eq.~(3.3)]{mccm}
+\[
+ H_A(t)=\sum_{j\geq 0}h_jt^j=\prod_{i=1}^4\frac{1-t^{7i}}{1-t^i}
+       =\prod_{i=1}^4(1+t^i+\cdots+t^{6i}).
+\]
+The top degree is $6(1+2+3+4)=60$. Appendix~\ref{hilbert} gives the coefficients in degrees $24$ through $36$.
+
+Since the least relation degree is seven, $A_1=K a$. The cokernel of $a:A_{24}\to A_{25}$ is $(A/(a))_{25}$. Take a further quotient by the homogeneous polynomial $d-b^2$ of degree four. Write $p_s=\sum_i x_i^s$. Setting $a=0$ in Newton's identities gives
+\[
+ p_2=-2b,\qquad p_3=3c,\qquad p_4=2b^2-4d,\qquad p_5=-5bc.
+\]
+Each $x_i$ satisfies $x_i^4=-bx_i^2+cx_i-d$ at $a=0$. Multiplying by $x_i^3$ and summing gives $E_1=p_7=-bp_5+cp_4-dp_3=7c(b^2-d)$, which vanishes in the further quotient.
+
+In $K[b,c]$ the degrees of $b$ and $c$ are two and three. Its degree-25 basis is
+\[
+ b^{11}c,\quad b^8c^3,\quad b^5c^5,\quad b^2c^7.
+\]
+The image of $E_2$ in this degree has two monomial multipliers, $b^4c$ and $bc^3$, the basis in degree $11$. The image of $E_3$ has one, $b^2$ in degree $4$. The degree of $E_4$ exceeds $25$. Thus at most three vectors give relations among four basis elements. A nonzero class survives in the further quotient, hence also in $(A/(a))_{25}$. Multiplication by $a$ has rank at most $73$ between two spaces of dimension $74$.
+
+Finally $a^{12}:A_{24}\to A_{36}$ factors through this same map. Its rank is at most $73$, whereas the minimum in \eqref{hlp} is $74$. Every nonzero $\ell$ is a scalar multiple of $a$ and has the same two ranks. The zero form has rank zero in both maps.
+\end{proof}
+
+\section{Exact ranks}
+\begin{proposition}\label{exact}
+For $A=A_K(7,4)$ as in Theorem~\ref{failure} and every nonzero $\ell\in A_1$, both maps of that theorem have rank $73$.
+\end{proposition}
+\begin{proof}[Computational proof]
+For $k=1,12$ and $j=24+k$, the degree-$j$ component of $A/(a^k)$ is the cokernel of $a^k:A_{24}\to A_j$ since $a$ has degree one. The rank is $h_j-\dim_K(A/(a^k))_j$, with $h_{25}=h_{36}=74$. It suffices to compute over $\QQ$ since scalar extension to $K$ preserves ranks.
+
+Newton's identities in the four numbers $x_i^7$ express $p_{7i}$ as $(-1)^{i-1}iE_i$ plus a polynomial in the earlier $E_r$ with zero constant term. Since $i$ is invertible, the power sums generate the same ideal as the $E_i$. List the degree-$j$ monomials in $\QQ[a,b,c,d]/(a^k)$. The coefficient rows of all monomial multiples of the $p_{7i}$ in that degree span the relation space. Rational Gaussian elimination gives
+\[
+\begin{array}{rr|rrr}
+ j& k&\text{monomials}&\text{rows}&\text{row rank}\\ \hline
+ 25&1&16&18&15\\
+ 36&12&309&377&308
+\end{array}.
+\]
+Subtracting the row ranks from the monomial counts gives cokernel dimension one in each case.
+\end{proof}
+
+\subsection{Verification and reproducibility}\label{verification}
+
+An independent computation in Singular takes the resultant in $T$ of $T^4-aT^3+bT^2-cT+d$ and $z-T^7$. The nonleading coefficients in $z$ are the $E_i$ up to sign. Weighted Gr\"obner bases give the leading monomial ideals for $A$, $A/(a)$ and $A/(a^{12})$. In each degree the monomials outside the respective leading ideal form a quotient basis. Counting these monomials gives the same ranks as rational elimination. Both computations also return the expected ranks for the strong Lefschetz example $A(2,4)$ \cite[p.~296]{am} and take a few seconds each.
+
+In \texttt{lean/Challenge.lean}, \texttt{RelativeCoinvariant.rank\_obstruction} lists the admissible exponents of $c$ in degrees 25, 11 and 4 as $(1,3,5,7)$, $(1,3)$ and $(0)$. It checks that $p_7$ vanishes at $a=0$, $b=d=1$ by testing exponent $1$, the only one possible in degree 7 by homogeneity. It also checks that the functional in Appendix~\ref{functional} vanishes on the three relation rows and takes value $21$ on $b^{11}c$. This certifies a nonzero class in the quotient used in Theorem~\ref{failure}.
+
+\texttt{RelativeCoinvariant.hilbert\_window} evaluates the 13 coefficients used in Theorem~\ref{failure} (Appendix~\ref{hilbert}). Lean checks both theorems by evaluation, with no axioms, in under a minute after installation. The written proof justifies the quotient, Hilbert series formula and factorization. The README gives the commands for all three checks.
+
+\section{Related work}
+The Hilbert series of $A(m,n)$ is the partition polynomial $\prod_{i=1}^n(1+t^i+\cdots+t^{(m-1)i})$ \cite[eq.~(3.3)]{mccm}. Mao, Shi and Zhu proved it is unimodal for even $m\geq 2$ or $n\geq 11$, as Almkvist conjectured \cite[Theorem 1.2]{msz}. Abdallah and McDaniel conjectured SLP in those ranges \cite[Conjecture 1.2(1)--(2)]{am}. For this family SLP is conjecturally equivalent to unimodality \cite[Conjecture 3.15(1)--(2)]{mccm}. Here the Hilbert function takes the values $82,80,83$ in degrees 28, 29 and 30, so it is nonunimodal.
+
+Newton's obstruction \cite[Theorem 1.1]{newton} concerns the complex Hodge--Riemann relations in Abdallah and McDaniel's conjecture \cite[Conjecture 1.2(4)]{am}. Newton includes $(7,4)$ in a degree-two determinant sweep and a Hilbert-function sweep, and checks SLP in all degrees for eight other pairs, including $(4,4)$ and $(6,4)$ \cite[Appendix B and Table 1]{newton}. The two maps here start in degree 24. The example raises the question of which other pairs fail both properties.
+
+\begin{appendices}
+\section{Hilbert coefficients}\label{hilbert}
+Let $H_i(j)$ be the coefficient of $t^j$ in the product of the first $i$ geometric factors of $H_A(t)$. Starting from $H_0(0)=1$ and $H_0(j)=0$ for $j\ne 0$, use $H_i(j)=\sum_{s=0}^6 H_{i-1}(j-is)$, with negative-degree coefficients zero. This gives
+\[
+\begin{array}{c|rrrrrrrrrrrrr}
+ j&24&25&26&27&28&29&30&31&32&33&34&35&36\\ \hline
+ h_j=H_4(j)&74&74&78&78&82&80&83&80&82&78&78&74&74
+\end{array}.
+\]
+
+\section{A functional on the quotient}\label{functional}
+An integer functional certifies that the class of $b^{11}c$ survives in the quotient from Theorem~\ref{failure}. After setting $a=0$ and $d=b^2$, we have $p_7=0$, so the triangular Newton identities give the same ideal for $p_{14},p_{21}$ as for $E_2,E_3$. In the degree-25 basis of the proof, the functional with coordinates $(21,-7,11,-21)$ annihilates the rows for $b^4c\,p_{14}$, $bc^3p_{14}$ and $b^2p_{21}$, in that order:
+\[
+\begin{pmatrix}-2&-28&-14&0\\0&-2&-28&-14\\21&21&-21&3\end{pmatrix}.
+\]
+The functional takes value $21$ on $b^{11}c$. To obtain the rows, set $b=1$ after the specialization. Within a fixed degree, the exponent of $c$ determines the exponent of $b$. The quartic identity gives $p_{r+4}=-p_{r+2}+cp_{r+1}-p_r$, starting with $(p_0,p_1,p_2,p_3)=(4,0,-2,3c)$.
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{mccm} C.~McDaniel, S.~Chen, A.~Iarrobino and P.~Macias Marques,
+\emph{Free extensions and Lefschetz properties, with an application to rings of relative coinvariants},
+Linear Multilinear Algebra \textbf{69} (2021), 305--330.
+\href{https://doi.org/10.1080/03081087.2019.1598930}{doi:10.1080/03081087.2019.1598930}.
+\href{https://arxiv.org/abs/1807.05869v2}{arXiv:1807.05869v2} (2018).
+\bibitem{am} N.~Abdallah and C.~McDaniel,
+\emph{Lattice paths, Lefschetz properties, and Almkvist's conjecture in two variables},
+Algebr. Comb. \textbf{8} (2025), 295--317.
+\href{https://doi.org/10.5802/alco.414}{doi:10.5802/alco.414}.
+\bibitem{msz} J.~Mao, W.~Shi and B.-X.~Zhu,
+\emph{Proof of Almkvist's conjecture on the unimodality of partition polynomials},
+\href{https://arxiv.org/abs/2609.23779v2}{arXiv:2609.23779v2} (2026).
+\bibitem{newton} T.~Newton,
+\emph{Primitive parity obstructions and the classification of complex Hodge--Riemann relations for Almkvist algebras},
+December 5, 2026. \href{https://doi.org/10.5281/zenodo.24877648}{doi:10.5281/zenodo.24877648}.
+\end{thebibliography}
+\end{document}

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## relative-coinvariant-lefschetz v1 (December 12, 2026)
+
+- Proves that the relative coinvariant algebra $A(7,4)$ fails both the weak and the Hilbert-function Lefschetz property in characteristic zero.
+- Gives two exact rank calculations and a Lean check of the finite obstruction used in the proof.
+
 ## sturmfels-zworski-cyclic-resultants v1 (December 12, 2026)
 
 - Proves the generic Sturmfels–Zworski prediction for monic reciprocal polynomials of degree $2g$ over algebraically closed fields of characteristic zero.

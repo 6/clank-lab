@@ -1,0 +1,93 @@
+name: Check relative-coinvariant-lefschetz
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/relative-coinvariant-lefschetz/**'
+      - '.github/workflows/relative-coinvariant-lefschetz.yml'
+  pull_request:
+    paths:
+      - 'results/relative-coinvariant-lefschetz/**'
+      - '.github/workflows/relative-coinvariant-lefschetz.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ranks:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install Singular 4.4.1p5 for ARM64
+        # The fleet runner is already containerized. Extract the pinned
+        # Ubuntu packages into runner temp without a system install.
+        run: |
+          dest=$(mktemp -d "$RUNNER_TEMP/singular.XXXXXX")
+          cd "$dest"
+          while read -r sha package; do
+            file=${package##*/}
+            curl --fail --silent --show-error --location --retry 3 \
+              "https://ports.ubuntu.com/ubuntu-ports/pool/$package" --output "$file"
+            printf '%s  %s\n' "$sha" "$file" | sha256sum --check
+            dpkg-deb --extract "$file" "$dest"
+          done <<'PACKAGES'
+          345baa036038788e5c42225494aa0627889d4a6c41e64294515d416249f2559f universe/s/singular/singular-ui_4.4.1-p5+ds-1build1_arm64.deb
+          b2c690f3a4fb9592e3c061ab89eafefb9b5517e0258b7fc10d5c66ef56b85967 universe/s/singular/singular-data_4.4.1-p5+ds-1build1_all.deb
+          591365e86f90ac9b65ee06b3f221c74f565bd640a0ba7ba861575f479c67ddb7 universe/s/singular/libsingular4m4n1_4.4.1-p5+ds-1build1_arm64.deb
+          777f58906f0e2531724bc18d02defb6654549b056f2d1edbfdb713f726727b58 universe/s/singular/singular-modules_4.4.1-p5+ds-1build1_arm64.deb
+          9f7dafddf8fa3403a0e0efa8ba420b811b46aea1966d3e3fe6610904ae60dd6d universe/f/flint/libflint22_3.4.0-1_arm64.deb
+          2d8ca350d897c2c8d90bd9873c532dc8fee5c0b9ac870484b1246b0d0232aa23 universe/n/ntl/libntl44_11.5.1-1build1_arm64.deb
+          1a90eb5c4f4dd2f9e1d5ef513af1c9052d1f8a31ba45c2fb881e45b5462dd645 universe/g/gf2x/libgf2x3_1.3.0-3build1_arm64.deb
+          bcc8a399438853f73d1844dbb847ed6b171e583e79f074ff4a018e40a769db8b universe/c/cddlib/libcdd0t64_094m-1.1build2_arm64.deb
+          cfe352c39da9744f0c06666a788d6a6f624e97cc279d84a18c2f7f9f9b72f6bc main/m/mpfr4/libmpfr6_4.2.2-3_arm64.deb
+          PACKAGES
+          libdir="$dest/usr/lib/aarch64-linux-gnu"
+          printf '%s\n' "$dest/usr/bin" >> "$GITHUB_PATH"
+          printf 'LD_LIBRARY_PATH=%s%s\n' "$libdir" "${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          printf 'SINGULAR_PROCS_DIR=%s/singular/MOD\n' "$libdir" >> "$GITHUB_ENV"
+      - name: Check the exact ranks in both systems
+        working-directory: results/relative-coinvariant-lefschetz
+        run: |
+          python3 checks/check.py
+          python3 checks/check.py --singular
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install elan
+        run: |
+          arch=$(uname -m)
+          case "$arch" in
+            x86_64) elan_sha256=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63 ;;
+            aarch64|arm64)
+              arch=aarch64
+              elan_sha256=05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9 ;;
+            *) echo "Unsupported architecture for elan: $arch" >&2; exit 1 ;;
+          esac
+          curl --fail --location --retry 3 \
+            "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-${arch}-unknown-linux-gnu.tar.gz" \
+            --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "$elan_sha256  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check the finite obstruction and Hilbert coefficients
+        working-directory: results/relative-coinvariant-lefschetz/lean
+        run: lake build
+
+  check:
+    name: Check relative-coinvariant-lefschetz
+    needs: [ranks, lean]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both checks
+        env:
+          RANKS: ${{ needs.ranks.result }}
+          LEAN: ${{ needs.lean.result }}
+        run: test "$RANKS" = success && test "$LEAN" = success

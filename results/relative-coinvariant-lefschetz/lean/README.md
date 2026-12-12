@@ -1,0 +1,7 @@
+# The finite rank obstruction
+
+From this directory run `lake build` with elan installed. The [toolchain](lean-toolchain) pins Lean 4.34.0. The project uses the Lean standard library and has no external packages. The build takes about ten seconds and under 2 GiB of memory on the machine used to test it.
+
+[Challenge.lean](Challenge.lean) contains two theorems. In `RelativeCoinvariant.rank_obstruction`, the basis of the specialized weight-25 piece is ordered by the exponent of $c$. The recurrence for the power sums computes the three relation rows after imposing $a=0$ and $d=b^2$. The theorem checks the permitted monomials and verifies that the integer functional $(21,-7,11,-21)$ kills each row and takes the value 21 on the first basis element. Its extension to a field of characteristic zero therefore separates that monomial from the span of the relations. The theorem `RelativeCoinvariant.hilbert_window` evaluates the coefficients in degrees 24 through 36 of the product of the four geometric sums. Both proofs use kernel reduction, and the build checks an empty axiom list for each.
+
+The [paper](../paper/paper.pdf) proves the connection between these finite calculations and the graded quotient, including the dimension formula, the one-dimensional linear piece and the factorization of the twelfth-power map. The two exact ranks are checked by [rational elimination and Singular](../checks/README.md).

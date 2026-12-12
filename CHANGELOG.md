@@ -24,6 +24,7 @@ Zenodo records.
 
 - Proves Defant’s A056010 formula for uniquely sorted permutations avoiding 231 and 4321 at every odd length.
 - Includes the full Lean proof and an exhaustive check through length nine.
+- Zenodo: [10.5281/zenodo.25123390](https://doi.org/10.5281/zenodo.25123390)
 
 ## huova-saarela-counting v1 (December 12, 2026)
 

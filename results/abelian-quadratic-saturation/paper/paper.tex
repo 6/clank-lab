@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={An abelian quadratically saturated infinite word},
+  pdfauthor={Peter Graham}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Par}{Par}
+\DeclareMathOperator{\card}{card}
+\title{An abelian quadratically saturated infinite word}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A factor of a word is a block of consecutive letters, and its Parikh
+vector records how often each letter occurs in it. An infinite word is
+abelian \(n^2\)-saturated if, for some constant \(C>0\) and every \(n\),
+each factor of length \(n\) has at least \(Cn^2\) factors with pairwise
+different Parikh vectors. Avgustinovich, Cassaigne, Karhum\"aki,
+Puzynina, and Saarela proved that no binary infinite word has this
+property, while for every \(\varepsilon>0\) some binary infinite word is
+abelian \(n^{2-\varepsilon}\)-saturated. Fici and Puzynina's survey
+asks, as Problem~99, whether abelian \(n^2\)-saturated infinite words
+exist over alphabets of cardinality more than two. We construct one over
+1,025 letters: for every \(n\), every factor of length \(n\) has at
+least \(n^2/(16\cdot 2^{1024}+68)\) nonempty factors with pairwise
+different Parikh vectors. The word is a limit of periodic words at
+doubly exponentially growing scales. At each scale a counting argument
+chooses letters so that equal-length blocks at moderate distances have
+different Parikh vectors, and a bound on the number of pairs of factors
+with equal Parikh vectors then gives the count in every window. Lean
+checks the theorem from the definitions. The question remains open for
+every alphabet with between three and 1,024 letters, including the
+three-letter case.
+
+This work has not yet been reviewed by experts. The proofs, Lean
+formalization, and text were produced by AI models from OpenAI and
+Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textbf{MSC 2020.} 68R15.
+\quad\textbf{Keywords.} Parikh vectors, abelian saturation, combinatorics on words.
+
+\section{Introduction}
+
+Let \(\mathbb N=\{0,1,2,\ldots\}\). An infinite word over a finite
+alphabet \(\Sigma\) is a map \(w\colon\mathbb N\to\Sigma\), and a factor
+of \(w\) is a block \(w(i)w(i+1)\cdots w(i+d-1)\) of consecutive letters.
+Its Parikh vector \(\Par_w(i,d)\in\mathbb N^\Sigma\) records, for each
+letter, how often the letter occurs in the factor. Two factors are
+abelian equivalent when they have the same Parikh vector. For the
+window \([a,a+n)\), let
+\[
+ S_w(a,n)=
+ \card\{\,\Par_w(a+i,d): 0\le i<n,\ 1\le d\le n-i\,\}
+\]
+be the number of different Parikh vectors of its nonempty factors.
+Following \cite[Section 9.3, arXiv v2]{FP} (the notion is defined in
+\cite[Section 2]{ACKPS}), \(w\) is abelian \(n^2\)-saturated if there is
+a constant \(C>0\) such that every factor of length \(n\) has at least
+\(Cn^2\) abelian nonequivalent factors. Since a window of length \(n\)
+has \(n(n+1)/2\) nonempty factors and one empty factor, this means that
+\(S_w(a,n)\) is at least a fixed positive multiple of \(n^2\).
+
+\begin{theorem}\label{thm:main}
+There exists a word \(w\colon\mathbb N\to\{0,\ldots,1024\}\) such that
+for all \(a,n\in\mathbb N\),
+\[
+ S_w(a,n)\ge \frac{n^2}{16\cdot2^{1024}+68}.
+\]
+\end{theorem}
+
+Avgustinovich et al.\ settled the binary case in
+\cite[Section 4]{ACKPS}; Fici and Puzynina record the result as
+\cite[Theorem 98, arXiv v2]{FP}: ``A binary infinite word cannot be abelian
+\(n^2\)-saturated, but, for any \(\varepsilon>0\), there exist abelian
+\(n^{2-\varepsilon}\)-saturated binary infinite words.'' The survey then
+asks \cite[Problem 99, arXiv v2]{FP}: ``Do there exist abelian \(n^2\)-saturated
+infinite words over alphabets of cardinality more than 2?''
+Theorem~\ref{thm:main} answers this question positively, with the bound
+holding for every \(n\).
+
+A word over an alphabet is also a word over every larger alphabet, so
+Theorem~\ref{thm:main} gives such words over every alphabet with at
+least 1,025 letters. It does not settle smaller alphabets. Avgustinovich
+et al.\ leave the alphabets with more than two letters open in
+\cite[Section 6]{ACKPS}. Whether an abelian \(n^2\)-saturated infinite
+word exists over three letters, or over any alphabet with between three
+and 1,024 letters, remains open.
+
+The prefix Parikh vectors \(\Par_w(a,t)\), \(0\le t\le n\), form a path
+with unit steps in \(\mathbb Z^\Sigma\), and \(S_w(a,n)\) counts the
+different displacements \(\Par_w(a,t)-\Par_w(a,s)\) with \(s<t\).
+Recent papers study unit-step lattice paths with no three collinear
+vertices: Korsky \cite[Theorem 1.1, arXiv v1]{Korsky}, Shallit
+\cite[Theorem 5, arXiv v2]{Shallit}, and Cambie, Kalviainen, and Shallit
+\cite[Theorem 3 and Corollary 5, arXiv v1]{CKS}; the second version of
+\cite{Shallit} notes that its results are superseded by those of
+\cite{CKS}. A
+collinear triple arises, for instance, from two adjacent abelian
+equivalent factors. Excluding collinear triples does not exclude repeated
+displacements in general: two equal displacements with four distinct
+endpoints form opposite sides of a parallelogram, which contains no
+collinear triple. Such paths therefore need not give abelian
+\(n^2\)-saturated words.
+
+\paragraph{Outline of the proof.} Section~\ref{sec:energy} shows that it
+suffices to separate equal-length blocks at moderate distances: if two
+blocks of length \(d\ge D\) whose starts differ by between \(d\) and
+\(d^4\) never have the same Parikh vector, then every window of length
+\(n\) has at most \((4D+17)n^2\) ordered pairs of nonempty factors with
+the same Parikh vector, and the Cauchy--Schwarz inequality gives
+\(S_w(a,n)\ge n^2/(16D+68)\). The reduction uses that exchanging the
+length of two equal-length factors with the distance between their
+starts preserves abelian equivalence. Section~\ref{sec:scale} builds a
+periodic word that separates the blocks with lengths in one range
+\([T^{16},T^{64})\). Sparse sites receive random letters, one residue
+class for each nonzero letter, so that two such blocks differ in the
+count of some letter by more than the number \(B\) of positions kept free
+for later scales. Changing the letters at these free positions therefore
+cannot make the two counts equal. Section~\ref{sec:limit} chains the
+scales into one infinite word, and Section~\ref{sec:lean} describes the
+Lean proof.
+
+\section{From separation to many factors}\label{sec:energy}
+
+Let \(D\ge1\) be an integer. Call a word \(w\) separated above \(D\) if
+\begin{equation}\label{eq:sep}
+ \Par_w(i,d)\ne\Par_w(i+k,d)
+ \qquad\text{for all } i\in\mathbb N \text{ and } D\le d\le k\le d^4.
+\end{equation}
+
+\begin{lemma}\label{lem:energy}
+Let \(w\) be separated above \(D\), and let \(a,n\in\mathbb N\). For each
+vector \(v\), let \(m_v\) be the number of nonempty factors
+\(w(a+i)\cdots w(a+i+d-1)\) with \(i+d\le n\) and Parikh vector \(v\).
+Then \(\sum_v m_v^2\le(4D+17)n^2\).
+\end{lemma}
+
+\begin{proof}
+The sum \(\sum_v m_v^2\) counts ordered pairs of nonempty factors of the
+window with the same Parikh vector. Write \(\Par(i,d)=\Par_w(a+i,d)\)
+and \(P_t=\Par_w(a,t)\), so that \(\Par(i,d)=P_{i+d}-P_i\). The pairs of
+a factor with itself number at most \(n(n+1)/2\le n^2\).
+
+Two factors with the same Parikh vector have the same length \(\ell\),
+the sum of the entries. If they are distinct, their starts differ;
+write them in increasing order as \(i\) and \(i+k\) with \(k\ge1\). The
+equality \(P_{i+\ell}-P_i=P_{i+k+\ell}-P_{i+k}\) is equivalent to
+\[
+ P_{i+k}-P_i=P_{i+k+\ell}-P_{i+\ell},
+\]
+that is, to \(\Par(i,k)=\Par(i+\ell,k)\). Thus exchanging \(k\) and
+\(\ell\) preserves the equality. Put \(d=\min(k,\ell)\) and
+\(j=i+\max(k,\ell)\). Then
+\[
+ j\ge i+d,\qquad \Par(i,d)=\Par(j,d),
+\]
+and \(i,j,d<n\) because \(i+k+\ell\le n\). The triple \((d,i,j)\)
+together with two binary choices recovers the ordered pair: one choice
+records whether \(k\le\ell\), and the other records which of the two
+factors comes first in the ordered pair. Hence the ordered pairs of
+distinct factors number at most four times the number of triples
+\((d,i,j)\in[0,n)^3\) with \(j\ge i+d\) and \(\Par(i,d)=\Par(j,d)\).
+
+There are at most \(Dn^2\) such triples with \(d<D\). Fix \(d\ge D\) and
+\(i\), and call \(j\) eligible if \((d,i,j)\) is such a triple. If
+\(n\le d^4\), every eligible \(j\) would satisfy \(d\le j-i<d^4\),
+which \eqref{eq:sep} forbids; so there is none. If \(n>d^4\), divide
+\([0,n)\) into consecutive intervals of length \(d^4\) (the last one
+possibly shorter). Two eligible \(j<j'\) in the same interval satisfy
+\(\Par(j,d)=\Par(j',d)\) and \(j'-j<d^4\), so \eqref{eq:sep} gives
+\(j'-j<d\). Each interval therefore contains at most \(d\) eligible
+values. Since \(n>d^4\), there are at most
+\(\lfloor n/d^4\rfloor+1\le 2n/d^4\) intervals, and so at most
+\(2n/d^3\) eligible \(j\). Summing over the \(n\) values of \(i\) and
+over \(d\ge D\), and using
+\(\sum_{d\ge1}d^{-3}\le1+\sum_{d\ge2}\frac1{d(d-1)}=2\), gives at most
+\(4n^2\) triples with \(d\ge D\).
+
+The distinct pairs number at most \(4(D+4)n^2\), and adding the pairs of
+a factor with itself gives \((4D+17)n^2\).
+\end{proof}
+
+\begin{corollary}\label{cor:count}
+If \(w\) is separated above \(D\), then
+\(S_w(a,n)\ge n^2/(16D+68)\) for all \(a,n\in\mathbb N\).
+\end{corollary}
+
+\begin{proof}
+For \(n=0\) the bound is zero. For \(n\ge1\), the window has
+\(\sum_v m_v=n(n+1)/2\ge n^2/2\) nonempty factors, and \(S_w(a,n)\) is
+the number of \(v\) with \(m_v>0\). The Cauchy--Schwarz inequality and
+Lemma~\ref{lem:energy} give
+\[
+ \frac{n^4}{4}\le\Bigl(\sum_v m_v\Bigr)^2
+ \le S_w(a,n)\sum_v m_v^2
+ \le S_w(a,n)(4D+17)n^2. \qedhere
+\]
+\end{proof}
+
+\section{A periodic extension at one scale}\label{sec:scale}
+
+A word \(v\) has period \(Q\) if \(v(t+Q)=v(t)\) for all \(t\).
+
+\begin{lemma}\label{lem:scale}
+Let \(T\ge2048\) be an integer divisible by \(2048\), and put
+\[
+ h=T^{12},\qquad H=T^{48},\qquad P=4T^{256}.
+\]
+Let \(v\colon\mathbb N\to\{0,\ldots,1024\}\) have period \(4T^{64}\).
+There is a word \(v'\colon\mathbb N\to\{0,\ldots,1024\}\) of period
+\(P\) such that
+\begin{enumerate}
+\item \(v'(t)=v(t)\) whenever \(h\nmid t\);
+\item \(v'(t)=0\) whenever \(H\mid t\);
+\item every word \(u\) with \(u(t)=v'(t)\) whenever \(H\nmid t\)
+satisfies \(\Par_u(a,d)\ne\Par_u(a+k,d)\) for all \(a\in\mathbb N\),
+\(T^{16}\le d<T^{64}\) and \(d\le k\le d^4\).
+\end{enumerate}
+\end{lemma}
+
+We call the multiples of \(H\) the reserve: they are the positions left
+free for later scales. The multiples of \(h\) are the sites that this
+scale may change, and \(P\) is the new period.
+
+\begin{proof}
+For each nonzero letter \(c\in\{1,\ldots,1024\}\), the sites
+\(t\equiv(2c-1)h\pmod{2048h}\) are allocated to \(c\). These residue
+classes are the odd multiples of \(h\) modulo \(2048h\). For each residue
+modulo \(P\) of an allocated site, make an independent fair choice
+between \(c\) and \(0\), and give every allocated site with that residue
+the chosen letter. Give the even multiples of \(h\) the letter \(0\),
+and keep \(v'(t)=v(t)\) when \(h\nmid t\). Since \(2048\mid T\), the
+period \(P\) is divisible by \(2048h\) and by the old period
+\(4T^{64}\), so \(v'\) has period \(P\). Property 1 holds by
+construction. Since \(T\) is even, \(2h\mid H\), so the multiples of
+\(H\) are even multiples of \(h\), and property 2 holds.
+
+Fix \(a\), \(d\) and \(k\) with \(T^{16}\le d<T^{64}\) and
+\(d\le k\le d^4\), and consider the blocks \([a,a+d)\) and
+\([a+k,a+k+d)\). They are disjoint because \(k\ge d\). They lie in
+\([a,a+k+d)\), which has length \(k+d\le d^4+d<P\), so their positions
+are distinct modulo \(P\). Put \(B=\lfloor d/H\rfloor+1\), an upper bound
+for the number of multiples of \(H\) in a block of length \(d\). Call
+the pair bad if, for every nonzero letter \(c\), the numbers of
+occurrences of \(c\) in the two blocks of \(v'\) differ by at most \(B\)
+in absolute value.
+
+Every \(2048h\) consecutive positions contain exactly one site allocated
+to each nonzero letter \(c\). Let \(s_c\) be the number of sites
+allocated to \(c\) in the first block. Since
+\(d\ge T^{16}\ge4096h\),
+\[
+ s_c\ge\Bigl\lfloor\frac{d}{2048h}\Bigr\rfloor\ge\frac{d}{4096h}.
+\]
+Condition on all choices except those for the residues of the allocated
+sites in the first block. These residues occur nowhere else in the two
+blocks. For each \(c\), the difference between the counts of \(c\) in
+the two blocks is then a constant plus a \(\mathrm{Bin}(s_c,1/2)\)
+variable, and these variables are independent for different \(c\). By
+Lemma~\ref{lem:binomial} (Appendix~\ref{app:binomial}), each value has
+probability at most \(2/\sqrt{s_c}\), so the difference for \(c\) lies
+in \([-B,B]\) with probability at most \(2(2B+1)/\sqrt{s_c}\).
+
+We check that \(2(2B+1)/\sqrt{s_c}\le1/T\), that is,
+\((2(2B+1)T)^2\le s_c\); it suffices to show
+\((2(2B+1)T)^2\le d/(4096h)\). If \(d\le H\), then \(B\le2\) and
+\[
+ (2(2B+1)T)^2\le144\,T^2\le\frac{T^{4}}{4096}=\frac{T^{16}}{4096h}
+ \le\frac{d}{4096h},
+\]
+because \(144\cdot4096\le T^2\). If \(d>H\), then \(2B+1\le5d/H\), so
+\(2(2B+1)T\le12Td/H\), and it suffices that
+\(144\cdot4096\,T^2hd\le H^2\), that is,
+\(144\cdot4096\,T^{14}d\le T^{96}\). This holds because
+\(144\cdot4096\le T^2\) and \(d<T^{64}\).
+
+Multiplying over the 1,024 nonzero letters, the pair is bad with
+probability at most \(T^{-1024}\), for every value of the conditioned
+choices. Since \(v'\) has period \(P\), it suffices to consider \(a\)
+modulo \(P\). With fewer than \(T^{64}\) values of \(d\) and fewer than
+\(T^{256}\) values of \(k\), there are at most
+\(P\cdot T^{64}\cdot T^{256}=4T^{576}\) pairs, and by the union bound
+some bad pair occurs with probability at most \(4T^{-448}<1\). Fix
+choices with no bad pair.
+
+For property 3, let \(u\) agree with \(v'\) off the reserve. Each block
+contains at most \(B\) positions of the reserve, and \(v'\) is \(0\) on
+all of them. For a nonzero letter \(c\), passing from \(v'\) to \(u\)
+therefore increases the count of \(c\) in each block by an amount
+between \(0\) and \(B\). Since the pair is not bad, some nonzero \(c\)
+has counts in \(v'\) differing by more than \(B\), and the counts in
+\(u\) still differ. Hence \(\Par_u(a,d)\ne\Par_u(a+k,d)\).
+\end{proof}
+
+\section{Passing to the infinite word}\label{sec:limit}
+
+Let \(T_0=2^{64}\) and \(T_{j+1}=T_j^4\) for \(j=0,1,2,\ldots\). Each
+\(T_j\) is a power of two at least \(2048\). Write \(h_j=T_j^{12}\) and
+\(H_j=T_j^{48}\). The identities
+\[
+ T_j^{48}=T_{j+1}^{12},\qquad T_j^{64}=T_{j+1}^{16},\qquad
+ 4T_j^{256}=4T_{j+1}^{64}
+\]
+match each scale to the next: the reserve \(H_j\mathbb N\) of stage
+\(j\) is the set \(h_{j+1}\mathbb N\) of sites of stage \(j+1\), the
+length range \([T_j^{16},T_j^{64})\) of stage \(j\) ends where that of
+stage \(j+1\) begins, and the period produced at stage \(j\) is the
+period Lemma~\ref{lem:scale} requires at stage \(j+1\).
+
+Let \(u_0\) be the all-zero word, which has period \(4T_0^{64}\). Given
+\(u_j\) with period \(4T_j^{64}\), let \(u_{j+1}\) be the word \(v'\) of
+Lemma~\ref{lem:scale} with \(T=T_j\) and \(v=u_j\). Then \(u_{j+1}\) has
+period \(4T_{j+1}^{64}\), agrees with \(u_j\) off \(h_j\mathbb N\), and
+is \(0\) on \(h_{j+1}\mathbb N\).
+
+Since \(h_j\mid h_{j'}\) for \(j\le j'\), a position \(t\) not divisible
+by \(h_{j+1}\) satisfies \(u_{m+1}(t)=u_m(t)\) for all \(m\ge j+1\).
+Every \(t\ge1\) is not divisible by \(h_j\) once \(h_j>t\), so the
+sequence \(u_j(t)\) is eventually constant. Let \(u(t)\) be its final
+value, and let \(u(0)=0\); every \(u_j\) is \(0\) at position \(0\).
+Then \(u\) agrees with \(u_{j+1}\) at every position not divisible by
+\(H_j=h_{j+1}\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By property 3 of Lemma~\ref{lem:scale} at stage \(j\), applied to the
+word \(u\), the word \(u\) satisfies \eqref{eq:sep} for all \(d\) with
+\(T_j^{16}\le d<T_{j+1}^{16}\). These ranges, for \(j=0,1,2,\ldots\),
+cover all integers \(d\ge T_0^{16}=2^{1024}\). Hence \(u\) is separated
+above \(2^{1024}\). Define \(w(n)=u(n+1)\), as in the formal proof.
+Since \(\Par_w(i,d)=\Par_u(i+1,d)\), the word \(w\) is also separated
+above \(2^{1024}\). Corollary~\ref{cor:count} with \(D=2^{1024}\)
+gives \(S_w(a,n)\ge n^2/(16\cdot2^{1024}+68)\).
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean development checks Theorem~\ref{thm:main} from the definitions,
+with Lean~4.34.0 and the Mathlib library. In Lean, \(\mathrm{Fin}\,k\)
+is the set \(\{0,\ldots,k-1\}\). The file \texttt{Challenge.lean}
+contains the definitions. For a word
+\(w\colon\mathbb N\to\mathrm{Fin}\,k\), \texttt{parikh w i d} sends each
+letter \(c\) to the number of occurrences of \(c\) in
+\(w(i),\ldots,w(i+d-1)\), which is \(\Par_w(i,d)\). The finite set
+\texttt{windowVectors w a n} consists of the vectors
+\texttt{parikh w (a+i) d} with \(1\le d\) and \(i+d\le n\), so its
+cardinality is \(S_w(a,n)\). The predicate
+\texttt{QuadraticallySaturated w} asks for a natural number \(K>0\) with
+\(n^2\le K\cdot S_w(a,n)\) for all \(a,n\); this is abelian
+\(n^2\)-saturation with \(C=1/K\), stated with natural numbers. The file
+\texttt{Audit.lean} proves, in the namespace
+\texttt{AbelianSaturation},
+\begin{align*}
+&\texttt{exists\_word\_bound}\colon\ \exists\, w\colon\mathbb N\to\mathrm{Fin}\,1025,\
+ \forall a\,n,\ n^2\le(16\cdot2^{1024}+68)\,S_w(a,n),\\
+&\texttt{exists\_quadraticallySaturated}\colon\ \exists\, w\colon\mathbb N\to\mathrm{Fin}\,1025,\
+ \texttt{QuadraticallySaturated}\ w.
+\end{align*}
+The first is Theorem~\ref{thm:main}. The second is the existence asked in
+Problem~99, with the bound required for every \(n\).
+
+The proof follows Sections~\ref{sec:energy}--\ref{sec:limit}:
+Lemma~\ref{lem:energy} and Corollary~\ref{cor:count}, the binomial bound
+of Lemma~\ref{lem:binomial}, Lemma~\ref{lem:scale} proved by counting
+choices, and the limit word. When the project is built, Lean checks
+that both final theorems depend only on its standard axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound},
+and the build fails otherwise.
+
+\paragraph{Reproduction.} In the accompanying Lean project, running
+\texttt{lake exe cache get} followed by \texttt{lake build} checks the
+proofs and the axiom dependencies. Lake comes with Lean's toolchain
+manager Elan.
+
+\begin{appendices}
+\section{The binomial bound}\label{app:binomial}
+
+\begin{lemma}\label{lem:binomial}
+For a positive integer \(s\) and \(Y\sim\mathrm{Bin}(s,1/2)\),
+every atom of \(Y\) has probability at most \(2/\sqrt{s}\).
+\end{lemma}
+
+\begin{proof}
+Set \(p_m=4^{-m}\binom{2m}{m}\). The maximum point probability for
+\(s=2m\) is \(p_m\), attained at \(m\), and
+\(p_{m+1}/p_m=(2m+1)/(2m+2)\).
+The inequality
+\[
+ (2m+1)^2(m+2)\le(2m+2)^2(m+1)
+\]
+follows by expansion, since the right-hand side exceeds the left by
+\(3m+2\).
+Induction from \(p_0=1\) gives \(p_m^2(m+1)\le1\).
+For \(s=2m+1\), conditioning on the last trial bounds each atom by
+\(p_m\), the maximum for \(2m\) trials. In both cases
+\(1/\sqrt{m+1}\le2/\sqrt{s}\).
+\end{proof}
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{ACKPS}
+S.~Avgustinovich, J.~Cassaigne, J.~Karhum\"aki, S.~Puzynina,
+and A.~Saarela, On abelian saturated infinite words,
+\emph{Theoretical Computer Science} \textbf{792} (2019), 154--160;
+published online 2018.
+\href{https://doi.org/10.1016/j.tcs.2018.05.013}{doi:10.1016/j.tcs.2018.05.013}.
+
+\bibitem{FP}
+G.~Fici and S.~Puzynina, Abelian Combinatorics on Words: a Survey,
+\emph{Computer Science Review} \textbf{47} (2023), 100532.
+\href{https://doi.org/10.1016/j.cosrev.2022.100532}{doi:10.1016/j.cosrev.2022.100532};
+\href{https://arxiv.org/abs/2207.09937v2}{arXiv:2207.09937v2}.
+
+\bibitem{Korsky}
+S.~Korsky, Long Lattice Paths with No Three Collinear Vertices (2026).
+\href{https://arxiv.org/abs/2608.07906v1}{arXiv:2608.07906v1}.
+
+\bibitem{Shallit}
+J.~Shallit, An infinite walk in \(\mathbb N^{16}\), using only unit
+steps, with no three collinear points (2026).
+\href{https://arxiv.org/abs/2609.05780v2}{arXiv:2609.05780v2}.
+
+\bibitem{CKS}
+S.~Cambie, E.~Kalviainen, and J.~Shallit,
+Brown-Gerver-Ramsey Theorems in Small Dimensions (2026).
+\href{https://arxiv.org/abs/2609.20366v1}{arXiv:2609.20366v1}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,587 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[citecolor=blue,colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Drinfeld cusp forms at prime level split into oldforms and newforms},pdfauthor={Peter Graham}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}_2}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Drinfeld cusp forms at prime level split into oldforms and newforms}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+At every prime level over \(\F_q[t]\), Drinfeld cusp forms split into
+oldforms induced from full level and newforms killed by two trace maps.
+Bandini and Valentino conjectured the splitting at level \(t\) and proved
+that at any prime \(P\) it is equivalent to excluding full-level Hecke
+eigenvalues whose square is \(P^k\) in weight \(k\).
+Bandini and Valentino and Dalal and Kumar proved low-dimensional
+cases. Dalal proved a level-\(t\) case in odd characteristic.
+De Vries bounded the traces of powers of full-level Hecke operators
+and showed that failure of the splitting requires an exceptional
+eigenvalue of multiplicity divisible by the characteristic. We bound
+each eigenvalue directly, including in characteristic two.
+The proof uses a degree estimate on cochains on the Bruhat--Tits tree.
+Lean verifies the estimate and the injectivity of \(T^2-P^kI\) on those
+cochains. The written argument transfers this result via Teitelbaum's
+residue map and applies the criterion of Bandini and Valentino.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020.} 11F52, 11F25. \quad
+\textit{Keywords.} Drinfeld cusp forms, oldforms, newforms, Hecke operators.
+
+\section{Introduction}
+
+Let \(A=\F_q[t]\), \(K=\F_q(t)\), \(K_\infty=\F_q((1/t))\),
+and let \(C_\infty\) be the completed algebraic closure of \(K_\infty\).
+Write \(\deg_\infty=-v_\infty\), with \(\deg_\infty t=1\) and
+\(\deg_\infty 0=-\infty\). For a monic irreducible \(P\in A\) of degree
+\(d\), set \(G=\GL(A)\) and \(\Gamma_0(P)=\{g\in G:g_{21}\in PA\}\).
+The space \(S_{k,m}(\Gamma)\) consists of rigid-analytic functions on
+\(\Omega=C_\infty\setminus K_\infty\) that vanish at the cusps and
+satisfy \(f|_{k,m}g=f\) for \(g\in\Gamma\), of weight \(k\ge0\) and
+type \(m\in\mathbb Z/(q-1)\)~\cite[Section 2.1]{dv}.
+For \(g\in\GL(K)\) we use an integer lift of \(m\) in
+\((f|_{k,m}g)(z)=(\det g)^m(g_{21}z+g_{22})^{-k}f(gz)\).
+The maps \(\delta_1 f=f\) and \(\delta_P f=f|_{k,m}\diag(P,1)\)
+send full-level forms to level \(P\).
+The trace \(\Tr\) sums the slash action over \(\Gamma_0(P)\backslash G\),
+and \(\Tr' f=\Tr(f|_{k,m}W_P)\) with
+\(W_P=\bigl(\begin{smallmatrix}0&-1\\P&0\end{smallmatrix}\bigr)\).
+Both traces map \(S_{k,m}(\Gamma_0(P))\) to \(S_{k,m}(G)\). Define
+\[
+  S_{k,m}^{\mathrm{old}}(\Gamma_0(P))=\delta_1 S_{k,m}(G)+\delta_P S_{k,m}(G),
+  \qquad S_{k,m}^{\mathrm{new}}(\Gamma_0(P))=\ker\Tr\cap\ker\Tr'
+\]
+as in Bandini and Valentino~\cite[Definition 2.7]{bvprime}.
+
+\begin{theorem}\label{thm:decomposition}
+For every prime power \(q\), every monic irreducible \(P\in\F_q[t]\),
+and every weight \(k\ge 0\) and type \(m\), there is a direct sum
+\[
+ S_{k,m}(\Gamma_0(P))=
+ S_{k,m}^{\mathrm{old}}(\Gamma_0(P))\oplus
+ S_{k,m}^{\mathrm{new}}(\Gamma_0(P)).
+\]
+\end{theorem}
+
+Classical Atkin--Lehner theory defines the new space as the Petersson
+orthogonal complement of the old space. In the Drinfeld setting the
+definition uses traces, so the direct sum requires a proof. At higher
+levels the analogous direct sum can fail~\cite[Introduction and Section 4.3]{dk}.
+
+Bandini and Valentino posed the level-\(t\) conjecture in
+2018~\cite[Conjecture 1.1(3)]{bvlevel}. They proved a criterion at
+any prime level~\cite[Theorem 2.8(4) and Corollary 2.10]{bvprime}
+and wrote that ``there are no \(\mathfrak p\)-oldforms with such
+eigenvalues'' as their expectation~\cite[Remark 2.9]{bvprime}.
+De Vries formulates this as a conjecture on the splitting
+\cite[Section 5.5]{dv}. Valentino proved the trace criterion with
+an auxiliary level coprime to \(P\)~\cite[Theorem 3.15]{valentino}.
+Dalal and Kumar posed the general prime-level question explicitly
+\cite[Question 4.3(2), with \(\mathfrak m=A\)]{dk}.
+
+Bandini and Valentino settled level \(t\) for blocks of dimension at
+most four and when the full-level space is one-dimensional
+\cite[Theorem 5.14]{bvlevel}\cite[Theorem 3.2]{bvonedim}.
+Dalal and Kumar proved the splitting at every degree-one prime in
+full-level dimension at most two, and at every prime in specified
+weights and types~\cite[Theorems 4.6--4.7 and Proposition 4.10]{dk}.
+In odd characteristic Dalal excluded the negative exceptional
+eigenvalue at \(t\) and proved the splitting for even-dimensional
+level-\(t\) spaces~\cite[Theorem 1.2 and Corollary 1.4]{dalal}.
+Niedbala Giraudin treated level \(t\) for \(q=2\) and weights \(2^u+1\)
+\cite[Main Theorem]{ng}.
+
+De Vries's usual Ramanujan bound gives
+\(\deg_\infty\Tr((T_P^{\mathrm{BV}})^N)\le Ndk/2\) for \(N\ge1\)
+in the Gekeler normalization~\cite[Corollary 4.16]{dvusual}.
+He deduced the eigenvalue bound when no eigenvalue is repeated \(p\)
+times, where \(p=\operatorname{char}\F_q\)~\cite[Corollary 4.17]{dvusual}.
+In the normalization below it reads
+\(2\deg_\infty\lambda\le d(k-2)\)~\cite[Remark 2.17]{dvstrong}.
+The strong Ramanujan conjecture predicts the smaller upper bound
+\(d(k-(q+1))\) at infinity~\cite[Conjecture 5.23]{dv}.
+The next theorem improves the usual bound at full level by \(q-1\)
+for every eigenvalue.
+
+\begin{theorem}\label{thm:eigenvalue}
+Let \(q\) be any prime power, \(P\in\F_q[t]\) monic irreducible of
+degree \(d\), \(k\ge2\), and \(m\) any type. On \(S_{k,m}(G)\) use
+de Vries's normalization \(T_P=P^{-1}T_P^{\mathrm{BV}}\)~\cite[Definition 2.6 and Remark 2.7(2)]{dv}, where
+\[
+ T_P^{\mathrm{BV}}f(z)=P^k f(Pz)+\sum_{\substack{b\in A\\\deg b<d}}f((z+b)/P).
+\]
+Every eigenvalue \(\lambda\in C_\infty\) of \(T_P\) satisfies
+\(2\deg_\infty\lambda\le d(k-2)-(q-1)\).
+\end{theorem}
+
+Bandini and Valentino's criterion says that the splitting holds exactly
+when \(T_P^{\mathrm{BV}}\) has no exceptional eigenvalue, meaning a
+\(\mu\) with \(\mu^2=P^k\)~\cite[Theorem 2.8(4) and Corollary 2.10]{bvprime}.
+Theorem~\ref{thm:eigenvalue} gives
+\(2\deg_\infty\mu\le dk-(q-1)<dk=\deg_\infty P^k\).
+
+\paragraph{What the eigenvalue bound adds.}
+De Vries showed that failure of the splitting forces an exceptional
+eigenvalue whose multiplicity is a positive multiple of \(p\).
+In particular the splitting holds when the full-level dimension is
+less than \(p\), and also in dimension \(p\) for type \(1\)
+\cite[Theorem 5.21 and Corollary 5.22]{dv}. He also proved the strong
+bound for all power traces~\cite[Theorem 1.1]{dvstrong}. A trace of a power
+counts each eigenvalue with its algebraic multiplicity, so eigenvalues
+of multiplicity divisible by \(p\) disappear from every power trace
+\cite[Remark 2.18]{dvstrong}. When no such multiplicity occurs, the
+trace bound gives the corresponding eigenvalue bound
+\cite[Proposition 5.18 and Remark 5.24]{dv}.
+Theorem~\ref{thm:eigenvalue} bounds each eigenvalue directly, closing the
+remaining case including in characteristic two.
+
+\paragraph{Proof overview.}
+Teitelbaum's residue map embeds full-level cusp forms into cochains on
+the Bruhat--Tits tree and intertwines the Hecke action. The size \(M(c)\)
+takes the maximum over edge endpoints of a doubled degree in local
+coordinates, adjusted by \((q-1)\) times the height on the quotient ray.
+The main estimate is \(M(Tc)\le M(c)+dk-(q-1)\) for the cochain operator
+\(T\) in Bandini and Valentino's normalization. Its diagonal term
+moves up \(d\) steps, saving \(d(q-1)\) in the estimate.
+Grouping the translated terms gives finite-field power sums whose
+low-degree terms cancel. At height zero the grouping alone gives no
+saving. There a change of matrix representative makes the cancellation
+effective. Two applications of the estimate give a strict inequality
+against multiplication by \(P^k\), which increases \(M\) by \(2dk\).
+
+\section{Tree cochains and Hecke operators}\label{sec:cochains}
+
+Assume \(k=n+2\) with \(n\ge 0\). Let \(V\) be the \(C_\infty\)-linear dual
+of the space of homogeneous polynomials \(Q(X,Y)\) of degree \(n\).
+For \(g\in\GL(K)\) set
+\[
+ (\rho(g)\omega)(Q)=(\det g)^{1-m}\omega(Q\circ g).
+\]
+Here \(g\) acts on the column \((X,Y)^{\mathsf T}\). In particular,
+\(\rho(\alpha I)=\alpha^{k-2m}I\). Write \(u(b)=
+\bigl(\begin{smallmatrix}1&b\\0&1\end{smallmatrix}\bigr)\).
+
+Use the Bruhat--Tits tree of homothety classes of lattices over
+\(\mathcal O_\infty=\F_q[[1/t]]\). The standard vertex is \(v_0\),
+\(v_r=g_rv_0\) with \(g_r=\diag(t^r,1)\) for \(r\ge0\), and
+\(e_r\) is the oriented edge from \(v_r\) to \(v_{r+1}\).
+These vertices and edges form the quotient ray for \(G\)
+\cite[Chapter II, Section 1.6, Proposition 3 and its corollary]{serre}.
+The height \(h(v)\) is the unique \(r\) such that \(v\in Gv_r\).
+The stabilizers in \(\GL(K_\infty)\) are
+\[
+ \operatorname{Stab}(v_0)=K_\infty^\times\GL(\mathcal O_\infty),\qquad
+ \operatorname{Stab}(e_0)=K_\infty^\times
+ \{U\in\GL(\mathcal O_\infty):U_{21}\in t^{-1}\mathcal O_\infty\}.
+\]
+Appendix~\ref{app:cochains} gives the rational representatives and
+the details of the residue and Hecke actions.
+
+Let \(\mathcal C\) consist of \(V\)-valued edge cochains \(c\) with
+\(c(ge)=\rho(g)c(e)\) for \(g\in G\), \(c(\bar e)=-c(e)\) for the
+reversed edge \(\bar e\), and \(c(e_r)=0\) for all sufficiently large
+\(r\). These conditions define \(\mathcal C\) on the completed tree, using rational
+matrices to represent its edges.
+
+The map \((Rf)(e)(Q)=\Res_e f(z)Q(z,1)\,dz\) embeds
+\(S_{k,m}(G)\) in \(\mathcal C\) by Teitelbaum's residue theorem
+\cite[Theorem 16]{teitelbaum} and the support argument in
+Appendix~\ref{app:cochains}. For \(g\in\GL(K)\) the change of variables
+in the residue gives
+\begin{equation}\label{eq:residue}
+ R(f|_{k,m}g)(e)=\rho(g^{-1})(Rf)(ge).
+\end{equation}
+For \(B_d=\{b\in A:\deg b<d\}\), write
+\[
+ \gamma_\infty=\diag(P,1),\qquad
+ \gamma_b=\begin{pmatrix}1&b\\0&P\end{pmatrix}\quad(b\in B_d).
+\]
+These matrices express \(T_P^{\mathrm{BV}}\) as
+\(P^{k-m}\sum_\gamma |_{k,m}\gamma\)~\cite[Equation (3)]{bvprime}.
+By~\eqref{eq:residue}, \(R T_P^{\mathrm{BV}}=T R\) for
+\begin{equation}\label{eq:hecke}
+ (Tc)(e)=P^{k-m}\sum_\gamma \rho(\gamma^{-1})c(\gamma e).
+\end{equation}
+The operator preserves \(\mathcal C\) by the double-coset and support
+arguments in Appendix~\ref{app:cochains}. We use the height estimates
+\begin{equation}\label{eq:drop}
+ h(\gamma_b v_r)\ge r-d,\qquad h(\gamma_\infty v_r)=r+d,
+\end{equation}
+also proved there.
+
+\section{The cochain estimate}
+
+For \(\omega\in V\) use coordinates \(\omega_i=\omega(X^iY^{n-i})\).
+Define
+\[
+ N_{gv_0}(\omega)=(k-2m)\deg_\infty\det g+
+       2\max_i\deg_\infty\bigl(\rho(g^{-1})\omega\bigr)_i .
+\]
+The value is unchanged by a scalar in \(g\), by the formula for
+\(\rho(\alpha I)\), and by the integral stabilizer, since its action
+and inverse are integral. The functions \(N_v\) satisfy the ultrametric inequality
+and increase by \(2\deg_\infty a\) upon multiplication by
+\(a\in C_\infty^\times\). Set
+\[
+ M(c)=\max_{r\ge0,\ v\in\partial e_r}
+           \bigl(N_v(c(e_r))+(q-1)h(v)\bigr).
+\]
+It is finite for \(c\ne0\), and \(M(0)=-\infty\).
+The same maximum can be taken over all edges and their endpoints,
+since \(N_{gv}(\rho(g)\omega)=N_v(\omega)\) for \(g\in G\)
+by \(\deg_\infty\det g=0\), and signs preserve degree.
+The Hecke sum has one up term \(\gamma_\infty\) and the remaining
+terms \(\gamma_b\), which we call down terms. For each \(\gamma\),
+\begin{equation}\label{eq:transport}
+ N_v\bigl(P^{k-m}\rho(\gamma^{-1})\omega\bigr)
+    =dk+N_{\gamma v}(\omega).
+\end{equation}
+Indeed \(N_{\gamma v}(\omega)\) uses the same transformed coefficient
+vector and its determinant term increases by \(d(k-2m)\);
+the scalar \(P^{k-m}\) contributes \(2d(k-m)\).
+
+\begin{lemma}\label{lem:contraction}
+For \(c\in\mathcal C\),
+\[
+ M(Tc)\le M(c)+dk-(q-1).
+\]
+\end{lemma}
+
+\begin{proof}
+The \(\gamma_\infty\) term of~\eqref{eq:hecke} gains \(dk\)
+in~\eqref{eq:transport} and loses \(d(q-1)\) in the height term
+by~\eqref{eq:drop}. For the down terms fix \(e_j\) and an endpoint
+\(v_r\), where \(r=j\) or \(j+1\). Take \(s=\min(j,d-1)\) and
+partition \(B_d\) into cosets of \(\{\beta\in A:\deg\beta\le s\}\).
+The matrices \(u(\beta)\) for this subspace fix \(e_j\), since
+\(g_j^{-1}u(\beta)g_j=u(t^{-j}\beta)\) fixes \(e_0\).
+As \(\gamma_{b+\beta}=\gamma_b u(\beta)\), the coset contribution is
+\(\sum_\beta\rho(u(-\beta))\omega\) with
+\(\omega=P^{k-m}\rho(\gamma_b^{-1})c(\gamma_b e_j)\).
+
+At \(v_r\) use \(g_r^{-1}u(-\beta)g_r=u(-t^{-r}\beta)\).
+The binomial expansion
+\[
+ (X-t^{-r}\beta Y)^iY^{n-i}
+ =\sum_{N=0}^i\binom{i}{N}(-t^{-r}\beta)^N X^{i-N}Y^{n-i+N}
+\]
+shows that the matrix coefficients after summation are linear
+combinations over \(\F_q\) of \(t^{-rN}S_N\), where
+\(S_N=\sum_{\deg\beta\le s}(-\beta)^N\).
+Expand in the \(s+1\) coefficients of \(\beta\). The finite-field
+power sum requires each exponent to be a positive multiple of
+\(q-1\) in every surviving term. Hence if \(S_N\ne 0\),
+\[
+ N\ge(s+1)(q-1),\qquad
+ 2\deg_\infty S_N\le2sN-s(s+1)(q-1).
+\]
+The second estimate uses the fact that the coefficient of \(t^i\)
+must have exponent at least \(q-1\), and summing the losses
+\(s-i\) gives \(s(s+1)/2\).
+Since \(r\ge s\), the ultrametric inequality gives
+\[
+ N_{v_r}\Bigl(\sum_\beta\rho(u(-\beta))\omega\Bigr)
+ \le N_{v_r}(\omega)-(q-1)\bigl(s(s+1)+2(r-s)(s+1)\bigr).
+\]
+Set \(r'=h(\gamma_b v_r)\). The shifted edge and its endpoint give
+\(N_{\gamma_b v_r}(c(\gamma_b e_j))+(q-1)r'\le M(c)\).
+By~\eqref{eq:transport}, the total increase over \(M(c)+dk\) is at
+most \((q-1)\) times
+\[
+ r-r'-s(s+1)-2(r-s)(s+1).
+\]
+This integer is at most \(-1\), except possibly for \(r=s=r'=0\).
+For \(r=s\) it is at most \(-r'-s^2\); for \(r=s+1\) it is at
+most \(-(s+1)^2\). For \(r\ge s+2\) one has \(s=d-1\), and
+\(r-r'\le d=s+1\) suffices.
+
+Appendix~\ref{app:heightzero} handles \(j=r=s=r'=0\).
+Taking the maximum over all cosets, the up term and all endpoints
+finishes the proof.
+\end{proof}
+
+\section{Exceptional eigenvalues and the trace criterion}
+
+For any nonzero \(c\in\mathcal C\), iterating
+Lemma~\ref{lem:contraction} gives \(M(T^2c)\le M(c)+2dk-2(q-1)\).
+On the other hand \(M(P^k c)=M(c)+2dk\). This proves
+\(\ker(T^2-P^k I)=0\). The residue map is injective and intertwines the
+operators by~\eqref{eq:residue}--\eqref{eq:hecke}, so the full-level
+cusp form operator also satisfies
+\[
+ \ker\bigl((T_P^{\mathrm{BV}})^2-P^kI\bigr)=0.
+\]
+This argument uses the square relation directly and works in
+characteristic two.
+
+Bandini and Valentino's Theorem 2.8(4) says that the splitting is
+equivalent to bijectivity of \(D=I-P^{k-2m}(\delta_1\Tr')^2\) on
+\(S_{k,m}(\Gamma_0(P))\)~\cite{bvprime}. This extends their level-\(t\)
+criterion~\cite[Theorem 5.1]{bvlevel}. Valentino gives a proof with an
+auxiliary level~\cite[Theorem 3.15]{valentino}.
+Since \(\ker D\subseteq\operatorname{im}\delta_1\) and
+\[
+ (\delta_1\Tr')^2\delta_1=P^{2m-2k}\delta_1(T_P^{\mathrm{BV}})^2,
+\]
+the kernel is the \(\delta_1\)-image of the full-level square kernel.
+Equivalently, Corollary 2.10 says that splitting holds precisely
+when \(T_P^{\mathrm{BV}}\) has no eigenvalue with square \(P^k\).
+The square kernel vanishes, so \(D\) is bijective by finite
+dimensionality. For \(k<2\), Gekeler's graded-ring description gives
+\(S_{k,m}(G)=0\)~\cite[Theorem 5.13]{gekeler}\cite[Theorem 2.3]{dv}.
+The old space is zero, both traces vanish, and the new space is
+all of \(S_{k,m}(\Gamma_0(P))\). This proves Theorem~\ref{thm:decomposition}.
+
+If \(Tc=\mu c\) with \(c\ne0\), Lemma~\ref{lem:contraction} gives
+\(2\deg_\infty\mu\le dk-(q-1)\). The residue of an eigenform of \(T_P\)
+with eigenvalue \(\lambda\) is a nonzero cochain with \(\mu=P\lambda\).
+Subtract \(2d\) to obtain Theorem~\ref{thm:eigenvalue}.
+
+\begin{remark}
+Taking \(P=t\) gives the original conjecture. At every degree-one
+prime the bound is \(k-(q+1)\) in doubled degree. This gives the
+upper inequality for the degree at infinity in de Vries's strong
+Ramanujan conjecture~\cite[Conjecture 5.23]{dv} for all multiplicities,
+including those left open by his trace bound~\cite[Remark 2.18]{dvstrong}.
+Gekeler's cusp form \(h\) of weight \(q+1\) and type \(1\) has
+normalized eigenvalue \(1\) and attains equality at degree one
+\cite[Proposition 2.9 and Theorem 2.10]{dv}.
+For \(d\ge2\) the bound is weaker than the conjectured upper bound
+\(d(k-(q+1))\) by \((d-1)(q-1)\). The strong power-trace bound
+gives the conjectured upper inequality for eigenvalues of multiplicity
+prime to \(p\): keep only those eigenvalues with their multiplicities
+reduced modulo \(p\), which preserves every power trace, and apply
+\cite[Proposition 5.18]{dv} to this spectrum.
+\end{remark}
+
+\section*{Formal verification}
+
+The Lean theorem \texttt{claimNoExceptionalSquare} quantifies over
+finite fields \(\F_q\), monic irreducibles \(P\), \(n\ge0\), integer
+types \(m\), and field extensions of \(K\) equipped with a degree
+extending \(\deg_\infty\). It states that a finitely supported,
+equivariant, antisymmetric cochain \(c\) on rational edge representatives
+is zero if \(T^2c=P^{n+2}c\) on every representative. Lean also
+checks the orbit reductions over \(K\), preservation of the cochain
+space by \(T\), Lemma~\ref{lem:contraction}, and the eigenvalue bounds
+in both normalizations. The accompanying Lean guide gives the replay
+procedure and the axiom checks.
+
+The written proof identifies rational representatives with the completed
+lattice tree using density and Serre's lattice description. It cites
+Teitelbaum for the residue map, verifies finite support and
+Equation~\eqref{eq:residue}, and uses Gekeler's graded-ring description
+and the trace criterion of Bandini and Valentino
+\cite[Theorem 2.8(4) and Corollary 2.10]{bvprime}. These analytic and
+trace steps lie outside the Lean development.
+
+\paragraph{Acknowledgments.}
+The proof uses Ernst-Ulrich Gekeler's description of the full-level
+graded ring. We thank the contributors to Lean and Mathlib.
+
+\begin{appendices}
+\section{Cancellation at height zero}\label{app:heightzero}
+
+We bound the coset contribution in Lemma~\ref{lem:contraction} for
+\(j=r=s=r'=0\), where \(a\in\F_q\) indexes the translations.
+Because the quotient is a ray, an edge starting at height zero has
+its target at height one. Choose \(g\in G\) with
+\(\gamma_b e_0=g e_0\). Thus \(\gamma_b=g\alpha U\), where
+\(U\) is in the integral stabilizer of \(e_0\) and
+\(\alpha\in K^\times\). The determinant gives \(d=2\epsilon\),
+where \(\epsilon=\deg_\infty\alpha\) is an integer. The polynomial matrix
+\(H=P\gamma_b^{-1}g\) is \(P\alpha^{-1}U^{-1}\).
+Its diagonal entries have degree \(\epsilon\); the upper-right entry has
+degree at most \(\epsilon\), and the lower-left entry has degree at most \(\epsilon-1\).
+The diagonal assertion follows from reduction of \(U^{-1}\) modulo
+\(1/t\), which is upper triangular and invertible.
+
+Right multiplication by \(u(\kappa_0)\) for a constant \(\kappa_0\) leaves the
+action of \(H\) on \(c(e_0)\) unchanged. Choose \(\kappa_0\) so the new
+upper-right entry has degree at most \(\epsilon-1\), and call the resulting
+entries \(a',b',c',d'\) in row order. Let \(\kappa_1\) be the ratio
+of the leading coefficients of \(d'\) and \(a'\). For each
+\(a\in\F_q\) the matrix
+\[
+ H(a)=u(-a)H u(\kappa_0)u(\kappa_1 a)
+  =\begin{pmatrix}
+     a'-a c' & b'+a(\kappa_1 a'-d')-\kappa_1 a^2c'\\
+     c' & d'+\kappa_1 a c'
+   \end{pmatrix}
+\]
+acts on \(c(e_0)\) as \(u(-a)H\) does. The choice of \(\kappa_1\)
+makes the coefficient of \(a\) in the upper-right entry have degree
+at most \(\epsilon-1\). In these polynomial entries every monomial \(t^i a^\ell\) satisfies \(2i+\ell\le
+2\epsilon=d\). Each entry of the degree \(n\) substitution matrix
+therefore has \(2i+\ell\le dn\). Summation over \(a\) requires \(\ell\ge q-1\)
+on all surviving terms and results in doubled degree at most
+\(dn-(q-1)\).
+
+The coset contribution is \(P^{k-m}\sum_a
+\rho(P^{-1}H(a))c(e_0)\). In \(\rho(H(a))\) the determinant is
+\(P\det g\). With the scalar action of \(P^{-1}I\), the entire
+prefactor of the substitution sum becomes \(P(\det g)^{1-m}\).
+Its doubled degree is \(2d\). Since the endpoint here is \(v_0\),
+the contribution is bounded by
+\(N_{v_0}(c(e_0))+2d+dn-(q-1)\), as required.
+
+\section{The residue cochains and the Hecke action}\label{app:cochains}
+
+The stabilizers in Section~\ref{sec:cochains} follow by preserving the
+standard lattice and, for the edge, the line defined by the first
+basis vector in its reduction modulo \(1/t\)
+\cite[Chapter II, Sections 1.1 and 1.3]{serre}.
+Every vertex and oriented edge has a representative in \(\GL(K)\)
+by density and the openness of the stabilizers in \(\GL(K_\infty)\).
+A scalar in either stabilizer is a power of \(t\) times an integral
+unit, which can be absorbed by the integral matrix. The rational
+matrix \(\bigl(\begin{smallmatrix}0&t\\1&0\end{smallmatrix}\bigr)\)
+reverses \(e_0\). Equivariance on stabilizers therefore lets the
+cochains on rational representatives descend to edges.
+
+Teitelbaum's theorem gives injectivity and harmonicity on restriction to
+a determinant-one principal congruence subgroup, where the type factor
+is trivial. Reversing an annulus orientation gives the sign on reversal.
+For \(g\in\GL(K)\), substitute \(w=gz\) in the residue of the slashed
+form. If \((c',d')\) is the bottom row of \(g^{-1}\), then
+\(g_{21}z+g_{22}=(c'w+d')^{-1}\) and
+\(dz=(\det g)^{-1}(c'w+d')^{-2}\,dw\).
+Since \(Q\) has degree \(k-2\), homogeneity cancels
+\((c'w+d')^{k-2}\) and gives~\eqref{eq:residue}.
+In particular \(Rf\) is \(G\)-equivariant.
+
+For \(r>0\) the incoming edges at \(v_r\) other than \(\bar e_r\)
+are \(u(a t^r)e_{r-1}\) for \(a\in\F_q\), by the lattice
+description of adjacent vertices. Harmonicity gives
+\[
+ (Rf)(e_r)=\sum_{a\in\F_q}\rho(u(a t^r))(Rf)(e_{r-1}).
+\]
+Iterating, each coordinate is a sum over \(r\) field variables of
+a polynomial of total degree at most \(n\), since upper unipotents
+add their parameters. The field sum of \(a^j\) vanishes unless \(j>0\)
+and \(q-1\mid j\). A surviving monomial has degree at least
+\(r(q-1)\), so \(Rf\) has finite support on the ray.
+
+For the Hecke action, the row modules of integral matrices of
+determinant a unit times \(P\) are inverse images of lines in
+\((A/PA)^2\). They contain \(PA^2\) by the adjugate identity and have
+rank one modulo \(P\). Each line occurs once among the row modules
+of the displayed representatives. Matrices with identical row modules
+differ by left multiplication by \(G\). Right multiplication by \(G\)
+permutes their classes, giving equivariance of \(Tc\). Antisymmetry
+is preserved term by term.
+
+Finally, for \(x\in\GL(K)\) put
+\(s(x)=\min_{0\ne a\in A^2}\max_i\deg_\infty((ax)_i)\) with \(a\)
+a row vector. Write \(x=gg_h\alpha U\), where \(g\in G\),
+\(h=h(xv_0)\), \(\alpha\in K^\times\), and \(U\) is integral with
+integral inverse. Left multiplication by \(G\) preserves the row set,
+right multiplication by \(U\) preserves the coordinate maximum degree,
+and \(s(g_h)=0\). Thus \(s(x)=\deg_\infty\alpha\) and
+\(h(xv_0)=\deg_\infty\det x-2s(x)\).
+The second row of \(\gamma_b g_r\) gives \(s(\gamma_b g_r)\le d\).
+Also \(P/t^d\) is a unit at infinity, giving
+\(h(\gamma_\infty v_r)=r+d\).
+This proves~\eqref{eq:drop}, so both endpoints of every \(\gamma e_r\)
+tend to infinity in the quotient as \(r\) grows. In particular
+\(Tc(e_r)\) eventually vanishes.
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{bvlevel}
+A. Bandini and M. Valentino,
+On the structure and slopes of Drinfeld cusp forms,
+\emph{Experimental Mathematics} 31 (2022), 637--651.
+\href{https://doi.org/10.1080/10586458.2019.1671921}{doi:10.1080/10586458.2019.1671921}.
+Numbering follows the journal version. The conjecture first appeared
+as item (3) in \href{https://arxiv.org/abs/1812.02032v1}{arXiv:1812.02032v1}.
+
+\bibitem{bvprime}
+A. Bandini and M. Valentino,
+Drinfeld cusp forms: oldforms and newforms,
+\emph{Journal of Number Theory} 237 (2022), 124--144.
+\href{https://doi.org/10.1016/j.jnt.2020.03.011}{doi:10.1016/j.jnt.2020.03.011}.
+Numbering follows the published version
+(\href{https://arpi.unipi.it/handle/11568/1067316}{authors' copy}).
+
+\bibitem{bvonedim}
+A. Bandini and M. Valentino,
+Hecke operators and Drinfeld cusp forms of level \(t\),
+\emph{Bulletin of the Australian Mathematical Society} 107 (2023), 184--195.
+\href{https://doi.org/10.1017/S0004972722000582}{doi:10.1017/S0004972722000582};
+\href{https://arpi.unipi.it/handle/11568/1168105}{authors' copy}.
+
+\bibitem{dk}
+T. Dalal and N. Kumar,
+Notes on Atkin--Lehner theory for Drinfeld modular forms,
+\emph{Bulletin of the Australian Mathematical Society} 108 (2023), 50--68.
+\href{https://doi.org/10.1017/S000497272200123X}{doi:10.1017/S000497272200123X}.
+Numbering follows \href{https://arxiv.org/abs/2112.10340v2}{arXiv:2112.10340v2}.
+
+\bibitem{dalal}
+T. Dalal,
+On decomposition of Drinfeld cusp forms of level \(t\),
+\href{https://arxiv.org/abs/2609.14167}{arXiv:2609.14167} (2026).
+
+\bibitem{ng}
+D. Niedbala Giraudin, Old and new Drinfeld cusp forms of level \(t\)
+in characteristic \(2\): the weights \(k=2^m+1\),
+\href{https://hexagonmath.org/pdf/2611.00607v1}{Hexagon 2611.00607v1}
+(2026).
+
+\bibitem{dv}
+S. de Vries,
+Traces of Hecke operators on Drinfeld modular forms for
+\(\mathrm{GL}_2(\F_q[T])\). With an appendix by Jonas Bergstr\"om
+and the author. \emph{Mathematika} 72 (2026), e70077.
+\href{https://doi.org/10.1112/mtk.70077}{doi:10.1112/mtk.70077}.
+\href{https://arxiv.org/abs/2407.04555v3}{arXiv:2407.04555v3}.
+
+\bibitem{dvusual}
+S. de Vries, A Ramanujan bound for Drinfeld modular forms,
+\emph{International Mathematics Research Notices} 2025 (13), rnaf193.
+\href{https://doi.org/10.1093/imrn/rnaf193}{doi:10.1093/imrn/rnaf193};
+\href{https://arxiv.org/abs/2407.04554}{arXiv:2407.04554}.
+
+\bibitem{dvstrong}
+S. de Vries, The strong Ramanujan bound for Drinfeld modular forms,
+\href{https://arxiv.org/abs/2610.14458v1}{arXiv:2610.14458v1} (2026).
+
+\bibitem{gekeler}
+E.-U. Gekeler, On the coefficients of Drinfeld modular forms,
+\emph{Inventiones Mathematicae} 93 (1988), 667--700.
+\href{https://doi.org/10.1007/BF01410204}{doi:10.1007/BF01410204}.
+
+\bibitem{serre}
+J.-P. Serre, \emph{Trees}, translated by J. Stillwell, Springer, 1980.
+\href{https://doi.org/10.1007/978-3-642-61856-7}{doi:10.1007/978-3-642-61856-7}.
+\href{https://www.numdam.org/item/AST_1983__46__1_0/}{French edition}, pp.~118--120.
+
+\bibitem{teitelbaum}
+J. T. Teitelbaum, The Poisson kernel for Drinfeld modular curves,
+\emph{Journal of the American Mathematical Society} 4 (1991), 491--511.
+\href{https://doi.org/10.1090/S0894-0347-1991-1099281-6}{doi:10.1090/S0894-0347-1991-1099281-6}.
+\bibitem{valentino}
+M. Valentino, Atkin--Lehner theory for Drinfeld modular forms and applications,
+\emph{The Ramanujan Journal} 58 (2022), 633--649.
+\href{https://arxiv.org/abs/2012.08480}{arXiv:2012.08480}.
+\end{thebibliography}
+\end{document}

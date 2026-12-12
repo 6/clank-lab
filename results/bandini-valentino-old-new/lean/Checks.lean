@@ -1,0 +1,7 @@
+import BandiniValentinoGeneralPrime
+
+#print axioms BandiniValentinoGeneralPrime.claimHeckePreserves
+#print axioms BandiniValentinoGeneralPrime.claimContraction
+#print axioms BandiniValentinoGeneralPrime.claimEigenvalueBound
+#print axioms BandiniValentinoGeneralPrime.claimDeVriesEigenvalueBound
+#print axioms BandiniValentinoGeneralPrime.claimNoExceptionalSquare

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## bandini-valentino-old-new v1 (December 12, 2026)
+
+- Proves the oldform and newform decomposition for Drinfeld cusp forms at every prime level.
+- Bounds normalized full-level Hecke eigenvalues at infinity for every prime, with the sharp upper bound in degree one. Lean checks the cochain estimate and the exceptional-square theorem.
+
 ## zrh-caterpillar-rcenter v1 (December 12, 2026)
 
 - Refutes the degree-neighbor conjecture recorded in Hurlbert’s survey and establishes the rank-four threshold for Hurlbert and Kamat’s property on caterpillars.

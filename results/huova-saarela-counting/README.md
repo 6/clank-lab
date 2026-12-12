@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123254](https://doi.org/10.5281/zenodo.25123254)
+
 ## Abstract
 
 Two words are $k$-abelian equivalent if they have the same occurrence counts for every nonempty factor (contiguous subword) of length at most $k$. A strongly $k$-abelian power with exponent $p$ is a nonempty word equivalent in this sense to $p$ copies of a nonempty word. Huova and Saarela proved that every infinite word contains such a factor and asked how many words of each length have this property. For each fixed alphabet size $q$, maximum factor length $k$, and exponent $p$, we give a rational generating function for the count. The count is zero at lengths not divisible by $p$. Along multiples of $p$, the proportion of strongly $k$-abelian powers with exponent $p$ tends to $1/p^{(q-1)q^{k-1}}$. We use the Euler-trail description of $k$-abelian classes due to Karhumäki, Saarela, and Zamboni and the join residues of Huova and Saarela to construct a finite-state automaton for the exact count. For the limit, we show that the edge counts modulo $p$ of the de Bruijn walk induced by a uniformly random word approach the uniform distribution on the allowed states. Lean verifies both conclusions from the word definitions.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Counting words equivalent to powers}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/huova-saarela-counting-v1/results/huova-saarela-counting}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/huova-saarela-counting-v1/results/huova-saarela-counting}},
+  doi          = {10.5281/zenodo.25123254}
 }
 ```

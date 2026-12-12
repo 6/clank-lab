@@ -29,6 +29,7 @@ Zenodo records.
 
 - Counts words equivalent to powers by a rational generating function for each fixed alphabet size, factor length, and exponent.
 - Determines the limiting fraction along lengths divisible by the exponent. Both results have a complete Lean proof.
+- Zenodo: [10.5281/zenodo.25123254](https://doi.org/10.5281/zenodo.25123254)
 
 ## uniquely-sorted-231-1243 v1 (December 12, 2026)
 

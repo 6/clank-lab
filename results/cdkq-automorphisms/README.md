@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123005](https://doi.org/10.5281/zenodo.25123005)
+
 ## Abstract
 
 We prove Erskine's 2017 conjecture on the automorphism groups of the Lazebnik–Ustimenko graphs for odd $q > 3$, with its congruence condition on $k$ (the printed conjecture puts it on $q$). Erskine constructed a group $K$ of automorphisms of the connected component $CD(k,q)$ preserving points and lines, and an automorphism exchanging points and lines when $k \not\equiv 3 \pmod 4$. We prove that for every $k \ge 4$ and odd $q > 3$ there are no others: every automorphism preserving points and lines lies in $K$, and none exchanges them when $k \equiv 3 \pmod 4$. The case $k = 3$ was known. So $|\mathrm{Aut}(CD(k,q))|$ is $|K| = e q^{m+1}(q-1)^2$ if $k \equiv 3 \pmod 4$ and $2|K|$ otherwise, where $q = p^e$ and $m = k - \lfloor (k-2)/4 \rfloor$. Here $D(k,q)$ is an explicit $q$-regular bipartite graph of large girth, and $CD(k,q)$ has $q^m$ points and $q^m$ lines. This answers Lazebnik and Wang's question on $\mathrm{Aut}(CD(k,q))$ only for odd $q > 3$. Erskine's further claim that the group is regular on 3-arcs fails over extension fields: in $CD(4,9)$ a nonidentity automorphism fixes an oriented path of three edges vertex by vertex. The proof uses coordinate automorphisms of Cheng, Tang and Wang, the component theory of Lazebnik, Ustimenko, Woldar and Viglione, the O'Nan–Scott theorem and Guralnick's classification of subgroups of prime-power index. Lean states the theorem and checks side lemmas only; programs check finite cases.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   author       = {Graham, Peter},
   title        = {{Erskine's order conjecture for the automorphism group of CD(k,q) holds for odd prime powers q > 3}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/cdkq-automorphisms-v1/results/cdkq-automorphisms}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/cdkq-automorphisms-v1/results/cdkq-automorphisms}},
+  doi          = {10.5281/zenodo.25123005}
 }
 ```

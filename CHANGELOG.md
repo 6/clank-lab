@@ -43,6 +43,7 @@ Zenodo records.
 
 - Proves Erskine's 2017 order conjecture for $CD(k,q)$, with the case condition on $k$, for all $k \ge 3$ and odd prime powers $q > 3$: the automorphisms preserving points and lines form Erskine's group $K$, and one exchanging them exists if and only if $k \not\equiv 3 \pmod 4$. The case $k = 3$ was known.
 - Includes the written proof, a Lean 4 package stating the theorem and checking the graph definition and side lemmas (not the main theorem), and Python and C++17 checkers for finite cases, recomputing 20 rows of Erskine's Table 7.1, among them the small-field counterexamples $CD(3,3)$, $CD(7,3)$, $CD(3,4)$ and $CD(4,4)$.
+- Zenodo: [10.5281/zenodo.25123005](https://doi.org/10.5281/zenodo.25123005)
 
 ## cyclic-fixed-sha v4 (December 10, 2026)
 

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123585](https://doi.org/10.5281/zenodo.25123585)
+
 ## Abstract
 
 We prove the oldform and newform decomposition conjectured by Bandini and Valentino for Drinfeld cusp forms at every prime level over $`\mathbb{F}_q[t]`$, in every weight and type. Their trace criterion reduces the decomposition to ruling out exceptional Hecke eigenvalues. We exclude those eigenvalues by bounding the infinity degree of the full-level Hecke operator on tree cochains. With the Hecke normalization of de Vries, every eigenvalue $\lambda$ at a prime of degree $d$ satisfies $`2\deg_\infty\lambda\le d(k-2)-(q-1)`$ in weight $k$, for every eigenvalue multiplicity. The argument applies in characteristic two. Lean checks the cochain estimate and the exclusion of the exceptional Hecke eigenvalues.
@@ -41,6 +43,7 @@ License: Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Drinfeld cusp forms at prime level split into oldforms and newforms}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/bandini-valentino-old-new-v1/results/bandini-valentino-old-new}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/bandini-valentino-old-new-v1/results/bandini-valentino-old-new}},
+  doi          = {10.5281/zenodo.25123585}
 }
 ```

@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the generic Sturmfels–Zworski prediction for monic reciprocal polynomials of degree $2g$ over algebraically closed fields of characteristic zero.
 - Includes the paper, the Lean theorem for the polynomial resultant and an independent kernel replay.
+- Zenodo: [10.5281/zenodo.25133531](https://doi.org/10.5281/zenodo.25133531)
 
 ## reading-cd-index-conjecture-7-3 v1 (December 12, 2026)
 

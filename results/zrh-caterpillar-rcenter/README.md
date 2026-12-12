@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123502](https://doi.org/10.5281/zenodo.25123502)
+
 ## Abstract
 
 An $r$-star at a vertex is the family of independent sets of size $r$ containing that vertex. A caterpillar is a tree whose nonleaf vertices form a path, its spine. Hurlbert's survey records a conjecture of Zhang, Ran, and Huang about the neighbor of a center of a largest $r$-star in a caterpillar. The universal reading, that every leaf center of a largest star has a maximum-degree neighbor, fails by ties. Hurlbert and Kamat formulated the existence property, that some leaf center has such a neighbor, and found it to hold through $r=4$ and fail from $r=5$ in a family of trees that still branch after leaf deletion. We show that every caterpillar on at least three vertices has this property for $1\le r\le4$. For every $r\ge5$ we construct a caterpillar with a five-vertex spine and a unique maximum-degree vertex $w$ such that every center of a largest star is at distance at least two from $w$. As in Hurlbert and Kamat's examples, this failure occurs in the Holroyd–Talbot range $2r\le\mu(T)$, where $\mu(T)$ is the smallest size of a maximal independent set. Lean checks the construction's star counts and comparisons.
@@ -37,6 +39,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Largest independent-set stars in caterpillars can be centered away from maximum-degree vertices}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/zrh-caterpillar-rcenter-v1/results/zrh-caterpillar-rcenter}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/zrh-caterpillar-rcenter-v1/results/zrh-caterpillar-rcenter}},
+  doi          = {10.5281/zenodo.25123502}
 }
 ```

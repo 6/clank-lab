@@ -19,6 +19,7 @@ Zenodo records.
 
 - Refutes the degree-neighbor conjecture recorded in Hurlbert’s survey and establishes the rank-four threshold for Hurlbert and Kamat’s property on caterpillars.
 - Gives a Lean-checked counterexample family with five spine vertices and independent Python and C++ checks of the finite witnesses.
+- Zenodo: [10.5281/zenodo.25123502](https://doi.org/10.5281/zenodo.25123502)
 
 ## uniquely-sorted-231-4321 v1 (December 12, 2026)
 

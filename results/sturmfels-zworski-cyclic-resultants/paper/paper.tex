@@ -1,0 +1,471 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=1.15in,vmargin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage{listings}
+\lstdefinestyle{lean}{
+  basicstyle=\footnotesize\ttfamily, columns=fullflexible, keepspaces=true,
+  breaklines=true, showstringspaces=false,
+  literate={ℕ}{{$\mathbb{N}$}}1 {∃}{{$\exists$}}1 {∀}{{$\forall$}}1
+    {≠}{{$\ne$}}1 {∧}{{$\wedge$}}1 {→}{{$\to$}}1 {≤}{{$\le$}}1
+}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Cyclic resultants of generic reciprocal polynomials}]{hyperref}
+
+\pdftrailerid{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\Res}{Res}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\mm}{\mathfrak m}
+
+\title{Cyclic resultants of generic reciprocal polynomials}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A generic monic reciprocal polynomial of degree \(2g\) over an
+algebraically closed field of characteristic zero is determined among all
+monic reciprocal polynomials of that degree by its first \(g+1\) cyclic
+resultants. Hillar and Levine proved generic recovery with \(2\cdot 3^g\)
+cyclic resultants. The bound \(g+1\) is the prediction of Sturmfels and
+Zworski in the generic formulation stated by Chidambaram and Keller. Writing \(f(X)=X^g h(X+X^{-1})\) expresses the resultants through products
+of values of \(h\) at traces \(\zeta+\zeta^{-1}\) of roots of unity. We
+perturb a polynomial \(h\) that vanishes at one chosen trace for each
+order \(2,\ldots,g+1\). A valuation argument and a density argument give
+uniqueness on a nonempty Zariski-open set of coefficients. Lean checks
+the theorem using Mathlib's resultant of \(f\) and \(X^n-1\).
+
+This work has not yet been reviewed by experts.
+The proof, Lean formalization, verification code and text were produced
+by AI models from OpenAI and Anthropic, working under the author's
+direction.
+\end{abstract}
+\medskip
+\noindent\textbf{Mathematics Subject Classification.} 13P15.\qquad
+\textbf{Keywords.} Cyclic resultants, reciprocal polynomials, valuations.
+
+\section{Introduction}
+
+For a polynomial \(f\) and a positive integer \(n\), write
+\(r_n(f)=\Res(f,X^n-1)\), its \(n\)th cyclic resultant. A monic
+polynomial \(f\) of degree \(2g\) is reciprocal if
+\(X^{2g}f(X^{-1})=f(X)\). For \(1\le j\le g\), let \(c_j(f)\) be the coefficient of \(X^j\).
+These \(g\) coefficients give coordinates on the space of such polynomials.
+
+Cyclic resultants arise in counting points over extensions of finite
+fields. If \(A\) is a \(g\)-dimensional abelian variety over
+\(\mathbb F_q\), then \(\#A(\mathbb F_{q^n})\) is, up to the resultant
+sign convention, the \(n\)th cyclic resultant of its Frobenius
+characteristic polynomial \(P_A\). This is the reversal of the
+\(L\)-polynomial of \(A\), and it satisfies the \(q\)-reciprocal
+identity \(P_A(X)=X^{2g}q^{-g}P_A(q/X)\). Chidambaram and Keller prove that
+when \(q>Q(g)\), for their explicit threshold \(Q(g)\), the first
+\(g\) point counts determine the \(L\)-polynomial and hence the zeta
+function of \(A\) \cite[Theorem 1.1]{CK}. The recovery problem below
+concerns monic reciprocal polynomials over an algebraically closed field
+of characteristic zero.
+
+\begin{theorem}\label{thm:main}
+Let \(K\) be an algebraically closed field of characteristic zero and
+\(g\ge 1\) an integer. There is a nonzero polynomial
+\(D\in K[C_1,\ldots,C_g]\) such that if \(f\) is a monic reciprocal
+polynomial of degree \(2g\) with \(D(c_1(f),\ldots,c_g(f))\ne0\), and
+\(q\) is any monic reciprocal polynomial of degree \(2g\) with
+\[
+ r_n(f)=r_n(q)\qquad (1\le n\le g+1),
+\]
+then \(q=f\). Such polynomials \(f\) exist, since \(K\) is infinite.
+\end{theorem}
+
+Hillar and Levine proved that the first \(2\cdot 3^g\) cyclic
+resultants determine a generic monic reciprocal polynomial of degree
+\(2g\) \cite[Theorem 1.1]{HL}. Here generic means outside a proper
+Zariski-closed set of coefficients. They record the prediction of
+Bernd Sturmfels and Maciej Zworski with \(g+1\) resultants
+\cite[Conjecture 1.2]{HL}. Read literally, the printed conjecture
+fails for \(g\ge2\). As Abhinav Kumar pointed out on MathOverflow, a
+root at \(1\) makes every cyclic resultant vanish \cite{Ku}.
+There are infinitely many such polynomials in degree \(2g\), obtained
+by multiplying any monic reciprocal polynomial of degree \(2g-2\)
+by \((X-1)^2\).
+
+David Speyer replied that the conjecture concerns generic roots
+\cite{Sp}. Chidambaram and Keller state that \textquotedblleft the first
+\(d/2+1\) cyclic resultants should determine a generic monic reciprocal
+polynomial\textquotedblright{} \cite[p.~2]{CK}. Theorem~\ref{thm:main}
+proves this prediction with \(d=2g\). The polynomial \(q\) in the
+theorem is arbitrary, including polynomials in the exceptional set.
+
+Fried proved that the absolute values of the full nonzero
+cyclic-resultant sequence determine a real reciprocal polynomial of
+even degree with positive leading coefficient \cite{Fr}.
+Hillar characterized equality of nonzero cyclic-resultant sequences
+and obtained recovery from the full sequence for reciprocal polynomials
+and for generic monic polynomials \cite[Corollaries 1.7 and 1.12]{Hi}.
+Under arithmetic hypotheses, Kedlaya showed that the first \(d\)
+cyclic resultants suffice for reconstruction in a class of
+degree-\(d\) zeta numerators. Kedlaya also recorded the reciprocal
+prediction with the genericity condition \cite[preprint, \S9]{Ke}.
+
+\section{Proof overview}
+
+Call a monic reciprocal \(q\) of degree \(2g\) a rival to \(f\) if it
+shares the first \(g+1\) cyclic resultants. Write the polynomials in the
+variable \(Y=X+X^{-1}\). For each order \(n=2,\ldots,g+1\), the traces
+\(\zeta+\zeta^{-1}\) of the primitive roots of that order form a set
+\(S_n\). These sets are disjoint. When the resultants are nonzero,
+matching them forces the two trace polynomials to agree at \(2\)
+and to have equal squared products of their values on each \(S_n\).
+
+We choose the least trace from each \(S_n\) in a complex embedding,
+where the traces are real. The monic polynomial with those roots has
+a strictly larger value at \(2\) than any polynomial formed by
+choosing a different root from at least one set.
+
+We perturb this polynomial using a small parameter \(t\) in a valued
+field. A competing trace polynomial with the same value at \(2\) and
+the same squared products must have a small evaluation in each set.
+Interpolation shows that it reduces to a polynomial with one root
+from each set. The value at \(2\) forces those roots to be the chosen
+ones. Comparing the evaluations after dividing by \(t\) fixes the
+signs in the squared products. A divisibility argument then proves
+equality of the coefficients.
+
+Finally, if failure of recovery were Zariski dense, there would be
+a distinct competitor in a valued field with exactly this
+perturbation. The resulting contradiction gives a nonempty
+Zariski-open set of coefficients where recovery holds.
+
+\section{Trace coordinates and cyclic products}
+
+Use \(Y\) for the trace variable. Every monic reciprocal \(f\) of
+degree \(2g\) has a unique expression \(f(X)=X^g h(X+X^{-1})\) with \(h\) monic of degree
+\(g\). To see this, define \(T_0(Y)=2\), \(T_1(Y)=Y\), and
+\(T_{j+1}(Y)=YT_j(Y)-T_{j-1}(Y)\) for \(j\ge1\). Then
+\(T_j(X+X^{-1})=X^j+X^{-j}\), and \(T_j\) is monic of degree \(j\)
+for \(j\ge1\). In this basis \(h\) is
+\[
+ h(Y)=T_g(Y)+c_g(f)+\sum_{j=1}^{g-1}c_{g-j}(f)T_j(Y).
+\]
+The basis change is triangular, so the coefficients of \(f\) and the
+free coefficients of \(h\) are related by an affine bijection.
+
+The trace of a root of unity \(\zeta\) is \(\zeta+\zeta^{-1}\).
+Let \(I=\{2,\ldots,g+1\}\). For \(n\in I\), let \(S_n\) be the set of
+distinct traces of primitive \(n\)th roots of unity in \(K\), and put
+\(P_n(h)=\prod_{x\in S_n}h(x)\). For example, \(S_2=\{-2\}\) and
+\(S_3=\{-1\}\) when \(3\in I\). The roots of \(Z^2-sZ+1\) for
+\(s=\zeta+\zeta^{-1}\) are \(\zeta\) and \(\zeta^{-1}\), which have
+the same order. Thus the sets \(S_n\) are disjoint, and \(2\), the
+trace of \(1\), lies in none of them. All \(S_n\) are nonempty because
+\(K\) is algebraically closed of characteristic zero. The field
+generated over \(\mathbb Q\) by the roots of unity in these orders is
+a finite extension and embeds in \(\mathbb C\). The images of the
+traces are real and less than \(2\). Choose \(a_n\in S_n\) with least
+image in \(\mathbb R\) and write \(a=(a_n)_{n\in I}\). For any choice
+\(b=(b_n)_{n\in I}\) with \(b_n\in S_n\), set
+\(H_b(Y)=\prod_{n\in I}(Y-b_n)\). In the embedding each factor
+\(2-b_n\) is positive and at most \(2-a_n\), with strict inequality
+if \(b_n\ne a_n\). Consequently, over \(K\),
+\begin{equation}\label{eq:extreme}
+ H_b(2)=H_a(2)\quad\Longrightarrow\quad b=a.
+\end{equation}
+
+Since \(X^n-1\) is monic, the resultant product formula and symmetry
+give
+\[
+ r_n(f)=\Res(f,X^n-1)=(-1)^{2gn}\Res(X^n-1,f)
+       =\prod_{\zeta^n=1} f(\zeta).
+\]
+For \(1\le d\le g+1\), define \(A_d(h)\) as the product of
+\(f(\zeta)=\zeta^g h(\zeta+\zeta^{-1})\) over roots of exact order \(d\).
+The orders \(1\) and \(2\) give \(A_1(h)=h(2)\) and
+\(A_2(h)=(-1)^g h(-2)=(-1)^g P_2(h)\). For \(d\ge3\), group a root
+\(\zeta\) with its inverse. Their powers \(\zeta^g\) and \(\zeta^{-g}\)
+cancel, and their common trace contributes \(h(\zeta+\zeta^{-1})^2\).
+Thus \(A_d(h)=P_d(h)^2\) for \(d\ge3\), and
+\(r_n(f)=\prod_{d\mid n}A_d(h)\).
+
+Suppose \(h(2)\prod_{n\in I}P_n(h)\ne0\) and \(q\) is a rival with
+trace polynomial \(h_q\). By induction on \(d\), canceling the
+nonzero factors from proper divisors of \(d\) gives
+\(A_d(h_q)=A_d(h)\) for \(1\le d\le g+1\). For order two this gives
+equality of \(P_2\), so their squares agree as well. We will use the
+following data equalities.
+\begin{equation}\label{eq:data}
+ h_q(2)=h(2),\qquad P_n(h_q)^2=P_n(h)^2 \quad(n\in I).
+\end{equation}
+
+Use coordinates \(w=(w_n)_{n\in I}\) for the monic polynomials in \(Y\)
+by setting
+\[
+ L_n(Y)=\prod_{\substack{j\in I\\j\ne n}}\frac{Y-a_j}{2-a_j},
+ \qquad
+ h_w(Y)=H_a(Y)+\sum_{n\in I}w_n L_n(Y).
+\]
+Evaluation of \(L_j\) at \(a_n\) vanishes for \(j\ne n\), and
+\(L_n(a_n)\ne0\). Thus the \(L_n\) form a basis of the polynomials
+of degree at most \(g-1\), and \(w\mapsto h_w\) is an affine bijection
+to the monic polynomials of degree \(g\). Since \(L_n(2)=1\), and
+\(a_n\) is the unique root of \(H_a\) in \(S_n\), we have
+\begin{equation}\label{eq:coordinates}
+ h_w(2)=H_a(2)+\sum_{n\in I}w_n,\qquad
+ P_n(h_w)=w_n U_n(w),\qquad U_n(0)\ne0,
+\end{equation}
+where \(U_n(w)=L_n(a_n)\prod_{x\in S_n\setminus\{a_n\}}h_w(x)\).
+
+\section{Uniqueness in a valued field}
+
+A perturbation of \(H_a\) with every \(w_n/t\) reducing to \(1\)
+has a unique trace polynomial with the data in \eqref{eq:data}.
+
+\begin{lemma}\label{lem:local}
+Let \(E\) be a field extension of \(K\), let \(\OO\subset E\) be a
+valuation ring containing \(K\), and let \(\mm\) be its maximal ideal.
+Suppose \(t\in\mm\) is nonzero and \(w\in E^I\) satisfies
+\(w_n/t-1\in\mm\) for every \(n\). Then \(h_w(2)\) and all \(P_n(h_w)\)
+are nonzero. If \(v\in E^I\) satisfies the data equalities
+\eqref{eq:data} for \(h=h_w\) and \(h_q=h_v\), then \(v=w\).
+\end{lemma}
+
+\begin{proof}
+Reduction modulo \(\mm\) is injective on \(K\), since every nonzero
+constant is a unit of \(\OO\). Each \(w_n\) is nonzero and belongs
+to \(\mm\), since \(w_n/t\) reduces to \(1\). By
+\eqref{eq:coordinates}, \(h_w(2)\) reduces to \(H_a(2)\ne0\) and
+\(U_n(w)\) reduces to \(U_n(0)\ne0\). Thus \(h_w(2)\) and the
+\(U_n(w)\) are units, and the products \(P_n(h_w)\) are nonzero
+elements of \(\mm\).
+
+Each competing product \(P_n(h_v)\) equals \(P_n(h_w)\) up to sign,
+so it is a nonzero element of \(\mm\). If no factor were in \(\mm\),
+every factor would have inverse in \(\OO\). The product would then
+have inverse in \(\OO\), which is impossible. For each \(n\), choose
+\(b_n\in S_n\) with \(h_v(b_n)\in\mm\). The points \(b_n\) are
+distinct because the sets \(S_n\) are disjoint. Lagrange interpolation
+gives
+\[
+ h_v(Y)-H_b(Y)=
+ \sum_{n\in I} h_v(b_n)\prod_{\substack{j\in I\\j\ne n}}
+                  \frac{Y-b_j}{b_n-b_j},
+\]
+since \(h_v-H_b\) has degree at most \(g-1\). Each denominator is a
+nonzero constant, so all coefficients of \(h_v-H_b\) lie in \(\mm\).
+Equality of values at \(2\) gives \(H_b(2)=H_a(2)\) by reduction and
+injectivity on constants. Equation~\eqref{eq:extreme} gives \(b=a\). Since \(h_v(a_n)=v_n L_n(a_n)\), every \(v_n\)
+lies in \(\mm\).
+
+For each \(n\) choose \(s_n\in\{1,-1\}\) with
+\(v_n U_n(v)=s_nw_n U_n(w)\). The two \(U_n\) values reduce to the
+same nonzero constant, so \(v_n/t\) is integral and reduces to \(s_n\).
+Equation~\eqref{eq:coordinates} gives \(\sum_n v_n=\sum_n w_n\).
+Divide by \(t\) and reduce to obtain \(\sum_n s_n=g\), since \(|I|=g\).
+The residue field has characteristic zero because it contains \(K\).
+It follows that every \(s_n=1\).
+
+If \(v\ne w\), choose an index \(i\) with \(\delta=w_i-v_i\ne0\)
+such that \((w_n-v_n)/\delta\in\OO\) for all \(n\). Such an index
+exists because for any two nonzero differences at least one of
+their two ratios belongs to \(\OO\).
+The vectors \(v\) and \(w\) have the same image modulo \(\delta\OO\),
+so \((U_i(w)-U_i(v))/\delta\in\OO\). Substitute
+\(w_i=v_i+\delta\) into \(v_iU_i(v)=w_iU_i(w)\) and divide by
+\(\delta\) to get
+\[
+ -U_i(w)=v_i\,\frac{U_i(w)-U_i(v)}{\delta}.
+\]
+Its right side lies in \(\mm\). Since \(U_i(w)\) is a unit, this
+is impossible.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Call a vector \(w\in K^I\) bad if \(h_w(2)\prod_n P_n(h_w)=0\)
+or if some \(v\in K^I\) distinct from \(w\) satisfies the data
+equalities \eqref{eq:data} for \(h=h_w\) and \(h_q=h_v\). We show
+that the bad vectors lie in a proper Zariski-closed subset.
+The polynomial
+\(B(w)=h_w(2)\prod_n P_n(h_w)\) is nonzero by
+\eqref{eq:coordinates}. Suppose the bad vectors are Zariski dense,
+that is, they meet the nonvanishing locus of every nonzero
+polynomial in \(w\). The bad vectors with \(B(w)\ne0\) are also dense,
+as is seen by multiplying any test polynomial by \(B\). Each such
+vector has a distinct competitor satisfying the data equalities.
+
+Consider the parameters \(t\) and \(y=(y_n)_{n\in I}\), with
+\(w_n=t(1+y_n)\). Among \(K\)-valued parameters with \(t\ne0\), those
+mapping to bad vectors with \(B(w)\ne0\) are dense in the full
+parameter space. Indeed, given a nonzero test polynomial \(F(t,y)\),
+substitute \(y_n=w_n/t-1\) and clear powers of \(t\).
+The result is a nonzero polynomial \(G(t,w)\) because this change of
+variables is invertible after inverting \(t\). Choose \(t_0\ne0\)
+in \(K\) at which a nonzero coefficient of \(G\), viewed as a
+polynomial in \(w\), stays nonzero. Density then gives a bad
+\(w\) with \(B(w)G(t_0,w)\ne0\), and \(y_n=w_n/t_0-1\) gives the
+desired parameters.
+
+Now let \(A=K[t,(y_n)_{n\in I}]\) be the polynomial ring in those
+parameters, and write \(w_n=t(1+y_n)\) in \(A\). Adjoin variables
+\(v_n,z_n\) for \(n\in I\) and quotient by the equations
+\(h_w(2)=h_v(2)\), \(P_n(h_w)^2=P_n(h_v)^2\), and
+\(\sum_n z_n(v_n-w_n)=1\). Denote the resulting ring by \(R\).
+Every parameter point of the dense set just constructed extends to
+a \(K\)-point of \(R\), since a distinct competitor permits a solution for
+the \(z_n\). Any element of the kernel of \(A\to R\) vanishes on
+that dense set, so \(A\to R\) is injective. Localizing \(R\) at the
+nonzero elements of \(A\) gives a nonzero ring, since none of those
+elements maps to zero in \(R\). The quotient by a maximal ideal
+gives a field \(E\) containing the fraction field of \(A\).
+In \(E\) there is still a distinct competitor with the same data,
+by the defining equations of \(R\).
+
+The local ring \(A_{(t,(y_n)_{n\in I})}\) is contained in \(E\).
+By Lemma~\ref{lem:domination} it is dominated by a valuation ring
+of \(E\), so that \(t\) and all \(y_n\) lie in the maximal ideal of
+that valuation ring. In \(E\) we have \(t\ne0\) and
+\(w_n/t-1=y_n\). Lemma~\ref{lem:local} excludes this competitor.
+
+The bad set is therefore contained in the zero locus of a nonzero
+polynomial in \(w\). Pull it back along the affine coordinate
+bijection from the \(c_j(f)\) to \(w\). This pullback is the required
+nonzero polynomial \(D\). Since \(K\) is infinite, the nonvanishing locus
+contains a \(K\)-point. On that locus, equality of cyclic resultants
+implies the data equalities \eqref{eq:data} for \(h_w\) and \(h_v\) by the
+proper-divisor cancellation above. The vector \(w\) is outside the
+bad set, so \(v=w\), which gives \(q=f\). \qed
+
+\section{Formal verification}\label{sec:verification}
+
+The declaration below is \texttt{CyclicResultantsChallenge.recovery}.
+It was checked in Lean 4.34.0 with Mathlib at revision
+\href{https://github.com/leanprover-community/mathlib4/commit/5ed2965256430c3649e86755f9576b54eca72435}{\texttt{5ed29652}}.
+
+\begin{lstlisting}[style=lean]
+theorem recovery (K : Type) [Field K] [CharZero K] [IsAlgClosed K]
+    (g : ℕ) (hg : 0 < g) :
+    ∃ D : MvPolynomial (Fin g) K, D ≠ 0 ∧
+      (∃ f : K[X], MonicReciprocal g f ∧ MvPolynomial.eval (freeCoefficients g f) D ≠ 0) ∧
+      ∀ f q : K[X], MonicReciprocal g f → MonicReciprocal g q →
+        MvPolynomial.eval (freeCoefficients g f) D ≠ 0 →
+        (∀ n : ℕ, 1 ≤ n → n ≤ g + 1 → cyclicResultant f n = cyclicResultant q n) →
+        f = q
+\end{lstlisting}
+
+The predicate \texttt{MonicReciprocal} requires monicity, degree
+\(2g\), and symmetry of the coefficients at indices \(j\) and \(2g-j\)
+for \(0\le j\le 2g\). The symmetry is equivalent to
+\(X^{2g}f(X^{-1})=f(X)\). The function \texttt{freeCoefficients}
+indexes the coefficient of \(X^{i+1}\) by \(i:\texttt{Fin g}\).
+The statement gives a nonzero \(D\), a polynomial where \(D\)
+evaluates to a nonzero value, and uniqueness for every such polynomial
+against any monic reciprocal rival of the same degree.
+The function \texttt{cyclicResultant} uses Mathlib's
+\texttt{Polynomial.resultant} on \(f\) and \(X^n-1\).
+This is the Sylvester determinant at degrees \(2g\) and \(n\).
+The monicity of \(X^n-1\) and the sign \((-1)^{2gn}=1\) give exactly
+the product formula in Section~3. In the density argument of
+Section~5, Lean uses an ultrafilter on the parameters with competitors
+in place of localization.
+
+Lean reports \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. \href{https://github.com/ammkrn/nanoda_lib}{Nanoda},
+an independent Lean type checker from the Lean 4.35.0 toolchain,
+replayed 55,490 declarations from the export of \texttt{SZ.recovery}. To test
+rejection of an invalid proof, the checker replaced the theorem's
+proof term with the proposition it asserts. Nanoda rejected the
+modified export. The
+\href{https://github.com/6/clank-lab/tree/sturmfels-zworski-cyclic-resultants-v1/results/sturmfels-zworski-cyclic-resultants}{accompanying
+Lean source and checks} give reproduction instructions.
+
+\begin{appendices}
+\section{Valuation rings dominating a local domain}
+
+\begin{lemma}\label{lem:domination}
+Let \(A_0\) be a local domain contained in a field \(E\). There is
+a valuation ring \(\OO\) of \(E\) dominating \(A_0\), meaning that it
+contains \(A_0\) and its maximal ideal contracts to that of \(A_0\).
+\end{lemma}
+
+\begin{proof}
+Order the local subrings of \(E\) dominating \(A_0\) by domination.
+A chain has an upper bound given by its union, whose maximal ideal
+is the union of the chain's maximal ideals. By Zorn's lemma take
+a maximal such ring \(V\) with maximal ideal \(\mathfrak n\).
+For \(x\in E^\times\), if \(\mathfrak n V[x]\) is proper, localize
+\(V[x]\) at a maximal ideal containing it. The resulting ring dominates
+\(V\), so \(x\in V\). Otherwise write \(1=\sum_{j=0}^m b_j x^j\)
+with \(b_j\in\mathfrak n\) and \(m\ge1\). Multiplication by \(x^{-m}\)
+gives an equation for \(x^{-1}\) with leading coefficient \(1-b_0\),
+a unit. Thus \(V[x^{-1}]\) is a finite \(V\)-module, and
+\(\mathfrak n V[x^{-1}]\) is proper by Nakayama's lemma. Localizing
+as before gives \(x^{-1}\in V\). This proves the valuation ring
+property for \(V\).
+\end{proof}
+
+\section{Small degrees}
+
+Explicit formulas illustrate recovery in the two smallest degrees.
+For \(g=1\), \(f=X^2+bX+1\) has \(r_1(f)=2+b\), which recovers \(b\).
+For \(g=2\), write \(h(Y)=Y^2+bY+c\). Then
+\(r_1(f)=4+2b+c\) and \(r_2(f)=r_1(f)(4-2b+c)\). When \(r_1(f)\ne0\),
+these determine \(b=(r_1(f)-r_2(f)/r_1(f))/4\) and
+\(c=r_1(f)-4-2b\). Thus \(g=1\) and \(g=2\) each require fewer than \(g+1\) resultants
+for generic recovery. The theorem gives a sufficient number uniformly
+in \(g\).
+
+\end{appendices}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+
+\bibitem{HL}
+Christopher J. Hillar and Lionel Levine,
+\emph{Polynomial recurrences and cyclic resultants},
+Proc. Amer. Math. Soc. \textbf{135} (2007), no.~6, 1607--1618.
+\href{https://doi.org/10.1090/S0002-9939-06-08672-2}{doi:10.1090/S0002-9939-06-08672-2}.
+
+\bibitem{CK}
+Shiva Chidambaram and Timo Keller,
+\emph{Point counts of abelian varieties over finite fields determining
+their zeta function},
+\href{https://arxiv.org/abs/2606.28989v2}{arXiv:2606.28989v2}
+[math.NT], July 14, 2026.
+
+\bibitem{Ku}
+Abhinav Kumar, comment on an answer to \emph{Open problems with monetary
+rewards}, MathOverflow, July 26, 2012.
+\href{https://mathoverflow.net/questions/66084/open-problems-with-monetary-rewards\#comment265318_66137}{Comment 265318}.
+
+\bibitem{Sp}
+David E. Speyer, comment on an answer to \emph{Open problems with monetary
+rewards}, MathOverflow, July 27, 2012.
+\href{https://mathoverflow.net/questions/66084/open-problems-with-monetary-rewards\#comment265349_66137}{Comment 265349}.
+
+\bibitem{Fr}
+David Fried, \emph{Cyclic resultants of reciprocal polynomials}, in
+\emph{Holomorphic Dynamics}, Lecture Notes in Math. \textbf{1345},
+Springer, 1988, pp.~124--128.
+\href{https://doi.org/10.1007/BFb0081399}{doi:10.1007/BFb0081399}.
+
+\bibitem{Hi}
+Christopher J. Hillar, \emph{Cyclic resultants}, J. Symbolic Comput.
+\textbf{39} (2005), 653--669. Erratum, \textbf{40} (2005),
+1126--1127.
+\href{https://arxiv.org/abs/math/0401220v3}{arXiv:math/0401220v3}.
+
+\bibitem{Ke}
+Kiran S. Kedlaya, \emph{Quantum computation of zeta functions of curves},
+Comput. Complexity \textbf{15} (2006), 1--19.
+\href{https://arxiv.org/abs/math/0411623v3}{arXiv:math/0411623v3}.
+
+\end{thebibliography}}
+\end{document}

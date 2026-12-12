@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25138647](https://doi.org/10.5281/zenodo.25138647)
+
 ## Abstract
 
 Roman Space Telescope commissioning images taken 9.3 years after Gaia's $J2017.5$ epoch distinguish fixed separation from constant relative motion for 28 of 151 detected Gaia DR4 accelerating resolved-pair candidates (`DiverseAcceleration` and `DiverseJerk`; Dsilva et al. 2026 and the Gaia Data Processing and Analysis Consortium) with probability at least 0.90 of exceeding twice the three-solar-mass escape speed. All 28 discriminating pairs—from three non-representative programs in Carina, the Large Magellanic Cloud, and one high-latitude field—agreed with Gaia's linear endpoint rather than fixed separation; 123 were inconclusive. All-sky, 67.6% (638,865 of 945,523) of accelerating pairs exceed twice this proxy. As Dsilva et al. noted, inner-binary photocenter motion can inflate velocity; single-epoch agreement disfavors a stationary pair with small bounded wobble alone while leaving open curved paths or inner-binary motion. In an exploratory check, 78 of 84 primary-identified (76 of 82 rematched) usable-core pairs lie closer to linear than to Gaia's published polynomial extrapolation.
@@ -39,6 +41,7 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   author = {Graham, Peter},
   title = {{Roman images of DR4 stellar pair motions 9.3 years later}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/gaia-dr4-resolved-pairs-roman-v1/results/gaia-dr4-resolved-pairs-roman}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/gaia-dr4-resolved-pairs-roman-v1/results/gaia-dr4-resolved-pairs-roman}},
+  doi          = {10.5281/zenodo.25138647}
 }
 ```

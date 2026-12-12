@@ -8,6 +8,7 @@ Zenodo records.
 
 - Roman WFI commissioning images taken 9.3 years after Gaia's J2017.5 epoch distinguish fixed separation from constant relative motion for 28 of 151 Gaia DR4 accelerating pair candidates with P(R>2) >= 0.90 (all 28 agreeing with Gaia's linear endpoint; 123 inconclusive), alongside exploratory checks using Gaia's published jerk polynomial basis and crowded-field standardized residual scatter.
 - Includes the paper, per-frame and per-pair reduced tables, frame manifest and protocol log, vector figure, and a pure Python 3 standard-library verifier.
+- Zenodo: [10.5281/zenodo.25138647](https://doi.org/10.5281/zenodo.25138647)
 
 ## ternary-square-free-reducts v1 (December 12, 2026)
 

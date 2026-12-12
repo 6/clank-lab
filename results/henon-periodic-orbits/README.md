@@ -12,6 +12,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123675](https://doi.org/10.5281/zenodo.25123675)
+
 ## Abstract
 
 For the Hénon map $`H(x,y)=(1-ax^2+y,\,bx)`$ at the classical parameter values $a=1.4$, $b=0.3$ we prove that every periodic point of period at most $70$, anywhere in the plane, is a hyperbolic saddle: over one period the derivative expands one direction and contracts another. So no periodic orbit of period at most $70$ attracts the trajectories near it. It is not known whether the trajectories that Hénon observed accumulate on a chaotic attractor or approach an attracting periodic orbit of high period; Galias and Tucker found such orbits at parameter values extremely close to the classical ones. Galias proved in 2001 that Hénon's trapping region contains exactly 109033 periodic orbits of period at most $30$, with an interval operator applied to the equations of a periodic orbit. Our search applies such an operator too, but does not find all periodic orbits. We subdivide a square that contains every pair of consecutive $x$-coordinates of a periodic orbit. Interval bounds prove expansion in a cone of directions along every periodic orbit, of any period, whose pairs avoid an exceptional set of area less than $3.4\cdot10^{-7}$. A second search finds every periodic orbit of period at most $70$ with a pair in that set and checks its derivative. Two independently written programs carry out the computations, and the deduction of the theorem from what they establish is formalized in Lean.
@@ -54,6 +56,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Every periodic orbit of period at most 70 for the classical Hénon map is a saddle}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/henon-periodic-orbits-v1/results/henon-periodic-orbits}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/henon-periodic-orbits-v1/results/henon-periodic-orbits}},
+  doi          = {10.5281/zenodo.25123675}
 }
 ```

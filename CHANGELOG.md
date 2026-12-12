@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that every periodic orbit of period at most 70 of the Hénon map at the classical parameters 1.4 and 0.3 is a saddle; Galias (2001) had found all periodic orbits of period at most 30 in the map's trapping region.
 - Shows, for all periods at once, that a periodic orbit that is not a saddle passes through an explicit set of area less than 3.4·10⁻⁷.
 - Two independently written programs carry out the computation, and the deduction of the theorem from their results is checked in Lean.
+- Zenodo: [10.5281/zenodo.25123675](https://doi.org/10.5281/zenodo.25123675)
 
 ## bandini-valentino-old-new v1 (December 12, 2026)
 

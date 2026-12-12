@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.15in]{geometry}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Counting words equivalent to powers},pdfauthor={Peter Graham}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\DeclareMathOperator{\divergence}{div}
+\title{Counting words equivalent to powers}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two words are \(k\)-abelian equivalent if they have the same occurrence
+counts for every nonempty factor (contiguous subword) of length at most
+\(k\). A strongly \(k\)-abelian \(p\)th power is a nonempty word
+equivalent in this sense to \(p\) copies of a nonempty word. Huova and
+Saarela proved that every infinite word contains such a factor and
+asked how many words of each length have this property. For each fixed
+alphabet size \(q\), maximum factor length \(k\), and exponent \(p\), we
+give a rational generating function for the count. The count is zero
+at lengths not divisible by \(p\). Along multiples of \(p\), the
+proportion of strongly \(k\)-abelian \(p\)th powers tends to
+\(1/p^{(q-1)q^{k-1}}\). We use the Euler-trail description of
+\(k\)-abelian classes due to Karhum\"aki, Saarela, and Zamboni and the
+join residues of Huova and Saarela to construct a finite-state
+automaton for the exact count. For the limit, we show that the edge
+counts modulo \(p\) of the de Bruijn walk induced by a uniformly random
+word approach the uniform distribution on the allowed states. Lean
+verifies both conclusions from the word definitions.
+
+This work has not yet been reviewed by experts.
+The proofs, computations, Lean formalization, and text were produced
+by AI models from OpenAI and Anthropic, working under the author's
+direction.
+\end{abstract}
+\medskip
+
+\noindent\textbf{MSC 2020} 68R15.
+\quad\textbf{Keywords} combinatorics on words, \(k\)-abelian equivalence,
+generating functions, de Bruijn graphs.
+
+\section{Introduction}
+
+Let \(\Sigma\) be an alphabet of \(q\) letters. A factor is a contiguous
+subword, and a \(k\)-factor has length \(k\). Write \(|w|_u\) for the
+number of possibly overlapping occurrences in \(w\) of a nonempty
+word \(u\). Two words are \(k\)-abelian equivalent if their counts
+\(|w|_u\) agree for all \(u\) of length at most \(k\). For \(k=1\), this
+means that they are anagrams. In \(x^p\), the word \(x\) is the root.
+Let \(A(L)\) count the nonempty words of length \(L\) that are
+\(k\)-abelian equivalent to \(x^p\) for some nonempty root \(x\). Set
+\(A(0)=0\). Letter counts determine length, so \(A(L)=0\) if \(p\nmid L\).
+
+\begin{theorem}\label{thm:count}
+For fixed integers \(q,k,p\geq 1\), the generating series
+\(G(z)=\sum_{L\geq 0}A(L)z^L\) is the expansion at zero of a rational
+function \(P(z)/Q(z)\), with \(P,Q\in\mathbb Q[z]\) and \(Q(0)\ne 0\).
+Moreover,
+\[
+  \lim_{m\to\infty}\frac{A(pm)}{q^{pm}}
+  = \frac{1}{p^{(q-1)q^{k-1}}}.
+\]
+\end{theorem}
+
+Huova and Saarela \cite[Definition 5]{huova-saarela} introduced these
+powers and showed that every infinite word contains one
+\cite[Theorems 6 and 12]{huova-saarela}. In Section~4 they asked for the
+number \(A(L)\) of such words at each length \(L\). N\'eraud lists this
+as Question 1.6.13.2 \cite{neraud}. Saarela parametrizes classes
+containing a power by root classes \cite[proof of Theorem 6.1]{saarela}.
+Together with a formula for individual class sizes
+\cite[Proposition 4.7 in the preprint]{class-size}, this gives a sum
+over the eligible classes at each length. The set of classes in this
+sum changes with the length. Cassaigne, Karhum\"aki, Puzynina, and
+Whiteland \cite{class-rational} proved rationality for the number of
+all \(k\)-abelian classes, which, with the parametrization above,
+also gives rationality for the count of eligible classes. Our count
+weights those classes by their sizes.
+
+Section~\ref{sec:walk} characterizes the counted words by the
+existence of a root walk. Section~\ref{sec:automaton} turns this test
+into an automaton and transfer matrix. Section~\ref{sec:limit} proves
+the limiting proportion by mixing the walk's edge counts modulo \(p\).
+Section~\ref{sec:lean} gives the corresponding Lean statement.
+
+\section{The walk test}\label{sec:walk}
+
+Put \(h=k-1\). The de Bruijn directed multigraph has \(V=q^h\)
+vertices indexed by \(h\)-letter words and \(E=q^k\) edges indexed
+by \(k\)-factors. An edge goes from its length-\(h\) prefix to its
+length-\(h\) suffix. For \(h=0\) the distinct edges are loops at one
+vertex. A word \(w\) of length \(L\geq h\) spells a walk of \(L-h\)
+edges from its prefix \(s\) to its suffix \(t\). The traversal count
+of edge \(e\) is \(N_e=|w|_e\). Appending the letters of any vertex
+gives a walk to it from any other vertex.
+
+For any nonempty \(u\) shorter than \(k\), the difference
+\(|w|_u-\sum_{a\in\Sigma}|w|_{ua}\) is \(1\) if \(u\) is a suffix
+and \(0\) otherwise. For \(|u|=h>0\) it identifies exactly \(t\),
+and the analogous difference for left extensions identifies \(s\).
+Conversely the same identity recovers the shorter factor counts
+in decreasing order given \(t\) and the \(k\)-factor counts. Thus
+the two endpoints and the edge counts specify the class
+\cite[Definition 1]{huova-saarela}. For \(h=0\) the endpoints are
+automatic.
+
+Let \(B(t,s)\) be the edge-count vector of the \(h\)-edge walk
+spelled by the concatenation \(ts\), and set \(c=(p-1)B(t,s)\).
+If \(x\) has length at least \(h\), endpoints \(s,t\), and edge
+counts \(F\), then \(x^p\) has counts \(pF+c\). Each copy contributes
+its own counts, and each of the \(p-1\) joins contributes \(B(t,s)\).
+
+\begin{lemma}\label{lem:walk}
+For \(L>ph\), a word of length \(L\) is a strongly \(k\)-abelian
+\(p\)th power exactly when
+\begin{equation}\label{eq:test}
+  \begin{gathered}
+    p\mid L,\qquad N_e\geq c_e,\quad
+    N_e\equiv c_e\pmod p\quad\text{for every }e,\\
+    \text{the undirected subgraph on the edges with \(N_e>c_e\),}\\
+    \text{their incident vertices, and \(s,t\) is connected.}
+  \end{gathered}
+\end{equation}
+At lengths \(L=pm\) with \(1\leq m\leq h\), one has \(A(pm)=q^m\).
+\end{lemma}
+
+\begin{proof}
+If \(L>ph\) and \(p\mid L\), a root must have length \(L/p>h\).
+The root walk gives all conditions in \eqref{eq:test}. For the
+converse, write \(\divergence f\) for the vector of outgoing minus
+incoming flow, and \(\delta_v\) for the vector that is \(1\) at \(v\)
+and \(0\) elsewhere. Since the two observed walks run from \(s\) to
+\(t\) and from \(t\) to \(s\), respectively,
+\[
+  \divergence(N-c)=(\delta_s-\delta_t)
+                 -(p-1)(\delta_t-\delta_s)=p(\delta_s-\delta_t).
+\]
+Now \(F=(N-c)/p\) is a nonnegative integral flow. By connectivity
+and the directed Euler trail criterion, a walk from \(s\) to \(t\)
+traverses each edge \(F_e\) times. It spells a root of length
+\(h+\sum_e F_e=L/p\), whose power has the required class.
+
+For \(1\leq m\leq h\), let \(x\) be a root of length \(m\).
+If \(pm\leq h\), then \(x^p\) itself is a factor of length at most
+\(k\), so \(|w|_{x^p}=1\) forces \(w=x^p\) at length \(pm\).
+If \(h<pm\), every word equivalent to \(x^p\) shares its prefix of
+length \(h\) and its multiset of \(k\)-factors. Each of those factors
+occurs in the \(m\)-periodic word \(x^p\). Thus each letter after the
+prefix equals the letter \(m\) places earlier. The prefix determines
+the whole word, so the class is again a singleton. The first \(m\)
+letters distinguish the \(q^m\) literal powers.
+\end{proof}
+
+\begin{remark}
+Karhum\"aki, Saarela, and Zamboni give the directed multigraph and
+Euler-trail characterization \cite[Lemma 2.12]{ksz}, repeated as
+Lemma~8 by Huova and Saarela \cite{huova-saarela}. The latter paper's
+Lemmas~7 and~11 give the join-residue calculation. In the connectivity
+conditions as printed in both papers, if the endpoints coincide and
+the flow is nonzero, the common endpoint also needs to be incident to
+an edge of positive count. For example, with \(q=k=3\) and \(p=2\),
+\(w=(a,b,a,a,c,b,a,a,c,b,a,b)\) has \(s=t=\texttt{ab}\) and candidate
+\((N-c)/2\) supported on the cycle
+\(\texttt{ba}\to\texttt{aa}\to\texttt{ac}\to\texttt{cb}\to\texttt{ba}\).
+It therefore has no root walk from \(\texttt{ab}\). In Lemma~11 the
+common endpoint already belongs to the connected graph of positive
+counts.
+\end{remark}
+
+\section{A finite-state automaton and rationality}\label{sec:automaton}
+
+Set \(C=(p-1)h\). Use a tuple of coordinates to record a word's first
+\(\min(L,ph)\) letters, last \(\min(L,h)\) letters, the two length
+statistics \(\min(L,ph+1)\) and \(L\bmod p\), and for each edge \(e\)
+the pair \(\bigl(\min(N_e,C+1),N_e\bmod p\bigr)\). The prefix contains
+the entire word when \(L\leq ph\) and retains at least the first \(h\)
+letters when \(L>ph\), since \(ph\geq h\).
+
+Start at the empty word. Each transition prepends a letter. It creates
+at most one \(k\)-factor at the front, whose identity is determined by
+the stored prefix and the new letter. Prepending leaves the suffix
+unchanged once \(L\geq h\). These updates depend only on the tuple.
+
+For \(L\leq ph\), the automaton accepts exactly the nonempty literal
+powers from Lemma~\ref{lem:walk}. For \(L>ph\), it uses
+\eqref{eq:test}. The join walk has \(h\) edges, so \(c_e\le C\).
+The capped count \(\min(N_e,C+1)\) determines both comparisons with
+\(c_e\), and the residue coordinate determines the congruence. Each
+word corresponds to one path of letter transitions, in reverse
+letter order, and it is counted exactly when the path ends in an
+accepting state.
+
+Let \(M_{ij}\) be the number of letters taking state \(i\) to state
+\(j\), \(b\) the column indicating the accepting states, and
+\(\mathbf e_0\) the unit column at the initial state. Then
+\[
+  A(L)=\mathbf e_0^{\mathsf T}M^L b,\qquad
+  G(z)=\mathbf e_0^{\mathsf T}(I-zM)^{-1}b .
+\]
+The inverse has denominator \(\det(I-zM)\) with constant term \(1\).
+This proves rationality with a matrix depending only on \(q,k,p\).
+
+\section{The limiting proportion}\label{sec:limit}
+
+Fix the initial vertex \(s\) and append independent uniform letters.
+After \(j\) steps the state \((t,r)\) has \(r=N\bmod p\). Call the set
+of states satisfying the following congruences the phase of \(j\bmod p\).
+\begin{equation}\label{eq:phase}
+  \divergence r\equiv\delta_s-\delta_t\pmod p,\qquad
+  \sum_e r_e\equiv j\pmod p .
+\end{equation}
+
+\begin{lemma}\label{lem:mixing}
+Each phase has \(p^{E-V}\) states per endpoint \(t\). As \(j\) tends
+to infinity, the distribution after \(j\) steps approaches the
+uniform distribution in its current phase in total variation.
+\end{lemma}
+
+\begin{proof}
+Choose an undirected spanning tree represented by edges and a loop
+\(e_* = a^k\) at a constant vertex \(a^h\), for \(a\in\Sigma\).
+The loop is outside the tree. There are \(E-(V-1)-1=E-V\) edges
+outside the tree and the loop. Choose their residues freely.
+Leaf elimination fixes the tree residues from the divergence
+equations using coefficients \(\pm1\). The last vertex equation
+follows by summing. The loop has zero divergence, so its residue
+can fix the total without affecting the first congruence. This
+works for composite \(p\) and for the empty tree when \(V=1\).
+The rank of the corresponding equations over \(\mathbb Q\) was
+given in \cite[Lemma 2.13]{ksz}.
+
+Each state has \(q\) incoming transitions with multiplicity. Each
+incoming edge gives the predecessor residue by subtracting that
+edge's unit vector. Thus one step carries the uniform distribution
+of a phase to the uniform distribution of the next.
+
+For \((u,r),(v,r')\) in one phase, lift \(r'-r\) to an integral
+edge vector. Its total is divisible by \(p\), since \(r,r'\) have
+the same phase total. Its divergence differs from
+\(\delta_u-\delta_v\) by multiples of \(p\) summing to zero. Correct
+the difference by leaf elimination on the spanning tree, adding
+multiples of \(p\) to its edge counts. Adding a sufficiently large
+multiple of \(p\) to every edge preserves divergence because the
+graph is balanced and makes the flow positive on every edge. An
+Euler trail from \(u\) to \(v\) realizes it. Extra copies of the
+distinguished loop in multiples of \(p\) give walks of every
+sufficiently large length divisible by \(p\).
+
+There are finitely many phases and pairs of states, so a common
+multiple \(M\) of \(p\) gives a strictly positive \(M\)-step
+transition matrix within every phase. Every row contains a common
+positive fraction of that phase's uniform distribution. Removing
+this common fraction contracts total variation by a factor less
+than one at each \(M\)-step block. The remaining fewer than \(M\)
+steps do not increase total variation, since stochastic maps are
+non-expansive and take uniform distributions to uniform
+distributions of the next phase. This proves the convergence.
+\end{proof}
+
+For \(p\mid L\), the target residue in \eqref{eq:test} is
+\(-B(t,s)\bmod p\). Modulo \(p\), its divergence is
+\(\delta_s-\delta_t\) and its total is \(-h\equiv L-h\).
+Thus there is one allowed vector per endpoint in the phase of
+\(L-h\). Lemma~\ref{lem:mixing} gives limiting probability
+\(p^{-(E-V)}\) for the residue test.
+
+If every \(N_e>C\), the other edge conditions of \eqref{eq:test}
+hold, since the indicated edges form the full graph. For a fixed
+edge \(e\), each disjoint \(k\)-letter block among the \(L-h\)
+appended letters equals \(e\) independently with probability
+\(q^{-k}\). This gives a binomial lower bound for \(N_e\) whose
+probability of being at most \(C\) tends to zero. By a union bound
+over the \(E\) edges, the residue test and \eqref{eq:test} have the
+same limiting probability. Averaging over \(s\) and substituting
+\(E-V=(q-1)q^{k-1}\) proves the limit in Theorem~\ref{thm:count}.
+
+\section{Lean verification}\label{sec:lean}
+
+The theorem \texttt{Challenge.counting\_words} assumes positive
+integers \(q,k,p\). It represents words as lists of letters from
+\texttt{Fin q} and defines \(A(L)\) by the same factor count test
+with a nonempty root. It proves that \(Q(z)G(z)=P(z)\) as formal
+power series for some \(P,Q\in\mathbb Q[z]\) with \(Q(0)\ne0\). It
+also proves that the normalized counts along \(L=pm\) converge
+in \(\mathbb R\) to the value in Theorem~\ref{thm:count}. The formal
+automaton retains a prefix of length up to \(ph+h\). For the
+limit the proof uses coordinates for the residue constraints and
+finite stochastic mixing.
+
+Use the Mathlib cache command listed in the accompanying
+repository's README, then run \texttt{lake build} from the
+\texttt{lean/} directory. The build verifies the statement and
+proof and checks that the main theorems use only Lean's standard
+axioms \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{huova-saarela}
+M.~Huova and A.~Saarela.
+Strongly \(k\)-Abelian Repetitions.
+\emph{Combinatorics on Words}, LNCS 8079, 161--168, 2013.
+\href{https://doi.org/10.1007/978-3-642-40579-2_18}{doi:10.1007/978-3-642-40579-2\_18}.
+
+\bibitem{neraud}
+J.~N\'eraud.
+Conferences WORDS, years 1997--2017: Open Problems and Conjectures.
+\emph{Bulletin of the EATCS} 125, June 2018.
+\href{https://bulletin.eatcs.org/index.php/beatcs/article/view/540}{Published article}.
+
+\bibitem{saarela}
+A.~Saarela.
+Equivalence Relations Defined by Numbers of Occurrences of Factors.
+\emph{Fundamenta Informaticae} 145(3), 385--397, 2016.
+\href{https://doi.org/10.3233/FI-2016-1367}{doi:10.3233/FI-2016-1367}.
+
+\bibitem{class-size}
+J.~Karhum\"aki, S.~Puzynina, M.~Rao, and M.~A.~Whiteland.
+On cardinalities of \(k\)-abelian equivalence classes.
+\emph{Theoretical Computer Science} 658, 190--204, 2017.
+\href{https://doi.org/10.1016/j.tcs.2016.06.010}{doi:10.1016/j.tcs.2016.06.010}.
+\href{https://arxiv.org/abs/1605.03319v1}{arXiv:1605.03319v1}.
+
+\bibitem{class-rational}
+J.~Cassaigne, J.~Karhum\"aki, S.~Puzynina, and M.~A.~Whiteland.
+\(k\)-Abelian Equivalence and Rationality.
+\emph{Fundamenta Informaticae} 154(1--4), 65--94, 2017.
+\href{https://doi.org/10.3233/FI-2017-1553}{doi:10.3233/FI-2017-1553}.
+
+\bibitem{ksz}
+J.~Karhum\"aki, A.~Saarela, and L.~Q.~Zamboni.
+On a generalization of Abelian equivalence and complexity of infinite words.
+\emph{Journal of Combinatorial Theory, Series A} 120(8), 2189--2206, 2013.
+\href{https://doi.org/10.1016/j.jcta.2013.08.008}{doi:10.1016/j.jcta.2013.08.008}.
+\href{https://arxiv.org/abs/1301.5104v1}{arXiv:1301.5104v1}.
+\end{thebibliography}
+\end{document}

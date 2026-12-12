@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## huova-saarela-counting v1 (December 12, 2026)
+
+- Counts words equivalent to powers by a rational generating function for each fixed alphabet size, factor length, and exponent.
+- Determines the limiting fraction along lengths divisible by the exponent. Both results have a complete Lean proof.
+
 ## uniquely-sorted-231-1243 v1 (December 12, 2026)
 
 - Proves Defant’s binomial formula for uniquely sorted permutations avoiding 231 and 1243 at every odd length.

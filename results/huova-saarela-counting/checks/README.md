@@ -1,0 +1,4 @@
+# Further credits
+
+- Aleksi Saarela parametrizes the classes containing powers in the proof of Theorem 6.1. Juhani Karhumäki, Svetlana Puzynina, Michaël Rao, and Markus A. Whiteland give the cardinality of any specified class in Proposition 4.7 of the first arXiv version. Together these give a length-by-length sum over eligible classes. [Saarela, 2016](https://doi.org/10.3233/FI-2016-1367) · [Karhumäki, Puzynina, Rao, and Whiteland, 2017](https://doi.org/10.1016/j.tcs.2016.06.010) · [arXiv v1](https://arxiv.org/abs/1605.03319v1)
+- Julien Cassaigne, Juhani Karhumäki, Svetlana Puzynina, and Markus A. Whiteland prove rationality for the counts of all classes and of singleton classes. Our word count weights the classes containing a power by their sizes. [Cassaigne, Karhumäki, Puzynina, and Whiteland, 2017](https://doi.org/10.3233/FI-2017-1553)

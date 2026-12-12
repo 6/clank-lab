@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## ternary-square-free-reducts v1 (December 12, 2026)
+
+- Proves that every positive integer is the number of distinct square-free reducts of some ternary word, answering Leupold’s question and disproving Grytczuk and Stankiewicz’s conjecture.
+- Includes a Lean proof of the transfer from four letters, together with an explicit example having 80 square-free reducts.
+
 ## mvp-parking-fibers v1 (December 12, 2026)
 
 - Settles Selig and Zhu's split-permutation conjecture. The split permutation maximizes the fiber size from six to nine, and a fixed swap beats it at every larger size.

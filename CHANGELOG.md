@@ -8,6 +8,7 @@ Zenodo records.
 
 - Settles Selig and Zhu's split-permutation conjecture. The split permutation maximizes the fiber size from six to nine, and a fixed swap beats it at every larger size.
 - Gives Motzkin formulas for both fibers, a Lean proof of the strict inequality from size ten onward, and an exhaustive census that confirms Harris et al. through size eight and determines the maxima at sizes nine and ten.
+- Zenodo: [10.5281/zenodo.25135904](https://doi.org/10.5281/zenodo.25135904)
 
 ## relative-coinvariant-lefschetz v1 (December 12, 2026)
 

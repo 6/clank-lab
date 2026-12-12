@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25135904](https://doi.org/10.5281/zenodo.25135904)
+
 ## Abstract
 
 In MVP parking, an arriving car takes its preferred spot and bumps any occupant to the first vacant spot to its right. The fiber of an outcome is the set of successful preference lists that produce it. Conjecture 6.1 of Selig and Zhu says that the split permutation $(n-2,n-1,n-3,\ldots,0)$ has a largest fiber for every $n\ge6$. We show that it is a maximizer at sizes 6 through 9 and that the conjecture is false for every $n\ge10$. A recursion that removes the last car gives formulas in Motzkin numbers for the split fiber and for the fiber after a fixed swap. The swap gives a strictly larger fiber for every $n\ge10$. Exhaustive enumeration confirms the maxima Harris et al. reported through size 8, lists the five maximizers at size 6, and gives the maxima at sizes 9 and 10. At size 10, Selig and Zhu's split count of 2,383 is beaten by the swapped count of 2,391. The unique maximizer is $(8,9,7,5,6,4,3,2,1,0)$, with fiber size 2,400. Lean checks the inequality for all $n\ge10$ and the three size-10 counts. The global maximizers at sizes 11 and above remain open.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{The split-permutation conjecture for MVP parking is false from size 10 onward}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/mvp-parking-fibers-v1/results/mvp-parking-fibers}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/mvp-parking-fibers-v1/results/mvp-parking-fibers}},
+  doi          = {10.5281/zenodo.25135904}
 }
 ```

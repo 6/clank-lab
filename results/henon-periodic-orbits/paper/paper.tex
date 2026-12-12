@@ -1,0 +1,627 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Every periodic orbit of period at most 70 for the classical Hénon map is a saddle}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cC}{\mathcal C}
+\title{Every periodic orbit of period at most 70 for the classical H\'enon map is a saddle}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the H\'enon map $H(x,y)=(1-ax^2+y,\,bx)$ at the classical parameter values $a=1.4$, $b=0.3$ we prove that every periodic point of period at most $70$, anywhere in the plane, is a hyperbolic saddle: over one period the derivative expands one direction and contracts another. So no periodic orbit of period at most $70$ attracts the trajectories near it. It is not known whether the trajectories that H\'enon observed accumulate on a chaotic attractor or approach an attracting periodic orbit of high period; Galias and Tucker found such orbits at parameter values extremely close to the classical ones. Galias proved in 2001 that H\'enon's trapping region contains exactly 109033 periodic orbits of period at most $30$, with an interval operator applied to the equations of a periodic orbit. Our search applies such an operator too, but does not find all periodic orbits. We subdivide a square that contains every pair of consecutive $x$-coordinates of a periodic orbit. Interval bounds prove expansion in a cone of directions along every periodic orbit, of any period, whose pairs avoid an exceptional set of area less than $3.4\cdot10^{-7}$. A second search finds every periodic orbit of period at most $70$ with a pair in that set and checks its derivative. Two independently written programs carry out the computations, and the deduction of the theorem from what they establish is formalized in Lean.
+
+This work has not yet been reviewed by experts. The proofs, computations, code and text, including the Lean formalization, were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\small\textit{Mathematics Subject Classification (2020).} 37C25, 37D05, 37E30, 65G40.
+\quad\textit{Keywords.} H\'enon map, periodic orbits, hyperbolicity, cone condition, interval arithmetic, computer-assisted proof, Lean.\normalsize
+
+\section{Introduction}
+
+For real numbers $a$ and $b$ the H\'enon map is
+\[
+H(x,y)=(1-ax^2+y,\ bx).
+\]
+Throughout, $a=7/5$ and $b=3/10$ exactly; these are the classical parameter values of H\'enon~\cite{H76}. A point $z\in\R^2$ with $H^p(z)=z$ for an integer $p\ge1$ is a periodic point, and $p$ is a period of it; the smallest such $p$ is its \emph{least period}. Since $\det DH^p(z)=(-b)^p$, such a point is a \emph{saddle} when $DH^p(z)$ has real eigenvalues $\lambda_1,\lambda_2$ with $|\lambda_1|>1>|\lambda_2|$, and a \emph{sink} when both eigenvalues have modulus below~$1$.
+
+\subsection{Main results}
+
+\begin{theorem}\label{thm:main}
+Let $a=7/5$ and $b=3/10$. For every integer $p$ with $1\le p\le 70$ and every $z\in\R^2$ with $H^p(z)=z$, the matrix $DH^p(z)$ has real eigenvalues $\lambda_1,\lambda_2$ with $|\lambda_1|>1>|\lambda_2|$.
+\end{theorem}
+
+So $H$ has no sink of period at most~$70$. The theorem says nothing about periods above~$70$.
+
+The proof rests on a statement about all periods. Write an orbit of $H$ as $(x_n,y_n)_{n\in\Z}$; then $y_n=bx_{n-1}$, so the orbit is determined by the sequence $(x_n)$. We call $z_n=(x_{n-1},x_n)$ the \emph{pairs} of the orbit. They are points of a second plane, the plane of pairs of consecutive $x$-coordinates; the point $(x_n,y_n)$ of the orbit is $L(z_n)$, where $L(u,v)=(v,bu)$.
+
+\begin{theorem}\label{thm:tree}
+Let $a=7/5$ and $b=3/10$. In the plane of pairs there is a finite union $\cC$ of closed rectangles in the square $[-3/2,3/2]^2$, of total area less than $3.4\cdot10^{-7}$, with the following property. If $(x_n,y_n)_{n\in\Z}$ is a periodic orbit of $H$, $p\ge1$ is a period of it, and no pair $z_n=(x_{n-1},x_n)$ lies in $\cC$, then $DH^p(x_0,y_0)$ has real eigenvalues $\lambda_1,\lambda_2$ with $|\lambda_1|\ge(3/2)^{p/24}$ and $|\lambda_2|<1$.
+\end{theorem}
+
+Thus a periodic orbit of any period that is not a saddle has a pair in $\cC$; in the plane of $H$ it meets $L(\cC)$. Theorem~\ref{thm:main} follows from Theorem~\ref{thm:tree} and a search for the periodic orbits of period at most $70$ with a pair in $\cC$. Both theorems depend on computations (Section~\ref{sec:comp}). The deduction of Theorem~\ref{thm:main} from the two statements that the computations establish, Propositions~\ref{prop:cert} and~\ref{prop:search}, is formalized in Lean (Section~\ref{sec:lean}).
+
+\subsection{Background}
+
+Galias and Tucker~\cite{GT14} conjectured: ``For the classical parameter values, the H\'enon attractor is a periodic sink.'' By Theorem~\ref{thm:main} such a sink would have period at least $71$; the theorem does not decide the conjecture. They prove that a sink of period $115$ exists at a parameter point within $6.34\cdot10^{-22}$ of $(1.4,0.3)$ \cite[Theorem~1]{GT15}, and conclude that if the classical attractor were a stable periodic orbit, ``it would be practically impossible to establish this by computing trajectories of the map.'' Their model of the parameter regions with sinks gives a probability below $4.59\cdot10^{-11}$ for a sink at the classical point \cite[Estimate~2]{GT15}; to the question whether the attractor is chaotic, ``the answer appears to be yes, most likely.''
+
+H\'enon~\cite{H76} reported that at these parameters an orbit either diverges or tends to an apparently strange attractor. The topological entropy is positive, at least $0.4320$ by Day, Frongillo and Trevi\~no~\cite[Theorem~4.2]{DFT08}. What is open is whether the orbits that do not diverge accumulate on a strange attractor or approach a periodic sink~\cite{GT14,GT15}. Benedicks and Carleson~\cite{BC91} proved that there is a strange attractor for small $b>0$ and a set of $a$ of positive measure. Joshi, Blackmore and Rahman~\cite[Theorem~3]{JBR16} state that near $(1.4,0.3)$ the closure of the unstable manifold of a fixed point is a ``chaotic strange attractor'' as they define it: a minimal compact, connected, invariant set that attracts a neighborhood of itself. None of this decides whether the observed orbits approach a sink.
+
+Galias~\cite{G01} found all periodic orbits of period at most $30$ in H\'enon's trapping region: ``we have proved that there are exactly 109033 periodic orbits with period $n\le30$ and there are 3065317 points belonging to these orbits.'' Our search follows that paper: a periodic orbit is a zero of one system of equations in all its points, and bisection with an interval operator, Krawczyk's in the final computation, finds every zero in a region \cite[Sections~2.4--2.7 and~4.2]{G01}. Goldsztejn, Granvilliers and Jermann~\cite{GGJ13} repeated it for prime periods, ``corroborating the results in''~\cite{G01}. Biham and Wenzel~\cite{BW89} found periodic orbits numerically from symbol sequences, up to period $28$ at the classical parameters \cite[Section~I.A]{GT15}; with their method \cite[Table~I]{GT15} gives counts up to period $50$, with the caution that ``we cannot treat this method as a rigorous one.''
+
+Two records posted on Zenodo by Silveira in March 2026, not refereed, go beyond period $30$. The first~\cite{S26a} states a proof that the classical map ``has exactly 58,678 distinct period-31 orbits, all hyperbolic saddles.'' Both of our unrestricted searches (Section~\ref{sec:comp}) find $58\,656$ orbits of least period $31$, the number in \cite[Table~I]{GT15}. The second \cite[Theorem~1.1]{S26b} states that $13\,630\,199$ periodic orbits of periods $13$ to $42$, obtained by Newton's method from admissible symbol sequences and verified with interval arithmetic, have $\lambda_+\ge0.198824$, where $\lambda_+=\frac1P\log|\lambda_u|$ for an orbit of period $P$ with expanding eigenvalue $\lambda_u$; a positive $\lambda_+$ means a saddle. That statement concerns the orbits its search returned, and the record does not prove that list complete; Theorem~\ref{thm:main} concerns every periodic orbit. The record also reports a numerical sample of $1526$ orbits of periods $38$ to $100$.
+
+The number of periodic orbits grows quickly with the period ($37\,936$ orbits of least period $30$ in~\cite{G01}, $249\,454\,412$ of least period $50$ in \cite[Table~I]{GT15}), which limits a proof that finds each of them. Theorem~\ref{thm:tree} removes most of that work: it shows once, for all periods, that orbits with no pair in the small set $\cC$ are saddles, by a cone condition verified on finitely many boxes. At other parameter values, Hruska~\cite[Theorem~1.2]{Hr06} verifies a cone-field condition on a model, made of boxes, of the Julia set of a complex H\'enon map; Arai~\cite[Theorem~1.1]{A07} proves uniform hyperbolicity of the chain-recurrent set for all parameters in a union of $8943$ rectangles by another criterion, quasihyperbolicity; and Arias Cantillo, \'Alvarez Bilbao and Rojas Rodr\'iguez~\cite{ACR26} prove a horseshoe hyperbolic by invariant cone fields for $b=0.3$ and large $a$. At the classical parameter values there is an obstruction: for a second entropy bound, \cite[Section~4.3]{DFT08} removes a neighborhood of the ``fold'' of the attractor, where ``the H\'enon map loses hyperbolicity.'' Our set $\cC$ plays that role: there the cone condition is not verified, and the proof is completed by finding the periodic orbits that enter it.
+
+\section{Proof overview}
+
+Write $H$ as the recurrence $x_{n+1}=1-ax_n^2+bx_{n-1}$, so that the derivative along an orbit is a product of matrices $D_n$ depending only on $x_n$ (Section~\ref{sec:setting}).
+
+\emph{Step 1: a cone condition on most of the plane of pairs.} Fix $m\ge1$. At a pair $z_m$ of an orbit, the image $u$ of the vector $(1,0)$ under the derivative of the preceding $m$ steps approximates the expanding direction. The \emph{block condition} of length $\ell$ (Definition~\ref{def:block}) consists of two inequalities between four computable bounds. The first makes the next $\ell$ steps expand every vector of a thin cone around $u$ by a factor $g>1$; the second makes them map this cone into the corresponding cone at $z_{m+\ell}$ (Lemma~\ref{lem:block}). A square containing the pairs of all bounded orbits is subdivided into boxes, and interval arithmetic gives each box one of three outcomes: no bounded orbit has a pair in the box; or the block condition holds, for some $\ell$, at every pair in the box of a bounded orbit; or neither is decided. The undecided boxes form~$\cC$.
+
+\emph{Step 2: from blocks to periodic orbits.} Along a periodic orbit with no pair in $\cC$ the blocks can be chained, and by the pigeonhole principle a chain closes up after a whole number of periods. The derivative along it maps a cone into itself and expands it, which forces a real eigenvalue of modulus above~$1$ (Lemma~\ref{lem:chain}). This gives Theorem~\ref{thm:tree}.
+
+\emph{Step 3: the orbits through $\cC$.} A periodic orbit of period $p$ is a zero of a polynomial map $F\colon\R^p\to\R^p$, the periodicity equations of~\cite{G01} written for the $x$-coordinates. As there, boxes of $\R^p$ are bisected, and an interval operator, the Krawczyk test, certifies that a small box contains exactly one zero. What Theorem~\ref{thm:tree} adds is that a box is discarded unless it may contain a zero with $z_0\in\cC$. For each $p\le70$ the search finds every such zero, and an enclosure of the trace of $DH^p$ shows that it is a saddle (Section~\ref{sec:search}).
+
+\section{Hyperbolicity away from a small set}\label{sec:setting}
+
+From here on an \emph{orbit} is a two-sided real sequence $(x_n)_{n\in\Z}$ with $x_{n+1}=1-ax_n^2+bx_{n-1}$ for all $n$; the orbits of $H$ are the sequences $(x_n,bx_{n-1})$. An orbit is \emph{bounded} if $\sup_n|x_n|<\infty$; periodic orbits are bounded. Put $z_n=(x_{n-1},x_n)$,
+\[
+D_n=\begin{pmatrix}-2ax_n&b\\1&0\end{pmatrix},\qquad \Pi(i,k)=D_{k-1}\cdots D_{i+1}D_i\quad(i\le k),
+\]
+with $\Pi(i,i)=I$. Tangent vectors are written with the later coordinate first: $D_n$ takes $(\delta x_n,\delta x_{n-1})$ to $(\delta x_{n+1},\delta x_n)$, the reverse of the order in $z_n$. Then $\det\Pi(i,k)=(-b)^{k-i}$, and for an orbit of period $p$ the matrix $DH^p(x_0,y_0)$ is conjugate to $\Pi(0,p)$ by the diagonal matrix with entries $1,b$. We write $|v|$ for the Euclidean length of $v\in\R^2$ and $\|P\|$ for the operator norm of a matrix. The lemmas are proved in Appendix~\ref{app:proofs}.
+
+\begin{lemma}\label{lem:bound}
+Let $R$ be the positive root of $aR^2=1+(1+b)R$; for $a=7/5$, $b=3/10$ it is $R=10/7$. Every bounded orbit satisfies $|x_n|\le R$ for all $n$.
+\end{lemma}
+
+\begin{lemma}\label{lem:saddle}
+Let $M$ be a real $2\times2$ matrix with $|\det M|<1$. Then $M$ has real eigenvalues $\lambda_1,\lambda_2$ with $|\lambda_1|>1>|\lambda_2|$ if and only if $|\tr M|>1+\det M$.
+\end{lemma}
+
+Fix an integer $m\ge1$ and real numbers $g>1$ and $0<\sigma<1$, and let $e=(1,0)$. For an orbit and $n\in\Z$ let $u_n=\Pi(n-m,n)\,e$; it is nonzero and depends only on $z_{n-m}$. The cone $K_n$ is the set of nonzero vectors $v$ whose line makes an angle at most $\arcsin\sigma$ with the line of $u_n$.
+
+\begin{definition}\label{def:block}
+The \emph{block condition} of length $\ell\ge1$ holds at the pair $z_0$ of an orbit if, with
+\[
+u=\Pi(0,m)e,\qquad P=\Pi(m,m+\ell),\qquad y=\Pi(0,\ell)e,\qquad M=\Pi(\ell,\ell+m),
+\]
+there are numbers $0<A\le|Pu|/|u|$, $N\ge\|P\|$, $0<G_y\le|My|/|y|$ and $0<G_e\le|Me|$ such that
+\[
+A\sqrt{1-\sigma^2}-N\sigma\ \ge\ g\qquad\text{and}\qquad \frac{b^{\ell}\sigma}{A\,(A\sqrt{1-\sigma^2}-N\sigma)}+\frac{b^{m}}{G_yG_e}\ \le\ \sigma .
+\]
+\end{definition}
+
+\begin{lemma}[Block]\label{lem:block}
+If the block condition of length $\ell$ holds at $z_0$, then every $v\in K_m$ satisfies $|Pv|\ge g|v|$ and $Pv\in K_{m+\ell}$, where $P=\Pi(m,m+\ell)$.
+\end{lemma}
+
+\begin{definition}\label{def:cert}
+A \emph{certificate} with constants $(m,g,\sigma)$ is a finite family of closed rectangles, the \emph{leaves}, whose union is a square $[-\rho,\rho]^2$ with $\rho\ge R$, each with a label E, C or $\mathrm{B}_\ell$ for an integer $\ell\ge1$, such that
+\begin{enumerate}
+\item no point of an E leaf is a pair $z_n$ of a bounded orbit, and
+\item whenever a pair $z_0$ of a bounded orbit lies in a $\mathrm{B}_\ell$ leaf, the block condition of length $\ell$ holds at $z_0$.
+\end{enumerate}
+Its set $\cC$ is the union of the C leaves.
+\end{definition}
+
+Nothing is required of a C leaf.
+
+\begin{lemma}[Chain]\label{lem:chain}
+Let a certificate with constants $(m,g,\sigma)$ be given, all of whose labels $\mathrm{B}_\ell$ have $\ell\le\ell_{\max}$. Let $(x_n)$ be a periodic orbit with a period $p\ge1$ such that no $z_n$ lies in $\cC$. Then $\Pi(0,p)$ has real eigenvalues $\lambda_1,\lambda_2$ with $|\lambda_1|\ge g^{p/\ell_{\max}}$ and $|\lambda_2|<1$.
+\end{lemma}
+
+\begin{proposition}\label{prop:cert}
+For $a=7/5$ and $b=3/10$ there is a certificate with constants $m=8$, $g=3/2$, $\sigma=10^{-7}$ on the square $[-3/2,3/2]^2$, with all lengths at most $24$, whose C leaves have total area less than $3.4\cdot10^{-7}$.
+\end{proposition}
+
+The certificate is a file of $14\,031\,816$ leaves produced and checked by the computations of Section~\ref{sec:comp}: $274\,907$ leaves E, $3\,333\,388$ leaves $\mathrm B_\ell$ and $10\,423\,521$ leaves C. The C leaves are squares of side $3/2^{24}$, of total area $93\,811\,689/2^{48}\approx3.333\cdot10^{-7}$. They lie in $854$ of the $65\,536$ squares of side $3/256$ that tile the root square (Figure~\ref{fig:cells}). Appendix~\ref{app:leaf} explains how interval arithmetic verifies the two conditions on a leaf. Theorem~\ref{thm:tree} follows from Proposition~\ref{prop:cert} and Lemma~\ref{lem:chain}, with $\cC$ the set of that certificate.
+
+\begin{figure}[ht]
+\centering
+% BEGIN figure made by checks/figure.py --tikz
+% made by checks/figure.py --tikz from the certificate; 854 squares
+\begin{tikzpicture}[x=0.0265cm,y=0.0265cm]
+\draw[black!45] (0,0) rectangle (256,256);
+\foreach \q in {(167.3,206.2),(206.2,124.8),(124.8,236.6),(236.6,18.8),(18.8,50.3),(50.3,81.5),(81.5,154.5),(154.5,187.8),(187.8,162.5),(162.5,211.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(211.7,108.7),(108.7,232.4),(232.4,28.9),(28.9,83.5),(83.5,151.1),(151.1,191.2),(191.2,154.7),(154.7,220.7),(220.7,80.5),(80.5,204.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(204.1,104.1),(104.1,226.8),(226.8,46.1),(46.1,133.0),(133.0,188.4),(188.4,155.0),(155.0,219.4),(219.4,84.2),(84.2,209.4),(209.4,91.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(91.6,216.0),(216.0,75.3),(75.3,194.2),(194.2,125.6),(125.6,233.1),(233.1,31.4),(31.4,91.8),(91.8,162.8),(162.8,182.6),(182.6,174.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(174.9,193.7),(193.7,156.7),(156.7,219.6),(219.6,84.4),(84.4,209.6),(209.6,91.0),(91.0,215.3),(215.3,77.1),(77.1,197.0),(197.0,120.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(120.0,233.0),(233.0,30.1),(30.1,87.7),(87.7,157.3),(157.3,187.1),(187.1,164.8),(164.8,208.9),(208.9,117.1),(117.1,235.6),(235.6,20.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(20.0,54.2),(54.2,91.6),(91.6,169.4),(169.4,174.2),(174.2,190.7),(190.7,162.7),(162.7,212.3),(212.3,107.0),(107.0,231.4),(231.4,31.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(31.6,91.7),(91.7,162.8),(162.8,182.6),(182.6,175.0),(175.0,193.5),(193.5,157.0),(157.0,219.2),(219.2,85.6),(85.6,211.2),(211.2,87.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(87.0,210.7),(210.7,88.8),(88.8,212.9),(212.9,83.2),(83.2,205.9),(205.9,100.4),(100.4,224.2),(224.2,53.3),(53.3,150.7),(150.7,182.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(182.5,171.5),(171.5,198.7),(198.7,144.5),(144.5,230.1),(230.1,47.3),(47.3,137.0),(137.0,187.8),(187.8,157.4),(157.4,217.1),(217.1,92.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(92.1,218.9),(218.9,67.1),(67.1,179.8),(179.8,151.1),(151.1,220.1),(220.1,81.0),(81.0,204.7),(204.7,102.8),(102.8,225.9),(225.9,48.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(48.5,139.0),(139.0,187.5),(187.5,158.6),(158.6,215.9),(215.9,95.9),(95.9,222.7),(222.7,56.4),(56.4,157.8),(157.8,177.3),(177.3,182.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(182.3,179.7),(179.7,185.7),(185.7,174.2),(174.2,195.5),(195.5,152.3),(152.3,223.9),(223.9,69.8),(69.8,186.6),(186.6,139.5),(139.5,228.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(228.7,50.3),(50.3,144.6),(144.6,185.5),(185.5,164.1),(164.1,209.3),(209.3,115.8),(115.8,235.3),(235.3,20.9),(20.9,57.2),(57.2,99.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(99.0,178.3),(178.3,163.1),(163.1,208.2),(208.2,118.4),(118.4,235.9),(235.9,19.5),(19.5,52.6),(52.6,87.6),(87.6,163.9),(163.9,180.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(180.1,179.6),(179.6,185.2),(185.2,175.1),(175.1,194.0),(194.0,155.9),(155.9,220.4),(220.4,81.8),(81.8,206.0),(206.0,99.7),(99.7,223.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(223.6,54.8),(54.8,154.2),(154.2,180.1),(180.1,176.6),(176.6,190.2),(190.2,164.5),(164.5,210.1),(210.1,113.6),(113.6,234.6),(234.6,22.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(22.6,63.2),(63.2,112.8),(112.8,190.1),(190.1,145.5),(145.5,227.0),(227.0,57.9),(57.9,162.4),(162.4,172.9),(172.9,190.6),(190.6,162.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(162.4,212.7),(212.7,106.0),(106.0,230.8),(230.8,33.4),(33.4,97.3),(97.3,169.5),(169.5,175.8),(175.8,188.2),(188.2,168.1),(168.1,205.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(205.0,128.2),(128.2,236.4),(236.4,20.5),(20.5,56.4),(56.4,96.9),(96.9,176.0),(176.0,166.2),(166.2,203.8),(203.8,130.5),(130.5,236.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(236.0,22.8),(22.8,64.1),(64.1,114.7),(114.7,191.2),(191.2,143.7),(143.7,228.3),(228.3,53.1),(53.1,151.5),(151.5,181.8),(181.8,172.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(172.9,196.5),(196.5,149.9),(149.9,226.0),(226.0,62.2),(62.2,171.8),(171.8,162.2),(162.2,207.3),(207.3,120.4),(120.4,236.2),(236.2,19.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(19.1,51.1),(51.1,83.5),(83.5,157.8),(157.8,185.4),(185.4,168.2),(168.2,204.0),(204.0,130.7),(130.7,236.0),(236.0,22.7),(22.7,63.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(63.9,114.3),(114.3,191.0),(191.0,144.1),(144.1,228.0),(228.0,54.1),(54.1,153.8),(153.8,180.2),(180.2,176.3),(176.3,190.8),(190.8,163.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(163.2,211.8),(211.8,108.6),(108.6,232.3),(232.3,28.9),(28.9,83.7),(83.7,151.4),(151.4,191.1),(191.1,155.1),(155.1,220.2),(220.2,81.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(81.9,206.2),(206.2,99.2),(99.2,223.2),(223.2,56.0),(56.0,156.8),(156.8,178.1),(178.1,180.8),(180.8,182.6),(182.6,180.3),(180.3,184.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(184.9,176.0),(176.0,192.7),(192.7,159.1),(159.1,216.9),(216.9,93.1),(93.1,220.1),(220.1,63.8),(63.8,173.4),(173.4,160.3),(160.3,209.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(209.9,113.1),(113.1,234.2),(234.2,23.7),(23.7,66.7),(66.7,120.4),(120.4,194.0),(194.0,139.6),(139.6,230.9),(230.9,43.0),(43.0,125.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(125.6,187.7),(187.7,154.1),(154.1,220.1),(220.1,82.0),(82.0,206.2),(206.2,99.1),(99.1,223.1),(223.1,56.3),(56.3,157.5),(157.5,177.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(177.6,181.9),(181.9,180.6),(180.6,184.2),(184.2,177.3),(177.3,190.3),(190.3,164.6),(164.6,210.1),(210.1,113.8),(113.8,234.6),(234.6,22.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(22.5,62.8),(62.8,111.9),(111.9,189.5),(189.5,146.4),(146.4,226.2),(226.2,60.7),(60.7,168.4),(168.4,166.4),(166.4,201.3),(201.3,136.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(136.7,234.1),(234.1,31.4),(31.4,92.0),(92.0,163.1),(163.1,182.3),(182.3,175.5),(175.5,192.6),(192.6,159.2),(159.2,216.8),(216.8,93.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(93.4,220.3),(220.3,63.2),(63.2,172.1),(172.1,162.0),(162.0,207.6),(207.6,119.7),(119.7,236.1),(236.1,19.2),(19.2,51.7),(51.7,85.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(85.1,160.3),(160.3,183.4),(183.4,172.7),(172.7,197.1),(197.1,148.4),(148.4,227.2),(227.2,58.0),(58.0,162.7),(162.7,172.5),(172.5,191.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(191.2,161.1),(161.1,214.3),(214.3,101.1),(101.1,227.3),(227.3,43.4),(43.4,125.8),(125.8,187.9),(187.9,153.8),(153.8,220.3),(220.3,81.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(81.2,205.1),(205.1,101.8),(101.8,225.2),(225.2,50.4),(50.4,143.7),(143.7,186.0),(186.0,162.8),(162.8,210.8),(210.8,111.2),(111.2,233.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(233.6,25.5),(25.5,72.6),(72.6,132.2),(132.2,196.4),(196.4,137.8),(137.8,232.3),(232.3,37.9),(37.9,111.3),(111.3,181.7),(181.7,161.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(161.0,211.6),(211.6,108.6),(108.6,232.2),(232.2,29.3),(29.3,84.7),(84.7,153.0),(153.0,190.1),(190.1,157.5),(157.5,217.7),(217.7,90.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(90.2,216.8),(216.8,72.6),(72.6,189.6),(189.6,134.5),(134.5,231.1),(231.1,40.8),(40.8,119.5),(119.5,186.0),(186.0,155.6),(155.6,218.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(218.2,88.0),(88.0,214.2),(214.2,79.5),(79.5,200.6),(200.6,112.4),(112.4,231.1),(231.1,34.3),(34.3,100.1),(100.1,172.5),(172.5,172.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(172.5,194.1),(194.1,155.0),(155.0,221.2),(221.2,78.8),(78.8,201.6),(201.6,109.7),(109.7,229.9),(229.9,37.4),(37.4,109.3),(109.3,180.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(180.4,162.6),(162.6,209.4),(209.4,115.0),(115.0,235.0),(235.0,21.7),(21.7,60.0),(60.0,105.5),(105.5,184.6),(184.6,154.0),(154.0,219.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(219.3,84.5),(84.5,209.7),(209.7,90.8),(90.8,215.2),(215.2,77.5),(77.5,197.6),(197.6,118.7),(118.7,232.8),(232.8,30.4),(30.4,88.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(88.4,158.4),(158.4,186.3),(186.3,166.6),(166.6,206.4),(206.4,124.1),(124.1,236.6),(236.6,18.7),(18.7,49.8),(49.8,80.3),(80.3,152.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(152.5,189.1),(189.1,159.4),(159.4,215.5),(215.5,97.0),(97.0,223.8),(223.8,53.4),(53.4,150.8),(150.8,182.4),(182.4,171.5),(171.5,198.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(198.6,144.7),(144.7,230.0),(230.0,47.8),(47.8,138.3),(138.3,187.5),(187.5,158.3),(158.3,216.1),(216.1,95.1),(95.1,222.0),(222.0,58.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(58.6,162.4),(162.4,173.1),(173.1,190.3),(190.3,163.1),(163.1,211.8),(211.8,108.7),(108.7,232.4),(232.4,28.8),(28.8,83.3),(83.3,150.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(150.8,191.4),(191.4,154.2),(154.2,221.1),(221.1,79.1),(79.1,202.0),(202.0,108.9),(108.9,229.5),(229.5,38.5),(38.5,112.3),(112.3,182.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(182.4,160.1),(160.1,212.8),(212.8,105.0),(105.0,230.1),(230.1,35.5),(35.5,103.5),(103.5,175.8),(175.8,168.6),(168.6,200.7),(200.7,138.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(138.8,233.2),(233.2,35.0),(35.0,103.0),(103.0,175.2),(175.2,169.3),(169.3,199.5),(199.5,141.9),(141.9,231.6),(231.6,41.4),(41.4,121.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(121.4,186.6),(186.6,154.9),(154.9,219.0),(219.0,85.5),(85.5,211.0),(211.0,87.7),(87.7,211.5),(211.5,86.7),(86.7,210.4),(210.4,89.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(89.4,213.7),(213.7,81.4),(81.4,203.4),(203.4,106.1),(106.1,228.1),(228.1,42.4),(42.4,123.2),(123.2,187.3),(187.3,154.2),(154.2,219.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(219.8,82.9),(82.9,207.5),(207.5,96.1),(96.1,220.5),(220.5,63.4),(63.4,172.5),(172.5,161.4),(161.4,208.4),(208.4,117.4),(117.4,235.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(235.6,20.2),(20.2,55.0),(55.0,93.5),(93.5,172.0),(172.0,171.3),(171.3,195.8),(195.8,151.0),(151.0,225.0),(225.0,65.9),(65.9,179.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(179.2,151.7),(151.7,219.5),(219.5,83.1),(83.1,207.7),(207.7,95.7),(95.7,220.1),(220.1,64.4),(64.4,174.5),(174.5,158.7),(158.7,211.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(211.8,107.3),(107.3,231.4),(231.4,31.6),(31.6,91.9),(91.9,163.0),(163.0,182.4),(182.4,175.4),(175.4,192.8),(192.8,158.6),(158.6,217.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(217.5,91.2),(91.2,217.9),(217.9,69.6),(69.6,184.3),(184.3,143.8),(143.8,226.1),(226.1,60.2),(60.2,167.3),(167.3,167.7),(167.7,199.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(199.3,141.9),(141.9,231.6),(231.6,41.5),(41.5,121.8),(121.8,186.8),(186.8,154.8),(154.8,219.2),(219.2,85.1),(85.1,210.4),(210.4,89.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(89.0,213.1),(213.1,82.9),(82.9,205.4),(205.4,101.4),(101.4,225.0),(225.0,51.1),(51.1,145.3),(145.3,185.3),(185.3,164.6),(164.6,208.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(208.6,117.8),(117.8,235.8),(235.8,19.6),(19.6,53.0),(53.0,88.5),(88.5,165.2),(165.2,178.8),(178.8,182.2),(182.2,180.5),(180.5,184.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(184.4,176.8),(176.8,191.2),(191.2,162.5),(162.5,212.8),(212.8,105.8),(105.8,230.7),(230.7,33.7),(33.7,98.1),(98.1,170.4),(170.4,174.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(174.9,190.0),(190.0,164.3),(164.3,210.3),(210.3,113.1),(113.1,234.4),(234.4,23.2),(23.2,65.0),(65.0,116.8),(116.8,192.4),(192.4,142.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(142.0,229.4),(229.4,48.7),(48.7,140.6),(140.6,186.9),(186.9,160.1),(160.1,214.1),(214.1,101.3),(101.3,227.5),(227.5,42.9),(42.9,124.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(124.4,187.6),(187.6,154.0),(154.0,220.1),(220.1,81.9),(81.9,206.1),(206.1,99.5),(99.5,223.4),(223.4,55.4),(55.4,155.6),(155.6,179.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(179.1,178.7),(178.7,186.4),(186.4,172.6),(172.6,198.3),(198.3,145.7),(145.7,229.3),(229.3,50.4),(50.4,144.9),(144.9,185.4),(185.4,164.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(164.4,208.8),(208.8,117.3),(117.3,235.7),(235.7,19.9),(19.9,54.0),(54.0,91.1),(91.1,168.8),(168.8,175.0),(175.0,189.4),(189.4,165.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(165.7,208.5),(208.5,118.4),(118.4,236.0),(236.0,19.2),(19.2,51.6),(51.6,84.9),(84.9,160.0),(160.0,183.6),(183.6,172.1),(172.1,198.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(198.1,146.0),(146.0,229.0),(229.0,51.3),(51.3,147.2),(147.2,184.3),(184.3,167.1),(167.1,205.1),(205.1,127.6),(127.6,236.5),(236.5,20.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(20.2,55.3),(55.3,94.4),(94.4,173.0),(173.0,170.0),(170.0,197.9),(197.9,145.8),(145.8,229.1),(229.1,50.9),(50.9,146.2),(146.2,184.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(184.8,165.9),(165.9,206.8),(206.8,122.8),(122.8,236.5),(236.5,18.5),(18.5,49.2),(49.2,78.7),(78.7,149.9),(149.9,190.7),(190.7,155.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(155.4,219.8),(219.8,83.3),(83.3,208.0),(208.0,94.8),(94.8,219.3),(219.3,66.7),(66.7,179.1),(179.1,152.1),(152.1,219.2),(219.2,84.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(84.2,209.2),(209.2,92.0),(92.0,216.4),(216.4,74.3),(74.3,192.6),(192.6,128.7),(128.7,232.7),(232.7,33.7),(33.7,98.8),(98.8,171.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(171.0,174.2),(174.2,191.2),(191.2,161.6),(161.6,213.8),(213.8,102.6),(102.6,228.5),(228.5,40.0),(40.0,116.4),(116.4,184.7),(184.7,157.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(157.1,216.5),(216.5,93.6),(93.6,220.5),(220.5,62.7),(62.7,171.2),(171.2,163.2),(163.2,206.0),(206.0,124.2),(124.2,236.5),(236.5,19.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(19.1,51.4),(51.4,84.3),(84.3,159.0),(159.0,184.4),(184.4,170.4),(170.4,200.8),(200.8,139.2),(139.2,233.1),(233.1,35.4),(35.4,104.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(104.1,176.2),(176.2,168.1),(168.1,201.4),(201.4,136.9),(136.9,234.1),(234.1,31.4),(31.4,92.0),(92.0,163.1),(163.1,182.3),(182.3,175.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(175.5,192.7),(192.7,158.9),(158.9,217.0),(217.0,92.6),(92.6,219.5),(219.5,65.4),(65.4,176.5),(176.5,155.9),(155.9,215.1),(215.1,97.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(97.2,223.9),(223.9,53.2),(53.2,150.3),(150.3,182.8),(182.8,170.8),(170.8,199.7),(199.7,141.8),(141.8,231.7),(231.7,41.1),(41.1,120.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(120.4,186.3),(186.3,155.3),(155.3,218.6),(218.6,86.8),(86.8,212.7),(212.7,83.3),(83.3,206.0),(206.0,100.2),(100.2,224.0),(224.0,53.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(53.8,151.7),(151.7,181.8),(181.8,172.9),(172.9,196.4),(196.4,150.0),(150.0,225.9),(225.9,62.6),(62.6,172.5),(172.5,161.2),(161.2,208.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(208.7,116.5),(116.5,235.4),(235.4,20.7),(20.7,56.8),(56.8,98.0),(98.0,177.2),(177.2,164.7),(164.7,206.0),(206.0,124.4),(124.4,236.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(236.5,19.0),(19.0,51.0),(51.0,83.3),(83.3,157.5),(157.5,185.7),(185.7,167.6),(167.6,204.9),(204.9,128.3),(128.3,236.4),(236.4,20.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(20.7,56.9),(56.9,98.3),(98.3,177.5),(177.5,164.2),(164.2,206.7),(206.7,122.5),(122.5,236.5),(236.5,18.7),(18.7,49.9),(49.9,80.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(80.5,152.8),(152.8,189.0),(189.0,159.8),(159.8,215.0),(215.0,98.6),(98.6,225.3),(225.3,49.2),(49.2,140.8),(140.8,187.0),(187.0,160.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(160.0,214.3),(214.3,100.8),(100.8,227.1),(227.1,44.0),(44.0,127.4),(127.4,188.1),(188.1,153.8),(153.8,220.4),(220.4,80.9),(80.9,204.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(204.7,102.8),(102.8,225.9),(225.9,48.5),(48.5,139.0),(139.0,187.5),(187.5,158.6),(158.6,215.9),(215.9,95.9),(95.9,222.8),(222.8,56.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(56.4,157.6),(157.6,177.5),(177.5,182.1),(182.1,180.2),(180.2,184.8),(184.8,176.0),(176.0,192.6),(192.6,159.2),(159.2,216.7),(216.7,93.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(93.6,220.6),(220.6,62.5),(62.5,170.6),(170.6,163.8),(163.8,205.0),(205.0,126.7),(126.7,236.4),(236.4,20.1),(20.1,54.9),(54.9,93.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(93.2,171.5),(171.5,171.8),(171.8,194.9),(194.9,153.1),(153.1,223.0),(223.0,72.7),(72.7,191.7),(191.7,130.2),(130.2,232.4),(232.4,35.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(35.3,103.8),(103.8,175.9),(175.9,168.4),(168.4,200.9),(200.9,138.3),(138.3,233.5),(233.5,34.0),(34.0,99.9),(99.9,172.2),(172.2,172.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(172.9,193.5),(193.5,156.4),(156.4,219.7),(219.7,83.8),(83.8,208.9),(208.9,92.8),(92.8,217.3),(217.3,72.0),(72.0,188.7),(188.7,136.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(136.1,230.5),(230.5,43.5),(43.5,127.0),(127.0,188.0),(188.0,154.0),(154.0,220.2),(220.2,81.6),(81.6,205.7),(205.7,100.4),(100.4,224.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(224.1,53.5),(53.5,151.1),(151.1,182.2),(182.2,172.0),(172.0,197.8),(197.8,146.6),(146.6,228.6),(228.6,52.8),(52.8,150.9),(150.9,182.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(182.2,172.0),(172.0,197.9),(197.9,146.4),(146.4,228.7),(228.7,52.3),(52.3,149.7),(149.7,182.9),(182.9,170.3),(170.3,200.5),(200.5,139.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(139.9,232.8),(232.8,36.9),(36.9,108.5),(108.5,179.7),(179.7,163.6),(163.6,208.1),(208.1,118.8),(118.8,236.0),(236.0,19.3),(19.3,52.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(52.0,86.0),(86.0,161.6),(161.6,182.3),(182.3,175.1),(175.1,193.2),(193.2,157.7),(157.7,218.4),(218.4,88.2),(88.2,214.5),(214.5,78.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(78.6,199.3),(199.3,115.1),(115.1,232.0),(232.0,32.0),(32.0,93.3),(93.3,164.8),(164.8,180.7),(180.7,178.8),(178.8,186.7),(186.7,172.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(172.0,199.2),(199.2,143.3),(143.3,230.9),(230.9,44.4),(44.4,129.4),(129.4,188.2),(188.2,154.3),(154.3,220.1),(220.1,82.2),(82.2,206.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(206.5,98.5),(98.5,222.6),(222.6,57.7),(57.7,160.6),(160.6,174.8),(174.8,187.3),(187.3,169.8),(169.8,202.5),(202.5,134.8),(134.8,234.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(234.9,27.8),(27.8,80.6),(80.6,146.4),(146.4,193.5),(193.5,148.4),(148.4,226.2),(226.2,61.3),(61.3,169.8),(169.8,164.6),(164.6,203.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(203.9,129.9),(129.9,236.0),(236.0,22.4),(22.4,62.9),(62.9,112.1),(112.1,189.7),(189.7,146.2),(146.2,226.4),(226.4,59.9),(59.9,166.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(166.8,168.2),(168.2,198.5),(198.5,143.9),(143.9,230.3),(230.3,46.4),(46.4,134.7),(134.7,188.1),(188.1,156.1),(156.1,218.4),(218.4,87.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(87.6,213.7),(213.7,80.8),(80.8,202.6),(202.6,108.0),(108.0,229.1),(229.1,39.5),(39.5,115.2),(115.2,184.1),(184.1,157.8),(157.8,215.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(215.6,96.5),(96.5,223.3),(223.3,54.9),(54.9,154.2),(154.2,180.2),(180.2,176.6),(176.6,190.3),(190.3,164.3),(164.3,210.5),(210.5,112.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(112.7,234.2),(234.2,23.6),(23.6,66.5),(66.5,120.1),(120.1,193.9),(193.9,139.8),(139.8,230.8),(230.8,43.4),(43.4,126.9),(126.9,187.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(187.9,154.0),(154.0,220.2),(220.2,81.7),(81.7,205.8),(205.8,100.1),(100.1,223.9),(223.9,54.1),(54.1,152.5),(152.5,181.3),(181.3,174.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(174.1,194.5),(194.5,154.6),(154.6,221.6),(221.6,77.4),(77.4,199.5),(199.5,114.3),(114.3,231.7),(231.7,32.8),(32.8,95.7),(95.7,167.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(167.7,177.8),(177.8,184.5),(184.5,175.9),(175.9,192.7),(192.7,159.0),(159.0,217.0),(217.0,92.7),(92.7,219.6),(219.6,65.2),(65.2,176.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(176.1,156.5),(156.5,214.5),(214.5,99.2),(99.2,225.7),(225.7,48.2),(48.2,138.3),(138.3,187.7),(187.7,158.0),(158.0,216.5),(216.5,93.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(93.8,220.7),(220.7,62.0),(62.0,169.7),(169.7,165.0),(165.0,203.3),(203.3,131.4),(131.4,235.7),(235.7,23.9),(23.9,67.9),(67.9,122.8)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(122.8,194.9),(194.9,138.4),(138.4,231.6),(231.6,40.4),(40.4,118.5),(118.5,185.6),(185.6,156.1),(156.1,217.6),(217.6,90.0),(90.0,216.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(216.5,73.4),(73.4,191.1),(191.1,131.7),(131.7,232.0),(232.0,36.9),(36.9,108.5),(108.5,179.8),(179.8,163.5),(163.5,208.2),(208.2,118.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(118.5,235.9),(235.9,19.5),(19.5,52.4),(52.4,87.0),(87.0,163.1),(163.1,180.8),(180.8,178.2),(178.2,187.9),(187.9,169.5),(169.5,203.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(203.0,133.4),(133.4,235.4),(235.4,25.8),(25.8,74.2),(74.2,135.2),(135.2,196.3),(196.3,138.9),(138.9,231.9),(231.9,39.5),(39.5,115.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(115.9,184.4),(184.4,157.5),(157.5,215.9),(215.9,95.4),(95.4,222.2),(222.2,57.9),(57.9,160.9),(160.9,174.5),(174.5,187.7),(187.7,168.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(168.7,204.1),(204.1,130.6),(130.6,236.0),(236.0,22.6),(22.6,63.5),(63.5,113.5),(113.5,190.5),(190.5,144.8),(144.8,227.5),(227.5,56.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(56.1,158.3),(158.3,176.7),(176.7,183.5),(183.5,177.4),(177.4,190.0),(190.0,165.1),(165.1,209.3),(209.3,115.9),(115.9,235.3),(235.3,20.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(20.7,56.6),(56.6,97.4),(97.4,176.6),(176.6,165.4),(165.4,204.9),(204.9,127.5),(127.5,236.4),(236.4,20.4),(20.4,55.8),(55.8,95.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(95.5,174.4),(174.4,168.3),(168.3,200.6),(200.6,139.1),(139.1,233.1),(233.1,35.4),(35.4,104.3),(104.3,176.3),(176.3,167.9),(167.9,201.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(201.7,136.1),(136.1,234.4),(234.4,30.2),(30.2,88.2),(88.2,158.0),(158.0,186.6),(186.6,165.9),(165.9,207.4),(207.4,121.4),(121.4,236.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(236.4,18.5),(18.5,49.1),(49.1,78.3),(78.3,149.2),(149.2,191.1),(191.1,154.4),(154.4,220.8),(220.8,80.0),(80.0,203.4),(203.4,105.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(105.7,227.8),(227.8,43.2),(43.2,125.4),(125.4,187.8),(187.8,153.9),(153.9,220.3),(220.3,81.4),(81.4,205.4),(205.4,101.0),(101.0,224.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(224.6,52.2),(52.2,148.0),(148.0,184.0),(184.0,167.8),(167.8,204.2),(204.2,130.1),(130.1,236.1),(236.1,22.2),(22.2,62.2),(62.2,110.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(110.5,188.6),(188.6,147.9),(147.9,225.0),(225.0,64.8),(64.8,177.0),(177.0,155.0),(155.0,216.1),(216.1,94.2),(94.2,221.0),(221.0,61.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(61.3,168.2),(168.2,166.8),(166.8,200.7),(200.7,138.3),(138.3,233.4),(233.4,34.1),(34.1,100.4),(100.4,172.7),(172.7,172.3),(172.3,194.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(194.5,154.1),(154.1,222.1),(222.1,75.8),(75.8,196.9),(196.9,119.8),(119.8,232.9),(232.9,30.3),(30.3,88.3),(88.3,158.2),(158.2,186.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(186.4,166.4),(166.4,206.7),(206.7,123.2),(123.2,236.6),(236.6,18.5),(18.5,49.2),(49.2,78.6),(78.6,149.7),(149.7,190.8),(190.8,155.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(155.2,220.0),(220.0,82.5),(82.5,207.0),(207.0,97.3),(97.3,221.6),(221.6,60.4),(60.4,166.5),(166.5,168.8),(168.8,197.6),(197.6,146.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(146.0,228.9),(228.9,51.7),(51.7,148.1),(148.1,183.8),(183.8,168.2),(168.2,203.6),(203.6,131.7),(131.7,235.8),(235.8,23.8),(23.8,67.6)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(67.6,122.2),(122.2,194.7),(194.7,138.7),(138.7,231.5),(231.5,40.9),(40.9,120.0),(120.0,186.2),(186.2,155.4),(155.4,218.4),(218.4,87.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(87.4,213.4),(213.4,81.5),(81.5,203.5),(203.5,105.8),(105.8,227.9),(227.9,43.0),(43.0,124.7),(124.7,187.6),(187.6,154.0),(154.0,220.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(220.2,81.8),(81.8,206.0),(206.0,99.8),(99.8,223.6),(223.6,54.8),(54.8,154.1),(154.1,180.2),(180.2,176.4),(176.4,190.5),(190.5,163.7)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(163.7,211.2),(211.2,110.4),(110.4,233.2),(233.2,26.4),(26.4,75.6),(75.6,137.9),(137.9,196.0),(196.0,140.4),(140.4,231.2),(231.2,42.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(42.2,123.6),(123.6,187.3),(187.3,154.4),(154.4,219.7),(219.7,83.2),(83.2,208.0),(208.0,95.0),(95.0,219.5),(219.5,66.2),(66.2,178.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(178.1,153.6),(153.6,217.6),(217.6,89.2),(89.2,215.6),(215.6,75.9),(75.9,195.1),(195.1,123.9),(123.9,233.2),(233.2,30.6),(30.6,89.2)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(89.2,159.4),(159.4,185.5),(185.5,168.6),(168.6,203.6),(203.6,131.8),(131.8,235.8),(235.8,23.9),(23.9,67.9),(67.9,122.9),(122.9,194.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(194.9,138.4),(138.4,231.6),(231.6,40.3),(40.3,118.1),(118.1,185.4),(185.4,156.3),(156.3,217.4),(217.4,90.6),(90.6,217.2),(217.2,71.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(71.5,187.7),(187.7,138.0),(138.0,229.6),(229.6,46.9),(46.9,136.0),(136.0,188.0),(188.0,156.7),(156.7,217.8),(217.8,89.7),(89.7,216.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(216.3,74.1),(74.1,192.1),(192.1,129.8),(129.8,232.5),(232.5,34.7),(34.7,101.8),(101.8,174.1),(174.1,170.7),(170.7,197.3),(197.3,147.4)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(147.4,228.0),(228.0,55.2),(55.2,156.5),(156.5,178.2),(178.2,180.5),(180.5,183.2),(183.2,179.1),(179.1,187.0),(187.0,171.5),(171.5,200.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(200.0,141.2),(141.2,232.1),(232.1,39.6),(39.6,116.3),(116.3,184.5),(184.5,157.4),(157.4,216.2),(216.2,94.6),(94.6,221.5),(221.5,59.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(59.9,165.2),(165.2,170.2),(170.2,195.3),(195.3,151.6),(151.6,224.4),(224.4,67.9),(67.9,183.0),(183.0,145.7),(145.7,224.7),(224.7,65.3)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(65.3,177.8),(177.8,153.9),(153.9,217.3),(217.3,90.3),(90.3,216.9),(216.9,72.5),(72.5,189.5),(189.5,134.7),(134.7,231.1),(231.1,41.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(41.1,120.4),(120.4,186.3),(186.3,155.3),(155.3,218.6),(218.6,86.7),(86.7,212.6),(212.6,83.5),(83.5,206.3),(206.3,99.5),(99.5,223.5)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(223.5,55.3),(55.3,155.2),(155.2,179.4),(179.4,178.2),(178.2,187.5),(187.5,170.3),(170.3,201.8),(201.8,136.7),(136.7,234.2),(234.2,30.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(30.9,90.4),(90.4,161.0),(161.0,184.2),(184.2,171.4),(171.4,199.3),(199.3,142.8),(142.8,231.1),(231.1,43.3),(43.3,126.5),(126.5,187.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(187.9,154.1),(154.1,220.2),(220.2,81.8),(81.8,206.0),(206.0,99.7),(99.7,223.6),(223.6,55.0),(55.0,154.5),(154.5,179.9),(179.9,177.1)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(177.1,189.3),(189.3,166.3),(166.3,207.7),(207.7,120.7),(120.7,236.4),(236.4,18.5),(18.5,49.1),(49.1,78.4),(78.4,149.3),(149.3,191.0)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(191.0,154.7),(154.7,220.6),(220.6,80.7),(80.7,204.4),(204.4,103.3),(103.3,226.2),(226.2,47.6),(47.6,136.7),(136.7,188.0),(188.0,156.9)} \fill[black!55] \q circle[radius=0.45];
+\foreach \q in {(156.9,217.6),(217.6,90.4),(90.4,217.0),(217.0,72.2),(72.2,189.0),(189.0,135.6),(135.6,230.7),(230.7,42.7),(42.7,124.7),(124.7,187.6)} \fill[black!55] \q circle[radius=0.45];
+\fill[red!85!black] (18,48) rectangle +(1,1); \fill[red!85!black] (18,50) rectangle +(1,1); \fill[red!85!black] (19,52) rectangle +(1,2); \fill[red!85!black] (20,55) rectangle +(1,2); \fill[red!85!black] (21,58) rectangle +(1,1); \fill[red!85!black] (21,60) rectangle +(1,1);
+\fill[red!85!black] (23,66) rectangle +(1,1); \fill[red!85!black] (24,71) rectangle +(1,1); \fill[red!85!black] (25,71) rectangle +(1,1); \fill[red!85!black] (26,76) rectangle +(1,1); \fill[red!85!black] (28,82) rectangle +(1,1); \fill[red!85!black] (29,85) rectangle +(1,1);
+\fill[red!85!black] (30,88) rectangle +(1,1); \fill[red!85!black] (30,90) rectangle +(1,1); \fill[red!85!black] (31,31) rectangle +(1,3); \fill[red!85!black] (31,90) rectangle +(1,1); \fill[red!85!black] (31,92) rectangle +(1,1); \fill[red!85!black] (32,33) rectangle +(1,3);
+\fill[red!85!black] (32,95) rectangle +(1,1); \fill[red!85!black] (33,36) rectangle +(1,3); \fill[red!85!black] (33,97) rectangle +(1,1); \fill[red!85!black] (34,40) rectangle +(1,1); \fill[red!85!black] (34,42) rectangle +(1,1); \fill[red!85!black] (34,100) rectangle +(1,1);
+\fill[red!85!black] (34,102) rectangle +(1,1); \fill[red!85!black] (35,43) rectangle +(1,2); \fill[red!85!black] (35,102) rectangle +(1,1); \fill[red!85!black] (35,104) rectangle +(1,2); \fill[red!85!black] (36,46) rectangle +(1,3); \fill[red!85!black] (36,107) rectangle +(1,1);
+\fill[red!85!black] (37,50) rectangle +(1,2); \fill[red!85!black] (37,110) rectangle +(1,1); \fill[red!85!black] (38,53) rectangle +(1,2); \fill[red!85!black] (38,113) rectangle +(1,1); \fill[red!85!black] (39,56) rectangle +(1,1); \fill[red!85!black] (40,58) rectangle +(1,1);
+\fill[red!85!black] (40,118) rectangle +(1,2); \fill[red!85!black] (42,65) rectangle +(1,1); \fill[red!85!black] (42,123) rectangle +(1,1); \fill[red!85!black] (43,68) rectangle +(1,1); \fill[red!85!black] (44,65) rectangle +(1,1); \fill[red!85!black] (44,71) rectangle +(1,1);
+\fill[red!85!black] (45,67) rectangle +(1,1); \fill[red!85!black] (46,70) rectangle +(1,1); \fill[red!85!black] (46,78) rectangle +(1,1); \fill[red!85!black] (46,135) rectangle +(1,1); \fill[red!85!black] (47,78) rectangle +(1,1); \fill[red!85!black] (47,81) rectangle +(1,1);
+\fill[red!85!black] (47,135) rectangle +(1,1); \fill[red!85!black] (48,77) rectangle +(1,1); \fill[red!85!black] (48,81) rectangle +(1,1); \fill[red!85!black] (48,83) rectangle +(1,1); \fill[red!85!black] (48,140) rectangle +(1,1); \fill[red!85!black] (49,80) rectangle +(1,1);
+\fill[red!85!black] (49,85) rectangle +(1,1); \fill[red!85!black] (49,140) rectangle +(1,1); \fill[red!85!black] (49,143) rectangle +(1,1); \fill[red!85!black] (50,82) rectangle +(1,1); \fill[red!85!black] (50,87) rectangle +(1,1); \fill[red!85!black] (50,143) rectangle +(1,1);
+\fill[red!85!black] (50,146) rectangle +(1,1); \fill[red!85!black] (51,84) rectangle +(1,1); \fill[red!85!black] (51,89) rectangle +(1,1); \fill[red!85!black] (51,91) rectangle +(1,1); \fill[red!85!black] (51,146) rectangle +(1,1); \fill[red!85!black] (51,148) rectangle +(1,1);
+\fill[red!85!black] (52,86) rectangle +(1,1); \fill[red!85!black] (52,93) rectangle +(1,1); \fill[red!85!black] (52,148) rectangle +(1,1); \fill[red!85!black] (52,150) rectangle +(1,1); \fill[red!85!black] (53,88) rectangle +(1,1); \fill[red!85!black] (53,90) rectangle +(1,1);
+\fill[red!85!black] (53,95) rectangle +(1,1); \fill[red!85!black] (53,150) rectangle +(1,1); \fill[red!85!black] (53,152) rectangle +(1,1); \fill[red!85!black] (54,93) rectangle +(1,1); \fill[red!85!black] (54,97) rectangle +(1,1); \fill[red!85!black] (54,99) rectangle +(1,1);
+\fill[red!85!black] (54,152) rectangle +(1,1); \fill[red!85!black] (54,154) rectangle +(1,1); \fill[red!85!black] (55,94) rectangle +(1,1); \fill[red!85!black] (55,100) rectangle +(1,2); \fill[red!85!black] (55,154) rectangle +(1,1); \fill[red!85!black] (55,156) rectangle +(1,1);
+\fill[red!85!black] (55,158) rectangle +(1,1); \fill[red!85!black] (56,96) rectangle +(1,1); \fill[red!85!black] (56,98) rectangle +(1,1); \fill[red!85!black] (56,103) rectangle +(1,1); \fill[red!85!black] (56,158) rectangle +(1,2); \fill[red!85!black] (57,100) rectangle +(1,1);
+\fill[red!85!black] (57,105) rectangle +(1,1); \fill[red!85!black] (57,160) rectangle +(1,2); \fill[red!85!black] (58,102) rectangle +(1,1); \fill[red!85!black] (58,108) rectangle +(1,1); \fill[red!85!black] (58,161) rectangle +(1,2); \fill[red!85!black] (58,164) rectangle +(1,1);
+\fill[red!85!black] (59,104) rectangle +(1,1); \fill[red!85!black] (59,164) rectangle +(1,1); \fill[red!85!black] (59,167) rectangle +(1,1); \fill[red!85!black] (60,107) rectangle +(1,1); \fill[red!85!black] (60,112) rectangle +(1,1); \fill[red!85!black] (60,167) rectangle +(1,1);
+\fill[red!85!black] (61,169) rectangle +(1,1); \fill[red!85!black] (62,111) rectangle +(1,1); \fill[red!85!black] (62,171) rectangle +(1,1); \fill[red!85!black] (63,173) rectangle +(1,1); \fill[red!85!black] (64,175) rectangle +(1,1); \fill[red!85!black] (65,123) rectangle +(1,2);
+\fill[red!85!black] (65,175) rectangle +(1,1); \fill[red!85!black] (65,178) rectangle +(1,1); \fill[red!85!black] (66,119) rectangle +(1,1); \fill[red!85!black] (66,124) rectangle +(1,1); \fill[red!85!black] (66,178) rectangle +(1,3); \fill[red!85!black] (67,179) rectangle +(1,3);
+\fill[red!85!black] (68,124) rectangle +(1,1); \fill[red!85!black] (68,181) rectangle +(1,1); \fill[red!85!black] (68,183) rectangle +(1,1); \fill[red!85!black] (69,183) rectangle +(1,1); \fill[red!85!black] (69,186) rectangle +(1,1); \fill[red!85!black] (70,134) rectangle +(1,1);
+\fill[red!85!black] (70,186) rectangle +(1,1); \fill[red!85!black] (70,188) rectangle +(1,1); \fill[red!85!black] (71,135) rectangle +(1,1); \fill[red!85!black] (71,188) rectangle +(1,1); \fill[red!85!black] (72,188) rectangle +(1,1); \fill[red!85!black] (72,191) rectangle +(1,1);
+\fill[red!85!black] (73,191) rectangle +(1,1); \fill[red!85!black] (75,144) rectangle +(1,1); \fill[red!85!black] (75,195) rectangle +(1,2); \fill[red!85!black] (76,138) rectangle +(1,1); \fill[red!85!black] (76,144) rectangle +(1,1); \fill[red!85!black] (76,195) rectangle +(1,2);
+\fill[red!85!black] (77,148) rectangle +(1,1); \fill[red!85!black] (78,148) rectangle +(1,1); \fill[red!85!black] (78,201) rectangle +(1,1); \fill[red!85!black] (79,151) rectangle +(1,1); \fill[red!85!black] (80,146) rectangle +(1,1); \fill[red!85!black] (80,153) rectangle +(1,1);
+\fill[red!85!black] (80,201) rectangle +(1,1); \fill[red!85!black] (80,203) rectangle +(1,1); \fill[red!85!black] (81,153) rectangle +(1,2); \fill[red!85!black] (81,203) rectangle +(1,1); \fill[red!85!black] (81,205) rectangle +(1,1); \fill[red!85!black] (82,149) rectangle +(1,2);
+\fill[red!85!black] (82,155) rectangle +(1,2); \fill[red!85!black] (82,205) rectangle +(1,1); \fill[red!85!black] (82,207) rectangle +(1,1); \fill[red!85!black] (83,156) rectangle +(1,1); \fill[red!85!black] (83,158) rectangle +(1,1); \fill[red!85!black] (83,208) rectangle +(1,1);
+\fill[red!85!black] (84,152) rectangle +(1,1); \fill[red!85!black] (84,158) rectangle +(1,2); \fill[red!85!black] (84,207) rectangle +(1,1); \fill[red!85!black] (84,209) rectangle +(1,2); \fill[red!85!black] (85,154) rectangle +(1,1); \fill[red!85!black] (85,159) rectangle +(1,1);
+\fill[red!85!black] (85,161) rectangle +(1,1); \fill[red!85!black] (85,209) rectangle +(1,3); \fill[red!85!black] (86,161) rectangle +(1,2); \fill[red!85!black] (86,209) rectangle +(1,2); \fill[red!85!black] (87,156) rectangle +(1,1); \fill[red!85!black] (87,162) rectangle +(1,1);
+\fill[red!85!black] (87,164) rectangle +(1,1); \fill[red!85!black] (87,211) rectangle +(1,1); \fill[red!85!black] (87,213) rectangle +(1,1); \fill[red!85!black] (88,158) rectangle +(1,1); \fill[red!85!black] (88,164) rectangle +(1,2); \fill[red!85!black] (88,215) rectangle +(1,1);
+\fill[red!85!black] (89,159) rectangle +(1,1); \fill[red!85!black] (89,165) rectangle +(1,1); \fill[red!85!black] (89,213) rectangle +(1,1); \fill[red!85!black] (90,160) rectangle +(1,1); \fill[red!85!black] (90,167) rectangle +(1,2); \fill[red!85!black] (90,217) rectangle +(1,1);
+\fill[red!85!black] (91,162) rectangle +(1,1); \fill[red!85!black] (91,168) rectangle +(1,2); \fill[red!85!black] (91,215) rectangle +(1,1); \fill[red!85!black] (91,218) rectangle +(1,1); \fill[red!85!black] (92,164) rectangle +(1,1); \fill[red!85!black] (92,169) rectangle +(1,1);
+\fill[red!85!black] (92,217) rectangle +(1,1); \fill[red!85!black] (92,219) rectangle +(1,1); \fill[red!85!black] (93,165) rectangle +(1,1); \fill[red!85!black] (93,171) rectangle +(1,1); \fill[red!85!black] (93,220) rectangle +(1,1); \fill[red!85!black] (94,165) rectangle +(1,1);
+\fill[red!85!black] (94,173) rectangle +(1,1); \fill[red!85!black] (94,218) rectangle +(1,1); \fill[red!85!black] (94,221) rectangle +(1,1); \fill[red!85!black] (95,167) rectangle +(1,1); \fill[red!85!black] (95,173) rectangle +(1,1); \fill[red!85!black] (95,219) rectangle +(1,1);
+\fill[red!85!black] (95,222) rectangle +(1,1); \fill[red!85!black] (96,168) rectangle +(1,1); \fill[red!85!black] (96,175) rectangle +(1,1); \fill[red!85!black] (96,220) rectangle +(1,1); \fill[red!85!black] (96,223) rectangle +(1,1); \fill[red!85!black] (97,169) rectangle +(1,1);
+\fill[red!85!black] (97,175) rectangle +(1,1); \fill[red!85!black] (97,221) rectangle +(1,1); \fill[red!85!black] (97,224) rectangle +(1,1); \fill[red!85!black] (98,171) rectangle +(1,1); \fill[red!85!black] (98,177) rectangle +(1,1); \fill[red!85!black] (98,222) rectangle +(1,1);
+\fill[red!85!black] (99,177) rectangle +(1,1); \fill[red!85!black] (99,223) rectangle +(1,1); \fill[red!85!black] (100,172) rectangle +(1,1); \fill[red!85!black] (100,179) rectangle +(1,1); \fill[red!85!black] (100,227) rectangle +(1,1); \fill[red!85!black] (101,179) rectangle +(1,1);
+\fill[red!85!black] (101,224) rectangle +(1,1); \fill[red!85!black] (102,174) rectangle +(1,1); \fill[red!85!black] (102,181) rectangle +(1,1); \fill[red!85!black] (103,181) rectangle +(1,1); \fill[red!85!black] (104,177) rectangle +(1,1); \fill[red!85!black] (104,183) rectangle +(1,1);
+\fill[red!85!black] (104,229) rectangle +(1,1); \fill[red!85!black] (105,177) rectangle +(1,1); \fill[red!85!black] (105,183) rectangle +(1,1); \fill[red!85!black] (105,227) rectangle +(1,1); \fill[red!85!black] (105,230) rectangle +(1,1); \fill[red!85!black] (106,185) rectangle +(1,1);
+\fill[red!85!black] (106,230) rectangle +(1,1); \fill[red!85!black] (107,179) rectangle +(1,1); \fill[red!85!black] (107,185) rectangle +(1,2); \fill[red!85!black] (107,231) rectangle +(1,1); \fill[red!85!black] (108,186) rectangle +(1,2); \fill[red!85!black] (108,231) rectangle +(1,1);
+\fill[red!85!black] (109,187) rectangle +(1,1); \fill[red!85!black] (110,181) rectangle +(1,1); \fill[red!85!black] (110,187) rectangle +(1,1); \fill[red!85!black] (110,230) rectangle +(1,1); \fill[red!85!black] (110,233) rectangle +(1,1); \fill[red!85!black] (111,189) rectangle +(1,1);
+\fill[red!85!black] (111,233) rectangle +(1,1); \fill[red!85!black] (112,189) rectangle +(1,1); \fill[red!85!black] (112,234) rectangle +(1,1); \fill[red!85!black] (113,183) rectangle +(1,1); \fill[red!85!black] (113,231) rectangle +(1,1); \fill[red!85!black] (113,234) rectangle +(1,1);
+\fill[red!85!black] (115,191) rectangle +(1,1); \fill[red!85!black] (115,235) rectangle +(1,1); \fill[red!85!black] (116,235) rectangle +(1,1); \fill[red!85!black] (117,192) rectangle +(1,1); \fill[red!85!black] (118,185) rectangle +(1,1); \fill[red!85!black] (118,232) rectangle +(1,1);
+\fill[red!85!black] (118,236) rectangle +(1,1); \fill[red!85!black] (119,185) rectangle +(1,1); \fill[red!85!black] (119,193) rectangle +(1,1); \fill[red!85!black] (119,232) rectangle +(1,1); \fill[red!85!black] (119,236) rectangle +(1,1); \fill[red!85!black] (120,232) rectangle +(1,1);
+\fill[red!85!black] (120,236) rectangle +(1,1); \fill[red!85!black] (121,233) rectangle +(1,1); \fill[red!85!black] (122,233) rectangle +(1,1); \fill[red!85!black] (123,194) rectangle +(1,1); \fill[red!85!black] (123,236) rectangle +(1,1); \fill[red!85!black] (124,236) rectangle +(1,1);
+\fill[red!85!black] (125,236) rectangle +(1,1); \fill[red!85!black] (127,236) rectangle +(1,1); \fill[red!85!black] (128,232) rectangle +(1,1); \fill[red!85!black] (128,236) rectangle +(1,1); \fill[red!85!black] (130,235) rectangle +(1,1); \fill[red!85!black] (131,232) rectangle +(1,1);
+\fill[red!85!black] (131,235) rectangle +(1,1); \fill[red!85!black] (132,235) rectangle +(1,1); \fill[red!85!black] (133,235) rectangle +(1,1); \fill[red!85!black] (134,195) rectangle +(1,1); \fill[red!85!black] (135,188) rectangle +(1,1); \fill[red!85!black] (135,195) rectangle +(1,1);
+\fill[red!85!black] (136,230) rectangle +(1,1); \fill[red!85!black] (136,234) rectangle +(1,1); \fill[red!85!black] (137,233) rectangle +(1,1); \fill[red!85!black] (138,195) rectangle +(1,1); \fill[red!85!black] (138,233) rectangle +(1,1); \fill[red!85!black] (139,194) rectangle +(1,1);
+\fill[red!85!black] (139,228) rectangle +(1,1); \fill[red!85!black] (139,230) rectangle +(1,1); \fill[red!85!black] (139,232) rectangle +(1,1); \fill[red!85!black] (140,186) rectangle +(1,2); \fill[red!85!black] (140,194) rectangle +(1,1); \fill[red!85!black] (140,230) rectangle +(1,1);
+\fill[red!85!black] (141,227) rectangle +(1,1); \fill[red!85!black] (141,230) rectangle +(1,1); \fill[red!85!black] (142,194) rectangle +(1,1); \fill[red!85!black] (142,226) rectangle +(1,1); \fill[red!85!black] (142,228) rectangle +(1,1); \fill[red!85!black] (142,231) rectangle +(1,1);
+\fill[red!85!black] (143,185) rectangle +(1,1); \fill[red!85!black] (143,226) rectangle +(1,1); \fill[red!85!black] (144,193) rectangle +(1,1); \fill[red!85!black] (144,225) rectangle +(1,1); \fill[red!85!black] (144,227) rectangle +(1,3); \fill[red!85!black] (145,224) rectangle +(1,1);
+\fill[red!85!black] (145,227) rectangle +(1,3); \fill[red!85!black] (146,184) rectangle +(1,1); \fill[red!85!black] (146,193) rectangle +(1,1); \fill[red!85!black] (146,224) rectangle +(1,5); \fill[red!85!black] (147,192) rectangle +(1,1); \fill[red!85!black] (147,223) rectangle +(1,1);
+\fill[red!85!black] (147,225) rectangle +(1,2); \fill[red!85!black] (147,228) rectangle +(1,1); \fill[red!85!black] (148,183) rectangle +(1,1); \fill[red!85!black] (148,191) rectangle +(1,2); \fill[red!85!black] (148,224) rectangle +(1,4); \fill[red!85!black] (149,191) rectangle +(1,1);
+\fill[red!85!black] (149,221) rectangle +(1,1); \fill[red!85!black] (149,223) rectangle +(1,1); \fill[red!85!black] (149,225) rectangle +(1,2); \fill[red!85!black] (150,182) rectangle +(1,1); \fill[red!85!black] (150,191) rectangle +(1,1); \fill[red!85!black] (150,220) rectangle +(1,1);
+\fill[red!85!black] (150,224) rectangle +(1,2); \fill[red!85!black] (151,190) rectangle +(1,2); \fill[red!85!black] (151,221) rectangle +(1,4); \fill[red!85!black] (152,181) rectangle +(1,1); \fill[red!85!black] (152,190) rectangle +(1,1); \fill[red!85!black] (152,218) rectangle +(1,3);
+\fill[red!85!black] (152,222) rectangle +(1,2); \fill[red!85!black] (153,180) rectangle +(1,1); \fill[red!85!black] (153,188) rectangle +(1,1); \fill[red!85!black] (153,217) rectangle +(1,3); \fill[red!85!black] (153,222) rectangle +(1,1); \fill[red!85!black] (154,179) rectangle +(1,1);
+\fill[red!85!black] (154,187) rectangle +(1,2); \fill[red!85!black] (154,216) rectangle +(1,1); \fill[red!85!black] (154,218) rectangle +(1,3); \fill[red!85!black] (154,222) rectangle +(1,1); \fill[red!85!black] (155,179) rectangle +(1,1); \fill[red!85!black] (155,187) rectangle +(1,1);
+\fill[red!85!black] (155,217) rectangle +(1,4); \fill[red!85!black] (156,178) rectangle +(1,1); \fill[red!85!black] (156,186) rectangle +(1,2); \fill[red!85!black] (156,213) rectangle +(1,2); \fill[red!85!black] (156,216) rectangle +(1,4); \fill[red!85!black] (157,177) rectangle +(1,1);
+\fill[red!85!black] (157,212) rectangle +(1,1); \fill[red!85!black] (157,215) rectangle +(1,4); \fill[red!85!black] (158,176) rectangle +(1,1); \fill[red!85!black] (158,185) rectangle +(1,2); \fill[red!85!black] (158,214) rectangle +(1,4); \fill[red!85!black] (159,175) rectangle +(1,2);
+\fill[red!85!black] (159,183) rectangle +(1,3); \fill[red!85!black] (159,210) rectangle +(1,1); \fill[red!85!black] (159,212) rectangle +(1,5); \fill[red!85!black] (160,174) rectangle +(1,2); \fill[red!85!black] (160,184) rectangle +(1,1); \fill[red!85!black] (160,213) rectangle +(1,3);
+\fill[red!85!black] (161,173) rectangle +(1,1); \fill[red!85!black] (161,182) rectangle +(1,1); \fill[red!85!black] (161,210) rectangle +(1,1); \fill[red!85!black] (161,213) rectangle +(1,2); \fill[red!85!black] (162,172) rectangle +(1,2); \fill[red!85!black] (162,181) rectangle +(1,2);
+\fill[red!85!black] (162,206) rectangle +(1,1); \fill[red!85!black] (162,210) rectangle +(1,1); \fill[red!85!black] (162,213) rectangle +(1,1); \fill[red!85!black] (163,171) rectangle +(1,1); \fill[red!85!black] (163,180) rectangle +(1,1); \fill[red!85!black] (163,182) rectangle +(1,1);
+\fill[red!85!black] (163,210) rectangle +(1,1); \fill[red!85!black] (164,170) rectangle +(1,1); \fill[red!85!black] (164,179) rectangle +(1,3); \fill[red!85!black] (164,206) rectangle +(1,2); \fill[red!85!black] (165,169) rectangle +(1,1); \fill[red!85!black] (165,178) rectangle +(1,2);
+\fill[red!85!black] (165,202) rectangle +(1,1); \fill[red!85!black] (165,207) rectangle +(1,1); \fill[red!85!black] (166,177) rectangle +(1,1); \fill[red!85!black] (166,179) rectangle +(1,1); \fill[red!85!black] (166,203) rectangle +(1,1); \fill[red!85!black] (166,207) rectangle +(1,1);
+\fill[red!85!black] (167,167) rectangle +(1,1); \fill[red!85!black] (167,175) rectangle +(1,4); \fill[red!85!black] (167,198) rectangle +(1,1); \fill[red!85!black] (167,200) rectangle +(1,1); \fill[red!85!black] (168,175) rectangle +(1,3); \fill[red!85!black] (168,197) rectangle +(1,1);
+\fill[red!85!black] (168,200) rectangle +(1,1); \fill[red!85!black] (168,203) rectangle +(1,1); \fill[red!85!black] (169,165) rectangle +(1,1); \fill[red!85!black] (169,173) rectangle +(1,4); \fill[red!85!black] (169,196) rectangle +(1,2); \fill[red!85!black] (169,199) rectangle +(1,1);
+\fill[red!85!black] (169,203) rectangle +(1,1); \fill[red!85!black] (170,173) rectangle +(1,2); \fill[red!85!black] (170,194) rectangle +(1,1); \fill[red!85!black] (170,196) rectangle +(1,2); \fill[red!85!black] (170,200) rectangle +(1,1); \fill[red!85!black] (171,162) rectangle +(1,1);
+\fill[red!85!black] (171,172) rectangle +(1,3); \fill[red!85!black] (171,192) rectangle +(1,2); \fill[red!85!black] (171,195) rectangle +(1,2); \fill[red!85!black] (171,198) rectangle +(1,3); \fill[red!85!black] (172,170) rectangle +(1,3); \fill[red!85!black] (172,191) rectangle +(1,1);
+\fill[red!85!black] (172,193) rectangle +(1,2); \fill[red!85!black] (172,196) rectangle +(1,1); \fill[red!85!black] (172,198) rectangle +(1,1); \fill[red!85!black] (173,159) rectangle +(1,1); \fill[red!85!black] (173,169) rectangle +(1,1); \fill[red!85!black] (173,171) rectangle +(1,1);
+\fill[red!85!black] (173,188) rectangle +(1,5); \fill[red!85!black] (173,194) rectangle +(1,3); \fill[red!85!black] (174,169) rectangle +(1,1); \fill[red!85!black] (174,187) rectangle +(1,1); \fill[red!85!black] (174,190) rectangle +(1,2); \fill[red!85!black] (174,193) rectangle +(1,3);
+\fill[red!85!black] (175,156) rectangle +(1,1); \fill[red!85!black] (175,166) rectangle +(1,1); \fill[red!85!black] (175,184) rectangle +(1,1); \fill[red!85!black] (175,186) rectangle +(1,3); \fill[red!85!black] (175,191) rectangle +(1,1); \fill[red!85!black] (175,193) rectangle +(1,2);
+\fill[red!85!black] (176,183) rectangle +(1,2); \fill[red!85!black] (176,186) rectangle +(1,2); \fill[red!85!black] (176,190) rectangle +(1,2); \fill[red!85!black] (177,154) rectangle +(1,1); \fill[red!85!black] (177,164) rectangle +(1,1); \fill[red!85!black] (177,166) rectangle +(1,1);
+\fill[red!85!black] (177,180) rectangle +(1,3); \fill[red!85!black] (177,184) rectangle +(1,2); \fill[red!85!black] (177,187) rectangle +(1,1); \fill[red!85!black] (177,189) rectangle +(1,2); \fill[red!85!black] (178,152) rectangle +(1,2); \fill[red!85!black] (178,179) rectangle +(1,2);
+\fill[red!85!black] (178,182) rectangle +(1,2); \fill[red!85!black] (178,186) rectangle +(1,3); \fill[red!85!black] (179,150) rectangle +(1,1); \fill[red!85!black] (179,152) rectangle +(1,1); \fill[red!85!black] (179,161) rectangle +(1,1); \fill[red!85!black] (179,164) rectangle +(1,1);
+\fill[red!85!black] (179,177) rectangle +(1,2); \fill[red!85!black] (179,180) rectangle +(1,3); \fill[red!85!black] (179,184) rectangle +(1,3); \fill[red!85!black] (180,149) rectangle +(1,1); \fill[red!85!black] (180,174) rectangle +(1,3); \fill[red!85!black] (180,178) rectangle +(1,2);
+\fill[red!85!black] (180,182) rectangle +(1,3); \fill[red!85!black] (181,147) rectangle +(1,1); \fill[red!85!black] (181,158) rectangle +(1,1); \fill[red!85!black] (181,161) rectangle +(1,1); \fill[red!85!black] (181,172) rectangle +(1,2); \fill[red!85!black] (181,175) rectangle +(1,4);
+\fill[red!85!black] (181,180) rectangle +(1,4); \fill[red!85!black] (182,146) rectangle +(1,1); \fill[red!85!black] (182,156) rectangle +(1,1); \fill[red!85!black] (182,171) rectangle +(1,1); \fill[red!85!black] (182,174) rectangle +(1,3); \fill[red!85!black] (182,178) rectangle +(1,4);
+\fill[red!85!black] (183,144) rectangle +(1,1); \fill[red!85!black] (183,155) rectangle +(1,2); \fill[red!85!black] (183,158) rectangle +(1,1); \fill[red!85!black] (183,168) rectangle +(1,1); \fill[red!85!black] (183,171) rectangle +(1,1); \fill[red!85!black] (183,173) rectangle +(1,1);
+\fill[red!85!black] (183,177) rectangle +(1,3); \fill[red!85!black] (184,142) rectangle +(1,1); \fill[red!85!black] (184,153) rectangle +(1,2); \fill[red!85!black] (184,157) rectangle +(1,1); \fill[red!85!black] (184,165) rectangle +(1,1); \fill[red!85!black] (184,171) rectangle +(1,1);
+\fill[red!85!black] (184,174) rectangle +(1,4); \fill[red!85!black] (185,152) rectangle +(1,1); \fill[red!85!black] (185,155) rectangle +(1,1); \fill[red!85!black] (185,162) rectangle +(1,1); \fill[red!85!black] (185,168) rectangle +(1,1); \fill[red!85!black] (185,173) rectangle +(1,3);
+\fill[red!85!black] (186,139) rectangle +(1,1); \fill[red!85!black] (186,151) rectangle +(1,1); \fill[red!85!black] (186,154) rectangle +(1,1); \fill[red!85!black] (186,159) rectangle +(1,1); \fill[red!85!black] (186,166) rectangle +(1,1); \fill[red!85!black] (186,171) rectangle +(1,1);
+\fill[red!85!black] (186,173) rectangle +(1,1); \fill[red!85!black] (187,149) rectangle +(1,1); \fill[red!85!black] (187,157) rectangle +(1,1); \fill[red!85!black] (187,159) rectangle +(1,1); \fill[red!85!black] (187,163) rectangle +(1,1); \fill[red!85!black] (187,169) rectangle +(1,1);
+\fill[red!85!black] (188,136) rectangle +(1,1); \fill[red!85!black] (188,148) rectangle +(1,1); \fill[red!85!black] (188,155) rectangle +(1,2); \fill[red!85!black] (188,160) rectangle +(1,1); \fill[red!85!black] (188,166) rectangle +(1,1); \fill[red!85!black] (188,169) rectangle +(1,1);
+\fill[red!85!black] (189,146) rectangle +(1,2); \fill[red!85!black] (189,158) rectangle +(1,1); \fill[red!85!black] (189,163) rectangle +(1,1); \fill[red!85!black] (189,166) rectangle +(1,1); \fill[red!85!black] (190,145) rectangle +(1,1); \fill[red!85!black] (190,155) rectangle +(1,1);
+\fill[red!85!black] (190,157) rectangle +(1,1); \fill[red!85!black] (190,163) rectangle +(1,1); \fill[red!85!black] (191,131) rectangle +(1,1); \fill[red!85!black] (191,142) rectangle +(1,1); \fill[red!85!black] (191,152) rectangle +(1,3); \fill[red!85!black] (191,161) rectangle +(1,1);
+\fill[red!85!black] (192,142) rectangle +(1,1); \fill[red!85!black] (192,150) rectangle +(1,2); \fill[red!85!black] (192,157) rectangle +(1,1); \fill[red!85!black] (192,159) rectangle +(1,1); \fill[red!85!black] (193,139) rectangle +(1,1); \fill[red!85!black] (193,146) rectangle +(1,1);
+\fill[red!85!black] (193,148) rectangle +(1,1); \fill[red!85!black] (193,155) rectangle +(1,3); \fill[red!85!black] (194,125) rectangle +(1,1); \fill[red!85!black] (194,140) rectangle +(1,1); \fill[red!85!black] (194,144) rectangle +(1,1); \fill[red!85!black] (194,146) rectangle +(1,1);
+\fill[red!85!black] (194,152) rectangle +(1,4); \fill[red!85!black] (195,121) rectangle +(1,2); \fill[red!85!black] (195,140) rectangle +(1,2); \fill[red!85!black] (195,151) rectangle +(1,2); \fill[red!85!black] (196,119) rectangle +(1,3); \fill[red!85!black] (196,148) rectangle +(1,2);
+\fill[red!85!black] (197,118) rectangle +(1,1); \fill[red!85!black] (197,145) rectangle +(1,1); \fill[red!85!black] (197,148) rectangle +(1,1); \fill[red!85!black] (198,142) rectangle +(1,1); \fill[red!85!black] (198,145) rectangle +(1,1); \fill[red!85!black] (199,142) rectangle +(1,1);
+\fill[red!85!black] (200,139) rectangle +(1,1); \fill[red!85!black] (201,110) rectangle +(1,1); \fill[red!85!black] (201,136) rectangle +(1,1); \fill[red!85!black] (202,132) rectangle +(1,1); \fill[red!85!black] (203,105) rectangle +(1,1); \fill[red!85!black] (203,132) rectangle +(1,1);
+\fill[red!85!black] (204,127) rectangle +(1,2); \fill[red!85!black] (205,101) rectangle +(1,1); \fill[red!85!black] (205,125) rectangle +(1,1); \fill[red!85!black] (206,98) rectangle +(1,1); \fill[red!85!black] (207,96) rectangle +(1,1); \fill[red!85!black] (208,92) rectangle +(1,1);
+\fill[red!85!black] (208,94) rectangle +(1,1); \fill[red!85!black] (208,116) rectangle +(1,1); \fill[red!85!black] (209,91) rectangle +(1,2); \fill[red!85!black] (209,115) rectangle +(1,2); \fill[red!85!black] (210,87) rectangle +(1,1); \fill[red!85!black] (210,89) rectangle +(1,1);
+\fill[red!85!black] (210,111) rectangle +(1,1); \fill[red!85!black] (211,86) rectangle +(1,2); \fill[red!85!black] (211,107) rectangle +(1,2); \fill[red!85!black] (212,84) rectangle +(1,1); \fill[red!85!black] (212,104) rectangle +(1,1); \fill[red!85!black] (212,107) rectangle +(1,1);
+\fill[red!85!black] (213,81) rectangle +(1,1); \fill[red!85!black] (213,100) rectangle +(1,1); \fill[red!85!black] (213,104) rectangle +(1,1); \fill[red!85!black] (214,97) rectangle +(1,1); \fill[red!85!black] (214,100) rectangle +(1,1); \fill[red!85!black] (215,76) rectangle +(1,1);
+\fill[red!85!black] (215,95) rectangle +(1,1); \fill[red!85!black] (215,97) rectangle +(1,1); \fill[red!85!black] (216,91) rectangle +(1,1); \fill[red!85!black] (216,93) rectangle +(1,1); \fill[red!85!black] (216,95) rectangle +(1,1); \fill[red!85!black] (217,71) rectangle +(1,2);
+\fill[red!85!black] (217,88) rectangle +(1,1); \fill[red!85!black] (217,90) rectangle +(1,2); \fill[red!85!black] (218,67) rectangle +(1,1); \fill[red!85!black] (218,69) rectangle +(1,1); \fill[red!85!black] (218,85) rectangle +(1,1); \fill[red!85!black] (218,87) rectangle +(1,2);
+\fill[red!85!black] (219,64) rectangle +(1,3); \fill[red!85!black] (219,82) rectangle +(1,1); \fill[red!85!black] (219,84) rectangle +(1,2); \fill[red!85!black] (220,61) rectangle +(1,3); \fill[red!85!black] (220,80) rectangle +(1,1); \fill[red!85!black] (220,82) rectangle +(1,1);
+\fill[red!85!black] (221,59) rectangle +(1,3); \fill[red!85!black] (221,75) rectangle +(1,1); \fill[red!85!black] (222,56) rectangle +(1,1); \fill[red!85!black] (222,58) rectangle +(1,1); \fill[red!85!black] (222,75) rectangle +(1,1); \fill[red!85!black] (223,53) rectangle +(1,3);
+\fill[red!85!black] (223,68) rectangle +(1,1); \fill[red!85!black] (223,70) rectangle +(1,1); \fill[red!85!black] (224,51) rectangle +(1,1); \fill[red!85!black] (224,53) rectangle +(1,1); \fill[red!85!black] (224,64) rectangle +(1,3); \fill[red!85!black] (224,68) rectangle +(1,1);
+\fill[red!85!black] (225,49) rectangle +(1,1); \fill[red!85!black] (225,61) rectangle +(1,5); \fill[red!85!black] (226,57) rectangle +(1,6); \fill[red!85!black] (227,43) rectangle +(1,2); \fill[red!85!black] (227,54) rectangle +(1,4); \fill[red!85!black] (228,38) rectangle +(1,1);
+\fill[red!85!black] (228,50) rectangle +(1,1); \fill[red!85!black] (228,52) rectangle +(1,1); \fill[red!85!black] (228,54) rectangle +(1,1); \fill[red!85!black] (229,36) rectangle +(1,1); \fill[red!85!black] (229,38) rectangle +(1,1); \fill[red!85!black] (229,48) rectangle +(1,1);
+\fill[red!85!black] (229,50) rectangle +(1,1); \fill[red!85!black] (230,33) rectangle +(1,1); \fill[red!85!black] (230,35) rectangle +(1,2); \fill[red!85!black] (230,43) rectangle +(1,1); \fill[red!85!black] (231,30) rectangle +(1,2); \fill[red!85!black] (231,33) rectangle +(1,1);
+\fill[red!85!black] (231,38) rectangle +(1,1); \fill[red!85!black] (231,43) rectangle +(1,1); \fill[red!85!black] (232,28) rectangle +(1,1); \fill[red!85!black] (232,30) rectangle +(1,2); \fill[red!85!black] (232,33) rectangle +(1,2); \fill[red!85!black] (232,36) rectangle +(1,1);
+\fill[red!85!black] (232,38) rectangle +(1,1); \fill[red!85!black] (233,25) rectangle +(1,2); \fill[red!85!black] (233,30) rectangle +(1,2); \fill[red!85!black] (233,33) rectangle +(1,2); \fill[red!85!black] (234,21) rectangle +(1,1); \fill[red!85!black] (234,23) rectangle +(1,1);
+\fill[red!85!black] (234,28) rectangle +(1,1); \fill[red!85!black] (234,30) rectangle +(1,2); \fill[red!85!black] (235,19) rectangle +(1,2); \fill[red!85!black] (235,23) rectangle +(1,2); \fill[red!85!black] (235,26) rectangle +(1,1); \fill[red!85!black] (236,18) rectangle +(1,4);
+\draw[black!45] (42.7,0) -- +(0,-4); \draw[black!45] (0,42.7) -- +(-4,0);
+\draw[black!45] (128.0,0) -- +(0,-4); \draw[black!45] (0,128.0) -- +(-4,0);
+\draw[black!45] (213.3,0) -- +(0,-4); \draw[black!45] (0,213.3) -- +(-4,0);
+\end{tikzpicture}
+% END figure made by checks/figure.py --tikz
+\caption{The root square $[-3/2,3/2]^2$ in the plane of pairs: $x_{n-1}$ runs along the horizontal axis and $x_n$ along the vertical axis, with tick marks at $-1$, $0$ and $1$. Red: the $854$ squares of side $3/256$ that contain C leaves. They are a coarse cover: $\cC$ fills less than three millionths of their area. Gray: the pairs of $1500$ points of one numerically computed orbit, which trace the attractor; they are an illustration and no part of the proof.}\label{fig:cells}
+\end{figure}
+
+\section{Periodic orbits through the exceptional set}\label{sec:search}
+
+For $p\ge1$ let $F\colon\R^p\to\R^p$ have components
+\[
+F_k(x)=x_{k+1}+ax_k^2-bx_{k-1}-1\qquad(k=0,\dots,p-1,\ \text{indices modulo }p).
+\]
+A point $x$ is a zero of $F$ exactly when the $p$-periodic sequence through $x_0,\dots,x_{p-1}$ is an orbit; its pair $z_0$ is $(x_{p-1},x_0)$, and by Lemma~\ref{lem:bound} every zero lies in $[-R,R]^p$. Let $\tau(x)=\tr\Pi(0,p)$.
+
+\begin{proposition}\label{prop:search}
+Let $a=7/5$, $b=3/10$ and let $\cC$ be the set of the certificate of Proposition~\ref{prop:cert}. For every $p$ with $1\le p\le70$, every zero $x$ of $F$ with $(x_{p-1},x_0)\in\cC$ satisfies $|\tau(x)|>1+(-b)^p$.
+\end{proposition}
+
+This is established by a search over boxes $X=X_0\times\dots\times X_{p-1}$, by bisection and an interval operator as in~\cite{G01}. A box is discarded when the rectangle $X_{p-1}\times X_0$ meets no C leaf, or when interval evaluation of the recurrence shows that it contains no zero. A box is settled when the Krawczyk test (Appendix~\ref{app:krawczyk}) proves that a box containing it holds exactly one zero, and an interval enclosure of $\tau$ over a tight enclosure of that zero lies outside $[-(1+(-b)^p),\,1+(-b)^p]$. Any other box is bisected. The search ends with every box discarded or settled, and Appendix~\ref{app:exhaustive} shows that no zero with $z_0\in\cC$ is lost. For the longer periods the search is divided into parts, each treating the C leaves with index in an interval; the intervals of a period are checked to cover all indices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $1\le p\le70$ and $H^p(z)=z$, and let $(x_n)$ be the $p$-periodic orbit with $z=(x_0,bx_{-1})$. If no $z_n$ lies in $\cC$, Lemma~\ref{lem:chain} with the certificate of Proposition~\ref{prop:cert} shows that $\Pi(0,p)$ has real eigenvalues $|\lambda_1|>1>|\lambda_2|$. Otherwise shift the orbit so that $z_0\in\cC$; this replaces $\Pi(0,p)$ by a conjugate matrix. Then $(x_0,\dots,x_{p-1})$ is a zero of $F$ with $(x_{p-1},x_0)\in\cC$, so $|\tr\Pi(0,p)|>1+(-b)^p=1+\det\Pi(0,p)$ by Proposition~\ref{prop:search}, and Lemma~\ref{lem:saddle} applies. In both cases $DH^p(z)$, being conjugate to $\Pi(0,p)$, has the same eigenvalues.
+\end{proof}
+
+\section{Computational verification}\label{sec:comp}
+
+Propositions~\ref{prop:cert} and~\ref{prop:search} are established by two programs written independently from a common description of the certificate and the search.
+
+\emph{The first program} computes with double-precision intervals rounded outward and, where these do not decide, with the ball arithmetic of Arb~\cite{J17}. It builds the certificate by bisection of the square $[-3/2,3/2]^2$: a box becomes a leaf E or $\mathrm B_\ell$ when the test of Appendix~\ref{app:leaf} succeeds, and a leaf C when it is still undecided at depth $48$. It carries out the search of Section~\ref{sec:search} for $p\le70$.
+
+\emph{The second program} computes with Arb balls, exact rationals and outward-rounded fixed-point integers, using FLINT~\cite{FLINT}. It reads the certificate, verifies the tiling and the conditions of Definition~\ref{def:cert} on each E and $\mathrm B_\ell$ leaf by evaluations of its own, which bound the tangent vectors differently (Appendix~\ref{app:leaf}), rejects altered certificates, and repeats the search.
+
+\emph{The searches through $\cC$.} For every $p\le70$ neither program leaves a box undecided, and each proves that every zero it lists is a saddle. For $p\le35$ and $p=37$ nothing is listed: no periodic orbit of these periods has a pair in $\cC$, so Theorem~\ref{thm:tree} gives Theorem~\ref{thm:main} there. For the other periods the second program lists $16\,564\,429$ boxes, of which $6\,161\,188$ at $p=70$ (Appendix~\ref{app:table}), each with $|\tau|>7880$, against the threshold $1+(-b)^p$. A box is listed when it is proved to contain exactly one zero and its rectangle meets a C leaf. So every zero with $z_0\in\cC$ is listed, but a listed zero may lie just outside $\cC$, and a zero may be listed in two parts of a search: the numbers are upper bounds for the numbers of zeros with $z_0\in\cC$. Proposition~\ref{prop:search} uses no count.
+
+\emph{Agreement.} The two programs' lists were compared box by box for $p\le58$ ($62\,488$ boxes each) and, for $59\le p\le70$, on $333$ of the $3050$ parts of the second program's search ($2\,104\,300$ of its boxes); elsewhere only the numbers of boxes were compared. The lists agree but for five boxes that only the first program lists, at periods $67$ to $70$: four second listings of a zero, and a zero proved to lie just outside~$\cC$ (Appendix~\ref{app:table}).
+
+\emph{Unrestricted searches.} Without a certificate, the first program finds all zeros of $F$ for $p\le36$ and proves each a saddle, hence Theorem~\ref{thm:main} for $p\le36$ without Theorem~\ref{thm:tree}. Its numbers of orbits of least period $d$ equal those of \cite[Table~2]{G01} for $2\le d\le30$ and of \cite[Table~I]{GT15} for $31\le d\le36$. At $d=1$ it finds both fixed points of $H$; the table of~\cite{G01} has the one inside the trapping region. So the whole plane has $109\,034$ orbits of least period at most $30$, and for every $p\le30$ one more fixed point of $H^p$ than the trapping region. At $p=31$ it finds $2+31\cdot58\,656$ zeros; the search through $\cC$ lists nothing. At five nearby parameter points with a sink, the second program certifies each sink, and the first all but that of period $55$, where boxes stay undecided (Appendix~\ref{app:other}).
+
+\emph{Cost and data.} The two programs' searches for $59\le p\le70$ took about $11$ and $33$ processor hours; everything else takes minutes. Programs, saved outputs and the Lean project are in the versioned supplement;\footnote{\url{https://github.com/6/clank-lab/tree/henon-periodic-orbits-v1/results/henon-periodic-orbits}} its file \texttt{checks/README.md} says which commands check saved outputs and which repeat the searches.
+
+\section{Formal verification}\label{sec:lean}
+
+The deduction of Theorem~\ref{thm:main} from Propositions~\ref{prop:cert} and~\ref{prop:search} is formalized in Lean~4 with Mathlib~\cite{Lean,Mathlib}, as the theorem \texttt{Henon.classical\_of\_parts} (Appendix~\ref{app:lean}). It has two hypotheses.
+\begin{enumerate}
+\item \texttt{Certificate}: sets $E$, $C$ and $B_\ell$ cover the square $[-3/2,3/2]^2$ and satisfy the two conditions of Definition~\ref{def:cert}, where $C$ is the union of finitely many sets $\mathit{leaf}_i$.
+\item \texttt{Searched}: for every $1\le p\le70$, finitely many groups of indices contain every $i$ with $\mathit{leaf}_i$ nonempty, and for each group the statement of Proposition~\ref{prop:search} holds with $\cC$ replaced by the union of its leaves.
+\end{enumerate}
+The conclusion, \texttt{Claim (7/5) (3/10) 70}, is Theorem~\ref{thm:main}, stated for the product of the Jacobian matrices of $H$ along $z,H(z),\dots,H^{p-1}(z)$; a further theorem identifies that product with the derivative of $H^p$.
+
+The Lean development proves Lemmas~\ref{lem:bound}--\ref{lem:chain}, with the bound of Lemma~\ref{lem:chain} in the form $g^p\le|\lambda_1|^{\ell_{\max}}$, and the proof of Theorem~\ref{thm:main}. The theorems use no axioms beyond Lean's three standard ones.
+
+Lean does not check the computations. That the certificate file satisfies \texttt{Certificate} and that the searches establish \texttt{Searched} are Propositions~\ref{prop:cert} and~\ref{prop:search}; they rest on the two programs, on their interval arithmetic (both use FLINT), and on the arguments of the appendices.
+
+\begin{appendices}
+
+\section{Verifying a leaf}\label{app:leaf}
+
+Let $Q$ be a box of values of $z_0=(x_{-1},x_0)$. Both programs enclose the coordinates $x_j$ of the orbits through $Q$ by first-order forms $c_j+d_j\varepsilon_1+f_j\varepsilon_2+[-r_j,r_j]$, where $(\varepsilon_1,\varepsilon_2)\in[-1,1]^2$ gives the position of $z_0$ in $Q$, the coefficients follow the linearized recurrence, and $r_j$ bounds the quadratic terms and the rounding. By Lemma~\ref{lem:bound} each enclosure may be intersected with $[-R,R]$ when only bounded orbits matter, and if an intersection is empty, for some $x_j$ with $j>0$ or $j<-1$, then no bounded orbit has a pair in $Q$: the box is a leaf~E.
+
+Otherwise the enclosures of $x_0,\dots,x_{m+\ell-1}$ give intervals that contain the entries $-2ax_j$ of $D_0,\dots,D_{m+\ell-1}$, and from them the program computes a lower bound $A$ of $|Pu|/|u|$, an upper bound $N$ of $\|P\|$ and lower bounds $G_y$ of $|My|/|y|$ and $G_e$ of $|Me|$, valid at every pair in $Q$ of a bounded orbit. These four numbers are then admissible in Definition~\ref{def:block} at each such pair, so if they satisfy its two inequalities, the block condition of length $\ell$ holds at every pair in $Q$ of a bounded orbit. The first program tries the lengths $\ell=1,\dots,24$ in turn.
+
+The two programs bound the tangent vectors in different ways. The first program follows the direction of a vector $\Pi(0,j)e$ as an interval of slopes, that is, an arc of directions, and bounds $A$, $G_y$ and $G_e$ from below by products of one-step bounds: for a vector of slope $s=\delta x_{j-1}/\delta x_j$ the step $D_j$ multiplies the length by $\sqrt{((t+bs)^2+1)/(1+s^2)}$ with $t=-2ax_j$, and this, or the same expression in $1/s$ when $s$ is large, is evaluated over the interval of $t$ and the arc of directions. For $N$ it takes the Frobenius norm of an interval enclosure of $P$. The second program has several evaluations, each sufficient by itself, and accepts a leaf when one of them succeeds: slopes advanced one or two steps at a time, so that a step through a small component is avoided, and narrowed by enclosures of the same slopes as quotients of first-order forms; interval vectors and an interval matrix for $P$; and tangent vectors carried as pairs of first-order forms in $(\varepsilon_1,\varepsilon_2)$. If none succeeds on $Q$ it halves $Q$, up to eight times, and verifies each half; the property required of a leaf holds on $Q$ if it holds on both halves.
+
+\section{The Krawczyk test and the trace}\label{app:krawczyk}
+
+The map $F$ of Section~\ref{sec:search} is quadratic: $F(x)=F(c)+J(c)(x-c)+a(x-c)^{\circ2}$ for all $x,c$, where $J=DF$ and $v^{\circ2}$ is the componentwise square. Let $B$ be the box with center $c$ and radii $r_k>0$, let $Y$ be a real $p\times p$ matrix, $E=I-YJ(c)$, and
+\[
+K=c-YF(c)+E\,[-r,r]-a\,Y\,[0,r^2].
+\]
+\begin{lemma}[Krawczyk~\cite{K69}; see {\cite{N90}}]\label{lem:krawczyk}
+\textup{(a)} Every zero of $F$ in $B$ lies in $K$. \textup{(b)} If $K\subset B$ and $\sum_j(|E_{ij}|+2a|Y_{ij}|r_j)r_j<r_i$ for every $i$, then $B$ contains exactly one zero of $F$.
+\end{lemma}
+\begin{proof}
+Let $h(x)=x-YF(x)$. For $x\in B$, $h(x)=c-YF(c)+E(x-c)-aY(x-c)^{\circ2}\in K$, and a zero of $F$ is a fixed point of $h$; this gives (a). For (b), $Dh(x)=E-2aY\operatorname{diag}(x-c)$, so in the norm $\max_i|v_i|/r_i$ the map $h$ is a contraction of $B$ into itself and has exactly one fixed point there. In the same norm $\|E\|<1$, so $YJ(c)=I-E$ and hence $Y$ is invertible, and the fixed points of $h$ are the zeros of $F$.
+\end{proof}
+In the programs $Y$ is an approximate inverse of $J(c)$, the quantities $F(c)$ and $E$ are enclosed by intervals, and all bounds are rounded outward.
+
+\emph{The trace.} For a box $T$ that contains a zero $x$, the number $\tau(x)$ lies in the trace of the product of the interval matrices with entries $-2aT_k$, $b$, $1$, $0$ ($k=0,\dots,p-1$). The second program uses only this enclosure, in ball arithmetic, over a tight enclosure $T$ of the zero. The first program uses it too, and when it does not decide, or is wide, intersects it with a second enclosure, given by the following lemma.
+
+\begin{lemma}\label{lem:slopes}
+Let $T=T_0\times\cdots\times T_{p-1}$ be a box and $S_0,\dots,S_p$ closed bounded intervals, none containing $0$, such that $t+b/s\in S_{k+1}$ for all $s\in S_k$ and $t\in-2aT_k$ $(0\le k<p)$, and $S_p\subset S_0$. Then for every $x\in T$ the matrix $\Pi(0,p)$ has a real eigenvalue $\mu\ne0$ in the interval product $S_p\cdot S_1\cdots S_{p-1}$, its other eigenvalue is $(-b)^p/\mu$, and $\tau(x)=\mu+(-b)^p/\mu$.
+\end{lemma}
+\begin{proof}
+Fix $x\in T$ and let $\varphi_k(s)=-2ax_k+b/s$. The composition $\varphi=\varphi_{p-1}\circ\dots\circ\varphi_0$ is defined and continuous on $S_0$, because $\varphi_{k-1}\circ\dots\circ\varphi_0$ maps $S_0$ into $S_k$, which does not contain $0$. It maps $S_0$ into $S_p\subset S_0$, so by the intermediate value theorem it has a fixed point $s^*\in S_p$. Let $s_0=s^*$ and $s_{k+1}=\varphi_k(s_k)\in S_{k+1}$, so that $s_p=s^*$, and let $\xi_{-1}=1$, $\xi_k=s_k\xi_{k-1}$. Then $\xi_{k+1}=-2ax_k\xi_k+b\xi_{k-1}$, that is, $D_k(\xi_k,\xi_{k-1})=(\xi_{k+1},\xi_k)$. Hence $\Pi(0,p)(s^*,1)=(\xi_p,\xi_{p-1})=\xi_{p-1}(s^*,1)$: the vector $(s^*,1)$ is an eigenvector with the real eigenvalue $\mu=\xi_{p-1}=s_0s_1\cdots s_{p-1}$, a product of nonzero numbers with $s_0\in S_p$. The product of the two eigenvalues is $\det\Pi(0,p)=(-b)^p$.
+\end{proof}
+The lemma assumes nothing about the size of $\mu$. The program evaluates $\mu+(-b)^p/\mu$ over the interval product, which must not contain $0$, and compares the result with $\pm(1+(-b)^p)$ as it does the first enclosure. It obtains the $S_k$ by interval evaluation of the recurrence from an interval $S_0$ around a floating-point approximation of the fixed point, tries several widths of $S_0$, and gives up on this enclosure if for each of them some $S_k$ contains $0$ or $S_p\not\subset S_0$. When the hypotheses hold it runs the recurrence once more from $S_p$ in place of $S_0$, which gives narrower intervals with the same properties.
+
+\section{Why the search loses no zero}\label{app:exhaustive}
+
+Fix $p$. In a search through $\cC$, or through the C leaves of one part, call a zero $x$ of $F$ \emph{wanted} if $(x_{p-1},x_0)$ lies in one of those C leaves; in an unrestricted search every zero is wanted. The search is a binary tree. Its root box contains $[-R,R]^p$, with $R$ rounded outward, and so contains every zero (Lemma~\ref{lem:bound}). Each node has a \emph{cell}, the root box cut by the bisections on the way to the node, and a \emph{working box} $X$ inside the cell, obtained from it by the following operations.
+\begin{enumerate}
+\item \emph{Recurrence.} A zero $x$ satisfies $x_{k+1}=1-ax_k^2+bx_{k-1}$, $x_{k-1}=(x_{k+1}-1+ax_k^2)/b$ and $x_k^2=(1-x_{k+1}+bx_{k-1})/a$. The intervals $X_{k+1}$, $X_{k-1}$ and, through the square root, $X_k$ are intersected with the interval values of the right-hand sides over $X$.
+\item \emph{First-order forms.} The forms of Appendix~\ref{app:leaf}, computed from the rectangle of two consecutive coordinates such as $X_{p-1}\times X_0$, enclose the other coordinates, and each $X_i$ is intersected with its enclosure.
+\item \emph{Krawczyk.} $X$ is intersected with the box $K$ of Lemma~\ref{lem:krawczyk}(a) for a box $B\supset X$.
+\item \emph{The exceptional set.} The rectangle $X_{p-1}\times X_0$ is replaced by the smallest rectangle containing its intersections with the C leaves of the search; if it meets none of them, the node ends.
+\end{enumerate}
+Operations 1--3 remove no zero of $F$ from $X$, and operation~4 removes no wanted zero. A bisection cuts the cell and $X$ at the same point, a point of $X$. By induction along the tree:
+\begin{equation}\label{eq:inv}
+\text{every wanted zero in the cell of a node lies in its working box } X.
+\end{equation}
+The cells of the nodes at which the search ends are closed boxes whose union is the root box. A node ends in one of three ways.
+\begin{enumerate}
+\item $X$ becomes empty, or operation~4 ends the node. By \eqref{eq:inv} the cell contains no wanted zero.
+\item The program gives up, for instance because $X$ is narrower than a fixed width, and reports the box as undecided. No search for Proposition~\ref{prop:search} has such a box.
+\item Lemma~\ref{lem:krawczyk}(b), applied to a box $B\supset X$, proves that $B$ contains exactly one zero $\zeta$, and further applications of Lemma~\ref{lem:krawczyk}(a) to boxes that contain $\zeta$ give a tight enclosure $T\ni\zeta$. By \eqref{eq:inv}, $\zeta$ is the only possible wanted zero in the cell.
+\end{enumerate}
+In the third case the first program lists $T$, with the enclosure of $\tau$ over $T$, if $T$ meets the cell and the rectangle $T_{p-1}\times T_0$ meets a C leaf of the search. If $T$ does not meet the cell, then $\zeta$ is not in the cell; if the rectangle meets no C leaf, $\zeta$ is not wanted; either way the cell contains no wanted zero. The second program keeps no cells. It widens $T$ to a box $D$ with double-precision endpoints, proves by Lemma~\ref{lem:krawczyk}(b), on a box that contains $D$, that $D$ contains no zero but $\zeta$, and lists $D$ if its rectangle meets a C leaf of the search. At the end it replaces two listed boxes that meet by their hull when Lemma~\ref{lem:krawczyk}(b) proves that the hull contains exactly one zero, and reports them as undecided otherwise, until its listed boxes are pairwise disjoint.
+
+Consequently, if no box is undecided, every wanted zero $x$ is listed. It lies in the cell of a node at which the search ends, by \eqref{eq:inv} in the working box of that node, and the node ends in the third way with $\zeta=x$. The enclosure of $x$ contains $x$, a point of the cell, and its rectangle contains $(x_{p-1},x_0)$, a point of a C leaf. When the search of a period is divided into parts, every C leaf belongs to a part, so every zero with $z_0\in\cC$ is wanted in some part.
+
+The same argument shows what a list may hold beyond the zeros with $z_0\in\cC$, once each: a zero outside $\cC$ whose enclosure reaches a C leaf; in the first program, a zero whose enclosure meets two cells, listed at both; and, in a search by parts, a zero whose enclosure meets C leaves of two parts.
+
+\section{Boxes listed, by period, and the comparison of the lists}\label{app:table}
+
+The searches through $\cC$ list nothing for $p\le35$ and for $p=37$. For $36\le p\le70$ Table~\ref{tab:boxes} gives the number of boxes listed by the second program and a lower bound of $|\tau|$ valid on all of them. Each box contains exactly one zero of $F$, and its rectangle meets a C leaf. By Appendix~\ref{app:exhaustive} every zero $x$ of $F$ with $(x_{p-1},x_0)\in\cC$ lies in one of the boxes, and for the reasons given there the numbers are upper bounds for the numbers of such zeros, not counts of them.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrl@{\qquad}rrl@{\qquad}rrl}
+\toprule
+$p$ & boxes & $\min|\tau|\ge$ & $p$ & boxes & $\min|\tau|\ge$ & $p$ & boxes & $\min|\tau|\ge$ \\
+\midrule
+36 & 1 & $5.13\cdot10^{7}$ & 48 & 221 & $4.81\cdot10^{5}$ & 60 & 58\,858 & $1.10\cdot10^{6}$ \\
+37 & 0 & -- & 49 & 367 & $1.62\cdot10^{5}$ & 61 & 93\,738 & $3.93\cdot10^{6}$ \\
+38 & 1 & $3.13\cdot10^{6}$ & 50 & 548 & $6.37\cdot10^{5}$ & 62 & 149\,549 & $2.39\cdot10^{6}$ \\
+39 & 6 & $3.31\cdot10^{5}$ & 51 & 894 & $5.61\cdot10^{4}$ & 63 & 237\,617 & $3.97\cdot10^{6}$ \\
+40 & 4 & $6.69\cdot10^{7}$ & 52 & 1\,377 & $5.59\cdot10^{5}$ & 64 & 378\,669 & $5.35\cdot10^{5}$ \\
+41 & 8 & $7.88\cdot10^{3}$ & 53 & 2\,333 & $4.09\cdot10^{5}$ & 65 & 601\,868 & $6.01\cdot10^{6}$ \\
+42 & 15 & $4.82\cdot10^{7}$ & 54 & 3\,606 & $2.09\cdot10^{4}$ & 66 & 959\,274 & $6.47\cdot10^{6}$ \\
+43 & 24 & $2.57\cdot10^{5}$ & 55 & 5\,840 & $9.54\cdot10^{5}$ & 67 & 1\,525\,461 & $3.89\cdot10^{6}$ \\
+44 & 29 & $1.74\cdot10^{6}$ & 56 & 9\,150 & $4.83\cdot10^{5}$ & 68 & 2\,431\,074 & $6.05\cdot10^{6}$ \\
+45 & 66 & $3.54\cdot10^{4}$ & 57 & 14\,577 & $5.70\cdot10^{5}$ & 69 & 3\,867\,694 & $3.77\cdot10^{6}$ \\
+46 & 81 & $6.09\cdot10^{4}$ & 58 & 23\,178 & $4.92\cdot10^{5}$ & 70 & 6\,161\,188 & $2.02\cdot10^{6}$ \\
+47 & 162 & $4.17\cdot10^{4}$ & 59 & 36\,951 & $1.64\cdot10^{6}$ &  & &  \\
+\bottomrule
+\end{tabular}
+\caption{Boxes listed by the second program in the searches through $\cC$: $62\,488$ for $p\le58$ and $16\,501\,941$ for $59\le p\le70$.}\label{tab:boxes}
+\end{table}
+
+\emph{Comparison of the two lists.} The first program lists the same number of boxes at every period up to $66$, and $2$, $1$, $1$ and $1$ more at periods $67$, $68$, $69$ and $70$: $16\,564\,434$ in all, against $16\,564\,429$. The lists themselves were compared for $p\le58$, and for $59\le p\le70$ on $333$ of the $3050$ parts of the second program's search: one part in ten, chosen by a hash of its name, and every part in which the numbers differ or the first program reports an enclosure that is not interior to its cell. These parts hold $2\,104\,300$ of the second program's boxes. Five boxes of the first program are set aside. Four of them lie inside another box of the same list, one at each period from $67$ to $70$; since the larger box contains exactly one zero, the same zero is listed twice. This happens where an enclosure meets two cells (Appendix~\ref{app:exhaustive}). The fifth, at period $67$, meets no box of the second program. A separate computation, in interval arithmetic with exact dyadic endpoints, proves that this box contains exactly one zero and that the pair $(x_{p-1},x_0)$ of the zero lies in the interior of a $\mathrm B_\ell$ leaf, about $7\cdot10^{-15}$ from the nearest C leaf; the first program's enclosure is wide enough to reach that C leaf, and the second program's is not. With these five set aside, every box of either program meets exactly one box of the other, and their enclosures of $\tau$ meet. On the parts not compared box by box the two programs' numbers of boxes are equal; two errors that cancel in a number would not be seen there.
+
+\section{Unrestricted searches, and sinks at nearby parameters}\label{app:other}
+
+\emph{Counts in the whole plane.} A zero of $F$ for the period $p$ is a point of an orbit whose least period $d$ divides $p$, so the number of zeros is $Z_p=\sum_{d\mid p}d\,N_d$, with $N_d$ the number of orbits of least period $d$ in the whole plane. The first program's unrestricted searches give $Z_p$ for $p\le36$ and hence $N_d$ for $d\le36$. For $2\le d\le30$ these are the numbers of \cite[Table~2]{G01}, whose search covers the trapping region. At $d=1$ the table has $1$ and we find $N_1=2$: the fixed points of $H$ have $x\approx0.6314$ and $x\approx-1.1314$, and the second lies outside the trapping region. So the whole plane has $109\,034$ orbits of least period at most $30$, with $3\,065\,318$ points, one more of each than the trapping region. The same holds period by period for the fixed points of the iterates. Since the numbers of orbits agree for $2\le d\le30$, every orbit of least period $2$ to $30$ lies in the trapping region, and the second fixed point of $H$ is a fixed point of $H^p$ for every $p$. So for every $1\le p\le30$ the number $Z_p$ of fixed points of $H^p$ in the whole plane is one more than their number in the trapping region. For example, \cite[Table~2]{G01} has $417$ fixed points of the $13$th iterate and $1\,139\,275$ of the $30$th, and we find $Z_{13}=418$ and $Z_{30}=1\,139\,276$. For $31\le d\le36$ the numbers $N_d$ are those of \cite[Table~I]{GT15}; in particular $N_{31}=58\,656$ and $Z_{31}=2+31\cdot58\,656=1\,818\,338$. The second program, run without a certificate for $p\le24$ and for $p=31$, finds the same numbers $Z_p$.
+
+\emph{Sinks.} As a test of the opposite outcome, both programs were run at the five parameter points of Table~\ref{tab:sinks}, each of which has a sink. The parameters of periods $18$ and $28$ are those of sinks reported in~\cite{GT14}; the other three were located numerically for this test. A program certifies a sink when it proves that a box contains exactly one zero of $F$ and encloses $\tau$ over it inside the open interval $(-(1+(-b)^p),\,1+(-b)^p)$. Indeed, if $|\tr M|<1+\det M$ and $|\det M|<1$, then both eigenvalues of $M$ have modulus below~$1$: complex eigenvalues have modulus $\sqrt{\det M}$, and for real ones $\chi(1)>0$ and $\chi(-1)>0$ in the notation of Lemma~\ref{lem:saddle}, so they lie both inside $(-1,1)$ or both outside it on the same side, and the second case contradicts $|\det M|<1$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rlll}
+\toprule
+period & $a$ & $b$ & first program \\
+\midrule
+13 & $1.39945219$ & $0.3$ & sink certified \\
+18 & $1.3999769102$ & $0.3$ & sink certified \\
+28 & $1.4$ & $0.2999999774905$ & sink certified \\
+40 & $1.399999995580569013830918551613$ & $0.3$ & sink certified \\
+55 & $1.399999997990359719122523256116$ & $0.3$ & $11$ boxes undecided \\
+\bottomrule
+\end{tabular}
+\caption{Parameter points with a sink, used as tests. The second program certifies the sink at all five.}\label{tab:sinks}
+\end{table}
+
+At periods $13$, $18$ and $28$ the first program's unrestricted search at the period of the sink finds $418$, $4264$ and $449\,520$ zeros; it proves $13$, $18$ and $28$ of them to be points of a sink and the others saddles. At periods $40$ and $55$ a certificate was built at the parameter point, and the first program searched its exceptional set at the period of the sink. At period $40$ it lists $13$ zeros and proves four of them, all on the orbit of the sink, to be points of a sink and nine to be saddles. At period $55$ it proves $5737$ listed zeros saddles and leaves $11$ boxes undecided, all within $2.1\cdot10^{-12}$ of points of the sink's orbit: it does not certify this sink, and it does not report that every listed zero is a saddle. The second program certifies the sinks of periods $13$ and $18$ by unrestricted searches, which prove all $13$ and $18$ points to be points of a sink, and those of periods $28$, $40$ and $55$ by searches in small rectangles around points of the orbit: all $28$ points at period $28$, and five points at each of periods $40$ and $55$.
+
+\section{Proofs for Section~\ref{sec:setting}}\label{app:proofs}
+
+\begin{proof}[Proof of Lemma~\ref{lem:bound}]
+Let $X=\sup_n|x_n|$. For every $n$, $ax_n^2=1+bx_{n-1}-x_{n+1}\le1+(1+b)X$, so $aX^2\le1+(1+b)X$, and $X$ lies between the two roots of $aR^2-(1+b)R-1$, of which one is negative.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:saddle}]
+Let $\chi(\lambda)=\lambda^2-(\tr M)\lambda+\det M$, so $\chi(\pm1)=1+\det M\mp\tr M$. If $|\tr M|>1+\det M$ then $\chi(1)<0$ or $\chi(-1)<0$, so $\chi$ has a real root $\lambda_1$ with $|\lambda_1|>1$, and the other root $\det M/\lambda_1$ has modulus below~$1$. Conversely, such roots give $\chi(1)\chi(-1)=(1-\lambda_1^2)(1-\lambda_2^2)<0$, and since $\chi(1)+\chi(-1)=2(1+\det M)>0$ this means $|\tr M|>1+\det M$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:block}]
+Here $u=u_m$. Write $v=|v|(\cos\theta\,\hat u+\sin\theta\,\hat u^{\perp})$ with $\hat u=u/|u|$, $\hat u^\perp$ a unit vector orthogonal to it and, after replacing $v$ by $-v$ if necessary, $|\sin\theta|\le\sigma$ and $\cos\theta\ge\sqrt{1-\sigma^2}$. Then $|Pv|\ge|v|(A\sqrt{1-\sigma^2}-N\sigma)\ge g|v|$.
+
+For nonzero vectors $v,w$ and an invertible $2\times2$ matrix $Q$, the sines of the angles between the lines satisfy $|Qv||Qw|\sin\angle(Qv,Qw)=|\det Q|\,|v||w|\sin\angle(v,w)$. With $Q=P$ this gives $\sin\angle(Pv,Pu)\le b^{\ell}\sigma/(A(A\sqrt{1-\sigma^2}-N\sigma))=:s_1$. Next, $Pu=\Pi(0,m+\ell)e=My$ and $u_{m+\ell}=Me$, so with $Q=M$ we get $\sin\angle(Pu,u_{m+\ell})\le b^{m}/(G_yG_e)=:s_2$. Angles between lines satisfy the triangle inequality, and $\arcsin$ is convex on $[0,1]$ with $\arcsin 0=0$, hence superadditive: $\angle(Pv,u_{m+\ell})\le\arcsin s_1+\arcsin s_2\le\arcsin(s_1+s_2)\le\arcsin\sigma$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:chain}]
+By Lemma~\ref{lem:bound} every $z_n$ lies in $[-R,R]^2$, hence in some leaf; it lies in no E leaf and in no C leaf, so it lies in a leaf $\mathrm{B}_\ell$. For each residue of $n$ modulo $p$ choose a leaf $\mathrm{B}_{\ell(n)}$ containing $z_{n-m}$, so that $\ell(n+p)=\ell(n)$. By Lemma~\ref{lem:block}, applied to the orbit shifted by $n-m$, the matrix $\Pi(n,n+\ell(n))$ maps $K_n$ into $K_{n+\ell(n)}$ and expands each of its vectors by at least~$g$. Let $n_0=0$ and $n_{k+1}=n_k+\ell(n_k)$. Two of $n_0,\dots,n_p$ agree modulo $p$, say $n_j-n_i=qp$ with $j>i$ and $q\ge1$. Then $T=\Pi(n_i,n_j)$ maps the cone $K_{n_i}=K_{n_j}$ into itself and expands each of its vectors by at least $g^{j-i}$. The lines in $K_{n_i}$ form a closed arc of the projective line, and $T$ maps the arc continuously into itself, so it fixes one of them: $T$ has a real eigenvector in $K_{n_i}$, with eigenvalue of modulus at least $g^{j-i}$.
+
+Now $T=\Pi(n_i,n_i+p)^q$. So $\Pi(n_i,n_i+p)$ has an eigenvalue $\mu$ with $|\mu|^q\ge g^{j-i}>1$; it is real, because a pair of complex conjugate eigenvalues would have modulus $b^{p/2}<1$, and the other eigenvalue $(-b)^p/\mu$ has modulus below~$1$. The $j-i$ blocks have total length $qp$ and each has length at most $\ell_{\max}$, so $j-i\ge qp/\ell_{\max}$ and $|\mu|\ge g^{p/\ell_{\max}}$. Finally $\Pi(n_i,n_i+p)$ is conjugate to $\Pi(0,p)$.
+\end{proof}
+
+\section{The Lean statement}\label{app:lean}
+
+The theorem \texttt{Henon.classical\_of\_parts} is stated with the constants
+\[
+a=7/5,\quad b=3/10,\quad m=8,\quad g=3/2,\quad \sigma=10^{-7},\quad \rho=3/2,
+\]
+for a family $\mathit{leaf}_i$ indexed by $i<14\,031\,816$, the number of leaves of the certificate file, and for the periods $p\le70$. Its definitions are, in the notation of this paper:
+\begin{itemize}
+\item \texttt{IsOrbit a b x}: the recurrence for $x\colon\Z\to\R$;
+\item \texttt{IsBounded x}: $\sup_n|x_n|<\infty$;
+\item \texttt{pt x n} $=(x_{n-1},x_n)$;
+\item \texttt{Pi a b x i k} $=\Pi(i,i+k)$;
+\item \texttt{Cone} $\sigma$ $u$: the set of $v\ne0$ with $|u\times v|\le\sigma|u||v|$, where $u\times v$ is the cross product; for $u=u_n$ this is the cone $K_n$, because the sine of the angle between the lines of $u$ and $v$ is $|u\times v|/(|u||v|)$;
+\item \texttt{Block}, with arguments $a,b,m,g,\sigma,\ell,x,i$: Definition~\ref{def:block} at the pair $z_i$, with Euclidean lengths written out and $\|P\|\le N$ stated as $|Pw|\le N|w|$ for all $w$;
+\item \texttt{Certificate}, with arguments $a,b,m,g,\sigma,\rho,E,C,B$: the conjunction of $\rho>0$, of $a\rho^2-(1+b)\rho-1\ge0$, which says $\rho\ge R$, of the covering of $[-\rho,\rho]^2$ by $E$, $C$ and the $B_\ell$ with $\ell\ge1$, and of the two conditions of Definition~\ref{def:cert};
+\item \texttt{CoreOn leaf I}: the union of the sets $\mathit{leaf}_i$ with $i\in I$;
+\item \texttt{Searched a b C p}: every $p$-periodic orbit $x$ with \texttt{pt x 0} $\in C$ has $1+(-b)^p<|\tr\Pi(0,p)|$;
+\item \texttt{Claim a b N}: Theorem~\ref{thm:main} with $70$ replaced by $N$.
+\end{itemize}
+Lemma~\ref{lem:block} is proved there with cross and dot products instead of angles. The file \texttt{Challenge.lean} of the Lean project restates the theorem with these definitions written out next to it.
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{A07} Z.~Arai, On hyperbolic plateaus of the H\'enon map, \emph{Experiment. Math.} 16 (2007), 181--188.
+\bibitem{ACR26} R.~Arias Cantillo, R.~J.~\'Alvarez Bilbao and D.~Rojas Rodr\'iguez, Robustness, convergence, and homoclinic classes in the dynamics of the H\'enon map, \emph{Chaos Solitons Fractals} (2026), 119235. \url{https://doi.org/10.1016/j.chaos.2026.119235}.
+\bibitem{BC91} M.~Benedicks and L.~Carleson, The dynamics of the H\'enon map, \emph{Ann. of Math.} (2) 133 (1991), 73--169.
+\bibitem{BW89} O.~Biham and W.~Wenzel, Characterization of unstable periodic orbits in chaotic attractors and repellers, \emph{Phys. Rev. Lett.} 63 (1989), 819--822.\newline \mbox{\url{https://doi.org/10.1103/PhysRevLett.63.819}}.
+\bibitem{DFT08} S.~Day, R.~Frongillo and R.~Trevi\~no, Algorithms for rigorous entropy bounds and symbolic dynamics, \emph{SIAM J. Appl. Dyn. Syst.} 7 (2008), 1477--1506.
+\bibitem{FLINT} The FLINT team, \emph{FLINT: Fast Library for Number Theory}, version 3.4.0, 2025. \url{https://flintlib.org}.
+\bibitem{G01} Z.~Galias, Interval methods for rigorous investigations of periodic orbits, \emph{Internat. J. Bifur. Chaos} 11 (2001), 2427--2450.
+\bibitem{GT14} Z.~Galias and W.~Tucker, On the structure of existence regions for sinks of the H\'enon map, \emph{Chaos} 24 (2014), 013120.
+\bibitem{GT15} Z.~Galias and W.~Tucker, Is the H\'enon attractor chaotic?, \emph{Chaos} 25 (2015), 033102.
+\bibitem{GGJ13} A.~Goldsztejn, L.~Granvilliers and C.~Jermann, Constraint based computation of periodic orbits of chaotic dynamical systems, in \emph{Principles and Practice of Constraint Programming (CP 2013)}, Lecture Notes in Comput. Sci. 8124, Springer, 2013, 774--789.
+\bibitem{H76} M.~H\'enon, A two-dimensional mapping with a strange attractor, \emph{Comm. Math. Phys.} 50 (1976), 69--77.
+\bibitem{Hr06} S.~L.~Hruska, A numerical method for constructing the hyperbolic structure of complex H\'enon mappings, \emph{Found. Comput. Math.} 6 (2006), 427--455.
+\bibitem{J17} F.~Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} 66 (2017), 1281--1292.
+\bibitem{JBR16} Y.~Joshi, D.~Blackmore and A.~Rahman, Generalized attracting horseshoes and chaotic strange attractors, preprint, arXiv:1611.04133v2, 2020.
+\bibitem{K69} R.~Krawczyk, Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken, \emph{Computing} 4 (1969), 187--201.
+\bibitem{Lean} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{N90} A.~Neumaier, \emph{Interval Methods for Systems of Equations}, Cambridge University Press, 1990.
+\bibitem{S26a} G.~Silveira, Complete classification of period-31 orbits of the H\'enon map: 58,678 saddles, zero sinks, Zenodo, March 1, 2026. \url{https://doi.org/10.5281/zenodo.18823974}.
+\bibitem{S26b} G.~de~Azevedo~Silveira, Computational evidence for mild dissipation of the H\'enon map at $(1.4,0.3)$, Zenodo, March 1, 2026. \url{https://doi.org/10.5281/zenodo.18824095}.
+\end{thebibliography}
+\end{document}

@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## abelian-quadratic-saturation v1 (December 12, 2026)
+
+- Constructs an infinite word over 1,025 letters in which every window of length n has at least n²/(16·2¹⁰²⁴+68) different Parikh vectors among its factors, answering Problem 99 of Fici and Puzynina's survey. Lean checks the theorem from the definitions. The three-letter case remains open.
+
 ## cdkq-automorphisms v1 (December 12, 2026)
 
 - Proves Erskine's 2017 order conjecture for $CD(k,q)$, with the case condition on $k$, for all $k \ge 3$ and odd prime powers $q > 3$: the automorphisms preserving points and lines form Erskine's group $K$, and one exchanging them exists if and only if $k \not\equiv 3 \pmod 4$. The case $k = 3$ was known.

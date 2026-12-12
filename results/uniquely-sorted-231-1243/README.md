@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123176](https://doi.org/10.5281/zenodo.25123176)
+
 ## Abstract
 
 We prove that exactly $\binom{2k-1}{k}$ permutations of length $2k+1$ avoid 231 and 1243 and have one preimage under West's stack-sorting map, for every $k\geq1$. The count is one at length one and zero at positive even lengths. Defant conjectured the odd-length formula, and Mularczyk listed it as open after settling nine related enumerations. Colleluori's forest reading identifies permutations with one preimage by a condition called height one. We refine Albert's maximum-entry decomposition by recording forest height. An auxiliary class avoiding 231 and 132 then gives the height-one count. Lean checks the cardinality theorem.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Uniquely sorted permutations avoiding 231 and 1243}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/uniquely-sorted-231-1243-v1/results/uniquely-sorted-231-1243}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/uniquely-sorted-231-1243-v1/results/uniquely-sorted-231-1243}},
+  doi          = {10.5281/zenodo.25123176}
 }
 ```

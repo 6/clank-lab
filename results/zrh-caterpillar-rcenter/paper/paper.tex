@@ -1,0 +1,229 @@
+\documentclass[11pt]{article}
+% Suppress pdfTeX's output-path-dependent document identifier.
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usepackage[citecolor=blue,colorlinks=true,linkcolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Largest independent-set stars in caterpillars can be centered away from maximum-degree vertices}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\Cat}{\operatorname{Cat}}
+\title{Largest independent-set stars in caterpillars can be centered away from maximum-degree vertices}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An \(r\)-star at a vertex is the family of independent sets of size \(r\) containing that vertex. A caterpillar is a tree whose nonleaf vertices form a path, its spine. Hurlbert's survey records a conjecture of Zhang, Ran, and Huang about the neighbor of a center of a largest \(r\)-star in a caterpillar. The universal reading, that every leaf center of a largest star has a maximum-degree neighbor, fails by ties. Hurlbert and Kamat formulated the existence property, that some leaf center has such a neighbor, and found it to hold through \(r=4\) and fail from \(r=5\) in a family of trees that still branch after leaf deletion. We show that every caterpillar on at least three vertices has this property for \(1\le r\le4\). For every \(r\ge5\) we construct a caterpillar with a five-vertex spine and a unique maximum-degree vertex \(w\) such that every center of a largest star is at distance at least two from \(w\). As in Hurlbert and Kamat's examples, this failure occurs in the Holroyd--Talbot range \(2r\le\mu(T)\), where \(\mu(T)\) is the smallest size of a maximal independent set. Lean checks the construction's star counts and comparisons.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization, and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textbf{Keywords.} Caterpillar, independent set, maximum star, Holroyd--Talbot range.
+
+\section{Introduction}
+
+For a graph \(G\), the \emph{\(r\)-star at \(z\)} is the family \(\mathcal I^r_z(G)\) of independent sets of size \(r\) containing \(z\). When \(G\) is fixed, write \(s_r(z)=|\mathcal I^r_z(G)|\) and call a vertex maximizing \(s_r\) a \emph{maximum \(r\)-center}. The Holroyd--Talbot conjecture \cite{HT} asserts that a largest intersecting family of independent \(r\)-sets can be taken to be an \(r\)-star whenever \(2r\le\mu(G)\), where \(\mu(G)\) is the smallest size of a maximal independent set. Locating the largest stars is a step toward understanding this conjecture.
+
+A caterpillar is a tree whose nonleaf vertices form a path, its spine. Let \(\Cat(a_0,\ldots,a_{k-1})\) have spine \(v_0,\ldots,v_{k-1}\) with \(a_i\) leaves attached to \(v_i\). The number \(a_i\) counts attached leaves. The degree also counts spine neighbors, so an internal spine vertex has degree \(a_i+2\) and a spine endpoint has degree \(a_i+1\) when \(k\ge2\). We write \(\Delta(T)\) for the maximum degree.
+
+Estrugo and Pastine \cite{EP} proved that every caterpillar has a leaf which is a maximum \(r\)-center, and asked where these leaves lie. Zhang, Ran, and Huang \cite{ZRH} investigated this question. We address their Conjecture 4.1 as stated in Hurlbert's survey \cite[\S4, Conjecture~39, arXiv:2501.16144v4]{Surv}.
+\begin{quote}
+If \(T\) is a caterpillar, \(r \ge 1\), and \(z\) is a maximum \(r\)-center, then the neighbor of \(z\) has maximum degree.
+\end{quote}
+Hurlbert also asks where the maximum \(r\)-centers in caterpillars lie \cite[\S6, Problem~2(b), arXiv:2501.16144v4]{Surv}. We distinguish two assertions on caterpillars with at least three vertices. The \emph{universal} reading (U) asks that every maximum \(r\)-center that is a leaf have its unique neighbor of degree \(\Delta(T)\). The \emph{existence} reading (E) asks that some maximum \(r\)-center be a leaf with a neighbor of degree \(\Delta(T)\). The construction below also rules out an interpretation that permits a nonleaf maximum center adjacent to a maximum-degree vertex. Section~\ref{sec:witnesses} gives a counterexample to a separate rule based on the number of attached leaves.
+
+Hurlbert and Kamat \cite[p.~7]{HK} introduced the \(r\)-max neighbor property: ``some max \(r\)-center is a leaf \(x\) having maximum \(d'(x)\) among all leaves.'' Here \(d'(x)\) is the degree of the neighbor of \(x\). Every caterpillar on at least three vertices has a maximum-degree vertex with a leaf neighbor, so on these trees the property is exactly (E). Hurlbert and Kamat give pendant trees \(T_k\) with two split vertices (vertices of degree at least three) for which the property holds through \(r=4\) and fails for \(5\le r<\alpha(T_k)\), where \(\alpha\) is the largest independent-set size \cite[Theorem~3.3]{HK}. They have \(\mu(T_k)=k+3\), so their examples include ranks with \(2r\le\mu(T_k)\) when \(k\ge7\). Their examples are lobsters that still branch after leaf deletion. The following theorem determines the ranks at which (E) holds for every caterpillar.
+
+\begin{theorem}\label{thm:threshold}
+For \(1\le r\le 4\), every caterpillar on at least three vertices has a maximum \(r\)-center which is a leaf adjacent to a vertex of maximum degree. For every \(r\ge 5\), there is a caterpillar \(T\) with \(2r\le\mu(T)\) and a unique maximum-degree vertex \(w\) such that no vertex in the closed neighborhood of \(w\) is a maximum \(r\)-center.
+\end{theorem}
+
+The survey \cite[\S4]{Surv} discusses the same split between ranks four and five for a separate question: whether a leaf centers a largest star in a tree or in a connected unicyclic graph. The universal reading (U) fails by ties even at small ranks. At \(r=1\) every vertex ties, and at \(r=2\) all leaves tie and are maximum by Estrugo and Pastine's theorem. For example, the leaf at the degree-two vertex of \(\Cat(1,2)\) fails the neighbor rule at both ranks. At \(r=4\) all leaves of \(\Cat(1,0,2)\) have star size one, which is maximum, including the leaf at the degree-two endpoint. I\v{l}kovi\v{c} and Yan \cite{IY} locate the largest stars on a different class, perfect rooted trees.
+
+\section{Proof for ranks up to four}\label{sec:small}
+
+For the first part of Theorem~\ref{thm:threshold}, let \(T\) be a caterpillar on \(n\ge3\) vertices. By Estrugo and Pastine's theorem, it suffices to compare the leaves. Some maximum-degree vertex has a leaf neighbor: every vertex of degree at least three on the spine has one, and the assertion also holds for paths on at least three vertices. For \(r=1,2\) all leaves tie. For \(r=3\), a leaf \(z\) whose neighbor \(u\) has degree \(d\) satisfies
+\[
+s_3(z)=\binom{n-2}{2}-(n-1-d).
+\]
+Indeed, to complete \(z\) to an independent triple one chooses a nonedge of the forest \(F=T-\{z,u\}\), which has \(n-1-d\) edges. Thus \(s_3(z)\) increases with \(d\), and a leaf beside a maximum-degree vertex attains the maximum.
+
+For \(r=4\), the number of independent triples of \(F\) is
+\[
+s_4(z)=\binom{n-2}{3}-(n-1-d)(n-4)
+                  +\sum_{x\in V(F)}\binom{\deg_F(x)}{2}.
+\]
+The second term counts triples containing an edge with multiplicity. In a forest a triple containing two edges is counted twice and a triple cannot contain three. The last term adds those triples with two edges back once. The formula also holds for \(n=3\), in which case \(F\) has no edges.
+
+Define \(N_2(t)=\sum_{x\sim t}(\deg_T(x)-1)\), the number of vertices at distance two from \(t\). On removing \(z,u\), the sum of degree binomials decreases by \(\binom{d}{2}+N_2(u)\). Compare \(z\) with a leaf \(z_*\) whose neighbor \(w\) has degree \(\Delta>d\), and put \(A=N_2(w)\), \(B=N_2(u)\), and \(\delta=\Delta-d\). Twice \(s_4(z_*)-s_4(z)\) is
+\begin{equation}\label{eq:distance}
+2\delta(n-4)-\delta(\Delta+d-1)-2A+2B.
+\end{equation}
+We show that this is nonnegative. Here \(d\ge 2\), since \(n\ge 3\).
+
+\begin{itemize}
+\item If \(w\) and \(u\) are adjacent, the vertices within distance two of \(w\) give \(n\ge 1+\Delta+A\). Also \(A\ge d-1\) and \(B\ge\Delta-1\). Substituting this bound for \(n\) in \eqref{eq:distance} gives
+\[
+2\delta(\Delta+A-3)-\delta(\Delta+d-1)-2A+2B
+=\delta(\delta-5)+2(\delta-1)A+2B .
+\] For \(\delta=1\) this is at least \(-4+2(\Delta-1)\ge 0\). For \(\delta=2\) it is at least \(-6+2(d-1)+2(\Delta-1)\ge 0\). For \(\delta\ge 3\), use \(B\ge \delta+1\) to get at least \(\delta(\delta-3)+2>0\).
+\item If \(w\) and \(u\) are at distance two, let their common neighbor have degree \(e\). Put \(A'=A-(e-1)\) and \(B'=B-(e-1)\), both nonnegative because the common neighbor contributes \(e-1\) to each count. The vertices within distance two of \(w\), together with the \(d-1\) neighbors of \(u\) other than the common neighbor, give \(n\ge\Delta+d+e+A'-1\). The common contribution cancels in \eqref{eq:distance}. Substituting the lower bound for \(n\) gives
+\begin{align*}
+&2\delta(\Delta+d+e+A'-5)-\delta(\Delta+d-1)-2A'+2B' \\
+&\qquad = \delta(\Delta+d+2e-9)+2(\delta-1)A'+2B'.
+\end{align*}
+Since \(e\ge2\), this is at least \(\delta(\Delta+d-5)+2(\delta-1)A'+2B'\ge0\), using \(\Delta+d\ge5\).
+\item If the distance is at least three, the vertices within distance two of \(w\) are disjoint from \(u\) and its neighbors other than the one in the direction of \(w\). Thus \(n\ge 1+\Delta+A+d\). For \eqref{eq:distance} this yields
+\[
+2\delta(\Delta+A+d-3)-\delta(\Delta+d-1)-2A+2B
+=\delta(\Delta+d-5)+2(\delta-1)A+2B>0 ,
+\]
+since \(B\ge1\) from the neighbor of \(u\) toward \(w\).
+\end{itemize}
+
+We have shown \(s_4(z_*)\ge s_4(z)\) whenever the neighbor of \(z_*\) has degree \(\Delta\) and the neighbor of \(z\) has smaller degree. Taking the largest among the leaves beside maximum-degree vertices proves (E) for \(r=4\).
+
+\section{Proof for ranks five and above}
+
+For the second part of Theorem~\ref{thm:threshold}, take \(m\ge2\) and \(T_m=\Cat(m,0,m-1,m,m)\) (Figure~\ref{fig:spine}). The spine degrees are \(m+1,2,m+1,m+2,m+1\), so \(v_3\) uniquely maximizes the degree. Let \(L_i\) be the leaves at \(v_i\), and choose \(z_i\in L_i\) when \(L_i\ne\varnothing\). All leaves at a given spine vertex have the same star size by symmetry. The closed neighborhood of \(v_3\) is \(\{v_2,v_3,v_4\}\cup L_3\).
+
+The star at \(v_3\) injects into the star at \(z_3\) by replacing \(v_3\) with \(z_3\). For \(i=2,4\), fix an injection \(\phi_i\colon L_3\to L_i\cup (L_3\setminus\{z_3\})\). The target has at least \(2m-2\ge m\) vertices. For an independent set \(S\) containing \(v_i\), send it to
+\[
+\bigl(S\setminus(\{v_i\}\cup L_3)\bigr)\ \cup\ \{z_3\}\ \cup\ \phi_i(S\cap L_3).
+\]
+The image has the same size as \(S\). The vertices \(v_i\) and \(v_3\) are absent, so the added leaves are compatible with the retained vertices. Originally \(S\) contained no leaf of \(L_i\), and all selected leaves of \(L_3\) were removed before inserting their images. We can therefore recover \(S\cap L_3\) by taking the leaves in the image belonging to the target of \(\phi_i\) and applying its inverse. This proves \(s_r(v_i)\le s_r(z_3)\) for \(i=2,3,4\). It suffices to show \(s_r(z_0)>s_r(z_3)\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\draw (0,0) -- (9.6,0);
+\draw (0,0) -- (-0.55,-0.55);
+\fill (-0.55,-0.55) circle (1.2pt);
+\draw (0,0) -- (0.55,-0.55);
+\fill (0.55,-0.55) circle (1.2pt);
+\draw (4.8,0) -- (4.25,-0.55);
+\fill (4.25,-0.55) circle (1.2pt);
+\draw (4.8,0) -- (5.35,-0.55);
+\fill (5.35,-0.55) circle (1.2pt);
+\draw (7.2,0) -- (6.65,-0.55);
+\fill (6.65,-0.55) circle (1.2pt);
+\draw (7.2,0) -- (7.75,-0.55);
+\fill (7.75,-0.55) circle (1.2pt);
+\draw (9.6,0) -- (9.05,-0.55);
+\fill (9.05,-0.55) circle (1.2pt);
+\draw (9.6,0) -- (10.15,-0.55);
+\fill (10.15,-0.55) circle (1.2pt);
+\fill (0,0) circle (1.6pt);
+\node at (0,0.42) {$v_0$};
+\fill (2.4,0) circle (1.6pt);
+\node at (2.4,0.42) {$v_1$};
+\fill (4.8,0) circle (1.6pt);
+\node at (4.8,0.42) {$v_2$};
+\fill (7.2,0) circle (1.6pt);
+\node at (7.2,0.42) {$v_3$};
+\fill (9.6,0) circle (1.6pt);
+\node at (9.6,0.42) {$v_4$};
+\node at (0,-1.0) {\(m\)};
+\node at (2.4,-1.0) {\(0\)};
+\node at (4.8,-1.0) {\(m-1\)};
+\node at (7.2,-1.0) {\(m\)};
+\node at (9.6,-1.0) {\(m\)};
+\end{tikzpicture}
+\caption{The spine of \(T_m\). The labels below it give the numbers of attached leaves.}
+\label{fig:spine}
+\end{figure}
+
+Put \(q=1+x\) and \(P_i(x)=\sum_{r\ge1}s_r(z_i)x^r\). To obtain \(P_i\), include \(z_i\), exclude \(v_i\), and choose an independent subset of the remaining vertices. If the selected spine vertices are indexed by \(J\), their contribution is \(x^{|J|+1}q^{4m-2-\sum_{j\in J}a_j}\). The exponent counts leaves other than \(z_i\) whose spine vertices were omitted. For \(i=0\), the allowed spine pairs are \(\{1,3\},\{1,4\},\{2,4\}\). For \(i=3\) they are \(\{0,2\},\{0,4\},\{1,4\},\{2,4\}\), with the additional triple \(\{0,2,4\}\). Including the singletons and empty set and collecting powers using \(1+x=q\) gives
+\begin{align*}
+P_0(x)&=xq^{4m-1}+3x^2q^{3m-1}+x^3q^{2m-1},\\
+P_3(x)&=xq^{4m-1}+x^2(2q^{3m-1}+q^{3m-2})
+                   +x^3(2q^{2m-1}+q^{2m-2})+x^4q^{m-1}.
+\end{align*}
+Using \(q-1=x\) to subtract and factor gives
+\[
+P_0-P_3=x^3(q^{3m-2}-q^{2m-1}-q^{2m-2}-xq^{m-1}).
+\]
+For \(j=r-3\), the coefficient of \(x^r\) is therefore
+\begin{equation}\label{eq:binomial}
+\binom{3m-2}{j}-\binom{2m-1}{j}-\binom{2m-2}{j}
+                         -\binom{m-1}{j-1}.
+\end{equation}
+
+We show that \eqref{eq:binomial} is positive for \(2\le j\le 3m-2\), taking binomial coefficients to be zero when the lower index exceeds the upper one. If \(j>2m-1\), only the first term is nonzero. Otherwise, count the \(j\)-subsets of the disjoint blocks of sizes \(m-1\) and \(2m-1\). The subsets with zero or one element in the first block already give
+\[
+\binom{3m-2}{j}-\binom{2m-1}{j}
+  \ge (m-1)\binom{2m-1}{j-1}.
+\]
+Since \(j\ge2\),
+\[
+2\binom{2m-2}{j}
+\le (2m-1-j)\binom{2m-2}{j-1}
+\le (2m-3)\binom{2m-1}{j-1}.
+\]
+Put \(h=j-1\). When \(1\le h\le m-1\), counting subsets wholly in either of two blocks of sizes \(m-1\) and \(m\) gives
+\[
+\binom{2m-1}{h}\ge\binom{m-1}{h}+\binom{m}{h}>2\binom{m-1}{h}.
+\]
+The same strict bound holds for \(m-1<h\le 2m-2\) since \(\binom{m-1}{h}=0\). The last two inequalities show that the two remaining subtractions in \eqref{eq:binomial} sum to strictly less than \((m-1)\binom{2m-1}{j-1}\). Thus all ranks \(5\le r\le 3m+1\) give counterexamples.
+
+Finally, \(\mu(T_m)=m+3\). For each of \(v_0,v_2,v_3,v_4\), a maximal independent set contains either the spine vertex or all of its attached leaves. At least one of \(v_3,v_4\) is absent, so the set contains its \(m\) leaves and at least one vertex from each of the other three groups. Equality is attained by \(v_0,v_2,v_4\) and the \(m\) leaves at \(v_3\), which together dominate every vertex. For each \(r\ge5\), take \(m=2r-3\), so \(2r=\mu(T_m)\) and \(r\le 3m+1\). Thus \(T_{2r-3}\) violates (E) in the Holroyd--Talbot range at every \(r\ge5\). This proves Theorem~\ref{thm:threshold} with \(T=T_{2r-3}\) and \(w=v_3\).
+
+\section{Small witnesses and verification}\label{sec:witnesses}
+
+Call a caterpillar a \emph{strict counterexample} at rank \(r\) if the largest leaf \(r\)-star is strictly larger than every leaf \(r\)-star with a maximum-degree neighbor. Estrugo and Pastine's theorem makes this equivalent to failure of the existence property. A witness may also have the stronger property that every maximum center is outside the closed neighborhoods of all maximum-degree vertices.
+
+At rank five, the twelve-vertex \(T_2=\Cat(2,0,1,2,2)\) has \(s_5(z_0)=68>67=s_5(z_3)\). At rank six, the eleven-vertex \(\Cat(1,2,1,0,2)\) has a star of size fourteen at a leaf of \(v_4\). The largest star centered in the closed neighborhood of its maximum-degree vertex \(v_1\) has size thirteen. To check minimality, the Python checker enumerates caterpillars of order \(n\le12\) with spine length \(2\le k\le n-2\). It lists the vectors \((a_0,\ldots,a_{k-1})\) up to reversal with positive endpoint counts and compares leaf stars at ranks from three through the largest independent-set size. It finds no strict counterexample on fewer than twelve vertices at rank five and none on fewer than eleven vertices at any rank. A star, whose spine has one vertex, has the existence property at every rank.
+
+For the attached-leaf-count rule, consider \(\Cat(1,7,0,3,8,6)\). The vertex \(v_4\) uniquely maximizes the number of attached leaves (eight) and the degree (ten). Here \(\mu=12\). At \(r=6\) the largest star in the closed neighborhood of \(v_4\) has size \(79\,056\), while a leaf of \(v_1\) has star size \(79\,059\).
+
+The Lean development represents a subset by one bit for each spine vertex and each attached leaf. The independence test checks both types of edges: adjacent spine vertices and spine vertices with their own leaves. The generator splits on the first spine bit. If it is clear, it takes every leaf bit vector and every independent suffix, with no restriction from the first spine vertex. If it is set, its leaf bits are all clear and the next spine bit is forced clear. The two branches are disjoint, and the first group's bits and the suffix can be recovered from the result. This gives completeness and absence of duplicates by induction. Lean checks these two claims in \texttt{mem\_allIndepSets\_iff} and \texttt{allIndepSets\_nodup}.
+
+In \texttt{lean/Challenge.lean}, \texttt{closedNeighborhood} compares the star at any leaf of \(v_0\) strictly with those at \(v_2,v_3,v_4\) and every leaf of \(v_3\), for \(m\ge2\) and \(5\le r\le3m+1\), and verifies the spine degrees by adding the number of spine neighbors to each attached-leaf count. The theorem \texttt{holroydTalbotRange} gives size at least \(2r\) for every maximal independent set of \(T_{2r-3}\) when \(r\ge5\). Lean also proves that the star counts from subset enumeration equal the coefficients of the generating polynomials. It checks the formula for \(\mu(T_m)\), the concrete star comparisons, and the arithmetic inequalities used in Section~\ref{sec:small}. The C++ checker recomputes the concrete witness counts by a tree recurrence. The Python checker uses direct enumeration on small witnesses as well as a recurrence, and verifies the minimum orders. To reproduce these checks, install Lean through elan, Python~3, and a C++17 compiler, then run \texttt{sh check.sh} from the root of the accompanying bundle.
+
+\begin{thebibliography}{9}
+\bibitem{EP}
+E. J. J. Estrugo and A. Pastine,
+On stars in caterpillars and lobsters,
+\emph{Discrete Appl. Math.} \textbf{298} (2021), 50--55.
+\href{https://doi.org/10.1016/j.dam.2021.03.013}{DOI}
+\(\cdot\) \href{https://arxiv.org/abs/2009.00732}{arXiv:2009.00732}.
+
+\bibitem{HT}
+F. C. Holroyd and J. Talbot,
+Graphs with the Erd\H{o}s--Ko--Rado property,
+\emph{Discrete Math.} \textbf{293} (2005), 165--176.
+\href{https://doi.org/10.1016/j.disc.2004.08.028}{DOI}.
+
+\bibitem{HK}
+G. Hurlbert and V. Kamat,
+On intersecting families of independent sets in trees,
+\emph{Discrete Appl. Math.} \textbf{321} (2022), 4--9.
+\href{https://doi.org/10.1016/j.dam.2022.06.028}{DOI}
+\(\cdot\) \href{https://glennhurlbert.github.io/Papers/IFISTpub.pdf}{Author's copy}.
+
+\bibitem{Surv}
+G. Hurlbert,
+A survey of the Holroyd--Talbot conjecture,
+In \emph{Sum(m)it280}, Bolyai Society Mathematical Studies, Springer (2026), 183--201.
+\href{https://doi.org/10.1007/978-3-032-18810-6_10}{DOI}
+\(\cdot\) \href{https://arxiv.org/abs/2501.16144v4}{arXiv:2501.16144v4}.
+
+\bibitem{IY}
+D. I\v{l}kovi\v{c} and J. Yan,
+Distribution of independent sets in perfect \(r\)-ary trees,
+preprint (2026).
+\href{https://arxiv.org/abs/2601.16953}{arXiv:2601.16953}.
+
+\bibitem{ZRH}
+H. Zhang, Y. Ran, and J. Huang,
+On the star of the family of independent sets in a graph,
+\emph{Discrete Appl. Math.} \textbf{344} (2024), 170--178.
+\href{https://doi.org/10.1016/j.dam.2023.11.035}{DOI}.
+\end{thebibliography}
+
+\end{document}

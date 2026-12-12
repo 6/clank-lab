@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## zrh-caterpillar-rcenter v1 (December 12, 2026)
+
+- Refutes the degree-neighbor conjecture recorded in Hurlbert’s survey and establishes the rank-four threshold for Hurlbert and Kamat’s property on caterpillars.
+- Gives a Lean-checked counterexample family with five spine vertices and independent Python and C++ checks of the finite witnesses.
+
 ## uniquely-sorted-231-4321 v1 (December 12, 2026)
 
 - Proves Defant’s A056010 formula for uniquely sorted permutations avoiding 231 and 4321 at every odd length.

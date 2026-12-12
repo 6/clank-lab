@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## reading-cd-index-conjecture-7-3 v1 (December 12, 2026)
+
+- Disproves Reading's coefficientwise bound for the cd-index of Bruhat intervals: a coefficient is 28 where the dual stacked polytope gives 25.
+- Gives counterexamples in every degree at least five, with a written proof and a Lean check of the explicit example.
+
 ## henon-periodic-orbits v1 (December 12, 2026)
 
 - Proves that every periodic orbit of period at most 70 of the Hénon map at the classical parameters 1.4 and 0.3 is a saddle; Galias (2001) had found all periodic orbits of period at most 30 in the map's trapping region.

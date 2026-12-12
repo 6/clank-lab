@@ -1,0 +1,41 @@
+name: Gaia DR4 resolved pairs Roman checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/gaia-dr4-resolved-pairs-roman/**'
+      - '.github/workflows/gaia-dr4-resolved-pairs-roman.yml'
+  pull_request:
+    paths:
+      - 'results/gaia-dr4-resolved-pairs-roman/**'
+      - '.github/workflows/gaia-dr4-resolved-pairs-roman.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gaia-dr4-resolved-pairs-roman-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Check gaia-dr4-resolved-pairs-roman
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/gaia-dr4-resolved-pairs-roman
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.14.8'
+
+      - name: Replay from the released measurements
+        run: python3 -B checks/replay.py

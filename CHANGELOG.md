@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## gaia-dr4-resolved-pairs-roman v1 (December 12, 2026)
+
+- Roman WFI commissioning images taken 9.3 years after Gaia's J2017.5 epoch distinguish fixed separation from constant relative motion for 28 of 151 Gaia DR4 accelerating pair candidates with P(R>2) >= 0.90 (all 28 agreeing with Gaia's linear endpoint; 123 inconclusive), alongside exploratory checks using Gaia's published jerk polynomial basis and crowded-field standardized residual scatter.
+- Includes the paper, per-frame and per-pair reduced tables, frame manifest and protocol log, vector figure, and a pure Python 3 standard-library verifier.
+
 ## ternary-square-free-reducts v1 (December 12, 2026)
 
 - Proves that every positive integer is the number of distinct square-free reducts of some ternary word, answering Leupold’s question and disproving Grytczuk and Stankiewicz’s conjecture.

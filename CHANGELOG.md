@@ -8,6 +8,7 @@ Zenodo records.
 
 - Disproves Reading's coefficientwise bound for the cd-index of Bruhat intervals: a coefficient is 28 where the dual stacked polytope gives 25.
 - Gives counterexamples in every degree at least five, with a written proof and a Lean check of the explicit example.
+- Zenodo: [10.5281/zenodo.25132083](https://doi.org/10.5281/zenodo.25132083)
 
 ## henon-periodic-orbits v1 (December 12, 2026)
 

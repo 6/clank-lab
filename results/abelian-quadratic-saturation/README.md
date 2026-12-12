@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123112](https://doi.org/10.5281/zenodo.25123112)
+
 ## Abstract
 
 A factor of a word is a block of consecutive letters, and its Parikh vector records how often each letter occurs in it. An infinite word is abelian $n^2$-saturated if, for some constant $C>0$ and every $n$, each factor of length $n$ has at least $Cn^2$ factors with pairwise different Parikh vectors. Avgustinovich, Cassaigne, Karhumäki, Puzynina, and Saarela proved that no binary infinite word has this property, while for every $\varepsilon>0$ some binary infinite word is abelian $n^{2-\varepsilon}$-saturated. Fici and Puzynina's survey asks, as Problem 99, whether abelian $n^2$-saturated infinite words exist over alphabets of cardinality more than two. We construct one over 1,025 letters: for every $n$, every factor of length $n$ has at least $n^2/(16\cdot 2^{1024}+68)$ nonempty factors with pairwise different Parikh vectors. The word is a limit of periodic words at doubly exponentially growing scales. At each scale a counting argument chooses letters so that equal-length blocks at moderate distances have different Parikh vectors, and a bound on the number of pairs of factors with equal Parikh vectors then gives the count in every window. Lean checks the theorem from the definitions. The question remains open for every alphabet with between three and 1,024 letters, including the three-letter case.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{An abelian quadratically saturated infinite word}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/abelian-quadratic-saturation-v1/results/abelian-quadratic-saturation}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/abelian-quadratic-saturation-v1/results/abelian-quadratic-saturation}},
+  doi          = {10.5281/zenodo.25123112}
 }
 ```

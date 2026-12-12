@@ -38,6 +38,7 @@ Zenodo records.
 ## abelian-quadratic-saturation v1 (December 12, 2026)
 
 - Constructs an infinite word over 1,025 letters in which every window of length n has at least n²/(16·2¹⁰²⁴+68) different Parikh vectors among its factors, answering Problem 99 of Fici and Puzynina's survey. Lean checks the theorem from the definitions. The three-letter case remains open.
+- Zenodo: [10.5281/zenodo.25123112](https://doi.org/10.5281/zenodo.25123112)
 
 ## cdkq-automorphisms v1 (December 12, 2026)
 

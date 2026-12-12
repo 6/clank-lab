@@ -14,6 +14,7 @@ Zenodo records.
 
 - Proves the oldform and newform decomposition for Drinfeld cusp forms at every prime level.
 - Bounds normalized full-level Hecke eigenvalues at infinity for every prime, with the sharp upper bound in degree one. Lean checks the cochain estimate and the exceptional-square theorem.
+- Zenodo: [10.5281/zenodo.25123585](https://doi.org/10.5281/zenodo.25123585)
 
 ## zrh-caterpillar-rcenter v1 (December 12, 2026)
 

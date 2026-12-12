@@ -1,0 +1,66 @@
+name: Ternary square-free reduct checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/ternary-square-free-reducts/**'
+      - '.github/workflows/ternary-square-free-reducts.yml'
+  pull_request:
+    paths:
+      - 'results/ternary-square-free-reducts/**'
+      - '.github/workflows/ternary-square-free-reducts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    name: Lean proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: '2'
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/ternary-square-free-reducts/lean
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install Elan
+        run: |
+          curl --fail --location --retry 3 \
+            "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz" \
+            --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache
+        run: lake env python3 fetch-cache.py
+      - name: Build proof and check axioms
+        run: lake build
+
+  witness:
+    name: Direct witness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: results/ternary-square-free-reducts
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: sh checks/verify.sh
+
+  check:
+    name: Check ternary-square-free-reducts
+    runs-on: ubuntu-latest
+    needs: [lean, witness]
+    if: always()
+    steps:
+      - name: Require proof and witness
+        env:
+          LEAN_RESULT: ${{ needs.lean.result }}
+          WITNESS_RESULT: ${{ needs.witness.result }}
+        run: test "$LEAN_RESULT" = success && test "$WITNESS_RESULT" = success

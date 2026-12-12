@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1.04in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Square-free reducts of ternary words}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Square-free reducts of ternary words}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A square reduction erases one of two adjacent copies of a nonempty block of letters. We prove that every positive integer is the number of distinct square-free words reachable by such steps from some starting word on three letters. This answers a question of Peter Leupold and disproves a conjecture of Jarosław Grytczuk and Szymon Stankiewicz. In particular, some ternary word has exactly 80 square-free reducts, answering their Problem 1.
+
+Grytczuk and Stankiewicz used a uniform morphism with ternary blocks of length eighteen to obtain arbitrarily many reducts on three letters. They also proved that every positive count occurs on four letters. Our encoding of four letters into ternary blocks of length eighteen projects every step back to a step in the source word, even if the square starts inside a block. This gives exact counts on three letters. Lean checks the encoding argument and its finite block tests, using Google DeepMind's Lean proof of the four-letter theorem.
+
+This work has not yet been reviewed by experts. The proof, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} 68R15.\\
+\textit{Keywords.} Square-free word, square reduction, duplication root, uniform morphism.
+
+\section{Introduction}
+
+A \emph{square} is a factor $XX$ for a nonempty word $X$. Its
+\emph{half-length} is $|X|$. A \emph{step} replaces an occurrence of
+$XX$ by $X$ in any context. A \emph{successor} of a word is any word
+obtained in one step. A word is \emph{square-free} if it contains no
+square. It is \emph{terminal} if it has no successor, equivalently if
+it is square-free. Let $R(w)$ be the set of these
+terminal words reachable from $w$ in zero or more steps. Its elements
+are the \emph{square-free reducts} of $w$. Each step strictly shortens
+the word, so $R(w)$ is finite and nonempty. For example, one step sends
+$01210121$ to the square-free word $0121$.
+
+\begin{theorem}\label{thm:main}
+For every integer $k\ge 1$ there exists a finite word $w$ over $\{0,1,2\}$
+such that $|R(w)|=k$.
+\end{theorem}
+
+Leupold's 2006 thesis \cite[Definition~3.2.6]{LeupoldThesis} defines
+roots for rules $X^n\to X^m$ for $n>m$, with duplication roots given
+by $X^2\to X$. Example~3.2.16 uses a square-free morphism to study
+roots of a language, and p.~100 asks for bounds on the maximum number
+of roots as a function of word length. In 2007 Leupold
+\cite[Definition~1]{Leupold} defined the unrestricted duplication
+root $\sqrt[\heartsuit]{w}$, which is $R(w)$, and asked
+\textquotedblleft whether there exist words $w_k$ over three letters
+for every $k>0$ such that $\sqrt[\heartsuit]{w_k}$ has cardinality
+$k$\textquotedblright\ \cite[\S2, after Example~2]{Leupold}.
+In 2009 Leupold \cite[Example~10 and Propositions~11--12]{LeupoldReducing}
+gave exponential bounds on the maximum root count and reported
+unsuccessful computer experiments to adapt the four-letter lower-bound
+construction to three letters \cite[p.~233]{LeupoldReducing}.
+
+In 2020 Grytczuk and Stankiewicz \cite[Theorems~1--3]{GS} proved that
+ternary words can have at least $k$ reducts for every $k\ge 1$, that the
+maximum grows at least exponentially with length, and that every
+positive count occurs on four letters. Their proof of Theorem~1
+uses a square-free morphism on three letters with length-$18$ blocks
+\cite[Lemma~1]{GS} and the fact that steps lift through a non-erasing
+morphism. They also conjectured that infinitely many counts are
+missing on three letters and asked whether $80$ occurs
+\cite[Conjecture~1 and Problem~1]{GS}.
+
+Theorem~\ref{thm:main} gives exactly $k$ reducts on three letters,
+answering Leupold's question and Problem~1 and disproving
+Conjecture~1. Three is
+the smallest alphabet size with this property, since every binary
+word has a unique reduct \cite[Proposition~1]{GS}.
+We use a four-to-three morphism and prove that every step from an
+encoded word is the encoding of a step from its source. This converse
+to lifting preserves the exact count.
+
+\section{The encoding and proof}
+
+Let $A=\{a,b,c,d\}$ and $B=\{0,1,2\}$. Define $h:A^*\to B^*$ by
+concatenating the following blocks in place of the letters:
+\[
+\begin{array}{c@{\quad}l}
+a&\texttt{012102012021201021}\\
+b&\texttt{012102120121012021}\\
+c&\texttt{012102012101201021}\\
+d&\texttt{012102120102012021}
+\end{array}
+\]
+Their common length is $L=18$. They are distinct, so reading an encoded
+word in consecutive blocks of length $L$ recovers its source word.
+Positions within a word or block are numbered from zero.
+The first two properties below force the two halves of any square to
+have a whole number of blocks in length. The third identifies a square
+in the source even if the encoded square starts inside a block.
+
+\begin{lemma}\label{lem:checks}
+The four blocks have the following properties.
+\begin{enumerate}
+\item If one of the four blocks occurs in $h(x)h(y)$ for $x,y\in A$, its start
+position is a multiple of $L$.
+\item In the encoding of any five-letter word on $A$, every square
+whose half-length is less than $2L$ has half-length $L$.
+\item For each integer $t$ with $0<t<L$, the prefixes of length $t$
+of the four blocks are pairwise distinct or the suffixes of length
+$L-t$ are pairwise distinct.
+\end{enumerate}
+\end{lemma}
+
+The finite verification is given in Appendix~\ref{app:checks}.
+
+\begin{lemma}\label{lem:step}
+For every word $u$ on $A$, the one-step successors of $h(u)$ are
+exactly the words $h(v)$ for one-step successors $v$ of $u$.
+\end{lemma}
+
+\begin{proof}
+Every source step lifts through $h$ because $h$ preserves concatenation
+and maps a nonempty word to a nonempty word, as in
+\cite[proof of Theorem~1]{GS}. To project a step back, consider a square in
+$h(u)$ with half-length $p$. If $p<2L$, the square has length at most
+$4L-2$ and meets at most five consecutive blocks. Pad those blocks on the
+right to five if necessary. The square persists in the resulting word,
+so Lemma~\ref{lem:checks}(2) gives $p=L$.
+
+If $p\ge 2L$, the first half contains a full aligned block. Its copy
+in the second half occurs $p$ positions later. A copy starting
+inside a block would span two consecutive blocks and would violate
+Lemma~\ref{lem:checks}(1). Hence $p$ is a multiple of $L$ in this case
+as well. Write $p=mL$, where $m\ge 1$.
+
+If the square starts at a block boundary, both halves consist of
+$m$ complete blocks. Since the four blocks are distinct, the two
+halves encode equal source words. The step at that source square
+gives the required word.
+
+Suppose instead that the square starts at offset $t$ in a block, with
+$0<t<L$. Write $x_0,\ldots,x_{2m}$ for the source letters of the
+blocks it meets. The halves are equal, so the suffixes after offset
+$t$ of $h(x_0)$ and $h(x_m)$ agree, the prefixes of length $t$ of
+$h(x_m)$ and $h(x_{2m})$ agree, and
+\[
+x_j=x_{m+j}\qquad (1\le j<m).
+\]
+For $m=1$ the list of intermediate equalities is empty.
+Deleting the first half of the square appends the suffix of $h(x_m)$
+to the surviving prefix of $h(x_0)$. The suffix equality makes the
+joined block exactly $h(x_0)$. Thus the resulting word encodes the
+source word with $x_1,\ldots,x_m$ deleted.
+
+If the prefixes at the cut distinguish the four letters, then
+$x_m=x_{2m}$. Together with the intermediate equalities this gives a
+source square starting at $x_1$, whose first half is precisely the
+deleted segment. If the suffixes distinguish the four letters, then
+$x_0=x_m$, and the source square starts at $x_0$. Removing its first
+half deletes $x_0,\ldots,x_{m-1}$ and leaves $x_m=x_0$ in their place,
+yielding the same word. Lemma~\ref{lem:checks}(3) supplies at least one
+of these alternatives. The letters outside the displayed blocks are
+unaffected.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Repeated application of Lemma~\ref{lem:step} identifies the set of words
+reachable from $h(u)$ with the image of the set of words reachable
+from $u$. The same lemma shows that $v$ has a successor if and only if
+$h(v)$ does. Thus
+\[
+R(h(u))=\{h(v):v\in R(u)\}.
+\]
+The encoding is injective and hence preserves the cardinality of this
+set. Given $k\ge 1$, take the four-letter word supplied by Grytczuk and
+Stankiewicz \cite[Theorem~3]{GS} and apply $h$.
+\end{proof}
+
+\section{Formal verification}
+
+The Lean theorem matching Theorem~\ref{thm:main} is
+\begin{verbatim}
+Challenge.every_positive_count :
+  forall k : Nat, 1 <= k ->
+    exists w : List (Fin 3), Challenge.reductCount w = k
+\end{verbatim}
+Here \verb|Fin 3| is $\{0,1,2\}$. In \verb|Challenge.lean| the step
+relation replaces $aXXb$ by $aXb$ for nonempty $X$.
+The function \verb|Challenge.reductCount| takes the set cardinality
+(\verb|ncard|) of lists reachable by its reflexive transitive closure
+(\verb|Relation.ReflTransGen|) that have no successor.
+The theorem \verb|Challenge.reductCount_eq| identifies this count with
+\verb|List.squareReductCount| from Google DeepMind's PaperLib
+\cite{PaperLib}. PaperLib supplies the formal predicates for
+Problem~1 and Conjecture~1 of \cite{GS}. The project proves the
+predicate for Problem~1 and the negation of the conjecture:
+\begin{verbatim}
+TernaryReducts.has_eighty :
+  List.TernaryReductMissingCountProblem80
+TernaryReducts.no_missing_positive :
+  Not List.TernaryReductMissingValuesConjecture
+\end{verbatim}
+The proof uses the checked four-letter theorem \cite{DeepMind}. Its
+axioms are propositional extensionality, classical choice, and quotient
+soundness. Follow the dependency instructions in the \verb|lean/|
+directory of the accompanying bundle, then run \verb|lake build|
+there.
+
+Independently of the proof, a direct check gives an example at $80$.
+We joined a relabeling of the four-reduct word in \cite[Table~1]{GS}
+to a factor of their $81$-reduct word, inserting a fresh letter $d$.
+The pieces have $4$ and $20$ reducts, respectively. The resulting
+$47$-letter word is
+\begin{center}
+\texttt{cbabcbabacabacdbcacbcacabacabcbacabcabacacbcacb}.
+\end{center}
+Its image under $h$ is the $846$-letter word in \verb|checks/witness.txt|.
+A direct enumeration of the four-letter source gives $1{,}280$
+reachable words and $80$ reducts. The accompanying enumerator finds
+the same counts for the encoded witness. As a small check it gives exactly $012$ and
+$0121012$ from $012101212$. The check runs with \verb|sh checks/verify.sh|
+from the bundle directory.
+
+\begin{appendices}
+\section{Finite block checks}\label{app:checks}
+
+For the first property, test every starting position $1,\ldots,17$
+in the concatenation of each ordered pair of blocks. Compare its
+length-$18$ factor with each of the four blocks. All $17\cdot 4^3$
+comparisons give inequality.
+
+For the second property, use all $4^5=1{,}024$ ordered five-tuples of
+blocks. For each resulting word $s$ of length $90$, use each integer
+$p$ in $1,\ldots,35$ except $18$. At each integer $i$ satisfying
+$0\le i\le 90-2p$, the length-$p$ factor starting at $i$ differs
+from the one starting at $i+p$.
+
+For the third property, split at each of the $17$ interior positions
+and compare all six pairs on each side. At every split there is a side
+where all six comparisons give inequality. Lean checks these finite
+statements by kernel evaluation (\texttt{decide +kernel}) on the same
+four blocks that define the encoding.
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{LeupoldThesis}
+P. Leupold, \emph{Languages generated by iterated idempotencies},
+Ph.D. thesis, Universitat Rovira i Virgili, 2006.
+\href{https://hdl.handle.net/10803/8791}{University repository}.
+
+\bibitem{Leupold}
+P. Leupold, \emph{Duplication roots}, Developments in Language Theory,
+Lecture Notes in Computer Science, vol.~4588, Springer, 2007, pp.~290--299.
+\href{https://doi.org/10.1007/978-3-540-73208-2_28}{doi:10.1007/978-3-540-73208-2\_28}.
+\href{http://www.wortspieler.org/Dateien/Pubs/DupRoot.pdf}{Author's copy}.
+
+\bibitem{LeupoldReducing}
+P. Leupold, \emph{Reducing Repetitions}, in Proceedings of the Prague
+Stringology Conference, Czech Technical University in Prague, 2009,
+pp.~225--236.
+\href{https://www.stringology.org/event/2009/p21.html}{Proceedings entry}.
+
+\bibitem{GS}
+J. Grytczuk and S. Stankiewicz, \emph{Square-free reducts of words},
+2020. \href{https://arxiv.org/abs/2011.12822v1}{arXiv:2011.12822v1}.
+
+\bibitem{DeepMind}
+Google DeepMind, \emph{Lean 4 formalization of \textquotesingle Square-free reducts of words\textquotesingle\ (arXiv:2011.12822)},
+\texttt{google-deepmind/formal-papers-2020}, December 2, 2026.
+\href{https://github.com/google-deepmind/formal-papers-2020/tree/8a6ed7899a687e472cc8043fa3d0335e0d0c6752/arxiv/2011.12822}{Pinned development}.
+
+\bibitem{PaperLib}
+Google DeepMind, \emph{PaperLib}, \texttt{google-deepmind/formal-papers}.
+\href{https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Combinatorics/Words/SquareReduction.lean}{Pinned definitions and statements}.
+\end{thebibliography}
+\end{document}

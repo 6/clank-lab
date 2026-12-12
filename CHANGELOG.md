@@ -34,6 +34,7 @@ Zenodo records.
 
 - Proves Defant’s binomial formula for uniquely sorted permutations avoiding 231 and 1243 at every odd length.
 - Includes the Lean proof from the pattern and stack-sorting definitions.
+- Zenodo: [10.5281/zenodo.25123176](https://doi.org/10.5281/zenodo.25123176)
 
 ## abelian-quadratic-saturation v1 (December 12, 2026)
 

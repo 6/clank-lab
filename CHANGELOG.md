@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## mvp-parking-fibers v1 (December 12, 2026)
+
+- Settles Selig and Zhu's split-permutation conjecture. The split permutation maximizes the fiber size from six to nine, and a fixed swap beats it at every larger size.
+- Gives Motzkin formulas for both fibers, a Lean proof of the strict inequality from size ten onward, and an exhaustive census that confirms Harris et al. through size eight and determines the maxima at sizes nine and ten.
+
 ## relative-coinvariant-lefschetz v1 (December 12, 2026)
 
 - Proves that the relative coinvariant algebra $A(7,4)$ fails both the weak and the Hilbert-function Lefschetz property in characteristic zero.

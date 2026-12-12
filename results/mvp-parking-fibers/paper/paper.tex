@@ -1,0 +1,403 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[citecolor=blue,colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{The split-permutation conjecture for MVP parking is false from size 10 onward}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={The split-permutation conjecture for MVP parking is false from size 10 onward}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In MVP parking, an arriving car takes its preferred spot and bumps any
+occupant to the first vacant spot to its right. The fiber of an outcome
+is the set of successful preference lists that produce it. Conjecture 6.1
+of Selig and Zhu says that the split permutation
+\((n-2,n-1,n-3,\ldots,0)\) has a largest fiber for every \(n\ge6\).
+We show that it is a maximizer at sizes 6 through 9 and that the
+conjecture is false for every \(n\ge10\). A recursion that removes the
+last car gives formulas in Motzkin numbers for the split fiber and for
+the fiber after a fixed swap. The swap gives a strictly larger fiber for
+every \(n\ge10\). Exhaustive enumeration confirms the maxima Harris et
+al. reported through size 8, lists the five maximizers at size 6, and
+gives the maxima at sizes 9 and 10. At size 10, Selig and Zhu's split
+count of 2,383 is beaten by the swapped count of 2,391. The unique
+maximizer is \((8,9,7,5,6,4,3,2,1,0)\), with fiber size 2,400. Lean
+checks the inequality for all \(n\ge10\) and the three size-10 counts.
+The global maximizers at sizes 11 and above remain open.
+
+This work has not yet been reviewed by experts.
+The proofs, computations, Lean formalization, code and text were produced
+by AI models from OpenAI, Anthropic and Google, working under the author's
+direction.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Mathematics Subject Classification (2020).} 05A05, 05A15.\\
+\textbf{Keywords.} MVP parking functions, outcome map, Motzkin numbers.
+
+\section{Introduction}
+
+In Most Valuable Player (MVP) parking, cars \(0,\ldots,n-1\) arrive in
+order and each takes its preferred spot. If an earlier car occupies that
+spot, it is bumped to the first vacant spot to its right. The process
+fails if no such spot exists. A successful preference list is an
+\emph{MVP parking function}. The \emph{outcome map} sends it to the
+permutation \(\pi\) with car \(\pi_i\) at spot \(i\). The \emph{fiber} of
+\(\pi\) is the set of parking functions with that outcome, of size
+\(F(\pi)\). Cars and spots are numbered from zero here and from one in
+\cite{harris,selig}.
+
+Harris, Kamau, Mart\'inez Mori and Tian introduced this rule and proved
+that the decreasing permutation has fiber size \(M_n\), the \(n\)th
+Motzkin number \cite[Theorem 4.1]{harris}. Their census through \(n=8\)
+found the decreasing permutation maximal through size 6, where it
+ties with the split permutation at 51. The split permutation (their
+\(\widetilde{w}_0\)) is maximal at sizes 7 and 8. They asked for the
+maximizers at \(n\ge9\) \cite[\S5 and Table 1]{harris}.
+Selig and Zhu cite these counts before stating the conjecture, which reads
+\cite[Conjecture 6.1]{selig}. \textquotedblleft{}For \(n\ge6\), the permutation with the
+largest MVP fibre size is the split permutation
+\(\mathrm{split}^{2,n-2}:=(n-1)n(n-2)(n-3)\cdots21\).\textquotedblright{}
+Their Table~6 lists the two fibers of the decreasing and split
+permutations for \(3\le n\le11\), including 2,383 for the split fiber
+at \(n=10\).
+
+Let \(s_n=(n-2,n-1,n-3,\ldots,0)\) be the split permutation for \(n\ge2\),
+obtained by swapping the first two entries of the decreasing permutation.
+For \(n\ge4\), let \(d_n=(n-2,n-1,n-4,n-3,n-5,\ldots,0)\), formed by
+swapping the cars at spots 2 and 3 of \(s_n\). The entries after spot 3
+are the remaining labels in decreasing order. For example,
+\(s_6=(4,5,3,2,1,0)\) and \(d_6=(4,5,2,3,1,0)\).
+We read the conjecture as saying \(s_n\) is a maximizer. The literal
+uniqueness reading already fails at size 6, as the tie in Selig and
+Zhu's Table~6 shows.
+
+\begin{theorem}\label{thm:main}
+The fiber sizes satisfy
+\begin{align*}
+F(s_n)&=2M_n-2M_{n-1}-M_{n-2} &&(n\ge2),\\
+F(d_n)&=4M_n-8M_{n-1}-2M_{n-2}+8M_{n-3}-M_{n-4} &&(n\ge4).
+\end{align*}
+For every \(n\ge10\), \(F(d_n)>F(s_n)\), so Conjecture 6.1 is false
+under either reading at every such size.
+For \(n\ge6\), \(F(s_n)=\max_{\pi}F(\pi)\), where \(\pi\) ranges over all
+permutations of \(\{0,\ldots,n-1\}\), if and only if \(n\le9\).
+The exhaustive count in Section~\ref{sec:census} confirms the known maxima
+through size 8 \cite[\S5 and Table 1]{harris} and gives the maximum at size 9.
+\end{theorem}
+
+Section~\ref{sec:rec} derives the formulas from generating functions using
+the last-car recursion of Adenbaum et al. Section~\ref{sec:comp} writes
+the difference as a nonnegative sum plus a remainder and bounds the
+remainder. Section~\ref{sec:census} confirms the published maxima through
+size 8 and determines the maxima at sizes 9 and 10 by exhaustive
+enumeration. Section~\ref{sec:verify} identifies the Lean statements and
+the census code.
+
+\section{Fiber recurrences}
+\label{sec:rec}
+
+A state \(w\) is an arrangement of the first \(k\) cars in the \(n\)
+spots. Its histories are the \(k\)-term preference lists producing it.
+We write \(F(w)\) for the number of histories and give the empty block
+count 1. To count a block on its own, replace its car labels by their
+ranks starting at zero.
+
+\begin{lemma}[Factorization]
+If \(w\) has maximal occupied blocks \(w_1,\ldots,w_r\), then
+\[ F(w)=\prod_{i=1}^{r} F(w_i). \]
+\end{lemma}
+\begin{proof}
+An occupied spot stays occupied. Each final vacancy was thus always
+vacant and was neither preferred nor crossed by a bumped car.
+Histories restrict to the maximal intervals of consecutive occupied
+spots, and block histories interleave in the order of the car labels.
+\end{proof}
+
+\begin{lemma}[Last-car recursion]
+Let the largest car of \(w\) be at spot \(p\) in a block ending at \(q\).
+Form \(w^{(0)}\) by vacating \(p\), and \(w^{(j)}\) by moving the car
+from \(j\) back to \(p\) and vacating \(j\). Then
+\[ F(w)=F\bigl(w^{(0)}\bigr)+\sum_{j=p+1}^{q}F\bigl(w^{(j)}\bigr). \]
+\end{lemma}
+\begin{proof}
+The largest car preferred \(p\). It arrived at a vacancy or bumped
+the car now at some \(j>p\) in the same occupied block. In each
+predecessor, appending the preference \(p\) recovers \(w\) because in a
+bump case the intervening spots are occupied and \(j\) is vacant. This
+is the \(k=1\) case of \cite[Theorem 2]{cascades}.
+\end{proof}
+
+\begin{lemma}[Ordered concatenation]
+If each label of the word \(u\) is smaller than each label of \(v\),
+then
+\[ F(uv)=F(u)F(v). \]
+In particular, prefixing a word with its new smallest car preserves its
+count, and prefixing it with the two new smallest cars in decreasing
+order doubles its count.
+\end{lemma}
+\begin{proof}
+Cars move only right after arrival. When the last car of \(u\) has
+arrived, the cars of \(u\) therefore fill the prefix. The first later
+preference in that prefix would bump a car of \(u\) out of it
+permanently. Histories on the prefix and suffix thus combine
+independently, as in the direct sums of \cite[Corollary 7]{cascades}.
+A singleton has one history and the decreasing pair has two.
+\end{proof}
+
+For a decreasing block, the last car sits at its first spot. The
+no-bump predecessor is a decreasing block of length \(n-1\). A bump
+from spot \(j\) leaves a left block of length \(j\), with its smallest
+car first and the other \(j-1\) decreasing, and a decreasing right block
+of length \(n-1-j\). With \(i=j-1\), the two counts are \(M_i\) and
+\(M_{n-2-i}\). The empty and one-car states each have one history, so
+\[
+M_0=M_1=1,\qquad M_{k+2}=M_{k+1}+\sum_{i=0}^k M_iM_{k-i}.
+\]
+Put \(M(x)=\sum_{k\ge0}M_kx^k\), so \(M=1+xM+x^2M^2\).
+
+Let \(A_j\), for \(j\ge2\), count the outcome
+\((j-1,0,j-2,\ldots,1)\), for example \((3,0,2,1)\) at \(j=4\).
+This is the relabeled left block after undoing a bump from spot \(j\)
+in \(s_n\). In the no-bump case for \(A_j\), the smallest car precedes
+a decreasing block of length \(j-2\). A bump from spot 1 leaves a
+singleton and the same decreasing block. Each contributes \(M_{j-2}\).
+A bump from spot \(i\ge2\) gives a left block prefixed by its two smallest labels in
+decreasing order, with the rest decreasing, and a decreasing right
+block. Consequently,
+\[
+A_j=2M_{j-2}+2\sum_{i=2}^{j-1}M_{i-2}M_{j-i-1}=2M_{j-1}.
+\]
+Here the last equality at \(j=2\) uses \(M_0=M_1\).
+
+Write \(S_n=F(s_n)\) and \(S(x)=\sum_{n\ge2}S_nx^n\). Removing
+\(n-1\) from spot 1 of \(s_n\) gives the no-bump contribution
+\(M_{n-2}\). The left and right blocks for a bump from spot \(j\ge2\)
+contribute \(A_j M_{n-j-1}\). Hence
+\[
+S(x)=x^2M+2x^2(M-1)M=(2-2x-x^2)M-2.
+\]
+
+For \(j\ge4\), let \(B_j\) count \((j-1,0,j-3,j-2,j-4,\ldots,1)\),
+for example \((4,0,2,3,1)\) at \(j=5\). This is the relabeled left
+block after undoing a bump from spot \(j\) in \(d_n\). In the no-bump
+case for \(B_j\), the smallest car precedes a split permutation of
+length \(j-2\). A bump from spot 1 leaves a singleton and a split
+permutation after relabeling. Each contributes \(S_{j-2}\).
+Bumps from spots 2 and 3 give left blocks with counts 2 and 4.
+The second has order \((2,0,1)\), counted by \(A_3\). For a bump from spot \(i\ge4\) the
+left block begins with its two smallest labels in decreasing order,
+followed by a split permutation, contributing \(2S_{i-2}\).
+In all bump cases from spots \(i\ge2\) the right block is decreasing.
+Writing \(B(x)=\sum_{j\ge4}B_jx^j\) gives
+\[
+B(x)=2x^2S+2x^3(M-1)+4x^4M+2x^3SM .
+\]
+For \(d_n\), removing its largest car from spot 1 without undoing a
+bump leaves a singleton and a split permutation after relabeling.
+Bumps from spots 2 and 3 leave
+decreasing blocks on both sides, with contributions \(2M_{n-3}\)
+and \(4M_{n-4}\). A bump from spot \(j\ge4\) contributes
+\(B_jM_{n-j-1}\). Therefore
+\begin{align*}
+\sum_{n\ge4} F(d_n)x^n
+ &=x^2S+2x^3(M-1)+4x^4M+xBM\\
+ &=(4-8x-2x^2+8x^3-x^4)M-4+4x+2x^2-6x^3 .
+\end{align*}
+The simplification uses \(x^2M^2=M-1-xM\). Taking coefficients of
+these two series proves the formulas. The formula for \(F(s_n)\)
+agrees with \cite[Table 6]{selig} for \(3\le n\le11\).
+
+\section{Strict comparison}
+\label{sec:comp}
+
+We write the difference as twice a nonnegative sum plus a remainder.
+We use four bounds. Write \(R_k=M_k-2M_{k-1}-M_{k-2}\).
+\begin{align}
+M_{k+1}&\ge2M_k &&(k\ge1),\tag{a}\label{eq:double}\\
+R_k&\ge0 &&(k\ge6),\tag{b}\label{eq:r}\\
+M_{k+1}&\ge3M_k-3M_{k-2} &&(k\ge3),\tag{c}\label{eq:three}\\
+2M_{k+1}&\ge5M_k &&(k\ge7).\tag{d}\label{eq:five}
+\end{align}
+Set \(C_k=\sum_{i=0}^k M_iM_{k-i}=M_{k+2}-M_{k+1}\).
+For \(k\ge1\), retain the \(i=0\) term and shift the index in the
+first factor of every term of \(C_{k-1}\) up by one. Monotonicity gives
+\(C_k\ge M_k+C_{k-1}\). Substituting the differences of Motzkin numbers
+gives \(M_{k+2}\ge2M_{k+1}\). Both sides of \eqref{eq:double} are 2
+at \(k=1\). For \(k\ge4\), compare the \(i=0,1,2,k\)
+terms in \(C_k\) to the \(i=0,1,2\) terms in \(C_{k-1}\).
+The remaining terms pair by their first index and each term in \(C_k\)
+has at least the corresponding value in \(C_{k-1}\). It follows that
+\[
+ C_k-C_{k-1}\ge 2M_k+M_{k-2}-2M_{k-3}\ge 2M_k .
+\]
+By \eqref{eq:double} the last bound holds, so
+\(M_{k+2}\ge2M_{k+1}+M_k\), giving \eqref{eq:r}.
+
+For \(k\ge3\), in \(C_{k-1}\) single out the two endpoints and the
+term at \(i=k-2\). Pair the remaining terms with the non-endpoint
+terms in \(C_{k-2}\). By \eqref{eq:double},
+\[
+ C_{k-1}\ge 2M_{k-1}+M_{k-2}+2(C_{k-2}-2M_{k-2})
+ =2M_k-3M_{k-2}.
+\]
+Adding \(M_k\) proves \eqref{eq:three}. For \(k\ge7\), using
+\eqref{eq:three} at \(k-1\) and then \eqref{eq:r} gives
+\(M_k\ge3M_{k-1}-3M_{k-3}\ge6M_{k-2}\). Using \eqref{eq:three}
+at \(k\) now gives \eqref{eq:five}.
+
+For \(n=m+10\) define
+\[
+U_m=\sum_{a=0}^{m}R_{a+7}M_{m-a},\qquad
+V_m=\sum_{b=0}^{m-1}U_bM_{m-1-b}.
+\]
+Both sums are nonnegative by \eqref{eq:r}, so only the explicit
+Motzkin terms in the remainder will need bounding. For \(d,m\ge0\),
+remove the first \(d\) terms from \(C_{m+d}\).
+\[
+\sum_{a=0}^{m} M_{a+d}M_{m-a}
+ = M_{m+d+2}-M_{m+d+1}-\sum_{a=0}^{d-1}M_a M_{m+d-a}.
+\]
+Applying this identity to \(U_m\) gives
+\[
+U_m=M_{m+9}-3M_{m+8}+2M_{m+6}
+      +M_{m+5}+M_{m+4}+M_{m+3}+M_{m+2}.
+\]
+For \(m\ge1\), apply the same identity with \(m-1\) in place of \(m\)
+to each term of \(U_b\) in the convolution defining \(V_m\).
+The weighted boundary sums combine to
+\(M_{m+8}-2M_{m+7}-M_{m+6}\).
+Subtracting them gives
+\[
+V_m=M_{m+10}-4M_{m+9}+2M_{m+8}+4M_{m+7}-M_{m+2}.
+\]
+Adding the two forms, with \(n=m+10\), yields
+\[
+U_m+V_m=M_n-3M_{n-1}-M_{n-2}+4M_{n-3}
+          +2M_{n-4}+M_{n-5}+M_{n-6}+M_{n-7}.
+\]
+Thus the closed forms in Theorem~\ref{thm:main} give
+\begin{align*}
+F(d_n)-F(s_n)
+ &=2M_n-6M_{n-1}-M_{n-2}+8M_{n-3}-M_{n-4}\\
+ &=2(U_m+V_m)+M_{n-2}-5M_{n-4}
+       -2M_{n-5}-2M_{n-6}-2M_{n-7}.
+\end{align*}
+For \(m=0\), \(V_0=0\) as an empty sum, \(U_0=4\), and the
+remainder is zero, giving the same identity. Its additive form is
+checked in Lean as \nolinkurl{motzkin_remainder_identity}.
+
+For \(n\ge13\), applying \eqref{eq:three} twice
+bounds the terms after \(2(U_m+V_m)\) below by
+\(4M_{n-4}-5M_{n-5}-11M_{n-6}-2M_{n-7}\).
+Two applications of \eqref{eq:five} bound this below by
+\(\tfrac32 M_{n-6}-2M_{n-7}\), which is at least \(M_{n-7}>0\) by
+\eqref{eq:double}. The closed forms with \(M_6,\ldots,M_{12}\) equal
+to \(51,127,323,835,2188,5798,15511\) give differences \(8,90,403\)
+at \(n=10,11,12\).
+This proves the strict comparison.
+
+\section{Exhaustive counts}
+\label{sec:census}
+
+Each rotation orbit of preference lists on a circle with \(n+1\)
+spots contains exactly one MVP parking function on the line, the
+member whose final vacancy is spot \(n\). Thus the
+\((n+1)^{n-1}\) lists in which the first car prefers 0 enumerate the
+line parking functions once each, after rotation. This adapts Pollak's
+circle argument for ordinary parking functions \cite[p.~54]{stanley}.
+
+On the circle, use the same rule, continuing clockwise after a bump.
+A vacancy is always available and exactly one remains at the end.
+Rotation of the preferences rotates the final vacancy. Once it is
+at \(n\), that spot was vacant throughout and was neither preferred
+nor crossed during a bump. The list therefore works on the line.
+Conversely, an MVP parking function on the line follows the same
+steps on the circle and leaves \(n\) vacant. This proves the bijection.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+\(n\) & Preference words \((n+1)^{n-1}\) & Maximum fiber size & Maximizers\\
+\midrule
+1  & \(1\)                 & \(1\)     & 1\\
+2  & \(3\)                 & \(2\)     & 1\\
+3  & \(16\)                & \(4\)     & 2\\
+4  & \(125\)               & \(9\)     & 2\\
+5  & \(1{,}296\)           & \(21\)    & 4\\
+6  & \(16{,}807\)          & \(51\)    & 5\\
+7  & \(262{,}144\)         & \(131\)   & 1\\
+8  & \(4{,}782{,}969\)     & \(341\)   & 1\\
+9  & \(100{,}000{,}000\)   & \(897\)   & 1\\
+10 & \(2{,}357{,}947{,}691\) & \(2{,}400\) & 1\\
+\bottomrule
+\end{tabular}
+\caption{Fiber census. The maxima for \(n\le8\) confirm
+  Harris et al.~\cite[\S5, Table 1]{harris}. The maxima for
+  \(n=9,10\) extend that census.}
+\label{tab:census}
+\end{table}
+
+Table~\ref{tab:census} lists the maxima over all permutations. At size
+6 the maximizing outcomes are \(s_6=(4,5,3,2,1,0)\),
+\((5,4,3,0,2,1)\), \((5,4,3,1,0,2)\), \((5,4,3,2,0,1)\), and the
+decreasing permutation \((5,4,3,2,1,0)\). The census finds \(s_n\)
+uniquely maximal at sizes 7, 8 and 9. At size 10 the unique
+maximizer is \(\tau=(8,9,7,5,6,4,3,2,1,0)\), with
+\(F(\tau)=2{,}400\). The census and the strict comparison together
+prove the maximality statement in Theorem~\ref{thm:main}.
+
+\section{Verification and reproducibility}
+\label{sec:verify}
+
+The bundle README gives replay instructions for Lean 4.34.0 and the
+census. The formal fiber counts preference lists of length \(n\) whose
+forward run assigns car \(\pi(i)\) to spot \(i\), using zero-based labels
+for cars and spots. In \nolinkurl{lean/MvpLargestFibre.lean},
+\nolinkurl{fwdCount_eq_undoCount} equates the count by forward parking
+with the count by last-car removal, as in Section~\ref{sec:rec}.
+\nolinkurl{mvpFibreCard_splitRightTwoPerm} and
+\nolinkurl{mvpFibreCard_doubleSwapPerm} give the two Motzkin formulas.
+In \nolinkurl{lean/Challenge.lean}, \nolinkurl{split_beaten} proves
+\(F(d_n)>F(s_n)\) for every \(n\ge10\).
+\nolinkurl{conjecture61_false} refutes the conjecture as maximality.
+\nolinkurl{counts_at_ten} gives the three size-10 fiber counts. The development uses
+Lean's bundled libraries and the axioms \nolinkurl{propext},
+\nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}.
+
+The census in \nolinkurl{checks/replay_circle.cpp} computes the
+global maxima in C++17 outside Lean. Run \nolinkurl{python3 checks/check.py}
+from the bundle root. Independent simulation on the line reproduced all
+maxima and maximizing outcomes through size 10.
+
+\begin{thebibliography}{9}
+\bibitem{harris}
+P.~E. Harris, B.~M. Kamau, J.~C. Mart\'inez Mori and R.~Tian.
+On the outcome map of MVP parking functions: permutations avoiding
+321 and 3412, and Motzkin paths.
+\emph{Enumerative Combinatorics and Applications}, 3(2), S2R11, 2023.
+\href{https://doi.org/10.54550/eca2023v3s2r11}{doi:10.54550/eca2023v3s2r11}.
+
+\bibitem{selig}
+T.~Selig and H.~Zhu.
+New combinatorial perspectives on MVP parking functions and their
+outcome map.
+\href{https://arxiv.org/abs/2309.11788v2}{arXiv:2309.11788v2}, 2023.
+
+\bibitem{cascades}
+B.~Adenbaum, N.~F. D\'iaz Morera, J.~Elder, P.~E. Harris, M.~Lynch and
+J.~C. Mart\'inez Mori.
+Parking cascades: from the simplest sequence to Motzkin and Catalan.
+\href{https://arxiv.org/abs/2608.00735}{arXiv:2608.00735}, 2026.
+
+\bibitem{stanley}
+R.~P. Stanley and Y.~Wang. Some aspects of \((r,k)\)-parking functions.
+\emph{Journal of Combinatorial Theory, Series A}, 159, 54--78, 2018.
+\href{https://math.mit.edu/~rstan/papers/pf.pdf}{Author's copy}.
+\end{thebibliography}
+\end{document}

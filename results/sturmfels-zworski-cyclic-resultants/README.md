@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25133531](https://doi.org/10.5281/zenodo.25133531)
+
 ## Abstract
 
 A generic monic reciprocal polynomial of degree $2g$ over an algebraically closed field of characteristic zero is determined among all monic reciprocal polynomials of that degree by its first $g+1$ cyclic resultants. Hillar and Levine proved generic recovery with $2\cdot 3^g$ cyclic resultants. The bound $g+1$ is the prediction of Sturmfels and Zworski in the generic formulation stated by Chidambaram and Keller. Writing $f(X)=X^g h(X+X^{-1})$ expresses the resultants through products of values of $h$ at traces $\zeta+\zeta^{-1}$ of roots of unity. We perturb a polynomial $h$ that vanishes at one chosen trace for each order $2,\ldots,g+1$. A valuation argument and a density argument give uniqueness on a nonempty Zariski-open set of coefficients. Lean checks the theorem using Mathlib's resultant of $f$ and $X^n-1$.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Cyclic resultants of generic reciprocal polynomials}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/sturmfels-zworski-cyclic-resultants-v1/results/sturmfels-zworski-cyclic-resultants}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/sturmfels-zworski-cyclic-resultants-v1/results/sturmfels-zworski-cyclic-resultants}},
+  doi          = {10.5281/zenodo.25133531}
 }
 ```

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## uniquely-sorted-231-4321 v1 (December 12, 2026)
+
+- Proves Defant’s A056010 formula for uniquely sorted permutations avoiding 231 and 4321 at every odd length.
+- Includes the full Lean proof and an exhaustive check through length nine.
+
 ## huova-saarela-counting v1 (December 12, 2026)
 
 - Counts words equivalent to powers by a rational generating function for each fixed alphabet size, factor length, and exponent.

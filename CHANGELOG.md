@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that every positive integer is the number of distinct square-free reducts of some ternary word, answering Leupold’s question and disproving Grytczuk and Stankiewicz’s conjecture.
 - Includes a Lean proof of the transfer from four letters, together with an explicit example having 80 square-free reducts.
+- Zenodo: [10.5281/zenodo.25136177](https://doi.org/10.5281/zenodo.25136177)
 
 ## mvp-parking-fibers v1 (December 12, 2026)
 

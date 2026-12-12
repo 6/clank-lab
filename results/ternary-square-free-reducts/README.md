@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25136177](https://doi.org/10.5281/zenodo.25136177)
+
 ## Abstract
 
 A square reduction erases one of two adjacent copies of a nonempty block of letters. We prove that every positive integer is the number of distinct square-free words reachable by such steps from some starting word on three letters. This answers a question of Peter Leupold and disproves a conjecture of Jarosław Grytczuk and Szymon Stankiewicz. In particular, some ternary word has exactly 80 square-free reducts, answering their Problem 1.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Square-free reducts of ternary words}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/ternary-square-free-reducts-v1/results/ternary-square-free-reducts}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/ternary-square-free-reducts-v1/results/ternary-square-free-reducts}},
+  doi          = {10.5281/zenodo.25136177}
 }
 ```

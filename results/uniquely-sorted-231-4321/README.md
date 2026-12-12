@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25123390](https://doi.org/10.5281/zenodo.25123390)
+
 ## Abstract
 
 We prove Defant's conjecture that the number of permutations of length $2k+1$ avoiding 231 and 4321 and having one preimage under West's stack-sorting map equals term $k$ of OEIS A056010, for every $k\geq0$. The counts start $1,1,3,8,23$. Colleluori's forest reading recognizes a single preimage by a condition called height one. We split a permutation at its maximum while tracking the longest decreasing subsequence and the forest height. Extracting height one at decreasing bound three gives the sequence. Lean checks the cardinality theorem.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Uniquely sorted permutations avoiding 231 and 4321}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/uniquely-sorted-231-4321-v1/results/uniquely-sorted-231-4321}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/uniquely-sorted-231-4321-v1/results/uniquely-sorted-231-4321}},
+  doi          = {10.5281/zenodo.25123390}
 }
 ```

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25132083](https://doi.org/10.5281/zenodo.25132083)
+
 ## Abstract
 
 The cd-index encodes the numbers of chains through specified ranks of a Bruhat interval. In 2004 Nathan Reading conjectured that the cd-indices of dual stacked polytopes give coefficientwise upper bounds and showed that Bruhat intervals realize the proposed bounds. For intervals starting at the identity, the bound follows from Reading's Theorem 7.4 together with Karu's later nonnegativity theorem. We give a counterexample with endpoints of lengths four and ten in the universal Coxeter group on three generators. One coefficient is 28, while the corresponding coefficient in Reading's six-generator comparison interval is 25. In every degree n ≥ 5 (intervals of rank n + 1), we give a family for which the excess grows quadratically with the length of the lower endpoint. For the degree-five example, Lean checks the rank sizes of both intervals and the identity expressing the coefficient through their two highest proper ranks.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Bruhat intervals that disprove Reading's cd-index conjecture}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/reading-cd-index-conjecture-7-3-v1/results/reading-cd-index-conjecture-7-3}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/reading-cd-index-conjecture-7-3-v1/results/reading-cd-index-conjecture-7-3}},
+  doi          = {10.5281/zenodo.25132083}
 }
 ```

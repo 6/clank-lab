@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## uniquely-sorted-231-1243 v1 (December 12, 2026)
+
+- Proves Defant’s binomial formula for uniquely sorted permutations avoiding 231 and 1243 at every odd length.
+- Includes the Lean proof from the pattern and stack-sorting definitions.
+
 ## abelian-quadratic-saturation v1 (December 12, 2026)
 
 - Constructs an infinite word over 1,025 letters in which every window of length n has at least n²/(16·2¹⁰²⁴+68) different Parikh vectors among its factors, answering Problem 99 of Fici and Puzynina's survey. Lean checks the theorem from the definitions. The three-letter case remains open.

@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Av}{\operatorname{Av}}
+\title{Uniquely sorted permutations avoiding 231 and 1243}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 11, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that exactly $\binom{2k-1}{k}$ permutations of length $2k+1$ avoid 231 and 1243 and have one preimage under West's stack-sorting map, for every $k\geq1$. The count is one at length one and zero at positive even lengths. Defant conjectured the odd-length formula, and Mularczyk listed it as open after settling nine related enumerations. Colleluori's forest reading identifies permutations with one preimage by a condition called height one. We refine Albert's maximum-entry decomposition by recording forest height. An auxiliary class avoiding 231 and 132 then gives the height-one count. Lean checks the cardinality theorem.
+
+This work has not yet been reviewed by experts. The proof, Lean formalization, computations, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textbf{MSC 2020:} 05A05, 05A15.\quad
+\textbf{Keywords:} stack sorting, pattern avoidance, generating functions.
+
+\section{Introduction}
+
+West's stack-sorting map $s$ sends a word of distinct letters on a totally ordered alphabet to a word on the same alphabet \cite{west}. Starting with an empty stack and output, read from left to right. Before pushing each letter, pop letters smaller than it from the top of the stack to the end of the output until the stack is empty or the top is larger. After reading the last letter, pop the remaining stack to the output. Equivalently, $s(\varnothing)=\varnothing$ and $s(LmR)=s(L)s(R)m$, where $m$ is the maximum and $L$ and $R$ are the blocks before and after it. The arrival of $m$ flushes $L$, and $m$ stays below every letter of $R$ until the final pop. A permutation is \emph{uniquely sorted} if it has exactly one preimage under $s$ among permutations of the same alphabet. For example, 231 is the sole preimage of 213 on $\{1,2,3\}$, so 213 is uniquely sorted. Defant, Engen and Miller prove that a permutation of length $n$ with $k$ descents is uniquely sorted exactly when it is sorted and $n=2k+1$ \cite[Proposition~3.3]{dem}. In particular, positive even lengths have count zero.
+
+A permutation contains a classical pattern if some subsequence has the same relative order as that pattern. It avoids the pattern if there is no such subsequence. For example, 2413 contains 231 through the subsequence $2,4,1$. We write $\Av(\tau_1,\ldots,\tau_r)$ for the permutations avoiding all $r$ listed patterns.
+
+\begin{theorem}\label{thm:main}
+For $k\geq1$, exactly $\binom{2k-1}{k}$ permutations of $\{1,\ldots,2k+1\}$ are uniquely sorted and belong to $\Av(231,1243)$. At length one the count is one.
+\end{theorem}
+
+The count is the row $(231,1243)$ of Defant's conjectural table \cite[\S10, Table~1]{defant}, which draws on avoidance data from Niven Achenjang and William Kuszmaul. Mularczyk settled nine related counts and listed this row among the remaining conjectures \cite[\S8, Table~2]{mularczyk}. We record forest height in Albert's ordinary avoidance decomposition \cite[\S2, equations for $a(t)$ and $b(t)$]{albert} using Colleluori's reading and split rules. In Section~\ref{sec:count}, an auxiliary generating function for 231- and 132-avoiders lets us solve for height one by a kernel substitution. Section~\ref{sec:check} gives the Lean statement and describes its proof.
+
+\section{The maximum and the forest height}
+
+For a word $w$ of distinct letters, read its entries from left to right using a stack of rooted trees. The first letter and each letter $w_i<w_{i-1}$ push a one-vertex tree. If $w_i>w_{i-1}$, replace the last two trees by a tree rooted at $w_i$, with the two trees as its children in their original order. This step fails if fewer than two trees are present or either of their roots is greater than $w_i$. A word is \emph{admissible} if every step succeeds. The empty word is admissible with height zero. For an admissible word $P$, its \emph{height} $h(P)$ is the number of trees remaining on the stack. Each step changes the stack size by one and leaves it positive. Hence $1\leq h(P)\leq |P|$ for nonempty $P$, and height one forces odd length by parity. For example, 213 pushes 2 and 1 and joins them at 3, leaving height one. The word 123 fails at its second entry because only one tree is available.
+
+Colleluori uses the descent characterization in the proof that a nonempty permutation is uniquely sorted if and only if it is admissible at height one \cite[\S2]{colleluori}. The same equivalence is proved in the companion Lean software \cite{colleluori-lean}.
+
+Write a nonempty 231-avoider as $LmR$ with maximum $m$. Every entry of $L$ is smaller than every entry of $R$: if $a\in L$ and $b\in R$ satisfy $a>b$, then $a,m,b$ has pattern 231. Conversely, when the blocks have this separation, a 231 meeting both blocks would require a later entry to be smaller than an earlier entry across the blocks. A 231 using $m$ would place it in the middle and require the same inequality. Standardizing a block replaces its letters by their ranks. The lengths specify both original alphabets, so a pair of standardized 231-avoiding blocks of the specified lengths determines one permutation.
+
+For a 231-avoider with maximum split $LmR$, Colleluori's rule \cite[\S2]{colleluori} gives the following equivalences and heights. Write $h_L=h(L)$ and $h_R=h(R)$ whenever the corresponding block is admissible.
+\begin{itemize}
+\item If $L$ is empty, $LmR$ is admissible if and only if $R$ is admissible. Its height is then $1+h_R$.
+\item If $L$ is nonempty, $LmR$ is admissible if and only if both blocks are admissible and $h_L\geq2$. Its height is then $h_L-1+h_R$.
+\end{itemize}
+Standardizing a block preserves its reading because the steps depend only on order comparisons.
+
+\begin{lemma}[Albert's avoidance decomposition]\label{lem:avoid}
+In the maximum split $LmR$ of a nonempty 231-avoider, the following conditions hold.
+\begin{enumerate}
+\item If a block is empty, the whole permutation avoids 1243 if and only if the other block avoids 1243. If both blocks are nonempty, it avoids 1243 if and only if $L$ is decreasing and $R$ avoids 132.
+\item The whole permutation avoids 132 if and only if at least one block is empty and the other block avoids 132. Both blocks may be empty.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The largest entry of 1243 is third, so a maximum at either end cannot participate. If both blocks are nonempty, an increasing pair in $L$ followed by $m$ and an entry of $R$ gives 1243. A 132 in $R$ preceded by an entry of $L$ also gives 1243.
+
+Conversely, a 1243 using $m$ requires an increasing pair in $L$. A 1243 inside $L$ also requires such a pair, and the last three entries of a 1243 inside $R$ form a 132. An occurrence omitting $m$ and using both blocks cannot have three entries in $L$: the final entry would be in $R$ and larger than all three, but the largest entry of 1243 is third. Thus it has either one entry in $L$ and a 132 in $R$, or two entries in $L$ forming an increasing pair.
+
+If both blocks are nonempty, an entry from each together with $m$ in the middle gives 132. When one block is empty, $m$ is at an end and cannot play the middle position of a 132, so any occurrence lies in the other block.
+\end{proof}
+
+\section{Extracting height one}\label{sec:count}
+
+For nonempty admissible permutations of $\{1,\ldots,n\}$ over all $n\geq1$, set
+\[
+A(x,t)=\sum_{\pi\in\Av(231,1243)} x^{|\pi|}t^{h(\pi)},
+\qquad
+B(x,t)=\sum_{\pi\in\Av(231,132)} x^{|\pi|}t^{h(\pi)},
+\]
+where both sums run only over those permutations. Put $A_1(x)=[t]A(x,t)$ and $B_1(x)=[t]B(x,t)$. These series count the corresponding uniquely sorted permutations by length.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The singleton contributes $xt$. Prepending the maximum to a nonempty word multiplies its weight by $xt$. Appending the maximum requires height at least two and multiplies the weight by $x/t$. When both blocks in $A$ are nonempty, the left block is decreasing and has length $\ell\geq2$. Its height is $\ell$ because each entry pushes a tree. The left block is forced for each length and the right block is counted by $B$. The block lengths force $L$ to use $\{1,\ldots,|L|\}$ and $R$ to use $\{|L|+1,\ldots,|L|+|R|\}$, so the construction counts each standardized permutation once. Define
+\[
+D(x,t)=\sum_{\ell\geq2}(xt)^\ell=\frac{(xt)^2}{1-xt}.
+\]
+By the split rules,
+\begin{align*}
+B &= xt+xtB+(x/t)(B-tB_1),\\
+A &= xt+xtA+(x/t)(A-tA_1)+(x/t)DB .
+\end{align*}
+Removing the height-one terms leaves only heights at least two because the sums count nonempty admissible words. With $K=1-xt-x/t$, the equations become
+\begin{align}
+KB &= xt-xB_1, \label{eq:kb}\\
+KA &= xt-xA_1+(x/t)DB. \label{eq:ka}
+\end{align}
+The equation $U=x(1+U^2)$ determines a unique $U\in x\mathbb Q[[x]]$ recursively by coefficients. It makes $tK=t-xt^2-x$ vanish at $t=U$. Multiplying \eqref{eq:kb} by $t$ first gives an identity in $\mathbb Q[t][[x]]$. Substitution of $t=U$ is valid there because each coefficient of $x$ is a polynomial in $t$ and $U(0)=0$. The resulting equation is $0=xU(U-B_1)$. Since $U$ starts with $x$, cancellation gives $B_1=U$.
+
+By \eqref{eq:kb} and the equation for $U$,
+\[
+tK=\frac{(t-U)(1-tU)}{1+U^2},
+\qquad
+(tK)B=xt(t-U).
+\]
+Canceling $t-U$ gives $B=tU/(1-tU)$. After multiplication by $t$, equation~\eqref{eq:ka} at $t=U$ gives
+\[
+xUA_1=xU^2+xD(x,U)B(x,U).
+\]
+Since $1-xU=(1+U^2)^{-1}$, we have $D(x,U)=xU^3$. Canceling $xU$ and inserting $B(x,U)=U^2/(1-U^2)$ yields
+\[
+A_1=U+\frac{xU^4}{1-U^2}=\frac{x}{1-U^2}.
+\]
+The square root of $1-4x^2$ with constant term one is $(1-U^2)/(1+U^2)$, as follows by squaring and using $U=x(1+U^2)$. Hence
+\[
+A_1=\frac{x}{2}\left(1+\frac{1}{\sqrt{1-4x^2}}\right).
+\]
+At length one the coefficient is one. For $k\geq1$, the binomial expansion gives $\tfrac12\binom{2k}{k}=\binom{2k-1}{k}$ at length $2k+1$.
+\end{proof}
+
+\section{Formal verification}\label{sec:check}
+
+The checked theorem has the following signature.
+\begin{center}
+\texttt{Defant1243.card\_unique\_avoiders : Defant1243.Claim}
+\end{center}
+The definition \texttt{physical n} filters the finite set of permutations of \texttt{Fin n}. It uses Colleluori's \texttt{word} to read a permutation as a list, \texttt{west} for the recursive maximum-split definition of $s$, and \texttt{avoids231} for 231 avoidance. The local predicate \texttt{avoids1243} excludes four-element sublists with pattern 1243. The final filter requires a unique permutation of \texttt{Fin n} whose image under West's map is that word. The claim gives cardinality one at length one and \texttt{(2*k-1).choose k} at length \texttt{2*k+1} for every natural $k\geq1$. Shifting the entries from $0,\ldots,n-1$ to $1,\ldots,n$ preserves the order comparisons in both predicates and in $s$.
+
+The proof imports the physical recognition theorem \texttt{reading\_iff\_unique}, the family and word correspondence \texttt{family\_words}, and the unrestricted split \texttt{stackHeight\_split} \cite{colleluori-lean}. It proves the restricted splits using sublists and counts them for each positive height. The coefficient proof constructs $U$ from the Catalan series, solves for the auxiliary series one height at a time, and differentiates the Catalan series to obtain the central binomial coefficients. The Lean kernel checks the dependency chain with only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The accompanying README gives Lean build instructions. An independent exhaustive check through length nine, kept outside the public Lean bundle, yielded the odd-length counts $1,1,3,10,35$.
+
+\begin{thebibliography}{9}
+\bibitem{albert}
+M.~H. Albert, An introduction to structural methods in permutation patterns, in S. Linton, N. Ru\v{s}kuc and V. Vatter (eds.), \emph{Permutation Patterns}, London Mathematical Society Lecture Note Series 376, Cambridge University Press, 2010, pp.~153--170.
+\href{https://doi.org/10.1017/CBO9780511902499.008}{doi:10.1017/CBO9780511902499.008}.
+
+\bibitem{colleluori}
+D.~Colleluori, The permuton limit of uniquely sorted permutations avoiding 231, version 1.0.0, November 28, 2026.
+\href{https://doi.org/10.5281/zenodo.24625539}{doi:10.5281/zenodo.24625539}.
+
+\bibitem{colleluori-lean}
+D.~Colleluori, \emph{The permuton limit of uniquely sorted permutations avoiding 231}, v1.0.0, Lean software, November 28, 2026. \href{https://github.com/Concretizzare/uniquely-sorted-permuton-limits/blob/b065c3a5767d1838b9e6bc481a73ebd224079a53/Defant231.lean}{Pinned source, \texttt{Defant231.lean}}.
+
+\bibitem{west}
+J.~West, \emph{Permutations with forbidden subsequences and stack-sortable permutations}, PhD thesis, Massachusetts Institute of Technology, 1990. \url{https://hdl.handle.net/1721.1/7582}.
+
+\bibitem{defant}
+C.~Defant, Catalan intervals and uniquely sorted permutations, \emph{J. Combin. Theory Ser. A} \textbf{174} (2020), 105250.
+\href{https://doi.org/10.1016/j.jcta.2020.105250}{doi:10.1016/j.jcta.2020.105250}.
+
+\bibitem{dem}
+C.~Defant, M.~Engen and J.~A. Miller, Stack-sorting, set partitions, and Lassalle's sequence, \emph{J. Combin. Theory Ser. A} \textbf{175} (2020), 105275.
+\href{https://doi.org/10.1016/j.jcta.2020.105275}{doi:10.1016/j.jcta.2020.105275}.
+
+\bibitem{mularczyk}
+H.~Mularczyk, Lattice paths and pattern-avoiding uniquely sorted permutations, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{22} (2021), no.~2, article~6, 23~pp.
+\href{https://doi.org/10.46298/dmtcs.6494}{doi:10.46298/dmtcs.6494}.
+\end{thebibliography}
+\end{document}

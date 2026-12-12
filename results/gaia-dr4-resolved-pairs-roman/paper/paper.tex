@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\pdfgentounicode=1
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage[title]{appendix}
+\usepackage[pdfauthor={Peter Graham},pdftitle={Roman images of DR4 stellar pair motions 9.3 years later},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\title{Roman images of DR4 stellar pair motions 9.3 years later}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Roman Space Telescope commissioning images taken 9.3 years after Gaia's $J2017.5$ epoch distinguish fixed separation from constant relative motion for 28 of 151 detected Gaia DR4 accelerating resolved-pair candidates (\texttt{DiverseAcceleration} and \texttt{DiverseJerk}; Dsilva et al. 2026 and the Gaia Data Processing and Analysis Consortium) with probability at least 0.90 of exceeding twice the three-solar-mass escape speed. All 28 discriminating pairs---from three non-representative programs in Carina, the Large Magellanic Cloud, and one high-latitude field---agreed with Gaia's linear endpoint rather than fixed separation; 123 were inconclusive. All-sky, 67.6\% (638,865 of 945,523) of accelerating pairs exceed twice this proxy. As Dsilva et al. noted, inner-binary photocenter motion can inflate velocity; single-epoch agreement disfavors a stationary pair with small bounded wobble alone while leaving open curved paths or inner-binary motion. In an exploratory check, 78 of 84 primary-identified (76 of 82 rematched) usable-core pairs lie closer to linear than to Gaia's published polynomial extrapolation.
+
+This work has not yet been reviewed by experts. The measurements, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+
+\section{Introduction}
+
+An unresolved close binary inside a wider visual pair can cause one star's center of light (photocenter) to oscillate as the inner components orbit. Over Gaia's multi-year observing baseline, that photocenter motion can produce a large instantaneous relative proper motion---the rate of change of the two stars' relative position on the sky, in milliarcseconds per year ($\mathrm{mas\,yr}^{-1}$)---even in a bound triple \cite[Sect.~C.3, Fig.~C.4]{dsilva2026}. A short-period wobble stays confined near the $J2017.5$ separation, whereas a steady relative velocity accumulates a large displacement over a decade. Re-imaging pairs after 9.3~years therefore separates a stationary pair with a small bounded wobble from one that shifted along Gaia's linear prediction.
+
+Gaia Data Release~4 \cite{gaia2016,gaiadr4content} publishes 22,829,105 common-parallax pairs in \texttt{nss\_resolved\_pair} and 10,487,303 independent-parallax pairs in \texttt{optical\_pair} (both under \texttt{gaiadr4}) \cite[Sect.~2.1, Table~3]{dsilva2026} \cite[Sects.~11.4.2.1.3, 11.4.2.1.6]{gaiadr4doc}. Common-parallax pairs with distinct component accelerations or jerks (rates of change of acceleration) are reclassified after fitting as \texttt{Diverse\-Acceleration} (DA, 471,765) and \texttt{DiverseJerk} (DJ, 473,758), alongside Fixed (FX, 20,032,214) and Linear (LN, 1,844,267) solutions \cite[Sects.~2, 4.3]{dsilva2026}. In \texttt{optical\_pair}, the archive splits 9,915,773 ten-parameter linear pairs (\texttt{acceleration\_flag}=0, OP) from 571,530 accelerated ones (OA: 163,452 flag-1, 408,078 flag-2) \cite[Sect.~11.4.2.1.6]{gaiadr4doc}.
+
+Model selection in \cite{dsilva2026} is class-specific: LN pairs pass a $100\,M_\odot$ circular-speed ceiling \cite[Sects.~4.4, 6.1--6.2, Eq.~C.5]{dsilva2026}, whereas DA/DJ selection enforces parallax significance ($\varpi/\sigma_\varpi \ge 20$ during processing), acceleration and jerk significance, and amplitude caps without an orbital escape-velocity cut on $|\Delta\mu|$ \cite[Sects.~4.3, 5.1, 6.3, Fig.~9]{dsilva2026}. Dsilva et al.\ \cite[Sect.~8.2.1]{dsilva2026} match 135,967 DA/DJ pairs (14.4\%) to Gaia orbits, document DJ edge-outlier artifacts and an epoch-flag bug \cite[Sect.~6.4]{dsilva2026}, and validate positions externally with speckle interferometry \cite[Sect.~7.1, Fig.~15]{dsilva2026} \cite{tokovinin2024,tokovinin2026} separately from internal orbital checks \cite[Sects.~7.2, 8.2.1]{dsilva2026}. Concurrent December 2026 studies examine DR4 pair velocities: Chen (December 10, 2026) analyzed orbital-crossmatched triples/quadruples, removing 12,099 mostly DJ rows above $1.2\times$ the $6\,M_\odot$ escape speed \cite{chen2026}; Russell (December 9, 2026) examined blending and variability in anomalous-mass DA/DJ rows \cite{russell2026}; and Zimmerman (December 2, 2026) ran a 3,327-pair Newtonian control \cite{zimmerman2026}. None performs a decade-baseline space-imaging test of DA/DJ displacements.
+
+We define $R(M_{\mathrm{tot}}) = |\Delta\mu|/\mu_{\mathrm{esc}}(M_{\mathrm{tot}})$ as Gaia's relative proper-motion magnitude divided by the projected escape speed in $\mathrm{mas\,yr}^{-1}$ for mass $M_{\mathrm{tot}}$ (default $3\,M_\odot$). Using 493 public Level-2 Wide Field Instrument (WFI; $0.11''\,\mathrm{px}^{-1}$ \cite{romanwfi}) detector images from~49 exposures across 12 Nancy Grace Roman Space Telescope commissioning programs \cite{romanmast}, we test whether high-speed DA/DJ pairs match Gaia's linear endpoint or its fixed $J2017.5$ separation. Across 151 tested pairs, all 28 discriminating pairs favored Gaia's linear endpoint over fixed separation, while 123 remained inconclusive. Four scope limits apply: (1) the all-sky 67.6\% figure is a catalog proxy count, whereas the 28 discriminating pairs come from only three non-representative programs (Carina 1059, LMC 1008, high-latitude 1012); (2) our pre-pixel protocol---internally frozen on December 12, 2026 before inspecting Roman pixels, not publicly pre-registered---designated usable-core Tier~U as the primary population and wing-fitted Tier~W as sensitivity, meeting its sample gate via the prespecified pooled Tier~U+W branch (28 vs 25; Tier~U yielded 14 vs 15; \S\ref{sec:methods}); (3) 126 of 493 frames precede final focus on October 12, 2026 \cite{romanfocus}, though all 28 discriminating pairs post-date it; and (4) the polynomial, crowded-field scatter, blind non-recovery, radial-coincidence, and color-mixture checks (\S\ref{sec:poly}--\ref{sec:secondary}) are exploratory post-freeze diagnostics.
+
+\section{Data, calibration, and analysis methods}
+\label{sec:methods}
+
+\subsection{All-sky Gaia DR4 speed-proxy census}
+
+For a physically bound pair of total mass $M_{\mathrm{tot}}$ (in $M_\odot$), true parallax $\varpi$ (in mas), and projected angular separation $\rho$ (in arcseconds; projected physical separation $s = 1000\,\rho/\varpi$ in au), the projected escape speed is
+\begin{equation}
+\mu_{\mathrm{esc}}(M_{\mathrm{tot}}) = 0.28099\,\sqrt{\frac{M_{\mathrm{tot}}\,\varpi^3}{\rho}}\;\mathrm{mas\,yr}^{-1},
+\qquad
+R(M_{\mathrm{tot}}) = \frac{|\Delta\mu|}{\mu_{\mathrm{esc}}(M_{\mathrm{tot}})},
+\label{eq:resc}
+\end{equation}
+which exceeds the projected circular speed in \cite[Eq.~C.5]{dsilva2026} by $\sqrt{2}$. Because $s \le r$ (true 3D separation $r$), Eq.~\eqref{eq:resc} conservatively bounds the 3D escape speed only for a genuinely associated pair of mass $\le M_{\mathrm{tot}}$ at its common parallax whose $|\Delta\mu|$ reflects center-of-mass motion rather than a photocenter polynomial coefficient or chance alignment. At $\varpi/\sigma_\varpi \ge 20$ (945,084 of 945,523 published DA/DJ pairs, or 99.95\%; 439 lie below 20), first-order fractional uncertainty is $\le 5\%$ in distance and $\le 7.5\%$ in $\varpi^{3/2}$.
+
+Table~\ref{tab:allsky} reports ESA Gaia DR4 TAP counts on \texttt{gaiadr4.nss\_resolved\_pair} \cite{gaiadr4doc}. Although \cite[Sect.~7.2.1]{dsilva2026} notes that formal differential proper-motion errors are omitted, the live archive publishes \texttt{pmra\_diff\_error} and \texttt{pmdec\_diff\_error} \cite{gaiadr4doc}. We define the first-order projected scalar error $\sigma_{\Delta\mu,\mathrm{proj}} = [(\mu_{\alpha^*}\sigma_{\mu_{\alpha^*}})^2 + (\mu_\delta\sigma_{\mu_\delta})^2]^{1/2}/|\Delta\mu|$ (omitting RA--Dec covariance); subtracting $2\sigma_{\Delta\mu,\mathrm{proj}}$ at fixed $\varpi$ and $\rho$ is a motion-only sensitivity cut. Adopted sensitivity masses of $3$, $5$, and $10\,M_\odot$ yield 67.57\%, 64.65\%, and 61.23\% above $R>2$ (Table~\ref{tab:allsky}). By latitude, $R(3\,M_\odot)>2$ occurs in 76.0\% of pairs at $|b|\le 20^\circ$ versus 31.5\% (56,586 of 179,862) at $|b|>20^\circ$.
+
+\begin{table}[t]
+\centering
+\caption{All-sky Gaia DR4 \texttt{DiverseAcceleration} + \texttt{DiverseJerk} ($N = 945{,}523$) speed-proxy counts from ESA Gaia DR4 TAP. Masses of $3$, $5$, and $10\,M_\odot$ are adopted sensitivity cases; $2\sigma$ rows are motion-only cuts holding $\varpi$ and $\rho$ fixed.}
+\label{tab:allsky}
+\begin{tabular}{lrr}
+\toprule
+Criterion (denominator: all 945,523 DA+DJ pairs) & Pair count & Fraction \\
+\midrule
+$R(3\,M_\odot) > 1$ & 727,280 & 76.92\% \\
+$R(3\,M_\odot) > 2$ (baseline adopted mass) & 638,865 & 67.57\% \\
+$R(3\,M_\odot) > 2$ and $|\Delta\mu|/\sigma_{\Delta\mu,\mathrm{proj}} \ge 5$ & 550,271 & 58.20\% \\
+$R(3\,M_\odot) > 2$ and $|\Delta\mu|/\sigma_{\Delta\mu,\mathrm{proj}} \ge 10$ & 470,252 & 49.73\% \\
+$(|\Delta\mu| - 2\sigma_{\Delta\mu,\mathrm{proj}}) > 2\,\mu_{\mathrm{esc}}(3\,M_\odot)$ & 573,067 & 60.61\% \\
+$R(3\,M_\odot) > 5$ & 552,404 & 58.42\% \\
+$R(5\,M_\odot) > 2$ (sensitivity case) & 611,324 & 64.65\% \\
+$R(10\,M_\odot) > 2$ (sensitivity case) & 578,909 & 61.23\% \\
+$(|\Delta\mu| - 2\sigma_{\Delta\mu,\mathrm{proj}}) > 2\,\mu_{\mathrm{esc}}(10\,M_\odot)$ & 523,913 & 55.41\% \\
+$R(3\,M_\odot) > 2$ and $9.3\text{-yr } |\Delta\mu| \ge 30\,\mathrm{mas}$ & 457,021 & 48.34\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Roman sample, calibration, and operational E1 rules}
+
+We analyze 493 Roman WFI Level-2 detector images from 49 exposures covering 14 distinct $1^\circ$-separated sky fields (25 exposure-centroid sub-pointings at $0.25^\circ$) across 12 commissioning programs observed from September 28 to November 12, 2026 (MJD $61311.81\text{--}61356.06$; per-program counts and pointing breakdown in Table~\ref{tab:pa}). Per STScI's focus timeline \cite{romanfocus}, mirror adjustments occurred on October 3, 8, and 12, 2026: 126 frames precede final focus (106 before October 3), limiting comparisons involving those early fields, whereas all frames supplying discriminating E1 pairs were acquired on or after October 23, 2026.
+
+On December 12, 2026, before inspecting pixels, we internally froze 1,129 deduplicated Gaia DR4 pairs ($\rho = 0.20''\text{--}4.0''$): 229 DA/DJ (115 DA, 114 DJ), 271 LN, 424 FX, and 205 optical pairs (193 linear OP, 12 accelerated OA: 5 flag-1, 7 flag-2); 1,091 (222 DA/DJ) fell on active pixels across 2,487 pair-frame fits. On each $97\times 97\;\mathrm{px}$ ($\approx 10.7''$) cutout, we fit a circular Moffat point-spread function (PSF) to nearby Gaia calibration stars, seed up to six local peaks, and retain the two fitted candidates nearest the fixed or linear predictions (allowing reversed swaps). Based on Roman data-quality flags \cite{romandq}, \textbf{Tier~U} (the internally frozen primary E1 population) fits stars whose central pixels are usable (finite and not flagged \texttt{DO\_NOT\_USE}, while retaining \texttt{SATURATED} pixels), whereas \textbf{Tier~W} (the sensitivity tier) estimates positions from the outer light profile when central pixels are masked as unusable. Empirical 1D astrometric precision $\sigma_R$ is calibrated from isolated single-star controls in each frame (global Tier~U $3.85\;\mathrm{mas}$ versus Tier~W $8.25\;\mathrm{mas}$; primary-band program-filter median of~$3.75\;\mathrm{mas}$). Full extraction rules, control fallbacks, pixel weighting, saturation curves, repeatability, model-sensitivity checks, and coordinate conventions are detailed in Appendix~\ref{app:methods}.
+
+For E1 classification, we compute $P(R(3\,M_\odot)>2)$ from 1,500 independent Gaussian draws of $\varpi$, $\mu_{\alpha^*,\mathrm{diff}}$, and $\mu_{\delta,\mathrm{diff}}$ (fixed $\rho$, discarding $\varpi\le 0$) and select detected DA/DJ pairs with $P(R>2)\ge 0.90$. Combining accepted frames within a pair's assigned tier (preferring Tier~U over Tier~W) weights per-frame residuals by inverse frame variance $w_k = \sigma_{R,k}^{-2}$ to obtain $\sigma_{R,\mathrm{comb}} = (\sum_k w_k)^{-1/2}$ and weighted endpoint residuals $(\bar{r}_{\mathrm{fixed},j}, \bar{r}_{\mathrm{linear},j})$ (with Euclidean endpoint distances $d_{\mathrm{fixed}} = |\bar{\mathbf{r}}_{\mathrm{fixed}}|$ and $d_{\mathrm{linear}} = |\bar{\mathbf{r}}_{\mathrm{linear}}|$), while computing the epoch baseline $\bar{\Delta t} = N^{-1}\sum_k \Delta t_k$ as an unweighted arithmetic mean. Deviating from the full-covariance specification in our internal plan, the implemented operational scores use diagonal component variances
+\begin{equation}
+V_{\mathrm{fixed},j} = \sigma_{R,\mathrm{comb}}^2 + \sigma_{\mathrm{pos},j}^2,
+\qquad
+V_{\mathrm{linear},j} = V_{\mathrm{fixed},j} + (\sigma_{\mathrm{PM},j}\bar{\Delta t})^2,
+\quad j\in\{\alpha^*,\delta\},
+\label{eq:vars}
+\end{equation}
+giving $\chi^2_{\mathrm{fixed}} = \sum_j \bar{r}_{\mathrm{fixed},j}^2/V_{\mathrm{fixed},j}$, $\chi^2_{\mathrm{linear}} = \sum_j \bar{r}_{\mathrm{linear},j}^2/V_{\mathrm{linear},j}$, and $L = [\sum_j (\mu_j \bar{\Delta t})^2 / V_{\mathrm{linear},j}]^{1/2}$ as the lever arm. With Gaia's relative acceleration $\mathbf{a}_{\mathrm{diff}}$, a pair passes both shared preconditions only if $L \ge 5.0$ (endpoints differ by $\ge 5$ combined uncertainties) and $0.5\,|\mathbf{a}_{\mathrm{diff}}|\bar{\Delta t}^2 < 0.5\,|\boldsymbol{\mu}_{\mathrm{diff}}|\bar{\Delta t}$ (quadratic shift stays below half the linear shift). A pair is \textbf{discriminating} only if it passes both preconditions \emph{and} either complete $\chi^2$ rule: \textbf{linear} ($\chi^2_{\mathrm{linear}} \le 9.21$, $\chi^2_{\mathrm{fixed}} > 13.82$) or \textbf{fixed} ($\chi^2_{\mathrm{fixed}} \le 9.21$, $\chi^2_{\mathrm{linear}} > 13.82$); all others are \textbf{inconclusive}. Frozen Outcome~B acceptance required $\ge 150$ measured Tier~U pairs across $\ge 3$ regimes, primary-band median single-star $\sigma_R \le 12\,\mathrm{mas}$, and $\ge 15$ Tier~U or $\ge 25$ pooled Tier~U+W discriminating pairs with linear- or fixed-confirmed fraction $\ge 15\%$ and Wilson 95\% lower bound $\ge 10\%$.
+
+\section{Results}
+
+\subsection{Primary E1 comparison: fixed versus linear endpoints}
+\label{sec:e1}
+
+Of 229 frozen DA/DJ pairs, 222 lie on active pixels and 201 are detected (84 Tier~U, 117 Tier~W); among these detections, 161 have point-estimate median $R(3\,M_\odot)>2$ (68~U, 93~W) and 151 meet $P(R(3\,M_\odot)>2)\ge 0.90$ (65~U, 86~W). Table~\ref{tab:e1} and Figure~\ref{fig:kin}(a) present the operational classification: of 151 pairs, 28 are discriminating---passing both shared preconditions and the linear $\chi^2$ rule (14 Tier~U, 14 Tier~W; 0 meet the fixed rule; nominal conditional 95\% Wilson interval $[87.9\%, 100.0\%]$)---while 123 are inconclusive. Doubling $\sigma_R$ across all frames leaves 22 of 28 linear-confirmed and flips none to fixed (6 become inconclusive); scaling only borrowed fallback uncertainties (holding same-frame $\sigma_R$ fixed) leaves 26 of 28 linear-confirmed at $1.5\times$ and 24 of 28 at $2.0\times$, with zero flips to fixed. All 28 discriminating pairs come from three post-final-focus programs: 19 in Carina (program 1059: ten Tier~U and nine Tier~W), 8 in the LMC (program 1008: four Tier~U and four Tier~W), and 1 at high latitude (program 1012: one Tier~W).
+
+\begin{table}[t]
+\centering
+\caption{Operational E1 classification of detected Gaia DR4 DA/DJ pairs meeting $P(R(3\,M_\odot)>2)\ge 0.90$ ($N=151$). Both median endpoint-distance columns ($d_{\mathrm{linear}}$, $d_{\mathrm{fixed}}$) cover strictly the discriminating subset (28 pairs).}
+\label{tab:e1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Tier & $P(R>2)\ge 0.9$ & Discrim. & Linear & Fixed & Inconc. & Med $d_{\mathrm{linear}}$ (mas) & Med $d_{\mathrm{fixed}}$ (mas) \\
+\midrule
+Tier U (usable core) & 65 & 14 & 14 & 0 & 51 & 6.2 & 54.8 \\
+Tier W (wing-fitted) & 86 & 14 & 14 & 0 & 72 & 12.7 & 85.7 \\
+Pooled Tier U+W & 151 & 28 & 28 & 0 & 123 & 8.4 & 74.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../data/kinematics-audit.pdf}
+\caption{\textbf{(a)} Unclipped $+9.3\,\mathrm{yr}$ Roman offsets from Gaia's fixed $J2017.5$ separation versus linear prediction for DA/DJ pairs with $P(R>2)\ge 0.90$: 28 discriminating (14 Tier~U, 14 Tier~W), 76 high-lever inconclusive pairs whose endpoints differ by at least five uncertainties ($L\ge 5.0$ at full precision: 41~U, 35~W, excluding pair~220 at $L=4.9996$), and 101 detected Tier~U linear OP controls (\texttt{acceleration\_flag}=0, predicted shift $\ge 25\,\mathrm{mas}$). All positive values appear without clipping. \textbf{(b)} Median displacement projection ratio $(\Delta\mathbf{x}_{\mathrm{obs}}\cdot\Delta\mathbf{x}_{\mathrm{pred}})/|\Delta\mathbf{x}_{\mathrm{pred}}|^2$ and IQR for Tier~U samples with predicted shifts $\ge 25\,\mathrm{mas}$ after $250\,\mathrm{mas}$ rematching (including 100 of the 101 OP controls): 1 matches Gaia's linear shift along the predicted direction and 0 indicates zero shift. Regional faint OP-only ($G_2\ge 18.5$, $\ge 15\,\mathrm{mas}$, no parallax term, $n=71$) is an unmatched regional comparison (\S\ref{sec:ln}).}
+\label{fig:kin}
+\end{figure}
+
+Among the 123 inconclusive pairs, 47 have $L<5.0$ (including Tier~W pair~220 at full-precision $L=4.9996$) and 76 satisfy $L\ge 5.0$ (41 Tier~U, 35 Tier~W). Descriptively, $\chi^2_{\mathrm{fixed}}-\chi^2_{\mathrm{linear}}>10$ in 39 of 41 Tier~U (median $742.5$) and 26 of 35 Tier~W (74.3\%, median $106.5$) high-lever inconclusive pairs; however, because the two scores use different model variances without a log-determinant term, this difference is not a calibrated likelihood ratio, and 29 of 39 Tier~U and 19 of 26 Tier~W pairs still exceed $\chi^2_{\mathrm{linear}}>9.21$ (with two Tier~U pairs farther in mas from linear than fixed). Comparing separately tabulated \texttt{gaia\_source} component parallaxes via $|\varpi_1 - \varpi_2|/\sqrt{\sigma_1^2 + \sigma_2^2}$ (assuming zero covariance; component entries are not strictly independent and include \texttt{nss\_acceleration\_astro} and \texttt{nss\_two\_body\_orbit} origins \cite{gaiadr4doc}), 15 of the 28 discriminating pairs have both component parallaxes published, and 5 of those 15 exceed $3\sigma$ (median $1.33\sigma$, maximum $11.79\sigma$; all 28 rows are archived in \texttt{data/diagnostics-summary.json}), consistent with projected alignments, blending, or model errors as candidate explanations.
+
+\subsection{Exploratory comparison with Gaia's published polynomial basis}
+\label{sec:poly}
+
+In Gaia DR4, published $J2017.5$ positions absorb the $T_A^2$ shift whereas published differential proper motions $\boldsymbol{\mu}_{\mathrm{diff}}^{\mathrm{pub}}$ (\texttt{pmra\_diff}, \texttt{pmdec\_diff}) are not shifted by $T_B^2$ \cite[Sect.~2, Eqs.~2 and 6]{dsilva2026} \cite[Eq.~11.26]{gaiadr4doc}. Relative to those published parameters, the catalog polynomial at $\Delta t = t_{\mathrm{Roman}} - 2017.5$ is
+\begin{equation}
+\Delta\mathbf{x}_{\mathrm{poly}}(\Delta t) = \Delta\mathbf{x}_0^{\mathrm{pub}} + \boldsymbol{\mu}_{\mathrm{diff}}^{\mathrm{pub}}\Delta t + \tfrac{1}{2}\mathbf{a}_{\mathrm{diff}}\Delta t^2 + \tfrac{1}{6}\mathbf{j}_{\mathrm{diff}}\Delta t(\Delta t^2 - T_B^2), \qquad T_B = 2.0\,\mathrm{yr}.
+\label{eq:djpoly}
+\end{equation}
+Because E1 (\S\ref{sec:e1}) tests only fixed versus published-linear endpoints and never evaluates the cubic term, correcting Eq.~\eqref{eq:djpoly} from $j\Delta t^3/6$ leaves the conditional 28/28 E1 count unchanged. On the 13 discriminating DJ pairs, the offset between $\boldsymbol{\mu}_{\mathrm{diff}}^{\mathrm{pub}}$ and instantaneous epoch velocity $\boldsymbol{\mu}_{\mathrm{inst}} = \boldsymbol{\mu}_{\mathrm{diff}}^{\mathrm{pub}} - \tfrac{1}{6}\mathbf{j}_{\mathrm{diff}}T_B^2$ is $2.6\text{--}52.3\,\mathrm{mas}$ over 9.3~yr (versus linear residuals of $1.8\text{--}17.7\,\mathrm{mas}$), favoring the baseline-averaged published slope.
+
+Evaluating Eq.~\eqref{eq:djpoly} on all primary-identified DA/DJ pairs (84 Tier~U, 117 Tier~W), 78 of 84 Tier~U (92.9\%; median $13.2$ vs $100.6\,\mathrm{mas}$; DJ 35/35, $19.8$ vs $822.9\,\mathrm{mas}$) and 105 of 117 Tier~W (89.7\%; $17.9$ vs $88.5\,\mathrm{mas}$; DJ 66/68, $20.1$ vs $225.3\,\mathrm{mas}$) are closer to the linear endpoint. Under the $250\,\mathrm{mas}$ direct-vector rematch (which drops four component-swapped pairs: 15 and 32 in Tier~U, 70 and 101 in Tier~W), 76 of 82 Tier~U (DJ 34/34, $19.3$ vs $707.3\,\mathrm{mas}$) and 103 of 115 Tier~W (DJ 64/66, $18.9$ vs $222.2\,\mathrm{mas}$) lie closer to linear. Because extraction and rematching select peaks near fixed or linear predictions without a symmetric search at distant polynomial positions, these residuals characterize only the fixed/linear-selected matches and do not establish out-of-sample failure of the polynomial predictor.
+
+\subsection{Exploratory crowded-field standardized residual scatter}
+\label{sec:ln}
+
+Defining a pair's displacement projection ratio as $p = (\Delta\mathbf{x}_{\mathrm{obs}}\cdot\Delta\mathbf{x}_{\mathrm{pred}})/|\Delta\mathbf{x}_{\mathrm{pred}}|^2$ for observed change $\Delta\mathbf{x}_{\mathrm{obs}}$ and linear prediction $\Delta\mathbf{x}_{\mathrm{pred}} = \boldsymbol{\mu}_{\mathrm{diff}}^{\mathrm{pub}}\Delta t$, Figure~\ref{fig:kin}(b) shows Tier~U pairs with predicted shifts $\ge 25\,\mathrm{mas}$ after $250\,\mathrm{mas}$ rematching: linear OP-only (\texttt{acceleration\_flag}=0; $n=100$ of 101 detected, median $+1.001$; $+1.003$ on $n=99$ with parallax reflex), DA ($n=27$ of 28, $+0.967$), DJ ($n=30$ of 31, $+0.985$), and LN ($n=44$ of 53, $+0.033$, IQR $[-0.088, +0.252]$). For OP pairs, the baseline projection omits differential parallax reflex in both the $250\,\mathrm{mas}$ peak rematch and the predicted vector, whereas the parallax sensitivity variant reselects peaks using parallax-shifted linear predictions (accounting for the one-pair change from $n=100$ to $99$ and from $n=23$ to $22$ in the LMC). At $\ge 15\,\mathrm{mas}$, dense-field Tier~U LN medians are $+0.033$ in LMC ($n=36$) and $+0.034$ in M13 ($n=18$); on that exact combined $n=54$ LMC+M13 cohort, selecting within the retained two-candidate lists gives a median projection of $+0.020$ when choosing nearest of fixed or linear, $+0.033$ when centered on the linear endpoint, and $+0.033$ when centered on the fixed--linear midpoint (all with 22 negative projections and 14/54 within $25\,\mathrm{mas}$ of linear; a retained-candidate sensitivity check, not unrestricted swap proof). Five LMC LN pairs (indices 561, 567, 574, 587, 619) have projected SNR $5.65\text{--}7.65$ under Table~\ref{tab:allsky}'s definition ($3.77\text{--}5.50$ under quadrature-sum errors) yet show near-zero projection.
+
+Without any motion cut, Table~\ref{tab:ln} lists the standardized residual width using the median absolute deviation (MAD), $z_{\mathrm{MAD}} = 1.4826\,\mathrm{MAD}(z)$, over both coordinates ($\alpha^*, \delta$) with $z_c = (x_{\mathrm{Roman},c} - x_{\mathrm{linear},c})/[(\sigma_{\mathrm{PM},c}\Delta t)^2 + \sigma_{R,\mathrm{comb}}^2]^{1/2}$ (adding Gaia position errors shifts $z_{\mathrm{MAD}}$ by $\le 0.04$). These uncut rows still apply the $250\,\mathrm{mas}$ direct-vector rematch to either the fixed or linear endpoint, excluding pairs without a direct match within $250\,\mathrm{mas}$ (hence analyzed counts are slightly below detected counts). Crowded LN pairs yield $z_{\mathrm{MAD}} = 4.22$ in LMC (2,000-draw pair-cluster percentile bootstrap 95\% CI $[2.62, 4.56]$, resampling pairs with replacement keeping both $(\alpha^*, \delta)$ residuals grouped; 34/84 coordinates $|z|>3$) and $4.41$ in M13 ($[2.64, 5.52]$; 18/38). Crucially, regional Tier~U \texttt{OP-only} pairs (\texttt{acceleration\_flag}=0, with parallax) show comparable crowded-field excess ($z_{\mathrm{MAD}} = 3.14$ LMC, $2.12$ Galactic plane, $2.20$ Carina; no M13 controls), are unmatched on frame, crowding, or magnitude (only 16/32 LMC and 29/57 Galactic-plane frames overlap), and their faint LMC projection median shifts from $+0.943$ to $+0.578$ when noisy \texttt{gaia\_source} differential parallaxes are included. Table~\ref{tab:ln} thus shows elevated joint Roman--Gaia scatter in dense fields rather than a Gaia-only error multiplier; candidate contributors include crowding, omitted covariances, unmodeled acceleration misclassified as LN \cite[Sects.~5.1, 6.3, Fig.~9]{dsilva2026}, and field interlopers.
+
+\begin{table}[t]
+\centering
+\caption{Exploratory standardized residual scatter using the median absolute deviation (MAD), $z_{\mathrm{MAD}} = 1.4826\,\mathrm{MAD}(z)$, across uncut Tier~U LN and regional Tier~U OP-only (\texttt{acceleration\_flag}=0, with parallax) pairs surviving the $250\,\mathrm{mas}$ direct fixed-or-linear rematch. Counts show analyzed / detected pairs; $|z|>3$ counts individual coordinate residuals ($2\times$ analyzed pairs). LN 95\% CIs are 2,000-draw pair-cluster percentile bootstraps (2.5th--97.5th percentiles, resampling pairs with replacement with $(\alpha^*,\delta)$ grouped). Final column: median displacement projection ratio $(\Delta\mathbf{x}_{\mathrm{obs}}\cdot\Delta\mathbf{x}_{\mathrm{pred}})/|\Delta\mathbf{x}_{\mathrm{pred}}|^2$ for faint OP-only pairs ($G_2\ge 18.5$, $\ge 15\,\mathrm{mas}$) without / with parallax.}
+\label{tab:ln}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrcr}
+\toprule
+Regime & LN pairs & LN $z_{\mathrm{MAD}}$ [95\% CI] & LN $|z|>3$ & OP-only & OP $z_{\mathrm{MAD}}$ & Faint OP-only med.\ proj.\ ratio \\
+\midrule
+LMC (1008) & 42 / 48 & 4.22 [2.62, 4.56] & 34 / 84 (40.5\%) & 31 / 33 & 3.14 & $+0.943$/$+0.578$ ($n=23/22$) \\
+M13 (1055) & 19 / 22 & 4.41 [2.64, 5.52] & 18 / 38 (47.4\%) & \multicolumn{3}{c}{no optical-pair controls in M13} \\
+Gal.\ pl.\ (1053) & 41 / 44 & 2.14 [1.54, 2.75] & 18 / 82 (22.0\%) & 65 / 65 & 2.12 & $+1.001$/$+1.005$ ($n=37/37$) \\
+Carina (1059) & 34 / 37 & 1.60 [0.96, 2.31] & 9 / 68 (13.2\%) & 26 / 27 & 2.20 & $+1.022$/$+1.025$ ($n=7/7$) \\
+High lat.\ (8) & 34 / 38 & 2.10 [1.44, 2.52] & 7 / 68 (10.3\%) & 8 / 8 & 1.43 & $+1.009$/$+1.011$ ($n=4/4$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exploratory secondary diagnostics (E2 and E3)}
+\label{sec:secondary}
+
+Full details appear in Appendices~\ref{app:methods}--\ref{app:pa}. Counting Tier~U eligibility independently of Tier~W rescue---$\ge 1$ frame with non-\texttt{DO\_NOT\_USE} primary core and separation $\ge$ band minimum, plus $G_2\le 20.5$---68 of 666 NSS pairs (10.2\%, nominal Wilson CI $[8.1\%, 12.7\%]$) miss a $350\,\mathrm{mas}$ Tier~U blind match: 15 are rescued in Tier~W (including Carina 666 and LMC 24, 52, 56), leaving 53 unrecovered misses at $1.2''\text{--}4.1''$ in LMC (27/168) and M13 (26/92; original tier-assigned denominator 53/672). Because the blind extractor seeds only the six brightest local peaks per stamp, brighter neighbors in dense fields can fill those six slots and crowd a fainter companion out of the seed list. In a targeted local-peak check of those 53 misses across their 17 frames, paired with a matched null keeping each pair's exact radial separation from the primary while rotating both fixed and linear vectors through ten fixed position angles (530 valid trials under the identical pixel mask, edge margin, and best-of-two rule; none dropped), 46 of 53 (86.8\%) true positions show a $\ge 5\sigma$ local peak within $80\,\mathrm{mas}$ versus~14 of~530 rotated trials (2.64\%, unrounded $32.9\times$ contrast; 2,000-draw cluster percentile bootstraps, 2.5th--97.5th percentiles, give $[1.32\%, 3.96\%]$ resampling the~53 targets and $[0.91\%, 3.42\%]$ resampling the~17 frames with replacement). While consistent with crowding and seed-cap truncation, this check does not isolate the cap's effect or prove peak identity. Downstream $80\,\mathrm{mas}$ non-recovery on the eligible $N=666$ sample is 7/666 (1.05\%, nominal Wilson CI $[0.51\%, 2.15\%]$) counting the 15 Tier~W rescues as recovered, or 22/666 (3.30\%, $[2.19\%, 4.95\%]$) strictly Tier~U without rescue (7/672 on the original denominator); none bounds false secondaries.
+
+On sub-arcsecond ($\rho<1.0''$) Tier~U Gaia-matched detections, combining multi-frame Roman offsets by vector aggregation---taking per-pair coordinate medians $(\mathrm{median}_k\,\Delta\alpha^*_k, \mathrm{median}_k\,\Delta\delta_k)$ before computing $\mathrm{PA}_{\mathrm{Roman}} = \mathrm{atan2}(\bar{\Delta\alpha^*}, \bar{\Delta\delta})\bmod 360^\circ$ and circularly wrapping $\Delta\mathrm{PA} = [(\mathrm{PA}_{\mathrm{Roman}}-\mathrm{PA}_{\mathrm{Gaia}}+180^\circ)\bmod 360^\circ]-180^\circ$---yields for FX-only pairs ($n=93$, free of linear motion) median $|\Delta\rho|=3.79\,\mathrm{mas}$ and $|\Delta\mathrm{PA}|=0.454^\circ$ (per-frame circular-difference median $0.438^\circ$), and for pooled FX+LN ($n=195$: 93 FX, 102 LN) $4.52\,\mathrm{mas}$ and $0.611^\circ$ (circular-difference median $0.613^\circ$; the summary table's scalar angle median affected only 1 of 195 pairs, LN pair 564 at $358.54^\circ$ and $4.18^\circ$, and zero FX pairs). Propagating LN pairs to the Roman epoch with the same vector aggregation gives $8.17\,\mathrm{mas}$ and $1.165^\circ$ across all 102 primary-identified pairs, or $8.03\,\mathrm{mas}$ and $1.152^\circ$ on the~88 surviving the $250\,\mathrm{mas}$ direct rematch (14 lacked a direct match). Brightness comparisons contrast Roman F062 and Gaia $G$ magnitude differences (Appendix~\ref{app:methods}). In the reverse direction (radial coincidences within $350\,\mathrm{mas}$ around selected Gaia primaries without PA matching, after heuristic $\Delta m\le 3.0$ and $G_{2,\mathrm{est}}\le 19.5$ cuts; $N=409$ probes across 262 unique primaries), Gaia DR4 matches 22/33 high-latitude probes, 8/41 (19.5\%) in program 1053, 13/31 (41.9\%) in 1059 (21/72 = 29.2\% pooled), and 1/304 (0.3\%) in LMC/M13 (Table~\ref{tab:comp}); six-fold telescope diffraction spikes around bright primaries can mimic faint companions, and because \cite[Sect.~3.1]{dsilva2026} disclaims any crowding exclusion (while \cite[Sect.~11.4.8]{gaiadr4doc} cautions about dense-field linked pairs), the cause of the drop remains open. Exploratory E3 checks (omitting the prespecified Holm-corrected tests) yield unconstrained nulls: in program 1053, the one-color $\Delta(\mathrm{F129}-\mathrm{F184})$ narrow-component mixture weight has wide intervals ($[0.00, 0.275]$ vs OP, $[0.00, 0.535]$ vs random pairs) permitting zero to roughly half of the 58 tested pairs, and the nearby ($\varpi\ge 5\,\mathrm{mas}$) multi-band screen finds 0/3 candidates (Appendix~\ref{app:methods}).
+
+\section{Discussion, reproducibility, and acknowledgments}
+\label{sec:repro}
+
+Over 9.3~years, Roman WFI measurements favor Gaia's linear endpoint over fixed separation for all~28 discriminating DA/DJ pairs out of 151 meeting $P(R(3\,M_\odot)>2)\ge 0.90$ (22/28 remain linear-confirmed under doubled $\sigma_R$, 24/28 under doubled borrowed-only scales, and 0 flip to fixed). This outcome is strictly conditional on decisiveness (123 pairs remain inconclusive) and on three non-representative commissioning programs. Moreover, empirical single-star scatter does not establish two-star astrometric bias or formal error coverage under the large pixel-fit reduced $\chi^2_\nu$ values observed ($162\text{--}2946$), and a single later epoch cannot prove rectilinear trajectories or exclude inner-binary wobble superposed on outer motion; multi-epoch Roman follow-up with deterministic PSF calibration is needed.
+
+The accompanying pure Python~3 verifier (documented in the replay README) recomputes directly from the supplied per-frame and per-pair tables all 1,091 row-level classifications with zero skipped rows, every E1 inverse-variance residual, diagonal variance, $\chi^2$ score, lever arm, doubled-uncertainty check, and corrected Eq.~\eqref{eq:djpoly} polynomial residual, as well as the E2 blind-miss, sub-arcsecond, and radial-coincidence rates. By contrast, upstream per-frame Roman centroids, Monte Carlo escape-speed probabilities, all-sky Gaia DR4 TAP census counts, Table~\ref{tab:ln} standardized residual widths and OP-only comparisons, matched rotated-angle null counts, Appendix Table~\ref{tab:pa} signed position-angle medians, and E3 summaries are accepted as trusted inputs or cross-checked only against archived summary tables. While reduced measurements reproduce all reported classifications exactly, the production pixel stage selected PSF calibration stars using an unordered Gaia query capped at a fixed star count. Live re-extraction on seven frames (161 pair-frame fits) returned~142 of~500 overlapping calibration stars on one Carina detector and shifted pair offsets by a median of~$1.94\,\mathrm{mas}$ (up to $11.6\,\mathrm{mas}$ on Tier~U DA/DJ fits), with one $971\,\mathrm{mas}$ Tier~W discrepancy. Checking those seven re-extracted frames directly confirms that zero of the 14 discriminating Tier~W pairs lie on them---the $971\,\mathrm{mas}$ discrepancy occurred on a non-E1 linear pair outside the 28-pair sample---while both discriminating Tier~U pairs on those frames shifted by under $5.1\,\mathrm{mas}$ with no change in component identity, tier, or class. The remaining 14 discriminating Tier~W pairs on other frames were not re-extracted, and ordering future queries deterministically cannot recover the original unordered calibration subset.
+
+\textbf{Acknowledgments.} This work has made use of data from the European Space Agency (ESA) mission \emph{Gaia} (\url{https://www.cosmos.esa.int/gaia}), processed by the \emph{Gaia} Data Processing and Analysis Consortium (DPAC, \url{https://www.cosmos.esa.int/web/gaia/dpac/consortium}), with funding provided by national institutions participating in the \emph{Gaia} Multilateral Agreement. This work is based on publicly released commissioning observations made with the NASA Nancy Grace Roman Space Telescope Wide Field Instrument (12 programs in Table~\ref{tab:pa}; full manifest archived with the data), supported by NASA's Science Mission Directorate and obtained from MAST at the Space Telescope Science Institute, operated by AURA under NASA contract NAS5-26555; Level-2 files were retrieved via STScI's public AWS S3 mirror.
+
+\begin{thebibliography}{10}
+\bibitem{dsilva2026}
+K.~Dsilva, A.~Jorissen, G.~Sadowski, C.~Siopis, J.~Sahlmann, J.~Portell i Mora, F.~Arenou, C.~Babusiaux, P.~Gavras, U.~Bastian, N.~Leclerc, B.~Holl, and P.~Panuzzo,
+``Gaia DR4: Astrometric processing of resolved pairs,''
+arXiv:2612.05719v1 (December 3, 2026), \url{https://arxiv.org/abs/2612.05719}.
+
+\bibitem{gaia2016}
+Gaia Collaboration, T.~Prusti et al.,
+``The Gaia mission,''
+\emph{Astronomy \& Astrophysics} \textbf{595}, A1 (2016), \url{https://doi.org/10.1051/0004-6361/201629272}.
+
+\bibitem{gaiadr4content}
+Gaia Collaboration, A.~Vallenari et al.,
+``Gaia Data Release 4: Content and Properties,''
+arXiv:2612.06191 (December 2026), \url{https://arxiv.org/abs/2612.06191}.
+
+\bibitem{gaiadr4doc}
+ESA Gaia DPAC,
+\emph{Gaia Data Release 4 Documentation (Release 1.0: \S11.4.2, \S11.4.8, \S25.1.1, \S25.10.10)},
+\url{https://gea.esac.esa.int/archive/documentation/GDR4/}.
+
+\bibitem{romanmast}
+MAST Staff,
+``Roman Commissioning Data Now Publicly Available at MAST,''
+STScI (December 8, 2026), \url{https://archive.stsci.edu/blog/2026/12-Dec/roman-release.html}.
+
+\bibitem{romanwfi}
+STScI Roman User Documentation,
+\emph{The Wide Field Instrument (Plate Scale)},
+\url{https://roman-docs.stsci.edu/roman-instruments/the-wide-field-instrument}.
+
+\bibitem{romanfocus}
+STScI Roman News Hub,
+\emph{Commissioning Data Considerations: Focus Evolution},
+\url{https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/commissioning-data-considerations}.
+
+\bibitem{romandq}
+STScI Roman Data Handbook,
+\emph{WFI Data Levels and Products: Data Quality Information},
+\url{https://roman-docs.stsci.edu/data-handbook/wfi-data-levels-and-products/data-quality-information}.
+
+\bibitem{tokovinin2024}
+A.~Tokovinin,
+``Speckle Interferometry at SOAR T80 in 2023,''
+\emph{The Astronomical Journal} \textbf{168}, 190 (2024), \url{https://doi.org/10.3847/1538-3881/ad72e5}.
+
+\bibitem{tokovinin2026}
+A.~Tokovinin, B.~D.~Mason, R.~A.~Mendez, and E.~Costa,
+``Speckle Interferometry at SOAR in 2025,''
+\emph{The Astronomical Journal} \textbf{172}, 8 (2026), \url{https://doi.org/10.3847/1538-3881/ae6cf5}.
+
+\bibitem{chen2026}
+J.~J.~Chen,
+``Primordial Orbital Coherence Across 12,758 Gaia DR4 Wide Triples and 461 2+2 Quadruples,''
+public manuscript (December 10, 2026), \url{https://github.com/macrogrants/skydex/blob/22ea7da82a40be1cb9af1ac73de256489bdb457f/findings/code/gaia-dr4-wide-triple-coherence/paper.tex}.
+
+\bibitem{russell2026}
+S.~Russell,
+``AS-048, Track 1,''
+public report (December 9, 2026; archive December 11, 2026), \url{https://doi.org/10.5281/zenodo.25082098}.
+
+\bibitem{zimmerman2026}
+C.~P.~Zimmerman,
+``RPC1 Resolved-Pair Newtonian Control,''
+public note (December 2, 2026), \url{https://github.com/carlzimmerman/zimmerman-formula/blob/dd8b86a7fcc98aa419f4dc4ee94c1cb8b3b69f6c/closure_2026_12_02/RPC1_resolved_pair_newtonian_control/RESULT.md}.
+\end{thebibliography}
+
+\clearpage
+\begin{appendices}
+\section{Calibration, protocol deviations, and secondary details}
+\label{app:methods}
+
+\textbf{Target selection and signed coordinate conventions.} After unordered Gaia queries (\texttt{SELECT TOP 1200} per FX footprint and \texttt{SELECT TOP 400} per OP footprint), FX pairs were capped by regime (high latitude 500, Galactic plane 150, LMC 100, M13 80, Carina 60) and optical pairs were capped across six programs (1053: 100; 1008: 60; 1059: 50; 1012, 1049, 1062: 40 each). For optical pairs, relative positions and motions were built from component \texttt{gaia\_source} entries (setting differential motion and parallax to zero for eight pairs missing component solutions) rather than from fitted \texttt{optical\_pair} parameters. For NSS pairs, the pipeline implemented $\Delta\alpha^*_{2017.5} = \texttt{ra\_diff}\cdot\cos(\delta_{\mathrm{primary}})\cdot 3.6\times 10^6\,\mathrm{mas}$ and $\Delta\delta_{2017.5} = \texttt{dec\_diff}\cdot 3.6\times 10^6\,\mathrm{mas}$ (secondary minus primary, without subtracting \texttt{ra\_offset\_diff} or \texttt{dec\_offset\_diff}). Across all 924 frozen NSS pairs ($424$ FX, $271$ LN, $115$ DA, $114$ DJ), comparing against projected component \texttt{gaia\_source} offsets $(\alpha_2-\alpha_1)\cos\delta_1\cdot 3.6\times 10^6\,\mathrm{mas}$ and $(\delta_2-\delta_1)\cdot 3.6\times 10^6\,\mathrm{mas}$ gives raw median absolute residuals of $0.305$ (FX), $0.496$ (LN), $0.247$ (DA), and $0.664\,\mathrm{mas}$ (DJ) in $\alpha^*$ (and $0.290, 0.442, 0.296, 0.393\,\mathrm{mas}$ in $\delta$; omitting $\cos\delta_1$ blows up to $257\text{--}1428\,\mathrm{mas}$). Subtracting Gaia's fitted offset difference ($\Delta\alpha^*_{2017.5} - \texttt{ra\_offset\_diff}$, per \cite[Eqs.~4--6]{dsilva2026}) reduces the $\alpha^*$ medians to $0.071$ (FX), $0.063$ (LN), $0.055$ (DA), and $0.081\,\mathrm{mas}$ (DJ) (and $\delta$ medians to $0.114, 0.092, 0.096, 0.113\,\mathrm{mas}$), whereas adding $+\texttt{ra\_offset\_diff}$ worsens them to $0.453\text{--}1.093\,\mathrm{mas}$, confirming both sign and projection.
+
+\textbf{Extraction, pixel weights, saturation, and control calibration.} Each $97\times 97\;\mathrm{px}$ stamp is centered on the propagated Gaia primary. The blind seeder searches an inner annulus from $r_{\mathrm{min}}=1.2\;\mathrm{px}$ ($4.0\;\mathrm{px}$ if the primary core is flagged \texttt{DO\_NOT\_USE}) to $\min(6.5\;\mathrm{px}, r_{\mathrm{search}})$ and an outer annulus out to a separation-dependent $r_{\mathrm{search}}$, trying up to six local-maximum seeds, returning at most five two-star Moffat fits, and retaining two candidates (\texttt{c[0]} nearest symmetrically to fixed/linear, allowing reversed swaps, plus one alternative \texttt{c[1]}). Two-star fits minimize $\sum [(A_1 P_1 + A_2 P_2 + B - I)/\sigma_{\mathrm{pix}}]^2$ (for fluxes $A_1, A_2$, Moffat PSF templates $P_1, P_2$, sky $B$, and image $I$) over the union of $r\le 5.5\;\mathrm{px}$ disks around both seeds, where $\sigma_{\mathrm{pix}} = \max(\texttt{err}, 0.25\,\sigma_{\mathrm{sky}})$ floors Roman Level-2 pixel errors at $0.25\,\sigma_{\mathrm{sky}}$. Accepted frames require separation $\ge$ band minimum ($0.20''$ F062/F087, $0.22''$ F106, $0.25''$ F129/F158, $0.30''$ F184/F213), best candidate within $350\,\mathrm{mas}$ of fixed or linear (with parallax reflex for optical pairs in the primary fit), and two-star pixel $\Delta\chi^2 \ge 25$. Tier~U retains pixels that are finite and lack \texttt{DO\_NOT\_USE} (thus allowing \texttt{SATURATED} pixels per STScI data-quality definitions \cite{romandq}); pre-pixel isolated-star checks (e.g., program 1053 F062, $N=377$: 76\% flagged \texttt{SATURATED} at $G=14\text{--}15$ vs 3--9\% at $G\ge 15$) and the global Tier~U control scatter ($3.85\;\mathrm{mas}$) motivated retaining \texttt{SATURATED} pixels without diagnosing individual ramp histories. Control scatter $\sigma_R$ subtracts the two per-component medians from $45\text{--}150\;\mathrm{px}$ ($\approx 4.95''\text{--}16.5''$) single-star controls before pooling both axes for the 1D MAD, using the same-frame value if $\ge 5$ controls exist, else the (\texttt{program}, \texttt{filter}) median across frames with $\ge 3$ controls, else the global tier median, clamped to $[3.0, 25.0]\;\mathrm{mas}$ (Tier~U) or $[6.0, 35.0]\;\mathrm{mas}$ (Tier~W, global floor $8.0\;\mathrm{mas}$). The primary-band median $3.75\;\mathrm{mas}$ spans 19 Tier~U (\texttt{program}, \texttt{filter}) medians excluding \texttt{1053\_f062} ($7.91\;\mathrm{mas}$) and \texttt{1008\_f062} ($3.67\;\mathrm{mas}$). On the 28 discriminating E1 pairs, 6/14 Tier~U and 8/14 Tier~W pairs rely on borrowed scales across all available frames, pixel reduced $\chi^2_\nu$ spans $162.4\text{--}2945.9$ (median $676.8$), and 20/28 use one frame. Pair-cluster bootstrap repeatability ($2{,}000$ pair resamples) gives $7.63\;\mathrm{mas}$ ($[6.90, 8.82]$, 177 diffs / 125 pairs) same-band and $11.78\;\mathrm{mas}$ ($[10.80, 12.83]$, 865 diffs / 429 pairs) multi-band. The same-data Moffat-initialized two-Gaussian sensitivity check on every tenth \texttt{pair\_idx} (4~px calibration mask, 5 or 9~px pair aperture) gives median differences of $6.24\;\mathrm{mas}$ (152 fits / 88 unique pairs, Tier~U) and $22.97\;\mathrm{mas}$ (69 fits / 47 unique pairs, Tier~W).
+
+\textbf{Protocol deviations and frozen-to-reported endpoint mapping.} Full records of the December 12, 2026 internal pre-pixel freeze live in \texttt{data/protocol-and-queries.json}: (1) diagonal variances in Eq.~\eqref{eq:vars} rather than full covariance; (2) unordered PSF-star queries; (3) all prespecified Holm-corrected formal hypothesis tests for both E2 and E3 were omitted and replaced by unadjusted exploratory diagnostics with nominal or bootstrap intervals---covering E2 sub-arcsecond precision gates ($<15\,\mathrm{mas}$, $<1.0^\circ$, $<0.10\,\mathrm{mag}$), E2 blind non-recovery, E2 completeness, the E3 program-1053 two-color ($\mathrm{F129}-\mathrm{F184}$ and $\mathrm{F062}-\mathrm{F184}$) CMD mixture test, and the E3 nearby ($\varpi\ge 5\,\mathrm{mas}$) multi-band third-companion test; (4) frozen E2 completeness ($0.25''\text{--}4.0''$, $\mathrm{F062}_2 \le 20.0$, Tier~U) was replaced by the exploratory radial-coincidence screen ($0.25''\text{--}3.9''$, F062+F087, $\Delta m\le 3.0$, $G_{2,\mathrm{est}}\le 19.5$); (5) frozen E3 two-color mixture was reduced to one-color $\mathrm{F129}-\mathrm{F184}$ (abandoning $\mathrm{F062}-\mathrm{F184}$), and the frozen $>15^\circ$ nearby-triple diffraction-spike veto was omitted; and (6) Eq.~\eqref{eq:djpoly} was corrected to Gaia's $T_B = 2.0\,\mathrm{yr}$ basis.
+
+\textbf{Additional E2 and E3 details.} In the matched 530-trial rotated-angle null (53 targets, 17 frames, ten fixed rotations keeping exact radial separation, identical \texttt{DO\_NOT\_USE}/nonfinite pixel mask, 12-px edge check, $\ge 20$-pixel sky annulus, and best-of-two rule; 530/530 valid, 0 dropped), $50\,\mathrm{mas}$ hits are 39/53 (73.6\%) vs 5/530 (0.94\%, unrounded $78.0\times$ contrast), and $200\,\mathrm{mas}$ hits are 53/53 (median $33.8\,\mathrm{mas}$) vs 73/530 (13.8\%, $7.3\times$; conditional median $143.7\,\mathrm{mas}$ among those 73 hits). For sub-arcsecond F062 contrast, 123 of 195 FX/LN pairs have F062 photometry (median $|\Delta m_{\mathrm{F062}}-\Delta G| = 0.196\,\mathrm{mag}$); 67 satisfy $|\Delta G|\ge 0.3$ (median $0.158\,\mathrm{mag}$, above $0.10\,\mathrm{mag}$), of which 25 have Gaia $BP-RP$ ($0.181\,\mathrm{mag}$ at $|\Delta(BP-RP)|<0.3$, $n=20$, vs $0.167\,\mathrm{mag}$ at $\ge 0.3$, $n=5$). In the radial-coincidence screen, empirical Tier~U primary zero-point offsets ($G_1 - m_{1,\mathrm{AB}}$) are $+0.597\,\mathrm{mag}$ (MAD $0.215$, $N=617$; adopted $+0.59$) in F062 and $+0.380\,\mathrm{mag}$ (MAD $0.135$, $N=193$; adopted $+0.38$) in F087; 17 sub-$0.6''$ probes survive with $\mathrm{PA}\bmod 60^\circ = [4,2,2,3,2,4]$. Varying heuristic cuts shifts the overall 44/409 (10.8\%) radial-coincidence fraction to 43/401 (10.7\%) at $G_{2,\mathrm{est}}\le 19.3$, 46/418 (11.0\%) at $\le 19.7$, 40/253 (15.8\%) at $\Delta m\le 2.5$, and 48/542 (8.9\%) at $\Delta m\le 3.5$. For E3 in program 1053 ($b=+0.4^\circ$, prespecified Holm-corrected formal test omitted), we select the 58 FX/LN pairs with oriented contrast $\Delta m_{\mathrm{F129}}\ge 0.3\,\mathrm{mag}$ (orienting each pair so $\Delta m_{\mathrm{F129}}>0$ and aligning $\Delta c = \Delta(\mathrm{F129}-\mathrm{F184})$ accordingly) and fit an exploratory mixture weight for a fixed zero-centered $0.12\,\mathrm{mag}$ Gaussian against empirical comparison templates built from 28 program-1053 OP pairs (median and MAD $0.204\,\mathrm{mag}$) and 500 random pairs drawn from 178 isolated program-1053 single stars (MAD $0.247\,\mathrm{mag}$; comparison widths floored at $0.20\,\mathrm{mag}$ and held fixed over 400 bootstraps), yielding weights $0.00$ (95\% conditional CI $[0.00, 0.275]$ vs OP) and $0.195$ ($[0.00, 0.535]$ vs random pairs). Among six nearby ($\varpi\ge 5\,\mathrm{mas}$) DA/DJ pairs (prespecified Holm-corrected third-companion test omitted), three (indices 2, 65, 91; pairs 123, 226, 227 are single-band) have $\ge 2$ usable bands; inspecting only the retained alternative candidate \texttt{c[1]} and its median position angle across frames (without establishing a common sky position across bands or applying the diffraction-spike veto) yields 0/3 candidates within $\pm 30^\circ$ of acceleration PA.
+
+\section{Commissioning programs, position-angle offsets, and probe bins}
+\label{app:pa}
+
+\begin{table}[ht]
+\centering
+\caption{Roman commissioning programs (493 detector frames from 49 exposures across 14 distinct $1^\circ$ fields / 25 $0.25^\circ$ sub-pointings in 12 programs) and signed Tier~U FX/LN position-angle offsets ($n=507$ surviving $|\Delta\mathrm{PA}|<10^\circ$ after 536 detections and 509 $250\,\mathrm{mas}$ direct rematches; multi-frame Roman offsets combined by coordinate-median vector aggregation before $\mathrm{atan2}$ and circular wrapping against Gaia PA at $J2017.5$). Intervals are 2,000-draw pair-level percentile bootstrap 95\% CIs on unique pairs ($n$); for the combined global median, resampling across the 212 primary frames yields a frame-cluster 95\% CI of $[+0.0012^\circ, +0.0426^\circ]$. Asterisks ($^*$) mark pre-final-focus programs. Program 1060 has $n=3$ pairs ($-0.036^\circ, +0.013^\circ, -0.009^\circ$).}
+\label{tab:pa}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Program & Sky environment & Fr.\ / Exp. & Fields / Sub. & $n$ (PA) & Med $\Delta\mathrm{PA}$ ($^\circ$) & Pair-boot 95\% CI ($^\circ$) \\
+\midrule
+PID 1008 & LMC & 56 / 4 & 1 / 2 & 109 & $+0.0017$ & $[-0.0412, +0.0371]$ \\
+PID 1012 & High lat.\ ($|b|\ge 29.5^\circ$) & 58 / 4 & 1 / 4 & 47 & $+0.0251$ & $[-0.0526, +0.2708]$ \\
+PID 1015 & High latitude & 52 / 4 & 1 / 4 & 10 & $+0.2057$ & $[+0.0329, +0.6135]$ \\
+PID 1023 & High latitude & 19 / 3 & 1 / 2 & 10 & $+0.1013$ & $[-0.1345, +0.3885]$ \\
+PID 1049 & High latitude (COSMOS) & 35 / 4 & 1 / 2 & 18 & $+0.0417$ & $[-0.0944, +0.1538]$ \\
+PID 1053$^*$ & Galactic plane ($b=+0.4^\circ$) & 78 / 6 & 2 / 2 & 140 & $+0.0686$ & $[+0.0138, +0.1463]$ \\
+PID 1055$^*$ & Globular cluster M13 & 10 / 4 & 1 / 1 & 58 & $+0.0036$ & $[-0.0300, +0.0326]$ \\
+PID 1059 & Carina Galactic plane & 66 / 4 & 1 / 3 & 63 & $+0.0086$ & $[-0.0479, +0.0864]$ \\
+PID 1060 & High latitude & 12 / 4 & 1 / 1 & 3 & $-0.0092$ & (small sample) \\
+PID 1061 & High latitude (EDF-S) & 38 / 4 & 1 / 1 & 20 & $-0.1130$ & $[-0.7558, +0.0755]$ \\
+PID 1062$^*$ & High lat.\ (EDF-S/Fornax) & 38 / 4 & 1 / 1 & 13 & $+0.0019$ & $[-0.6227, +0.0451]$ \\
+PID 1089 & High latitude & 31 / 4 & 2 / 2 & 16 & $-0.0260$ & $[-0.3390, +0.1908]$ \\
+\midrule
+Combined & 12 programs (5 env.) & 493 / 49 & 14 / 25 & 507 & $+0.0184$ & $[+0.0012, +0.0371]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exploratory radial-coincidence fractions ($\le 350\,\mathrm{mas}$ in separation around selected Gaia primaries, without PA matching) for heuristic-filtered blind Roman probes ($\Delta m \le 3.0$, calibrated $G_{2,\mathrm{est}}\le 19.5$, $N=409$ probes sharing 262 unique primaries). Row intervals are nominal Wilson 95\% bounds; accounting for shared primaries via a 4,000-draw primary-cluster bootstrap widens the overall 44/409 (10.8\%) 95\% interval to $[7.6\%, 14.0\%]$.}
+\label{tab:comp}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Region / Program & Separation bin & Matched / Probes & Fraction & Nominal 95\% CI \\
+\midrule
+High latitude (8 PIDs) & $0.25''\text{--}0.60''$ & 5 / 11 & 45.5\% & $[21.3\%, 72.0\%]$ \\
+High latitude (8 PIDs) & $0.60''\text{--}1.20''$ & 7 / 9 & 77.8\% & $[45.3\%, 93.7\%]$ \\
+High latitude (8 PIDs) & $1.20''\text{--}2.50''$ & 7 / 7 & 100.0\% & $[64.6\%, 100.0\%]$ \\
+High latitude (8 PIDs) & $2.50''\text{--}3.90''$ & 3 / 6 & 50.0\% & $[18.8\%, 81.2\%]$ \\
+Galactic plane (1053) & $0.25''\text{--}3.90''$ & 8 / 41 & 19.5\% & $[10.2\%, 34.0\%]$ \\
+Carina plane (1059) & $0.25''\text{--}3.90''$ & 13 / 31 & 41.9\% & $[26.4\%, 59.2\%]$ \\
+LMC + M13 (1008, 1055) & $0.25''\text{--}3.90''$ & 1 / 304 & 0.3\% & $[0.1\%, 1.8\%]$ \\
+\midrule
+All filtered probes & $0.25''\text{--}3.90''$ & 44 / 409 & 10.8\% & $[8.1\%, 14.1\%]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{appendices}
+
+\end{document}

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## cdkq-automorphisms v1 (December 12, 2026)
+
+- Proves Erskine's 2017 order conjecture for $CD(k,q)$, with the case condition on $k$, for all $k \ge 3$ and odd prime powers $q > 3$: the automorphisms preserving points and lines form Erskine's group $K$, and one exchanging them exists if and only if $k \not\equiv 3 \pmod 4$. The case $k = 3$ was known.
+- Includes the written proof, a Lean 4 package stating the theorem and checking the graph definition and side lemmas (not the main theorem), and Python and C++17 checkers for finite cases, recomputing 20 rows of Erskine's Table 7.1, among them the small-field counterexamples $CD(3,3)$, $CD(7,3)$, $CD(3,4)$ and $CD(4,4)$.
+
 ## cyclic-fixed-sha v4 (December 10, 2026)
 
 - Correction: missing credit. Version 3 did not credit Kurihara 2014 (Theorem 2.2.2) and 2002, or Vavasour and Wuthrich's Lemma 37, Proposition 30 and Corollary 12, which already express the fixed group, and called its descent standard. It also overstated the density of eligible primes, and Corollary 3's proof had a rank-one gap. No theorem statement changes, including the main theorem.

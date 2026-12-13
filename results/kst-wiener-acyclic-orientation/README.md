@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25140133](https://doi.org/10.5281/zenodo.25140133)
+
 ## Abstract
 
 Knor, Škrekovski and Tepeh conjectured that every graph has an acyclic orientation attaining its minimum directed Wiener index. The index sums shortest directed path lengths over ordered vertex pairs, with unreachable pairs contributing zero. We construct a connected graph on 9,042 vertices whose minimum over all orientations is 8,160,857 and whose minimum over acyclic orientations is 8,161,011. A large complete bipartite subgraph fixes the direction of every edge outside one triangle, up to reversal of all arcs, whenever the index is at most the acyclic minimum. Directing the triangle as a cycle lowers the index by 154, so every unrestricted minimizer contains a directed triangle. The construction adapts Pomirleanu Vlad-Andrei’s path attachments from results on the neighboring Fang–Gao questions about long directed paths and graph colorings. Lean checks the forcing argument and verifies shortest distance labels that give both exact sums. An independent Floyd–Warshall calculation reproduces the distance tables.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Wiener index minimization can require cyclic orientations}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/kst-wiener-acyclic-orientation-v1/results/kst-wiener-acyclic-orientation}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/kst-wiener-acyclic-orientation-v1/results/kst-wiener-acyclic-orientation}},
+  doi          = {10.5281/zenodo.25140133}
 }
 ```

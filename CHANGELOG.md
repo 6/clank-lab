@@ -8,6 +8,7 @@ Zenodo records.
 
 - Answers Harju’s two questions on interior deletions of a prescribed length in square-free ternary words and proves that the list in Harju’s Table 4 is complete.
 - Includes a Lean reduction assuming two published theorems and independent C++ and Python checks of the finite certificates.
+- Zenodo: [10.5281/zenodo.25157816](https://doi.org/10.5281/zenodo.25157816)
 
 ## king-grid-redundant-location v1 (December 13, 2026)
 

@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25157816](https://doi.org/10.5281/zenodo.25157816)
+
 ## Abstract
 
 A square is a nonempty block repeated twice in succession. Tero Harju asked whether, for each positive integer $k$, there is an infinite square-free word on three letters in which deleting any $k$ consecutive letters creates a square, provided at least one letter remains on each side of the cut. We prove that such a word exists for every $k$. For finite words of length $n$, Table 4 of Harju's first preprint lists seven exceptional pairs $(k,n)$ for $k$ up to ten. We prove that the list is complete for all $k$. The exceptions are $(1,4)$, $(1,5)$, $(1,7)$, $(1,12)$, $(2,6)$, $(4,8)$ and $(4,9)$.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Interior deletions in square-free ternary words}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/harju-k-irreducible-v1/results/harju-k-irreducible}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/harju-k-irreducible-v1/results/harju-k-irreducible}},
+  doi          = {10.5281/zenodo.25157816}
 }
 ```

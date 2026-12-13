@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## greattit-song-switching v1 (December 13, 2026)
+
+- Finds higher post-pause singing density after switches in wild great tits in Wytham Woods, as observed by Lambrechts and Dhondt and by Poesel and Kempenaers in blue tits.
+- In an exploratory comparison, estimates the switch-minus-continuation difference in 20-second song occupancy at +4.13 percentage points after the pause and −0.77 percentage points when the window includes it. The pause-inclusive estimate is +0.75 percentage points over 40 seconds.
+- Includes the research note, summary tables, figure, and Python replay script.
+
 ## hedonic-convergence v1 (December 13, 2026)
 
 - Proves convergence from every partition in simple symmetric fractional hedonic games, with fewer than $n^3$ moves for $n>0$ players.

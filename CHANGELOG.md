@@ -8,6 +8,7 @@ Zenodo records.
 
 - Gives a connected graph whose minimum directed Wiener index is lower than the index of every acyclic orientation.
 - Includes the paper, the Lean proof of both minima, and a separate distance certificate check.
+- Zenodo: [10.5281/zenodo.25140133](https://doi.org/10.5281/zenodo.25140133)
 
 ## gaia-dr4-resolved-pairs-roman v1 (December 12, 2026)
 

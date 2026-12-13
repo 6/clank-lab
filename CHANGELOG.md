@@ -16,6 +16,7 @@ Zenodo records.
 - Proves convergence from every partition in simple symmetric fractional hedonic games, with fewer than $n^3$ moves for $n>0$ players.
 - For symmetric real weights, proves that a positive multiplier depending on group size guarantees convergence in every game exactly when it is constant from size two onward.
 - Includes a Lean proof from the definitions.
+- Zenodo: [10.5281/zenodo.25162840](https://doi.org/10.5281/zenodo.25162840)
 
 ## harju-k-irreducible v1 (December 13, 2026)
 

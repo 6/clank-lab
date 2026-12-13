@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25162840](https://doi.org/10.5281/zenodo.25162840)
+
 ## Abstract
 
 In a hedonic game, players care about their own coalition. A move is individually stable if the mover gains and nobody in the receiving coalition loses. Suppose friendship is mutual and payoffs equal the number of friends divided by coalition size, including oneself. Brandt, Bullinger and Wilczynski proved convergence from singletons and asked about arbitrary starts. We prove that every sequence of individually stable moves from any partition has fewer than $n^3$ moves for $n>0$ players. For each coalition our new potential records the fewest friendships inside a subset of each size.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Convergence of individually stable moves in symmetric hedonic games}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/hedonic-convergence-v1/results/hedonic-convergence}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/hedonic-convergence-v1/results/hedonic-convergence}},
+  doi          = {10.5281/zenodo.25162840}
 }
 ```

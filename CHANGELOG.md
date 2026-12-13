@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## harju-k-irreducible v1 (December 13, 2026)
+
+- Answers Harju’s two questions on interior deletions of a prescribed length in square-free ternary words and proves that the list in Harju’s Table 4 is complete.
+- Includes a Lean reduction assuming two published theorems and independent C++ and Python checks of the finite certificates.
+
 ## king-grid-redundant-location v1 (December 13, 2026)
 
 - Classifies the optimal doubly periodic placements and the supports of minimizing invariant measures into two families, both admitting optima with only one independent period.

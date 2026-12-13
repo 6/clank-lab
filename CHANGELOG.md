@@ -9,6 +9,7 @@ Zenodo records.
 - Classifies the optimal doubly periodic placements and the supports of minimizing invariant measures into two families, both admitting optima with only one independent period.
 - Proves the minimum density is $5/16$ and characterizes arbitrary density minimizers by a vanishing fraction of exceptional windows.
 - Includes two independent checks of the integer certificate and equality patterns.
+- Zenodo: [10.5281/zenodo.25156151](https://doi.org/10.5281/zenodo.25156151)
 
 ## kst-wiener-acyclic-orientation v1 (December 12, 2026)
 

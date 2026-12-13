@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## kst-wiener-acyclic-orientation v1 (December 12, 2026)
+
+- Gives a connected graph whose minimum directed Wiener index is lower than the index of every acyclic orientation.
+- Includes the paper, the Lean proof of both minima, and a separate distance certificate check.
+
 ## gaia-dr4-resolved-pairs-roman v1 (December 12, 2026)
 
 - Roman WFI commissioning images taken 9.3 years after Gaia's J2017.5 epoch distinguish fixed separation from constant relative motion for 28 of 151 Gaia DR4 accelerating pair candidates with P(R>2) >= 0.90 (all 28 agreeing with Gaia's linear endpoint; 123 inconclusive), alongside exploratory checks using Gaia's published jerk polynomial basis and crowded-field standardized residual scatter.

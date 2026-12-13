@@ -1,0 +1,392 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Wiener index minimization can require cyclic orientations}]{hyperref}
+\pdftrailerid{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\wmin}{W_{\min}}
+\newcommand{\wdag}{W_{\mathrm{ac}}}
+
+\title{Wiener index minimization can require cyclic orientations}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Knor, \v{S}krekovski and Tepeh conjectured that every graph has an
+acyclic orientation attaining its minimum directed Wiener index.
+The index sums shortest directed path lengths over ordered vertex pairs,
+with unreachable pairs contributing zero. We construct a connected
+graph on \(9{,}042\) vertices whose minimum over all orientations is
+\(8{,}160{,}857\) and whose minimum over acyclic orientations is
+\(8{,}161{,}011\). A large complete bipartite subgraph fixes the
+direction of every edge outside one triangle, up to reversal of all
+arcs, whenever the index is at most the acyclic minimum. Directing the
+triangle as a cycle lowers the index by \(154\), so every unrestricted
+minimizer contains a directed triangle. The construction adapts
+Pomirleanu Vlad-Andrei's path attachments from results on the
+neighboring Fang--Gao questions about long directed paths and graph
+colorings. Lean checks the forcing argument and verifies shortest
+distance labels that give both exact sums. An independent
+Floyd--Warshall calculation reproduces the distance tables.
+
+This work has not yet been reviewed by experts. The proof, computations,
+Lean formalization, code and text were produced by AI models from
+OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C12, 05C20. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+Let \(G\) be a finite simple graph. An orientation \(D\) chooses one
+direction for each edge. Write \(d_D(u,v)\) for the length of a shortest
+directed path from \(u\) to \(v\), with \(d_D(u,v)=0\) if \(u=v\) or if
+\(v\) is unreachable from \(u\). The directed Wiener index and its
+orientation minima are
+\[
+ W(D)=\sum_{(u,v)\in V(G)^2}d_D(u,v),\qquad
+ \wmin(G)=\min_D W(D),\qquad
+ \wdag(G)=\min_{D\ \mathrm{acyclic}}W(D).
+\]
+Under the zero convention \cite[\S1]{kst}, making a vertex unreachable
+can lower the index. Knor, \v{S}krekovski and Tepeh wrote in 2016
+\cite[Conjecture 11]{kst}:
+\begin{quote}
+For every graph \(G\), the value \(\wmin(G)\) is achieved for some acyclic orientation of \(G\).
+\end{quote}
+Conjecture 16 of their 2023 survey \cite{survey} changes only
+\emph{achieved for} to \emph{achieved by}. The published survey numbers
+it Conjecture 4.3. It also appears as Conjecture 8.7 in the preprint of
+\emph{Mathematical aspects of Wiener index} \cite{aspects}.
+\begin{theorem}\label{thm:main}
+There is a connected graph \(G\) with \(9{,}042\) vertices and
+\(8{,}159{,}073\) edges such that
+\[
+ \wmin(G)=8{,}160{,}857 < 8{,}161{,}011=\wdag(G).
+\]
+Every orientation attaining \(\wmin(G)\) contains a directed triangle.
+\end{theorem}
+
+Theorem~\ref{thm:main} disproves the conjecture. In our graph, violating
+the directions forced by a large complete bipartite subgraph costs at
+least \(1{,}998\) above the edge count. Both candidate minima lie below
+that threshold, leaving only the three triangle edges to choose, up to
+reversal. With a transitive triangle, one source group reaches one sink group
+only via the length-eight path. A cyclic triangle cuts the distance
+to four for these \(64\) pairs, saving \(256\). It adds \(102\)
+elsewhere, for a net saving of \(154\).
+
+As described in the 2023 survey \cite[\S4]{survey}, Fang and Gao
+\cite{fanggao} define the Wiener increment at a vertex by subtracting
+its out-degree from the sum of distances from that vertex. Summing
+these increments subtracts the graph's edge count. A proper coloring
+with ordered colors induces an orientation by directing edges from
+higher to lower colors. Fang and Gao showed that some graphs have no minimum
+orientation induced by a coloring using the chromatic number of colors. They posed two further conjectures about three-colorable graphs: that
+one can force an arbitrarily long directed path in every minimum
+orientation, and that for any fixed palette of at least three colors,
+there is such a graph with no minimum orientation induced by a coloring
+from that palette \cite[Conjectures 19 and 20]{survey}.
+Pomirleanu Vlad-Andrei resolves both questions in concurrent work
+\cite[Theorem 1 and Corollary 2]{pomirleanu}.
+The earlier constructions attach independent sets to suffixes (final
+segments) of a path \cite[Theorem 1]{forcedpath}\cite[Theorem 1]{coloringgap}.
+Section~\ref{sec:construction} replaces the path order by ranks on a
+core and computes the exact minima for the two ways of orienting its free
+triangle. In a complementary result, Prizmic
+\cite[Theorem 13 and Proposition 17]{prizmic} proves that every minimum orientation
+of a graph of maximum degree at most three and girth at least five is
+acyclic, and verifies the conjecture for connected graphs on up to ten
+vertices and for connected graphs of girth at least five on up to
+fifteen vertices.
+
+\section{Construction}\label{sec:construction}
+Start with a triangle on \(x,y,z\), a path on \(p_1,\ldots,p_7\), and
+four disjoint sets \(S_x,S_y,T_x,T_y\) of eight vertices apiece.
+For each \(u\in\{x,y\}\), join each vertex of \(S_u\) to \(u\) and
+\(p_1\), and each vertex of \(T_u\) to \(u\) and \(p_7\). These are all
+the edges of the core (Figure~\ref{fig:core}). Give the vertices of
+\(S_x,S_y\) rank \(0\), those of the triangle rank \(1\), \(p_i\) rank
+\(i\), and the vertices of \(T_x,T_y\) rank \(8\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.22cm,y=0.82cm,
+  point/.style={circle,draw,fill=white,minimum size=6.3mm,inner sep=0pt},
+  group/.style={draw,rounded corners=2pt,fill=white,minimum width=12mm,
+    minimum height=6mm,inner sep=2pt}]
+  \node[point] (x) at (1.55,2) {\(x\)};
+  \node[point] (y) at (4.45,2) {\(y\)};
+  \node[point] (z) at (3,3) {\(z\)};
+  \foreach \i in {1,...,7} {
+    \node[point] (p\i) at ({\i-1},0) {\(p_\i\)};
+  }
+  \node[group] (sx) at (-0.8,1.75) {\(S_x\)};
+  \node[group] (sy) at (-0.8,3.1) {\(S_y\)};
+  \node[group] (tx) at (6.8,3.1) {\(T_x\)};
+  \node[group] (ty) at (6.8,1.75) {\(T_y\)};
+  \draw (x) -- (z) -- (y) -- (x);
+  \draw (p1) -- (p2) -- (p3) -- (p4) -- (p5) -- (p6) -- (p7);
+  \draw (sx) -- (p1) (sy.west) to[out=210,in=150] (p1)
+        (ty) -- (p7) (tx.east) to[out=-30,in=30] (p7);
+  \draw (sx) -- (x) (ty) -- (y)
+        (sy.east) to[out=32,in=120] (y)
+        (tx.west) to[out=151,in=58] (x);
+\end{tikzpicture}
+\caption{The undirected core. Each \(S\) or \(T\) box stands for eight
+independent vertices, each with the two indicated neighbors. In the
+orientations used below, edges incident to \(S\) point away from \(S\),
+edges incident to \(T\) point toward \(T\), and the path points from
+\(p_1\) to \(p_7\).}
+\label{fig:core}
+\end{figure}
+
+Add mutually disjoint independent sets \(A_1,\ldots,A_8,Z\) of
+\(1{,}000\) vertices each. Put \(A=\bigcup_{j=1}^{8}A_j\). Join every
+vertex of \(A\) to every vertex of \(Z\), and join each vertex of \(A_j\)
+to every core vertex of rank at least \(j\). Add no other edges.
+The graph is connected. Every positive-rank core vertex neighbors
+\(A_1\), and every rank-zero vertex neighbors \(p_1\). The vertex count
+is \(42+9{,}000\), with \(3+7+32=42\) vertices in the core. The core
+has \(3+6+64=73\) edges, and its ranks sum
+to \(3+(1+\cdots+7)+16\cdot 8=159\). There are thus \(159{,}000\)
+edges from \(A\) to the core and \(8{,}000{,}000\) from \(A\) to \(Z\).
+
+We call the edges between \(A\) and \(Z\) the \emph{cut} and the edges
+between \(A\) and the core the \emph{attachments}. An orientation is
+\emph{normalized} if it directs the cut from \(A\) to \(Z\), the
+attachments from \(A\) into the core, and the core edges between
+different ranks from lower to higher rank. The eight choices of
+triangle directions give two directed cycles and six transitive
+orientations, in which the three vertices can be ordered so that every
+arc points forward.
+
+\section{The cut forces the orientations}
+Let \(m=|E(G)|\). As Knor, \v{S}krekovski and Tepeh note just after
+Conjecture 11 \cite{kst}, \(W(D)\ge m\) because each arc contributes
+one. The \emph{excess} is
+\[
+ \Delta(D)=W(D)-m
+   =\sum_{\substack{u\ne v,\ v\text{ reachable from }u\\
+                    (u,v)\text{ is not an arc}}}d_D(u,v).
+\]
+Each summand is at least two. This includes the reverse direction of an arc whenever
+that direction is reachable.
+
+We adapt Pomirleanu Vlad-Andrei's three-step forcing argument
+\cite[proof of Theorem 1]{coloringgap}\cite[proof of Theorem 1]{pomirleanu}.
+The large complete bipartite cut already appears in the coloring-gap
+construction. Here the final step forces increasing ranks in place
+of a forward path, leaving the triangle edges free. The bound
+\(1{,}938\) is the transitive excess computed in Section~\ref{sec:sums},
+so the lemma applies to every orientation that could match either
+witness.
+
+\begin{lemma}\label{lem:cut}
+If \(\Delta(D)\le 1{,}938\), then \(D\) or its reversal is normalized.
+\end{lemma}
+\begin{proof}
+Suppose a vertex on the \(A,Z\) cut has both incoming and outgoing
+cut arcs. Its cut degree \(d\) is \(1{,}000\) or \(8{,}000\). If \(s\)
+arcs enter it, there are \(s(d-s)\ge d-1\) distinct ordered pairs
+joined by a two-edge directed path through it. Both endpoints lie on
+the opposite side of the cut and are nonadjacent. Their contribution
+to \(\Delta(D)\) is at least \(2(d-1)\ge 1{,}998\), a contradiction.
+Thus every cut vertex sends all its cut arcs out or receives all of
+them. Because the complete bipartite cut is connected, its edges are
+uniformly directed between the two sides. Reversing every arc
+transposes the distance matrix and preserves both acyclicity and the
+presence of a directed triangle. Thus we may assume the direction is
+\(A\) to \(Z\).
+
+If an attachment points from a core vertex \(c\) to \(a\in A\),
+the directed paths \(c\to a\to z'\) for all \(z'\in Z\) give
+\(1{,}000\) distinct ordered pairs at distance two with nonadjacent
+endpoints. This costs \(2{,}000\), again a contradiction. Finally, if
+\(c\to d\) is a core arc from rank \(h\) to a lower rank, every
+\(a\in A_h\) gives a path \(a\to c\to d\) with nonadjacent endpoints.
+These \(1{,}000\) pairs again cost \(2{,}000\).
+\end{proof}
+
+\section{The two distance sums}\label{sec:sums}
+In a normalized orientation, every vertex in \(A\) is a source and
+every vertex in \(Z\) a sink. From \(a\in A_j\), a path through the
+core stays at rank at least \(j\), since ranks never decrease along
+core arcs. All reachable vertices from \(a\), apart from itself, are
+therefore already out-neighbors. Paths beginning in the core stay
+there, since \(A\) consists of sources and \(Z\) has neighbors only in
+\(A\). The entire excess comes from ordered pairs in the core. The
+following table distinguishes the cyclic and transitive orientations
+of the triangle.
+\[
+\begin{array}{lrr}
+\toprule
+\text{Pairs contributing to the excess} & \text{Cyclic} & \text{Transitive}\\
+\midrule
+p_i\text{ to }p_j &50&50\\
+S\text{ to path, or path to }T&864&864\\
+S\text{ to }T&704&960\\
+S\text{ to triangle, or triangle to }T&160&64\\
+\text{Within the triangle}&6&0\\
+\midrule
+\Delta(D)&1{,}784&1{,}938\\
+\bottomrule
+\end{array}
+\]
+Here \(S=S_x\cup S_y\) and \(T=T_x\cup T_y\). The ordering of the core
+arcs makes the list exhaustive. The only arcs leaving an \(S\) vertex
+enter the path or triangle, the path and triangle lead into \(T\), and
+no arc leaves \(T\).
+
+Along the path, distances \(d=2,\ldots,6\) occur \(7-d\) times apiece,
+for \(50\). Each vertex of \(S\) reaches the path vertices at distances
+\(1,\ldots,7\), and each \(T\) vertex is reached from the path at those
+same distances. The distance-one terms are arc contributions, leaving
+\(32(2+\cdots+7)=864\).
+
+From \(S_u\) to \(T_v\) the path through \(p_1,\ldots,p_7\) has length
+eight. Any alternative must enter the triangle at \(u\) and leave it
+at \(v\). For the two choices \(u=v\), the distance is two. Write
+\(u\to v\) for the direction of the \(xy\) edge. The distance from
+\(S_u\) to \(T_v\) is three via that edge. From \(S_v\) to \(T_u\) it is
+four via the third triangle vertex in the cyclic case and eight via
+the path in the transitive case, where \(v\) cannot reach \(u\) within
+the triangle. Each of the four blocks has \(8^2\) ordered pairs, so
+the contributions are \(64(2+2+3+4)=704\) and \(64(2+2+3+8)=960\).
+This row gives the only saving from the cycle.
+
+For a cyclic triangle, each \(S_u\) vertex reaches the other two
+triangle vertices at distances two and three. The other two triangle
+vertices reach each \(T_u\) vertex at those same distances. This gives
+\(32(2+3)=160\). For a transitive triangle all reachable pairs in the
+triangle are arcs. For each \(u\in\{x,y\}\) and each other triangle
+vertex \(v\), the edge \(u\to v\) contributes eight pairs from \(S_u\)
+to \(v\) at distance two, or the edge \(v\to u\) contributes eight
+pairs from \(v\) to \(T_u\) at distance two. These four choices give
+\(4\cdot 8\cdot 2=64\). Finally, the cyclic triangle contributes the
+three reverse directions of its arcs, each at distance two.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Both triangle types occur among normalized orientations. A normalized
+orientation with a transitive triangle is acyclic, since \(A\) consists
+of sources, \(Z\) of sinks, and any core cycle must stay at a constant
+rank. The only edges at a constant rank are in the triangle. Thus
+there are witnesses with excess \(1{,}784\) and with acyclic excess
+\(1{,}938\). An orientation with larger excess than \(1{,}938\)
+cannot minimize in either range. Lemma~\ref{lem:cut} reduces the
+remaining orientations to the two totals in the table, since reversal
+preserves the index. The acyclic orientations among them have the
+transitive value. Those attaining the smaller value have a directed
+triangle, which remains directed after reversal.
+\end{proof}
+
+\section{Formal verification}
+In \texttt{Statement.lean}, the \(23\) vertex classes are numbered
+\(0\)--\(2\) for \(x,y,z\), \(3\)--\(9\) for \(p_1,\ldots,p_7\),
+\(10\)--\(13\) for \(S_x,S_y,T_x,T_y\), \(14\)--\(21\) for
+\(A_1,\ldots,A_8\), and \(22\) for \(Z\), in the order shown.
+The definition \texttt{rank} gives the core ranks of
+Section~\ref{sec:construction}. The class arcs in \texttt{fixed} give
+the prescribed directions of the cut, attachments and core edges
+outside the triangle. Three Boolean choices in \texttt{triangle}
+direct the remaining edges. The undirected \texttt{graph} is the
+symmetric closure of one such orientation and thus has exactly the
+edges of the construction.
+
+The accompanying Lean development defines orientations, directed
+walks and the sum over ordered vertex pairs. A shortest walk between
+distinct vertices is a shortest path, since any repetition can be
+deleted to shorten a walk, so the definitions give the same index.
+The development checks the graph's order, edge count and
+connectedness. The theorem \texttt{KST.cover} proves that every
+orientation of excess at most \(1{,}938\) lies among the eight triangle
+choices and their reversals. The theorem \texttt{KST.exact\_minima}
+proves the two attainments and lower bounds and the triangle condition.
+The theorem \texttt{KST.counterexample} rules out an acyclic orientation
+that minimizes \(W\).
+
+For each of the eight normalized orientations, the ten singleton
+classes, four classes of size eight, and nine of size \(1{,}000\)
+give a partition of the vertices. Members of each class have the
+same in- and out-neighbors. Between two classes the arcs in each
+direction are complete or absent, so a class walk between distinct
+classes lifts to a walk between any chosen endpoints.
+For a starting class \(s\), the certificate gives labels
+\(\ell_s(c)\), writing \(\infty\) for the unreachable marker.
+Lean checks that the label at \(s\) is zero and that each arc
+\(c\to c'\) satisfies \(\ell_s(c')\le\ell_s(c)+1\). These inequalities
+bound each label by the length of any walk from \(s\), and thus
+exclude walks to classes labeled \(\infty\). Each finite label at a class other than \(s\) has a predecessor
+on an incoming arc with label one less. This forces such labels to
+be positive and gives a walk attaining each bound. Each nonsingleton class
+consists entirely of sources or entirely of sinks, so distances
+within a class contribute zero. Lean sums the finite distances
+weighted by the products of the class sizes. Lean evaluates
+the finite checks directly in its kernel. Reversal accounts for the other eight
+orientations.
+
+A separate implementation recomputes all eight distance tables by
+Floyd--Warshall and compares them with the Lean input. The accompanying
+README gives the build and replay instructions.
+
+\begin{thebibliography}{9}
+\bibitem{kst}
+M.~Knor, R.~\v{S}krekovski and A.~Tepeh,
+\emph{Some remarks on Wiener index of oriented graphs},
+Appl. Math. Comput. \textbf{273} (2016), 631--636.
+\href{https://doi.org/10.1016/j.amc.2015.10.033}{DOI}
+and \href{https://www.math.sk/knor/PREP/p094.pdf}{author's preprint}.
+
+\bibitem{aspects}
+M.~Knor, R.~\v{S}krekovski and A.~Tepeh,
+\emph{Mathematical aspects of Wiener index},
+Ars Math. Contemp. \textbf{11} (2016), 327--352.
+\href{https://doi.org/10.26493/1855-3974.795.ebf}{DOI}
+and \href{https://arxiv.org/abs/1510.00800v1}{arXiv:1510.00800v1}.
+
+\bibitem{survey}
+M.~Knor, R.~\v{S}krekovski and A.~Tepeh,
+\emph{Selected topics on Wiener index},
+\href{https://arxiv.org/abs/2303.11405v1}{arXiv:2303.11405v1} (2023).
+Published in Ars Math. Contemp. \textbf{24} (2024), \#P4.07,
+\href{https://doi.org/10.26493/1855-3974.3077.63a}{DOI}.
+
+\bibitem{fanggao}
+Y.~Fang and Y.~Gao,
+\emph{Counterexamples to the conjecture on orientations of graphs with
+minimum Wiener index},
+Discrete Appl. Math. \textbf{232} (2017), 213--220.
+\href{https://doi.org/10.1016/j.dam.2017.07.007}{DOI}.
+
+\bibitem{pomirleanu}
+Pomirleanu Vlad-Andrei,
+\emph{Long directed paths and coloring gaps in minimum Wiener index
+orientations}, December 2026.
+\href{https://www.alphaxiv.org/abs/2612.directed-paths-wiener-index-coloring-gaps.pdf}{alphaXiv preprint}.
+
+\bibitem{forcedpath}
+Pomirleanu Vlad-Andrei,
+\emph{Forcing long paths in minimum Wiener index orientations},
+November 2026.
+\href{https://github.com/sparklesviii23/solved-conjectures/blob/18dca2ad637ddf378d5016d7570d2eb33400955b/results/graph-theory/forced-path/paper.pdf}{Preprint}.
+
+\bibitem{coloringgap}
+Pomirleanu Vlad-Andrei,
+\emph{A strict gap between minimum Wiener orientations and
+coloring-induced orientations}, November 2026.
+\href{https://github.com/sparklesviii23/solved-conjectures/blob/18dca2ad637ddf378d5016d7570d2eb33400955b/results/graph-theory/coloring-gap/paper.pdf}{Preprint}.
+
+\bibitem{prizmic}
+M.~V.~Prizmic,
+\emph{Minimum Wiener index orientations of subcubic graphs of girth at
+least five}, November 2026.
+\href{https://github.com/markprizmic1-source/preprints/blob/49e6a38bb79c3197819ab6bc2397494849ea8232/wiener-orientations/wiener_orientations.pdf}{Preprint}.
+\end{thebibliography}
+\end{document}

@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25156151](https://doi.org/10.5281/zenodo.25156151)
+
 [Illustration of the two families](data/optima.pdf).
 
 ## Abstract
@@ -58,6 +60,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Minimum-density redundant locating-dominating sets on the king grid}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/king-grid-redundant-location-v1/results/king-grid-redundant-location}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/king-grid-redundant-location-v1/results/king-grid-redundant-location}},
+  doi          = {10.5281/zenodo.25156151}
 }
 ```

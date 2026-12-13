@@ -9,6 +9,7 @@ Zenodo records.
 - Finds higher post-pause singing density after switches in wild great tits in Wytham Woods, as observed by Lambrechts and Dhondt and by Poesel and Kempenaers in blue tits.
 - In an exploratory comparison, estimates the switch-minus-continuation difference in 20-second song occupancy at +4.13 percentage points after the pause and −0.77 percentage points when the window includes it. The pause-inclusive estimate is +0.75 percentage points over 40 seconds.
 - Includes the research note, summary tables, figure, and Python replay script.
+- Zenodo: [10.5281/zenodo.25164611](https://doi.org/10.5281/zenodo.25164611)
 
 ## hedonic-convergence v1 (December 13, 2026)
 

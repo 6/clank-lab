@@ -10,6 +10,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25164611](https://doi.org/10.5281/zenodo.25164611)
+
 ## Abstract
 
 Lambrechts and Dhondt reported that wild great tits sang longer songs or paused less between songs after switching song types. We developed the analysis on Wytham Woods recordings from 2020 and tested it on 2021–2022 recordings. Across 665 matched pairs, the share of time spent singing between successive songs after the pause was 5.05 percentage points higher after switches (95% confidence interval 3.72 to 6.35), adjusting for typical song-type timing. Switch pauses averaged 8.64 seconds versus 4.39 at continuations. In an exploratory analysis of 20-second windows, switches had 4.13 percentage points more annotated song when the window began after the pause (3.09 to 5.17). Starting the same comparison at the onset of the last song before the pause gave −0.77 percentage points (−1.46 to −0.08). The pause-inclusive estimate was positive over 40 seconds and over 20 seconds among pairs with pauses within half a second of each other.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   author = {Graham, Peter},
   title = {{Post-switch singing rebound and pause-inclusive song occupancy in wild great tits}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/greattit-song-switching-v1/results/greattit-song-switching}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/greattit-song-switching-v1/results/greattit-song-switching}},
+  doi          = {10.5281/zenodo.25164611}
 }
 ```

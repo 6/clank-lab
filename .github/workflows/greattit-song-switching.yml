@@ -1,0 +1,41 @@
+name: Great tit song switching checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/greattit-song-switching/**'
+      - '.github/workflows/greattit-song-switching.yml'
+  pull_request:
+    paths:
+      - 'results/greattit-song-switching/**'
+      - '.github/workflows/greattit-song-switching.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: greattit-song-switching-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Check greattit-song-switching
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/greattit-song-switching
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Run offline consistency and unit checks
+        run: python3 -B checks/replay.py

@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## king-grid-redundant-location v1 (December 13, 2026)
+
+- Classifies the optimal doubly periodic placements and the supports of minimizing invariant measures into two families, both admitting optima with only one independent period.
+- Proves the minimum density is $5/16$ and characterizes arbitrary density minimizers by a vanishing fraction of exceptional windows.
+- Includes two independent checks of the integer certificate and equality patterns.
+
 ## kst-wiener-acyclic-orientation v1 (December 12, 2026)
 
 - Gives a connected graph whose minimum directed Wiener index is lower than the index of every acyclic orientation.

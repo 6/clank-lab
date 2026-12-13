@@ -1,0 +1,457 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+ pdfauthor={Peter Graham},pdftitle={Convergence of individually stable moves in symmetric hedonic games}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Convergence of individually stable moves in symmetric~hedonic~games}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+In a hedonic game, players care about their own coalition. A move is individually stable if the mover gains and nobody in the receiving coalition loses. Suppose friendship is mutual and payoffs equal the number of friends divided by coalition size, including oneself. Brandt, Bullinger and Wilczynski proved convergence from singletons and asked about arbitrary starts. We prove that every sequence of individually stable moves from any partition has fewer than $n^3$ moves for $n>0$ players. For each coalition our new potential records the fewest friendships inside a subset of each size.
+
+More generally, multiply each player's sum of internal edge weights by a positive function of coalition size. For binary symmetric weights, strict decrease guarantees convergence, meaning every path from every partition is finite. For symmetric real weights, convergence in every game holds exactly when the function is constant on sizes two and above. This extends to nonnegative weights under Demeulemeester and Peters' hospitality condition, which limits the decrease and allows $1/s$. Explicit cycles on three coalitions prove necessity. Lean checks all three results.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 91A12. \textit{arXiv subject:} math.OC.
+
+\section{Introduction}
+
+Let $V$ be a set of $n$ players with $w_{ij}=w_{ji}\in\mathbb R$ and
+$w_{ii}=0$. In the size-dependent model of Demeulemeester and Peters
+\cite[Section 2]{DP}, a positive function $\alpha$ on the positive
+integers determines the payoff of player $i$ in a coalition $C$ containing $i$ by
+\[
+ U_i(C)=\alpha_{|C|}\sum_{j\in C}w_{ij}.
+\]
+For $\alpha_s=1/s$ this is the fractional hedonic game (FHG) introduced
+by Aziz, Brandt and Harrenstein at AAMAS in 2014 \cite{ABH} and
+developed by Aziz, Brandl, Brandt, Harrenstein, Olsen and Peters
+\cite{Aziz}. With symmetric weights in $\{0,1\}$ it is their
+\emph{simple symmetric FHG}. A weight of one means friendship, so
+each player's payoff is the number of friends in the coalition divided
+by its size, including the player.
+
+A player may join another coalition or form a singleton if the player
+strictly gains and no member of the receiving coalition loses.
+This is an \emph{individually stable move}, following Drèze and Greenberg
+\cite{DG} and Bogomolnaia and Jackson \cite{BJ}. The old coalition has no vote.
+
+Without consent at the destination, even best responses can continue
+forever in an FHG on an unweighted bipartite graph \cite[Theorem 13]{Bilo}.
+
+A \emph{path} is a sequence of individually stable moves. We say the
+dynamics \emph{converge} if every path from every starting partition
+is finite. We represent coalitions by labels from a finite set so that
+we can also limit the number of coalitions. Players with the same label
+form a coalition, and a player can form a singleton by taking an unused
+label. With $n+1$ labels there is always a spare, so every ordinary
+partition path lifts to a path of labelings. Conversely, every move
+changes the partition, since renaming a singleton cannot give a strict gain.
+
+\subsection{The question}
+
+Do individually stable moves converge from every initial partition in
+simple symmetric FHGs? Brandt, Bullinger and Wilczynski proved an
+$O(n^2)$ bound from singletons \cite[Proposition 5.4]{AA} and listed
+arbitrary starts among their open complexity cases in Section 7 of
+the 2021 conference paper \cite{AA}. Discussing convergence from
+arbitrary starts in the journal version, they write “we leave this
+as an open problem” \cite[discussion after Proposition 5.4]{BBW}.
+They emphasize in Section 7 of \cite{BBW} that “the most intriguing
+case for guaranteed convergence concerns simple symmetric FHGs with
+arbitrary initial partitions.”
+
+From singletons, every coalition stays a clique. A newcomer must
+befriend a singleton to gain, and every member of a larger clique
+would lose by dilution without a new friendship. Departures preserve
+cliques. Now consider an initial coalition with two friends and an
+isolated player. A singleton who knows just the two friends can join.
+Each friend goes from $1/3$ to $2/4$ and the isolated player stays at
+zero. The clique argument misses such moves, so we need a measure of
+progress that works even when a coalition contains strangers.
+
+Allowing other weights can destroy convergence. For $\alpha_s=1/s$,
+Brandt, Bullinger and Wilczynski \cite[Theorem 5.1]{BBW} already give
+a symmetric game with no individually stable partition. Every maximal
+path there is infinite and must revisit a partition. Even with
+nonnegative symmetric weights, their proof of coNP-hardness for
+deciding convergence from a given partition \cite[Theorem 5.3]{BBW}
+produces instances with cycles.
+
+Demeulemeester and Peters proposed to “classify for which
+$\alpha$-hedonic games certain dynamics converge”
+\cite[Section 6]{MFCS}, \cite[Section 10]{DP}. We address individual
+stability and use their hospitality condition \cite[Definition 1]{DP}.
+
+\begin{theorem}\label{thm}
+For finite symmetric games as above the following hold.
+\begin{enumerate}
+\item If every weight is zero or one and $\alpha$ is strictly decreasing,
+the dynamics converge. For $\alpha_s=1/s$ and $n>0$ every path has
+fewer than $n^3$ moves.
+\item For a fixed positive $\alpha$, convergence in every game with
+real weights is equivalent to $\alpha_s=\alpha_2$ for all $s\ge2$.
+\item The same equivalence for games with nonnegative weights holds
+if $\alpha$ is hospitable, that is,
+$(s-1)\alpha_s\le s\alpha_{s+1}$ for all $s\ge2$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Proof overview}
+
+The additive potential of Bogomolnaia and Jackson \cite{BJ} proves
+sufficiency in parts 2 and 3. With a varying coefficient the internal
+edge sum can stay fixed as a player gains. For instance, with
+$\alpha_s=1/s$ a player can leave one friend in a coalition of three
+to join a friend who is alone. For the arbitrary-start bound in part 1
+we instead count the fewest friendships in a subset of each size.
+Weighting the successive increments by $\alpha_s$ gives a potential
+that rises by at least the mover's gain. For the classification in
+parts 2 and 3 we prove necessity by constructing cycles on three labels.
+The ratios $\alpha_k/\alpha_{k+1}$ determine which construction to use.
+
+\section{Counting friendships in the sparsest subsets}
+
+For binary weights let $e(S)$ count unordered friendship edges inside $S$.
+For a coalition $C$ of size $m$ put
+\[
+ f_C(s)=\min_{\substack{S\subseteq C\\ |S|=s}}e(S)
+ \quad(0\le s\le m),\qquad
+ P(C)=\sum_{s=1}^m\alpha_s\big(f_C(s)-f_C(s-1)\big).
+\]
+For constant $\alpha$, the sum telescopes to $\alpha_2 e(C)$, the
+additive potential. For decreasing $\alpha$, an increase in the
+minimum edge count contributes more at small sizes.
+
+In the three-player example the minima are $0,0,0,1$. After the
+newcomer joins they are $0,0,0,1,3$. Indeed, any three of the four
+players include at least two of the three mutual friends, and taking
+just two of them with the isolated player attains the minimum.
+For $\alpha_s=1/s$ the contribution of this coalition therefore
+rises from $1/3$ to $1/3+2/4$, exactly by the newcomer's payoff.
+The next lemma explains why the old entries survive.
+
+\begin{lemma}\label{min}
+For binary symmetric weights and strictly decreasing $\alpha$, when
+a player joins $C$ and no member of $C$ loses, $P$ increases by the
+entrant's new payoff. When a player leaves $C$, $P$ decreases by at
+most the departing player's old payoff.
+\end{lemma}
+\begin{proof}
+Write $i$ for the entrant. Every member with positive degree in $C$
+must be adjacent to $i$, since otherwise that member would lose from
+dilution. For $s\le m$, take an $s$-set containing $i$ and replace
+$i$ by any member of $C$ outside the set. Every neighbor of the
+replacement among the retained vertices already has positive degree
+in $C$, so is adjacent to $i$. Replacement therefore cannot increase
+the edge count. Since all old subsets are still available, the minima
+through $m$ agree. The last increment is the number of new edges,
+which proves the formula even for $m=0$.
+
+For departure from $C$ let $D=C\setminus\{i\}$. For $s<m$ we have
+$f_D(s)\ge f_C(s)$. Collecting coefficients, with $f_C(m)=e(C)$, gives
+\[
+ P(C)-P(D)=\alpha_m(e(C)-e(D))
+ +\sum_{s=1}^{m-1}(\alpha_s-\alpha_{s+1})(f_C(s)-f_D(s)).
+\]
+The first term is the old payoff and the sum is nonpositive.
+This half of the proof needs only $\alpha_s\ge\alpha_{s+1}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}, part 1]
+By Lemma~\ref{min}, a move raises $\sum_C P(C)$ by at least the
+mover's new payoff minus the old payoff, which is positive. Hence
+no labeling repeats, and since there are finitely many labelings,
+every path is finite.
+
+For the length bound, deleting a vertex from a minimizing $s$-set
+and extending a minimizing $(s-1)$-set give
+$0\le f_C(s)-f_C(s-1)\le s-1$. With $\alpha_s=1/s$ each summand
+lies in $[0,1)$, so the total is in $[0,n)$ for $n>0$. Since a
+strict gain between fractions with denominators at most $n$ is at
+least $1/n^2$, every prefix of length $r$ satisfies $r/n^2<n$.
+\end{proof}
+
+\section{Cycles on three labels}
+
+For $\alpha$ constant from size two on, $\alpha_2$ times the sum of
+internal edge weights, counted once, changes by the mover's gain.
+Only edges incident to the mover change status, and singletons have
+payoff zero. Bogomolnaia and Jackson \cite[Proposition 2]{BJ} used
+this potential and Suksompong \cite[Theorem 1]{S} generalized it to
+subset-neutral games. Brandt, Bullinger and Wilczynski
+\cite[Section 1]{BBW} observed that it gives convergence.
+
+A \emph{cycle} is a nonempty finite path returning to its starting
+labeling. Fix $k\ge2$, set $R=\alpha_k/\alpha_{k+1}$ and $d=R-1$,
+and divide payoffs by $\alpha_{k+1}$. Each label $0,1,2$ has $k-2$
+stationary players, who are isolated and always consent in
+Lemmas~\ref{pair} and~\ref{triple}.
+
+The moving players form two identical copies $(X_0,Y_0)$ and
+$(X_1,Y_1)$ with the same weights. Each $X$ is one player and each
+$Y$ is a pair $a,b$ or a triple $a,b,c$. In the cyclic order
+$X_0,Y_0,X_1,Y_1$, call the $X$ before each $Y$ its predecessor and
+the $X$ after it its successor. Unspecified weights are zero.
+
+In one lap $Y_0$ leaves its predecessor to join its successor $X_1$,
+one player at a time in alphabetical order. Then $X_1$ leaves to
+join $Y_1$. The same two steps with subscripts exchanged complete
+the lap. The table gives the labels at the start and after each step.
+\[
+\begin{array}{l|cccc}
+ &X_0&Y_0&X_1&Y_1\\ \hline
+ \text{start}&0&0&1&2\\
+ Y_0\text{ moves}&0&1&1&2\\
+ X_1\text{ moves}&0&1&2&2\\
+ Y_1\text{ moves}&0&1&2&0\\
+ X_0\text{ moves}&1&1&2&0
+\end{array}
+\]
+Repeating with labels shifted by one and then two modulo three
+restores the starting labeling. Each move joins an occupied coalition,
+so these cycles are also partition cycles. By Section 1, Theorem~\ref{thm}
+therefore holds verbatim for ordinary partitions.
+
+In order of source, destination and remaining coalition, sizes before
+each $Y$ moves are $(k+1,k-1,k)$ for pairs and $(k+2,k-1,k+1)$ for
+triples. Before the next $X$ they are $(k+1,k,k-1)$ and $(k+2,k+1,k-1)$,
+respectively. Each mover's coefficient changes as follows.
+\[
+\begin{array}{c|cc}
+ &\text{pairs}&\text{triples}\\ \hline
+ a&\alpha_{k+1}\to\alpha_k&\alpha_{k+2}\to\alpha_k\\
+ b&\alpha_k\to\alpha_{k+1}&\alpha_{k+1}\to\alpha_{k+1}\\
+ c&\text{absent}&\alpha_k\to\alpha_{k+2}\\
+ X&\alpha_{k+1}\to\alpha_{k+1}&\alpha_{k+2}\to\alpha_{k+2}
+\end{array}
+\]
+
+\begin{lemma}\label{pair}
+Let $\alpha$ be positive and $k\ge2$. If $R=\alpha_k/\alpha_{k+1}$
+satisfies $0<R<2$ and $R\ne1$, there is a game with nonnegative
+symmetric weights on $3k$ players and three labels with a cycle of
+individually stable moves.
+\end{lemma}
+\begin{proof}
+Give the pair edge $ab$ weight $u$, the edges from the predecessor
+to $(a,b)$ weights $(x,z)$, and those from the successor weights
+$(y,w)$. Each move of $X$ leaves one pair and joins the next.
+Player $a$ joins the successor first and $b$ follows. The last column gives every consent condition.
+\[
+\begin{array}{c|cc|l}
+ \text{mover}&\text{old}&\text{new}&\text{consent}\\\hline
+ X&y+w&x+z&x,z\ge du\\
+ a&u+x&Ry&Ry\ge0\\
+ b&Rz&u+w&w,u\ge dy
+\end{array}
+\]
+The incumbents' payoffs before $X$, $a$ and $b$ arrive are respectively
+$Ru$ for both members of the pair, zero for the successor and $Ry$
+for both the successor and $a$.
+
+For $R<1$, put $h=R(1-R)/4$ and
+\[
+ (u,x,z,y,w)=(0,R-h,3-R+2h,1,2).
+\]
+These weights are nonnegative and consent follows from $d<0$.
+The gains for $X$ and $a$ are $h$ each, while $b$ gains
+$2-Rz=(1-R)(4-2R-R^2)/2>0$.
+
+For $1<R<2$, put
+\[
+ u=w=d,\quad y=1,\quad z=(d+2d/R)/2,\quad x=1-(z-d)/2.
+\]
+Then $d<z<2d/R$ and
+$x-d^2=(1-d)(4R^2-d)/(4R)>0$. Thus all weights are nonnegative
+and all incumbents consent. Both $X$ and $a$ gain $(z-d)/2$, and
+$b$ gains $2d-Rz>0$.
+\end{proof}
+
+\begin{lemma}\label{triple}
+Let $\alpha$ be positive and $k\ge2$. If $R=\alpha_k/\alpha_{k+1}\ge2$
+and $\alpha_{k+1}=\alpha_{k+2}$, there is a game with nonnegative
+symmetric weights on $3k+2$ players and three labels with a cycle of
+individually stable moves.
+\end{lemma}
+\begin{proof}
+Use triples with weights $(d,0,1/4)$ on $(ab,ac,bc)$.
+Give the predecessor weights $(3/4,d+1/2,0)$ to $(a,b,c)$
+and the successor $(1,d,0)$. In the following table every row
+gives a strict increase since $d\ge1$.
+\[
+\begin{array}{c|cc}
+ &\text{old}&\text{new}\\\hline
+ X&1+d&d+5/4\\
+ a&d+3/4&R\\
+ b&d+3/4&2d\\
+ c&0&1/4
+\end{array}
+\]
+The successor gains $R$ when $a$ arrives. When $b$ follows, each
+incumbent gains an edge of weight $d$ and keeps payoff $1+d=R$.
+Both $c$ and $X$ join coalitions of size $k+1$, so the coefficient
+stays unchanged by hypothesis and all new edges are nonnegative.
+\end{proof}
+
+\begin{lemma}\label{steep}
+Let $\alpha$ be positive and $k\ge4$. If $\alpha_{k-1}\ge2\alpha_k$
+and $R=\alpha_k/\alpha_{k+1}\ge2$, there is a game with symmetric
+real weights on $3k$ players and three labels with a cycle of
+individually stable moves.
+\end{lemma}
+\begin{proof}
+Use the pairs of Lemma~\ref{pair} with
+$(u,x,z,y,w)=(1,3/2,1,2,0)$. At each label choose two stationary
+players with mutual weight $-10$. Give every moving player an edge
+to the first of these two at \emph{each} label, of weight $-2$ for
+$X$, $1/d-2$ for $a$, and $-3/2$ for $b$. This adds a fixed amount
+to each mover's edge sum, independent of the label. The payoffs become
+\[
+\begin{array}{c|cc}
+ &\text{old}&\text{new}\\\hline
+ X&0&1/2\\
+ a&1/2+1/d&R/d\\
+ b&-R/2&-1/2
+\end{array}
+\]
+Since $d\ge1$, all gains are strict. When $a$ arrives, the successor
+goes from a negative payoff to zero. When $b$ follows, the successor
+keeps zero and $a$ keeps $R/d=1+1/d$. When $X$ arrives, $a$ goes
+from $R(1/d-1)$ to $1/2+1/d$ and $b$ from $-R/2$ to $1/2$.
+
+For each arrival the old size $s$ is $k-1$ or $k$, so
+$\alpha_{s+1}\le\alpha_s/2$. The first distinguished stationary
+player has old edge sum $S\le-10$, since every edge from a mover to
+that player has weight in $[-2,-1]$ by $d\ge1$. If the arriving
+edge has weight $w$, then $S+w<0$, so
+\[
+ \alpha_{s+1}(S+w)\ge \frac{\alpha_s}{2}(S+w)
+ \ge \frac{\alpha_s}{2}(S-2)\ge\alpha_s S.
+\]
+The second distinguished player has edge sum $-10$ and adds zero,
+so the smaller coefficient also improves that player's payoff.
+All remaining stationary players keep zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}, parts 2 and 3]
+The additive potential proves sufficiency. For necessity, if
+$\alpha$ is nonconstant on sizes two and above, there is a ratio
+$R_k=\alpha_k/\alpha_{k+1}\ne1$ with $k\ge2$. If any such ratio
+is below two, Lemma~\ref{pair} applies. Otherwise all ratios different
+from one are at least two.
+
+Under hospitality $R_k\le k/(k-1)<2$ for $k\ge3$, and $R_2\le2$.
+Thus the only possibility is $R_2=2$ and $R_3=1$, so
+Lemma~\ref{triple} applies. This proves necessity in part 3.
+
+For part 2, any ratio of at least two followed by a ratio of one
+still gives Lemma~\ref{triple}. Otherwise, starting with the first
+index $k_0\ge2$ with $R_{k_0}\ne1$, every ratio is at least two.
+Take $k=\max(k_0+1,4)$, so that $R_{k-1},R_k\ge2$ and
+Lemma~\ref{steep} applies. In each case we can repeat the cycle
+indefinitely.
+\end{proof}
+
+\section{Open questions}
+
+Is the cubic bound sharp? Even from singletons, Brandt, Bullinger
+and Wilczynski \cite[Proposition 5.4]{BBW} give examples with
+$\Omega(n\sqrt n)$ moves. Which functions give convergence
+for binary weights? What about nonnegative weights without hospitality?
+For example, $\alpha_s=1/s^2$ violates hospitality and has
+$1<R_3=16/9<2$, so Lemma~\ref{pair} gives a nonnegative cycle.
+
+For a fixed size function admitting cycles, how hard is it to decide
+whether every path from a given partition is finite? Theorem 5.3 of
+\cite{BBW} gives hardness for nonnegative fractional games.
+A criterion of Zech and Bullinger \cite[Theorem 4]{ZB} for several
+game classes requires a starting partition with a singleton such
+that a cycle is possible but removing that singleton forces convergence.
+Our constructions choose the starting partition and establish
+cycling without testing that deletion condition.
+
+\section{Formal verification}
+
+Lean checks Theorem~\ref{thm} as \texttt{Club.result} of type
+\texttt{Club.FullClaim}. The statement quantifies over finite types
+of players and labels. A state assigns a label to each player.
+Convergence excludes an infinite sequence of states in which each
+step is an individually stable move. Only coefficients at positive
+sizes are used. In theorem order, the formal conclusions are as follows.
+\begin{enumerate}
+\item For symmetric binary weights, every positive strictly decreasing
+function gives convergence. With $\alpha_s=1/s$ and $n>0$, if the
+first $r$ steps of a sequence are moves, then $r<n^3$.
+\item For every positive function, convergence for all symmetric real
+weights is equivalent to constancy on sizes at least two.
+\item For every positive hospitable function, the same equivalence
+holds for nonnegative symmetric weights. The formal statement also
+repeats the real case under this hypothesis.
+\end{enumerate}
+
+The proof checks the moves in each lap with the stationary players
+included. For Lemma~\ref{steep} it multiplies weights by $2d>0$ to
+clear denominators and checks the inequalities by expanding in the
+two nonnegative quantities $R_{k-1}-2$ and $R_k-2$.
+
+The file \texttt{Challenge.lean} independently defines payoffs,
+moves and convergence. Lean accepts \texttt{Club.result} as the proof
+of \texttt{Challenge.convergence} by checking that both statements
+agree after unfolding definitions. The build uses Mathlib, assumes no
+game-theoretic result and checks the axiom list for propositional
+extensionality, classical choice and quotient soundness alone.
+See the README for setup and \texttt{lake build}. Allow several
+minutes on the first run.
+
+\begin{thebibliography}{11}
+\bibitem{AA} Felix Brandt, Martin Bullinger and Anaëlle Wilczynski.
+\href{https://doi.org/10.1609/aaai.v35i6.16658}{Reaching individually stable coalition structures in hedonic games}.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}
+35(6), 5211--5218, 2021.
+\bibitem{BBW} Felix Brandt, Martin Bullinger and Anaëlle Wilczynski.
+\href{https://doi.org/10.1145/3588753}{Reaching individually stable coalition structures}.
+\emph{ACM Transactions on Economics and Computation} 11(1--2),
+article 4, 2023. Numbering follows the
+\href{https://pub.dss.in.tum.de/brandt-research/individual_journal.pdf}{journal manuscript}.
+\bibitem{MFCS} Tom Demeulemeester and Jannik Peters.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2023.41}{Relaxed core stability for hedonic games with size-dependent utilities}.
+\emph{MFCS}, LIPIcs 272, article 41, 2023.
+\bibitem{DP} Tom Demeulemeester and Jannik Peters.
+Quantifying core stability relaxations in hedonic games.
+\href{https://arxiv.org/abs/2412.01666v2}{arXiv:2412.01666v2}, 2024.
+\bibitem{BJ} Anna Bogomolnaia and Matthew O. Jackson.
+\href{https://doi.org/10.1006/game.2001.0877}{The stability of hedonic coalition structures}.
+\emph{Games and Economic Behavior} 38, 201--230, 2002.
+\bibitem{S} Warut Suksompong.
+\href{https://doi.org/10.1016/j.mathsocsci.2015.07.004}{Individual and group stability in neutral restrictions of hedonic games}.
+\emph{Mathematical Social Sciences} 78, 1--5, 2015.
+\bibitem{ZB} Valentin Zech and Martin Bullinger.
+\href{https://doi.org/10.1609/aaai.v40i20.38783}{Deviation dynamics in cardinal hedonic games}.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}
+40(20), 17310--17318, 2026.
+\bibitem{ABH} Haris Aziz, Felix Brandt and Paul Harrenstein.
+\href{https://www.ifaamas.org/Proceedings/aamas2014/aamas/p5.pdf}{Fractional hedonic games}.
+\emph{Proceedings of the 13th International Conference on Autonomous Agents and Multiagent Systems}, 5--12, 2014.
+\bibitem{Aziz} Haris Aziz, Florian Brandl, Felix Brandt, Paul Harrenstein,
+Martin Olsen and Dominik Peters.
+\href{https://doi.org/10.1145/3327970}{Fractional hedonic games}.
+\emph{ACM Transactions on Economics and Computation} 7(2), article 6, 2019.
+\bibitem{DG} Jacques H. Drèze and Joseph Greenberg.
+\href{https://doi.org/10.2307/1912943}{Hedonic coalitions: optimality and stability}.
+\emph{Econometrica} 48(4), 987--1003, 1980.
+\bibitem{Bilo} Vittorio Bilò, Angelo Fanelli, Michele Flammini, Gianpiero
+Monaco and Luca Moscardelli.
+\href{https://doi.org/10.1613/jair.1.11211}{Nash stable outcomes in fractional hedonic games: existence, efficiency and computation}.
+\emph{Journal of Artificial Intelligence Research} 62, 315--371, 2018.
+\end{thebibliography}
+\end{document}

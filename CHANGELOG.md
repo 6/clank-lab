@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## hedonic-convergence v1 (December 13, 2026)
+
+- Proves convergence from every partition in simple symmetric fractional hedonic games, with fewer than $n^3$ moves for $n>0$ players.
+- For symmetric real weights, proves that a positive multiplier depending on group size guarantees convergence in every game exactly when it is constant from size two onward.
+- Includes a Lean proof from the definitions.
+
 ## harju-k-irreducible v1 (December 13, 2026)
 
 - Answers Harju’s two questions on interior deletions of a prescribed length in square-free ternary words and proves that the list in Harju’s Table 4 is complete.

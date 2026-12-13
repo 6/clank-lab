@@ -1,0 +1,402 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=0.96in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Interior deletions in square-free ternary words}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Interior deletions in square-free ternary words}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A square is a nonempty block repeated twice in succession. Tero Harju asked whether, for each positive integer $k$, there is an infinite square-free word on three letters in which deleting any $k$ consecutive letters creates a square, provided at least one letter remains on each side of the cut. We prove that such a word exists for every $k$. For finite words of length $n$, Table 4 of Harju's first preprint lists seven exceptional pairs $(k,n)$ for $k$ up to ten. We prove that the list is complete for all $k$. The exceptions are $(1,4)$, $(1,5)$, $(1,7)$, $(1,12)$, $(2,6)$, $(4,8)$ and $(4,9)$.
+
+For $k$ at least 47 we replace each letter of a square-free word by a block of length $k+1$. A common ending lets us increase the block length while keeping the same short test for deletions. For smaller $k$ we use blocks and finite words found by computer. Exhaustive search verifies the exclusions. Lean proves the theorem from finite data and two published results taken as axioms, Thue's existence theorem and the morphism criterion of Bean, Ehrenfeucht and McNulty. Two independent programs check the data.
+
+This work has not yet been reviewed by experts. The proof, computations, Lean formalization, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{Mathematics Subject Classification (2020).} 68R15.\\
+\textit{Keywords.} Square-free word, irreducibility, disposable factor, square-free morphism.
+
+\section{Introduction}
+
+A \emph{factor} is a contiguous block of letters. A word is \emph{square-free}
+if it contains no factor $XX$ with $X$ nonempty. A deletion replaces
+$uvz$ by $uz$. It is \emph{interior} if both $u$ and $z$ are nonempty.
+In a right-infinite word the suffix $z$ is infinite.
+Following Harju \cite[\S3]{Harju}, a square-free word is
+\emph{$k$-irreducibly square-free} if every interior deletion with
+$|v|=k$ creates a square. For example, $0120$ has this property for
+$k=2$ since deleting $12$ leaves $00$. For $k=1$ we can delete the $1$
+and leave the square-free word $020$.
+
+\begin{theorem}\label{main}
+For every integer $k\ge1$ there exists a right-infinite $k$-irreducibly
+square-free word over $\{0,1,2\}$. For integers $k\ge1$ and $n\ge0$, a
+$k$-irreducibly square-free word of length $n$ over $\{0,1,2\}$ exists
+if and only if $(k,n)$ lies outside the following list.
+\[
+ (1,4),\ (1,5),\ (1,7),\ (1,12),\ (2,6),\ (4,8),\ (4,9).
+\]
+\end{theorem}
+
+The infinite word may depend on $k$. At lengths $n\le k+1$ there is
+no interior deletion, so any square-free word of that length qualifies,
+including the empty word. Harju \cite[Remark 1]{Harju} starts at
+length three. The conventions agree whenever $n\ge k+2$.
+
+Harju's first preprint \cite[Table 4]{HarjuFirst} lists exactly the
+seven pairs in Theorem~\ref{main} as known exceptions, with no entries
+for $k=3$ or $5\le k\le10$. It also states that the Thue word is
+4-irreducibly square-free. In the later version \cite{Harju},
+Theorems 3 and 5 give the infinite word for $k=1$ and prove that
+$4,5,7,12$ are the only missing lengths for that case. Example 2 and
+the construction $\alpha_3$ after Theorem 6 give infinite words for
+$k=2,3$.
+
+Harju posed Problems 1 and 2 in November 2019 \cite{HarjuFirst}.
+They ask for infinite words and, in the wording of \cite{Harju},
+for all sufficiently large finite lengths, for each $k$. Milo\v{s}evi\'c and
+Rampersad \cite[\S5]{MR} report that they could not solve either
+problem. We prove infinite existence for every $k$ and show that
+Harju's table omits no finite exceptions at any $k$. The key step
+is one construction for all $k\ge47$ (Section~4). For $k\le46$ we
+use computer checks. Section~6 explains those checks, the exhaustive
+verification of the seven exclusions and the deduction in Lean.
+
+For single-letter deletion, Przybocki \cite[Theorems 1.1 and 1.2]{P}
+determined irreducible lengths for binary words avoiding overlaps or
+cubes. D\k{e}bski, Grytczuk and Pawlik \cite[Theorem 1]{DGP} found
+arbitrarily long square-free words on four letters that stay square-free
+after every single-letter deletion. For Harju's Problem 3, one word
+must admit a deletion preserving square-freeness for each length.
+Milo\v{s}evi\'c and Rampersad \cite[Theorem 5]{MR} achieved this for
+all $k\ge3312$ and Zixuan He \cite[Theorem 3.1]{He} for all $k\ge1$.
+A separate question of Leupold \cite{Leupold}, studied by Grytczuk
+and Stankiewicz \cite{GS}, counts the possible square-free outcomes
+of repeatedly replacing $XX$ by $X$ (see \cite[Theorem 1]{Reducts}
+for the ternary count).
+
+\section{Proof overview}
+
+A \emph{morphism} $f$ replaces each letter $a$ by a word $f(a)$ and
+extends by concatenation. It is \emph{square-free} if it sends every
+finite square-free word to a square-free word. We apply such a morphism
+to Thue's infinite square-free word, using blocks $f(a)$ of a common
+length $L>k$. Each cut can then be made inside two adjacent blocks,
+leaving at least one letter on each side within the pair. Following
+Harju's Procedure I \cite{Harju}, we check that the cut already creates
+a square in that pair. Shortening an end block can destroy this square.
+We therefore check shortened pairs as well, varying the two end lengths
+to reach every residue modulo $L$.
+
+For $k\le46$ we find suitable morphisms by computer. For larger $k$
+we take $L=k+1$. A cut after position $j$ in one block brings that
+letter next to position $j$ of the next block. Equal letters there
+give a square immediately. We make the blocks agree everywhere
+after the first 24 letters, which we call the \emph{marker}.
+An intermediate alphabet of seven letters lets us lengthen the
+common ending while preserving square-freeness.
+
+\section{From adjacent images to words}
+
+Fix $k$. Call a word \emph{safe} if each interior deletion of $k$
+letters leaves a word containing a square. This condition by itself
+says nothing about squares before the deletion. We use two results.
+
+\medskip\noindent\textbf{Theorem A} (Thue \cite{Thue}, see also
+\cite[Corollary 1.2]{Bean} and \cite[Example 1]{Harju}).
+There is a right-infinite square-free word over $\{0,1,2\}$.
+
+\medskip\noindent\textbf{Theorem B} (Bean, Ehrenfeucht and McNulty
+\cite[Theorem 1]{Bean}, refining Thue \cite[Satz 17]{ThueII}).
+Let $h$ map a finite alphabet to nonempty ternary words. Suppose
+$h(x)$ is square-free for every square-free word $x$ of length at
+most three, including the empty word. Suppose also that $h(a)$
+being a factor of $h(b)$ implies $a=b$ for letters $a,b$.
+Then the morphism $h$ is square-free. Its images may have unequal lengths.
+
+\begin{lemma}\label{ends}
+Let $f$ be a square-free ternary morphism with images of length $L>k$.
+For each letter $a$, let $\ell(a)$ be the suffix of $f(a)$ of length $p$
+and $r(a)$ its prefix of length $q$, where $0\le p,q\le L$.
+We use $\ell(a)$ at the left end of a finite word and $r(b)$ at
+the right end. Suppose that for distinct letters $a,b$ each of the words
+\begin{equation}\label{pairs}
+ f(a)f(b),\qquad \ell(a)f(b),\qquad f(a)r(b)
+\end{equation}
+is safe. Then $k$-irreducibly square-free ternary words exist, one
+right-infinite and one of each length $p+mL+q$ with $m\ge1$.
+\end{lemma}
+
+\begin{proof}
+Apply $f$ to an infinite word from Theorem A. Every finite prefix
+of the image lies in the image of a finite prefix, so it is square-free.
+For a deletion after $i\ge1$ letters write $i=sL+j$ with $s\ge0$ and
+$1\le j\le L$. In the pair after the first $s$ blocks we keep $j$
+initial letters and at least $L-k$ final letters. Its source letters
+differ, so $f(a)f(b)$ is safe by \eqref{pairs}. The resulting
+square persists in the infinite word.
+
+We use the following observation to join pairs.
+If $AB$ and $BC$ are safe and $|B|>k$, then $ABC$ is safe.
+An interior deletion after at most $|A|$ letters is interior to $AB$.
+Every later interior deletion is interior to $BC$. In either case
+the surviving square remains in the whole word.
+
+Take a square-free prefix $aw_1\cdots w_m b$ of length $m+2$.
+The word $\ell(a)f(w_1)\cdots f(w_m)r(b)$ is a factor of its image,
+hence square-free. Each consecutive pair of blocks is one of the
+words in \eqref{pairs}. Each inner block has length $L>k$, so
+repeated application of the observation gives safety.
+\end{proof}
+
+\section{The construction for long deletions}
+
+Let $A,B$ have the same length $s$ and let $|AU|=k+1$. Number
+positions from one. An interior deletion of $k$ letters in $AUB$
+keeps the first $j$ letters of $A$ for some $1\le j\le s$ and
+resumes at the $j$th letter of $B$. Thus $AUB$ is safe exactly
+when $(A,B)$ passes the following \emph{shift test}.
+\begin{equation}\label{shift}
+ A_1\cdots A_j B_j\cdots B_s
+ \quad\text{contains a square for every }1\le j\le s.
+\end{equation}
+If $(A,B)$ passes then so does $(AV,BV)$ for every word $V$.
+The squares found for $(A,B)$ persist, and at each new position
+two equal letters meet.
+
+The markers found by computer have length 24. We need room for a
+marker and at least 24 more letters, so $L=k+1\ge48$, or $k\ge47$.
+Write $k=47+e+24t$, with $0\le e<24$ and $t\ge0$. Use the alphabet
+$\{M(0),M(1),M(2),D,X(0),X(1),X(2)\}$. Each $M(a)$ stands for a
+marker. The other four symbols build the common ending.
+
+The file \texttt{data/codes.txt} supplies 24 morphisms $h$ from
+this alphabet to ternary words, one for each $e$. Section~\ref{checks}
+describes the checks. Each $h$ satisfies the hypotheses of Theorem B.
+Each image has length 24 except $h(D)$, of length $24+e$. For each
+$a\ne b$ the pair $(h(M(a)),h(M(b)))$ passes the shift test.
+
+\begin{lemma}\label{tail}
+Let $k\ge47$ and $L=k+1$. There is a square-free ternary morphism
+$f$ with images of length $L$ such that for each $0\le d<L$ some
+$p,q$ with $p+q=d$ satisfy the hypotheses of Lemma~\ref{ends}.
+\end{lemma}
+
+\begin{proof}
+Take a square-free ternary word $c_0\cdots c_t$ from Theorem A.
+Put $S=DX(c_1)\cdots X(c_t)$, allowing $S=D$ when $t=0$.
+Mapping $D$ to $c_0$ and $X(a)$ to $a$ shows that $S$ is square-free.
+
+The morphism $g(a)=M(a)S$ is square-free. Indeed, suppose that a
+square occurs in $g(w)$ with $w$ square-free. If it contains a
+marker, erase the other symbols and replace each $M(a)$ by $a$.
+The two halves project to identical nonempty words, giving a square
+in $w$. A square without a marker would lie inside a single $S$.
+
+Thus $f=h\circ g$ is square-free by Theorem B. Its
+images have length $24+(24+e)+24t=L$. Appending $h(S)$ to each
+marker image preserves the shift test, proving safety of $f(a)f(b)$
+by taking $U$ empty.
+
+If $d\le L-24$, take $(p,q)=(d,0)$. The suffix $A$ of length $d$
+is common to all images. Thus $\ell(a)f(b)=AUA$ with $|AU|=L$,
+and $(A,A)$ passes the shift test. If $d>L-24$, take $(p,q)=(0,d)$.
+Now $d\ge24$ since $L\ge48$. The length-$d$ prefixes $A,B$ of
+$f(a),f(b)$ consist of the respective marker images followed by a
+common word. They pass the shift test, so $f(a)r(b)=AUB$ is safe,
+where $AU=f(a)$. When $p=0$, $\ell(a)f(b)=f(b)$, and when $q=0$,
+$f(a)r(b)=f(a)$. Each such word has length $k+1$ and is safe
+because it admits no interior deletion.
+\end{proof}
+
+\section{Completing the classification}
+
+\begin{lemma}[Computer check, Section~\ref{checks}]\label{small}
+For each $1\le k\le46$ there is a length $k<L\le\max(34,k+1)$
+with the following properties. For each residue $d$ modulo $L$
+there are a square-free ternary morphism $f$ and lengths $p,q$
+satisfying Lemma~\ref{ends} with $p+q\equiv d\pmod L$.
+For each $k+2\le n\le2L$ with $(k,n)$ outside the list in
+Theorem~\ref{main}, there is a $k$-irreducibly square-free ternary
+word of length $n$.
+\end{lemma}
+
+\begin{lemma}[Exhaustive search, Section~\ref{checks}]\label{missing}
+For each pair $(k,n)$ in Theorem~\ref{main}'s list, no
+$k$-irreducibly square-free ternary word of length $n$ exists.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use Lemma~\ref{small} for $k\le46$ and
+Lemma~\ref{tail} otherwise. In either case take $d=0$ in
+Lemma~\ref{ends} for the infinite word. For $n\le k+1$ take a
+prefix of the word from Theorem A. For larger $n$ take $d=n\bmod L$.
+If $k\ge47$ then $p+q=d$ and $n>L$, so $n-p-q$ is a positive
+multiple of $L$. The same holds for $k\le46$ when $n>2L$ since
+$p+q\le2L$. Lemma~\ref{ends} supplies the finite word in each case.
+The direct examples in Lemma~\ref{small} cover the remaining
+lengths outside the list. Lemma~\ref{missing} excludes all seven pairs.
+\end{proof}
+
+\section{Verification and reproducibility}\label{checks}
+
+The \href{https://github.com/6/clank-lab/tree/harju-k-irreducible-v1/results/harju-k-irreducible}{versioned code and data archive}
+contains this paper, the files below and a README with the commands.
+In \texttt{lean/Harju.lean}, \texttt{Claim} states that for every
+$k>0$ an infinite $k$-irreducibly square-free ternary word exists
+and, for each natural $n$, a finite such word of length $n$ exists
+if and only if $(k,n)$ is outside the seven listed pairs.
+The theorem \texttt{Harju.main\_of\_inputs} proves
+$\mathtt{Inputs}\to\mathtt{Claim}$. In \texttt{lean/Challenge.lean},
+\texttt{Challenge.classification} restates this implication with
+explicit definitions.
+
+An infinite word is a function from the natural numbers to three
+letters. Each finite prefix must be square-free. After deletion at
+offset $i>0$, position $j$ reads the old position $j$ for $j<i$ and
+$j+k$ otherwise. The finite predicate uses $uvz$ from Section~1.
+Lean takes Theorems A and B as axioms \texttt{Harju.thue} and
+\texttt{Harju.bean}. The latter uses only the three- and seven-letter
+alphabets. On either alphabet the factor condition forces nonempty
+images since the empty word is a factor of every other image.
+
+The hypothesis \texttt{Inputs} consists of three finite statements.
+Two programs outside Lean check all three. In \texttt{checks/},
+\texttt{check.py} detects squares by a regular expression with a
+backreference and \texttt{check.cc} compares substrings directly.
+For each morphism in \texttt{data/codes.txt} they test both conditions
+of Theorem B. A word of length at most three is square-free exactly
+when no adjacent letters agree. This gives 22 source words on three
+letters and 302 on seven, including the empty word.
+
+\begin{itemize}
+\item \texttt{small} (Lemma~\ref{small}). The programs check 145
+ternary morphisms and 1,421 residue choices for the required lengths,
+congruences and deletions in \eqref{pairs}. The file
+\texttt{data/routes.txt} specifies the end lengths and also 1,708
+factors of words $f(aba)$. Both programs check the length,
+square-freeness and safety of each factor and compare the covered
+residues and lengths with the required sets.
+\item \texttt{rows} (Section~4). The programs check the image lengths
+and all six ordered marker pairs for each of the 24 morphisms $h$,
+one for each $e$. Deleting 23 letters internally from two consecutive
+length-24 markers gives exactly the 24 words in \eqref{shift}.
+\item \texttt{missing} (Lemma~\ref{missing}). For the seven pairs
+in theorem order the counts of square-free ternary words are
+$18,30,60,264,42,78,108$. Each admits a deletion preserving
+square-freeness. Python tests all $3^n$ words. C++ extends each
+square-free prefix by all three letters. Pruning is valid since
+a square persists under extension.
+\end{itemize}
+
+\section{Examples from the certificate}
+
+The first morphism for $k=2$ in \texttt{codes.txt} has images
+\[
+\begin{array}{rl}
+0 & \mathtt{01202120102101210212021}\\
+1 & \mathtt{01201020121012010212021}\\
+2 & \mathtt{01201020120212010212021}
+\end{array}
+\]
+Here $L=23$. For residue zero the file \texttt{routes.txt} gives
+$p=22$ and $q=1$, so Lemma~\ref{ends} gives lengths $23(m+1)$ for
+$m\ge1$. The first four letters of $f(010)$ give the example $0120$
+from Section~1. The complete sequence of block lengths for
+$k=1,\ldots,20$ in order is
+\[
+34,23,19,25,33,27,23,28,29,26,\quad25,28,30,23,24,25,26,23,24,29.
+\]
+For $21\le k\le46$ the file uses $L=k+1$.
+
+For $e=0$ the seven images under $h$ are
+\[
+\begin{array}{rl}
+M(0) & \mathtt{012010210121021201020121}\\
+M(1) & \mathtt{012010210121020102120121}\\
+M(2) & \mathtt{012010210120212010212021}\\
+D    & \mathtt{012021201210201202120121}\\
+X(0) & \mathtt{012010201202101210212021}\\
+X(1) & \mathtt{012010212012102010212021}\\
+X(2) & \mathtt{012021201021012021020121}
+\end{array}
+\]
+For $k=47$ we have $t=0$, so each $f(a)$ is $h(M(a))h(D)$.
+For instance, in $f(0)f(1)$ deleting 47 letters after the first
+letter brings the initial zeros of the two markers together.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Bean}
+D.~R. Bean, A.~Ehrenfeucht and G.~F. McNulty.
+\href{https://doi.org/10.2140/pjm.1979.85.261}{Avoidable patterns in strings of symbols}.
+\emph{Pacific J. Math.} 85 (1979), 261--294.
+
+\bibitem{DGP}
+M.~D\k{e}bski, J.~Grytczuk and B.~Pawlik.
+\href{https://arxiv.org/abs/2209.08507v1}{Extensions and reductions of square-free words}.
+\emph{Discrete Math.} 346 (2023), 113825.
+
+\bibitem{Reducts}
+P.~Graham. \href{https://hexagonmath.org/abs/2612.01487v1}{Square-free reducts of ternary words}.
+Hexagon 2612.01487v1 (2026).
+
+\bibitem{GS}
+J.~Grytczuk and S.~Stankiewicz.
+\href{https://arxiv.org/abs/2011.12822}{Square-free reducts of words}.
+arXiv:2011.12822 (2020).
+
+\bibitem{HarjuFirst}
+T.~Harju. \href{https://arxiv.org/abs/1911.09973v1}{Disposability in square-free words}.
+arXiv:1911.09973v1, November 22, 2019. See Table~4.
+
+\bibitem{Harju}
+T.~Harju.
+\href{https://doi.org/10.1016/j.tcs.2020.07.030}{Disposability in square-free words}.
+\emph{Theoret. Comput. Sci.} 862 (2021), 155--159.
+Numbering follows \href{https://arxiv.org/abs/1911.09973v3}{arXiv:1911.09973v3}.
+
+\bibitem{He}
+Z.~He.
+\href{https://doi.org/10.5281/zenodo.24808650}{One infinite ternary square-free word has a disposable interior factor of each positive length}.
+Zenodo, December 4, 2026.
+
+\bibitem{Leupold}
+P.~Leupold. \href{https://doi.org/10.1007/978-3-540-73208-2_28}{Duplication roots}.
+\emph{Lecture Notes in Comput. Sci.} 4588 (2007), 290--299.
+
+\bibitem{MR}
+M.~Milo\v{s}evi\'c and N.~Rampersad.
+\href{https://doi.org/10.1016/j.tcs.2021.02.023}{Squarefree words with interior disposable factors}.
+\emph{Theoret. Comput. Sci.} 863 (2021), 120--126.
+Numbering follows \href{https://arxiv.org/abs/2007.03557v1}{arXiv:2007.03557v1}.
+
+\bibitem{P}
+B.~Przybocki. \href{https://arxiv.org/abs/2108.06646v3}{Lengths of irreducible and delicate words}.
+\emph{Electron. J. Combin.} 29(3) (2022), Paper~P3.7.
+
+\bibitem{Thue}
+A.~Thue. \"Uber unendliche Zeichenreihen.
+\emph{Norske Vid. Selsk. Skr. I, Mat. Nat. Kl., Christiania}
+7 (1906), 1--22. English translation in \cite{Berstel}.
+
+\bibitem{ThueII}
+A.~Thue. \"Uber die gegenseitige Lage gleicher Teile gewisser Zeichenreihen.
+\emph{Norske Vid. Selsk. Skr. I, Mat. Nat. Kl., Christiania}
+1 (1912), 1--67. English translation in \cite{Berstel}.
+
+\bibitem{Berstel}
+J.~Berstel. \href{https://lacim.uqam.ca/les-parutions/LACIM-Publications-Volume-20.pdf}{Axel Thue's papers on repetitions in words: a translation}.
+\emph{Publications du LaCIM} 20 (1995).
+
+\end{thebibliography}
+\end{document}

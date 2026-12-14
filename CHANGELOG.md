@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## gaia-dr4-resolved-pairs-roman v2 (December 14, 2026)
+
+- Correction notice: version 1's prespecified-test claim is withdrawn; the measurements are reported as exploratory. The analysis departed from the internally frozen plan in several ways. With the plan's ranking, 23 of 112 tested pairs are classified linear, or 22 without a pair that shares its strongest fits with another; with the rule used, 28 of 151; none fixed.
+- The six median distances of version 1's Table 2 are corrected (6.4/54.5, 12.9/86.1 and 7.6/72.8 mas). The exploratory diagnostics, the all-sky table and the figure are withdrawn.
+- The verifier recomputes the counts from the archived fits and checks both tables and a listed set of count statements against the paper. Independent referee reads found these errors.
+
 ## greattit-song-switching v1 (December 13, 2026)
 
 - Finds higher post-pause singing density after switches in wild great tits in Wytham Woods, as observed by Lambrechts and Dhondt and by Poesel and Kempenaers in blue tits.

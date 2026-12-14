@@ -9,6 +9,7 @@ Zenodo records.
 - Correction notice: version 1's prespecified-test claim is withdrawn; the measurements are reported as exploratory. The analysis departed from the internally frozen plan in several ways. With the plan's ranking, 23 of 112 tested pairs are classified linear, or 22 without a pair that shares its strongest fits with another; with the rule used, 28 of 151; none fixed.
 - The six median distances of version 1's Table 2 are corrected (6.4/54.5, 12.9/86.1 and 7.6/72.8 mas). The exploratory diagnostics, the all-sky table and the figure are withdrawn.
 - The verifier recomputes the counts from the archived fits and checks both tables and a listed set of count statements against the paper. Independent referee reads found these errors.
+- Zenodo: [10.5281/zenodo.25185465](https://doi.org/10.5281/zenodo.25185465)
 
 ## greattit-song-switching v1 (December 13, 2026)
 

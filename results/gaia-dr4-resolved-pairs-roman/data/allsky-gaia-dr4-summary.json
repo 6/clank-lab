@@ -101,5 +101,24 @@
     "escape_constant": "mu_esc(M) = 0.28099 * sqrt(M * parallax^3 / separation_arcsec) mas/yr, where separation_arcsec = separation / 1000.0 (mas -> arcsec), parallax in mas, M in Msun",
     "projected_pm_error_formula": "sigma_dmu_proj = sqrt((pmra_diff * pmra_diff_error)^2 + (pmdec_diff * pmdec_diff_error)^2) / hypot(pmra_diff, pmdec_diff) (first-order independent-component approximation omitting RA-Dec covariance; columns pmra_diff_error and pmdec_diff_error from Gaia DR4 data model 25.10.10)",
     "two_sigma_sensitivity_cut": "(hypot(pmra_diff, pmdec_diff) - 2 * sigma_dmu_proj) > 2 * mu_esc(M) (motion-only sensitivity cut holding parallax and separation fixed)"
+  },
+  "tap_where_clauses_exact": {
+    "note": "Exact WHERE clauses of the census queries on gaiadr4.nss_resolved_pair (separation in mas). Squared escape constants are 8*pi^2*k^2*M for R(M)>k: 236.8705 (k=1, M=3), 947.4820 (k=2, M=3), 5921.7625 (k=5, M=3), 1579.1367 (k=2, M=5), 3158.2733 (k=2, M=10). 10.406 = (30 mas / 9.3 yr)^2, rounded. The census-table rows group these by solution_type and keep DiverseAcceleration and DiverseJerk.",
+    "census_rows_grouped_by_solution_type": {
+      "R_M3_gt_1": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 236.8705 * POWER(parallax, 3) / separation",
+      "R_M3_gt_2": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 947.4820 * POWER(parallax, 3) / separation",
+      "R_M3_gt_5": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 5921.7625 * POWER(parallax, 3) / separation",
+      "R_M5_gt_2": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 1579.1367 * POWER(parallax, 3) / separation",
+      "R_M3_gt_2_and_dmu93_ge_30mas": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 947.4820 * POWER(parallax, 3) / separation AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) >= 10.406",
+      "R_M3_gt_2_highlat_absb_gt_20": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 947.4820 * POWER(parallax, 3) / separation AND ABS(ASIN(SIN(RADIANS(dec_primary))*SIN(RADIANS(27.12825)) + COS(RADIANS(dec_primary))*COS(RADIANS(27.12825))*COS(RADIANS(ra_primary - 192.85948)))) > RADIANS(20.0)",
+      "R_M3_gt_2_plx_snr_ge_20": "solution_type != 'ResolvedPairFixed' AND parallax > 0 AND parallax / parallax_error >= 20.0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 947.4820 * POWER(parallax, 3) / separation"
+    },
+    "robustness_rows_dadj": {
+      "n_r3_gt2_snr5": "solution_type IN ('DiverseAcceleration', 'DiverseJerk') AND parallax > 0 AND separation > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 947.4820 * POWER(parallax, 3) / separation AND POWER((pmra_diff*pmra_diff + pmdec_diff*pmdec_diff), 2) >= 25.0 * (POWER(pmra_diff*pmra_diff_error,2) + POWER(pmdec_diff*pmdec_diff_error,2))",
+      "n_r3_gt2_snr10": "solution_type IN ('DiverseAcceleration', 'DiverseJerk') AND parallax > 0 AND separation > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 947.4820 * POWER(parallax, 3) / separation AND POWER((pmra_diff*pmra_diff + pmdec_diff*pmdec_diff), 2) >= 100.0 * (POWER(pmra_diff*pmra_diff_error,2) + POWER(pmdec_diff*pmdec_diff_error,2))",
+      "n_r3_lo2sig_gt2": "solution_type IN ('DiverseAcceleration', 'DiverseJerk') AND parallax > 0 AND separation > 0 AND (SQRT((pmra_diff*pmra_diff + pmdec_diff*pmdec_diff)) - 2.0 * SQRT((POWER(pmra_diff*pmra_diff_error,2) + POWER(pmdec_diff*pmdec_diff_error,2)) / ((pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) + 1e-12))) > SQRT(947.4820 * POWER(ABS(parallax), 3) / (ABS(separation) + 1e-9))",
+      "n_r10_gt2": "solution_type IN ('DiverseAcceleration', 'DiverseJerk') AND parallax > 0 AND separation > 0 AND (pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) > 3158.2733 * POWER(parallax, 3) / separation",
+      "n_r10_lo2sig_gt2": "solution_type IN ('DiverseAcceleration', 'DiverseJerk') AND parallax > 0 AND separation > 0 AND (SQRT((pmra_diff*pmra_diff + pmdec_diff*pmdec_diff)) - 2.0 * SQRT((POWER(pmra_diff*pmra_diff_error,2) + POWER(pmdec_diff*pmdec_diff_error,2)) / ((pmra_diff*pmra_diff + pmdec_diff*pmdec_diff) + 1e-12))) > SQRT(3158.2733 * POWER(ABS(parallax), 3) / (ABS(separation) + 1e-9))"
+    }
   }
 }

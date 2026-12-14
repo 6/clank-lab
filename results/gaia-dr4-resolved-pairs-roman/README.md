@@ -8,7 +8,7 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25138647](https://doi.org/10.5281/zenodo.25138647)
+Archived on Zenodo: [doi:10.5281/zenodo.25185465](https://doi.org/10.5281/zenodo.25185465)
 
 ## Abstract
 
@@ -44,6 +44,6 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   title = {{Roman images of DR4 stellar pair motions 9.3 years later}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/gaia-dr4-resolved-pairs-roman-v1/results/gaia-dr4-resolved-pairs-roman}},
-  doi          = {10.5281/zenodo.25138647}
+  doi          = {10.5281/zenodo.25185465}
 }
 ```

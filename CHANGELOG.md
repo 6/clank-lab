@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## henon-periodic-orbits v2 (December 15, 2026)
+
+- Correction: credit for earlier work. The paper now credits programs that contributors to the Left to Solve repository posted from December 7 to 12, 2026, before version 1, excluding stable periodic orbits up to period 102. The theorem is unchanged.
+- Appendix E adds two short facts: every periodic orbit has its x-coordinates in [−1.33, 1.282], and no periodic point has an eigenvalue ±1. With them, the computation to period 102, if correct, gives this theorem's statement up to period 102.
+- States more precisely what the computations show; the supplement adds the rows of the test runs and a replay that recomputes the paper's two tables from the released rows.
+
 ## gaia-dr4-resolved-pairs-roman v2 (December 14, 2026)
 
 - Correction notice: version 1's prespecified-test claim is withdrawn; the measurements are reported as exploratory. The analysis departed from the internally frozen plan in several ways. With the plan's ranking, 23 of 112 tested pairs are classified linear, or 22 without a pair that shares its strongest fits with another; with the rule used, 28 of 151; none fixed.

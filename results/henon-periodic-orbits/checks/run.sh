@@ -9,13 +9,17 @@
 #       P2 accepts them and refuses five corruptions; both programs search the
 #       C leaves of the depth-24 certificate at periods 1..20 and the lists
 #       agree box for box; the rows in data/ for periods 59..70 cover every
-#       leaf of the certificate and agree with data/periods.tsv.
+#       leaf of the certificate and agree with data/periods.tsv; the cells of
+#       the paper's Tables 1 and 2 equal what data/periods.tsv and
+#       data/sink-tests.txt give, and a changed cell of each is refused; the
+#       rows of the searches of the whole plane (data/whole-plane.txt) pass
+#       whole-plane.py, which refuses a changed row.
 #       Prints one "ok:" line per check and a last line PASS.
 #   sh checks/run.sh --replay WORK
 #       About 20 CPU-minutes, 650 MB of memory, 1 GB of disk in the new
 #       directory WORK: writes the certificate again (pinned), P2 checks it
 #       leaf by leaf, both programs search all C leaves at periods 1..58, the
-#       lists agree, and the counts equal data/periods.tsv.
+#       lists agree, and the counts and smallest |trace| equal data/periods.tsv.
 #   sh checks/run.sh --period P K N WORK
 #       One part K of N of the C leaves (N parts of the certificate's leaf
 #       list, 1 <= K <= N) at period P (59..70) by both programs, with the
@@ -194,6 +198,32 @@ if [ "$mode" = quick ]; then
     ok "periods 59..70: the parts searched by each program cover every one of the $LEAVES leaves exactly once, every row is clean ($(grep '^totals:' "$work/cover.txt" | sed 's/^totals: //')); four planted faults are reported"
     "$py" "$here/periods-table.py" --check "$data/periods.tsv" 59 70 "$data"/p1e-*.out "$data"/p1d-*.out "$data"/p2e-*.out > "$work/table.out" || { cat "$work/table.out"; fail "data/periods.tsv is not what the rows in data/ give"; }
     ok "$(cat "$work/table.out") (rows in data/)"
+    # the paper's two tables, cell by cell, against the rows in data/; a changed cell of each must be refused
+    tex="$root/paper/paper.tex"
+    [ -f "$tex" ] || fail "no paper/paper.tex in the folder above checks/"
+    "$py" "$here/paper-tables.py" "$tex" "$data" > "$work/tables.out" 2>&1 || { cat "$work/tables.out"; fail "the paper's tables are not what the rows in data/ give"; }
+    [ "$(tail -1 "$work/tables.out")" = "TABLES MATCH" ] || fail "paper-tables.py does not end TABLES MATCH"
+    ok "paper-tables.py: every cell of the paper's Tables 1 and 2 and the numbers of their captions are what data/periods.tsv and data/sink-tests.txt give"
+    sed 's/7\.88\\cdot10^{3}/7.89\\cdot10^{3}/' "$tex" > "$work/bad-table-1.tex"
+    sed 's/\$11\$ boxes undecided/$12$ boxes undecided/' "$tex" > "$work/bad-table-2.tex"
+    for k in "1:Table 1, period 41: smallest |trace|" "2:Table 2, period 55: the first program's outcome"; do
+        n=${k%%:*}; why=${k#*:}
+        ! cmp -s "$tex" "$work/bad-table-$n.tex" || fail "the corruption of Table $n changes nothing"
+        st=0
+        "$py" "$here/paper-tables.py" "$work/bad-table-$n.tex" "$data" > "$work/bad-table-$n.out" 2>&1 || st=$?
+        [ "$st" = 1 ] && grep -qF "FAIL: $why" "$work/bad-table-$n.out" || { cat "$work/bad-table-$n.out"; fail "paper-tables.py on a changed cell of Table $n: exit $st, not the refusal expected"; }
+    done
+    ok "paper-tables.py refuses a changed cell of each table (exit status 1): Table 1 with 7.89e3 for the bound 7.88e3 at period 41, Table 2 with 12 for the 11 undecided boxes at period 55"
+    # the rows of the searches of the whole plane (the paper's Appendix E); a row with an enclosure at a cell's edge must be refused
+    "$py" "$here/whole-plane.py" "$data/whole-plane.txt" > "$work/whole.out" 2>&1 || { tail -3 "$work/whole.out"; fail "the rows of the searches of the whole plane"; }
+    [ "$(tail -1 "$work/whole.out")" = "WHOLE PLANE ROWS PASS" ] || fail "whole-plane.py does not end WHOLE PLANE ROWS PASS"
+    ok "whole-plane.py: $(grep '^P1: ' "$work/whole.out" | sed 's/^P1: //'); P2's numbers agree; $(grep '^orbits of least period' "$work/whole.out")"
+    sed '/^== p1-whole-30$/,/^total/ s/^30 \([0-9]*\) \([0-9]*\) 0 0 0 /30 \1 \2 0 0 1 /' "$data/whole-plane.txt" > "$work/bad-whole.txt"
+    ! cmp -s "$data/whole-plane.txt" "$work/bad-whole.txt" || fail "the corruption of the whole-plane rows changes nothing"
+    st=0
+    "$py" "$here/whole-plane.py" "$work/bad-whole.txt" > "$work/bad-whole.out" 2>&1 || st=$?
+    [ "$st" = 1 ] && grep -q '^FAIL: run p1-whole-30, period 30: sinks 0, unproved 0, edge 1,' "$work/bad-whole.out" || { cat "$work/bad-whole.out"; fail "whole-plane.py on a row with edge 1: exit $st, not the refusal expected"; }
+    ok "whole-plane.py refuses the rows with one enclosure at a cell's edge at period 30 (exit status 1)"
     echo "PASS"
     exit 0
 fi

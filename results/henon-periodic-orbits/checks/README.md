@@ -5,7 +5,8 @@ period at most 70 of the Hénon map H(x, y) = (1 − a x² + y, b x) at
 a = 7/5, b = 3/10 is a saddle. The Lean proof in `../lean/` reduces the
 theorem to the finite conditions that two independently written programs
 establish here. This folder holds the programs, the checkers and their entry
-point; `../data/` holds the rows of the long searches at periods 59–70.
+point; `../data/` holds the rows of the long searches at periods 59–70 and of
+the test runs of the paper's Appendix E.
 
 Everything is started by one script, from the folder above this one:
 
@@ -37,8 +38,11 @@ starting `ok:`; the last line of a run that passed is `PASS`.
 | `p2.c` | P2, written separately in C with FLINT balls: `p2 check` checks a certificate leaf by leaf, `p2 search` lists the zeros |
 | `compare-lists.py` | compares the lists of the two programs box for box |
 | `cover-check.py` | checks that the parts searched at each period 59–70 cover every leaf of the certificate exactly once and that every row is clean |
+| `fifth-box.py` | checks, in exact rational arithmetic, the box at period 67 that only P1 lists: it holds one zero, whose pair lies just outside the `C` leaves (below, "The fifth box") |
 | `compact-p2-rows.py` | writes the compact rows of P2 that `../data/p2e-*.out` hold |
 | `periods-table.py` | adds up the rows of the programs' outputs per period; writes and checks `../data/periods.tsv` |
+| `paper-tables.py` | reads every cell of the paper's Tables 1 and 2 from `../paper/paper.tex` and compares it with what `../data/periods.tsv` and `../data/sink-tests.txt` give |
+| `whole-plane.py` | checks the rows of the searches of the whole plane (`../data/whole-plane.txt`) and prints the numbers of orbits of each least period up to 36 |
 | `figure.py` | from the certificate, draws the figure of the main README (`../data/attractor.svg`) and, with `--tikz`, the picture of the paper's Figure 1; no check uses it |
 | `requirements.txt` | the tools and versions |
 
@@ -102,8 +106,8 @@ x₀, …, x_{p−1}:
 
 ```text
 Z p KIND TRLO TRHI LO_0 HI_0 … LO_{p-1} HI_{p-1}   a box with exactly one zero; the trace
-                                                   lies in [TRLO, TRHI]; KIND is SADDLE,
-                                                   SINK or UNDECIDED
+                                                   at that zero lies in [TRLO, TRHI]; KIND
+                                                   is SADDLE, SINK or UNDECIDED
 T p TRLO TRHI LO_0 HI_0 …                          a box where only the trace is bounded
 U p LO_0 HI_0 …                                    a box the program gave up on
 ```
@@ -150,10 +154,21 @@ faults in a copy of the rows (a row taken out, a row twice, a part replaced by
 its first half, a row with an unproved box) and requires each to be reported.
 So every leaf, hence every `C` leaf, is searched at each period 59–70 by each
 program, and every zero listed is a proved saddle. P1 lists five boxes more than
-P2, at periods 67–70: four zeros on an edge between two cells of
-P1's search, each listed twice (the `edge` column of its rows), and at period
-67 one zero that lies about 7·10⁻¹⁵ outside the `C` leaves, in a `B` leaf,
-which P1 lists because its box reaches a `C` leaf and P2's does not.
+P2, at periods 67–70: four zeros on an edge between two cells of P1's search,
+each listed twice (the `edge` column of its rows is 2 in its parts 10/64 at
+period 67, 11/64 at 68, 29/64 at 69 and 246/256 at 70, and 0 in every other
+part at periods 59–70), and at period 67, in its part 245/256, one zero that
+lies about 7.4·10⁻¹⁵ outside the `C` leaves. That zero has x_{p−1} ≈
+0.4412461515302 and x₀ ≈ 0.927530586719520; its pair lies in the `B` leaf of
+index 13,412,430 (ℓ = 7), above the side it shares with the `C` leaf of index
+13,412,429. P1's box for it reaches that `C` leaf, and P2 lists no box meeting
+it. `fifth-box.py` checks all of this in exact arithmetic (below, "The fifth
+box"). The paper's Appendix D
+describes how the two programs' lists were compared on a sample of P2's parts.
+P2's part K of N at period P is in the sample when
+the first eight hexadecimal digits of the SHA-256 of the text `P K N` (for
+example `67 3916 4096`) form a number divisible by 10, or when it holds or lies
+in a part of P1 whose `edge` column is not 0.
 
 `../data/periods.tsv` has a header and one tab-separated line per period 1–70:
 for P1 the number of boxes listed, saddles, sinks, unproved and the smallest
@@ -170,8 +185,98 @@ and 49–58 and of `p2 search`, period by period, for 1–58) and the rows in
 `data/`; the same rows give 16,501,946 boxes of P1 and 16,501,941 boxes of P2 at
 periods 59–70, and 62,488 boxes of each at periods 1–58. `run.sh` checks the
 table: against the rows in `data/` (quick check, periods 59–70) and against a
-run of both programs (`--replay`, periods 1–58). The smallest |trace| is not
-compared, only the counts.
+run of both programs (`--replay`, periods 1–58), in every column; the smallest
+|trace| is compared as a decimal number.
+
+## The fifth box
+
+`fifth-box.py` checks the zero at period 67 that P1 lists and P2 does not
+(above, and the paper's Appendix D). Its input, `../data/fifth-box.txt`, is a
+line `part 245 256` and P1's `Z` line for that zero, unchanged from the list
+that
+
+```text
+sh checks/run.sh --period 67 245 256 WORK
+```
+
+writes as `WORK/p1-part.lst` (that run's row of P1 equals the row in `data/` but
+for CPU time). Then
+
+```text
+python3 checks/fifth-box.py data/fifth-box.txt WORK/cert-frozen.txt WORK/p1-part.lst WORK/p2-part.lst
+```
+
+computes with exact fractions (Python's standard library) and
+
+- requires that the box be the one `Z` box of P1's list that meets no `Z` or `T`
+  box of P2's list of the same leaves (without the two lists it skips this
+  step);
+- applies the Krawczyk test of the paper's Appendix B to the box, rounding the
+  ends of each box K outward to multiples of 2⁻²⁵⁶: part (b) of the lemma holds
+  on the box itself, so the box holds exactly one zero, and part (a) narrows
+  that zero to a box of width at most 2⁻²⁰⁰, with x_{p−1} = 0.44124615153018613854…
+  and x₀ = 0.92753058671952038183…; it refuses the box moved by three of its
+  widths in x₀;
+- requires the certificate's SHA-256 to be the one `run.sh` pins, walks its
+  leaf lines with exact integer corners, checking that they tile the root
+  square, and keeps the leaves within 2⁻⁴⁰ of the zero's pair;
+- finds the pair in the interior of the leaf of index 13,412,430 (`B 47 7`,
+  line 13,412,439), whose nearest side, x₀ = 15561381/2²⁴, it shares with the
+  `C` leaf of index 13,412,429 (`C 48`): the pair lies 7.44238·10⁻¹⁵ to
+  7.44239·10⁻¹⁵ above that side, so as far from that `C` leaf, and more than
+  10⁻⁷ from the other sides. Every other leaf lies outside the interior of the
+  `B` leaf, so no `C` leaf is nearer;
+- checks that both leaves are in P1's part 245 of 256 and that P1's box reaches
+  1.94·10⁻¹⁴ below that side, into the `C` leaf, which is why P1 lists it.
+
+It prints what it checks, the leaves' corners as exact fractions, and ends
+`FIFTH BOX CHECK PASSED`. `../data/fifth-box.log` is its output for the command
+above, with SHA-256
+`392ec9c81da9a63ff07b8114c9516838f8f630e1d19ad8e795977e617c7c4519`. It takes
+about 7 CPU-seconds and 115 MB (5 seconds and 40 MB without the lists); the
+`--period` run before it about 520 CPU-seconds and 460 MB.
+
+## Test runs and the paper's tables
+
+`../data/whole-plane.txt` and `../data/sink-tests.txt` hold the rows of the runs
+of the paper's Appendix E. Each run is a line `== NAME`, its command after `$ `
+(the programs as `run.sh` builds them; `LIST` and `CERT` name files that the
+command writes or reads) and what the program printed. Each file's head says how
+its rows were made:
+
+- `whole-plane.txt`: P1 on the whole square at periods 1–36 (periods 33–36 in
+  slices of x₀) and P2 on the whole square at periods 1–24 and, in 16 strips of
+  x₀, at period 31. P1's rows were made by an earlier version of `p1.cpp`, before
+  its options for certificates were added; at periods 1–24 the `p1.cpp` of this
+  folder prints the same rows, but for CPU times and three more columns. Four
+  runs named `again` replace slices in which that version had left one box
+  undecided; they were run again after a one-line correction of its search loop.
+- `sink-tests.txt`: the tests at the five parameter points of Table 2, where the
+  map has a sink, run again on December 15, 2026 with the programs of this
+  folder; their rows equal those of the runs the paper reports but for CPU times.
+  P1 searches the whole square at periods 13, 18 and 28, and the `C` leaves of a
+  certificate written by `p1tree` at the parameter point at periods 40 and 55; P2
+  searches the whole square at periods 13 and 18 and small rectangles around
+  points of a numerically computed periodic orbit at periods 28, 40 and 55,
+  their bounds given as fractions over a power of ten. P2's line
+  `# search a=... b=...`, which repeats the parameters of the command, is left
+  out of these blocks. Together the runs take about 3 CPU-minutes.
+
+`paper-tables.py ../paper/paper.tex ../data` reads the paper's two tables from
+the LaTeX source and checks every cell and the numbers of their captions: in
+Table 1, for each period 36–70, the number of boxes P2 listed and the smallest
+|trace| at their zeros rounded down to three significant digits (`--` where there
+is no box), from `periods.tsv`; in Table 2 the parameters a and b of every run
+at each test, as exact fractions, and the first program's outcome ("sink
+certified" or "N boxes undecided"), and for the caption that every run of P2
+proves a sink. `whole-plane.py ../data/whole-plane.txt` checks that P1's runs
+cover periods 1–36 with no sink, no undecided box and no listed enclosure at the
+edge of its cell (so that no zero is listed twice), that P2's numbers at periods
+1–24 equal P1's, that its 16 strips at period 31 tile the square and list P1's
+number of zeros, and prints the number of orbits of each least period. The
+quick check runs both, and refuses three corruptions: Table 1 with 7.89·10³ for
+the bound 7.88·10³ at period 41, Table 2 with 12 for the 11 undecided boxes at
+period 55, and the rows with one enclosure at a cell's edge at period 30.
 
 ## What each mode does, and what it costs
 
@@ -180,7 +285,7 @@ seconds (user and system) and the memory the peak of the whole script.
 
 | command | what | CPU | memory |
 |---|---|---|---|
-| `sh checks/run.sh` | builds; P1's 1,695,977 interval-operation checks; writes the two small certificates (pinned); `p2 check` accepts them and refuses 5 corruptions; both programs search the `C` leaves of the depth-24 certificate at periods 1–20 (2,731 zeros) and the lists agree; `cover-check.py` and the table on the rows in `data/` | 30 s | 160 MB |
+| `sh checks/run.sh` | builds; P1's 1,695,977 interval-operation checks; writes the two small certificates (pinned); `p2 check` accepts them and refuses 5 corruptions; both programs search the `C` leaves of the depth-24 certificate at periods 1–20 (2,731 zeros) and the lists agree; `cover-check.py` and the table on the rows in `data/`; `paper-tables.py` and `whole-plane.py`, with their three corruptions | 30 s | 160 MB |
 | `sh checks/run.sh --replay WORK` | as above for the quick part up to the certificates, then writes the depth-48 certificate (pinned), `p2 check` on it leaf by leaf (8 parts), both programs on all `C` leaves at periods 1–58, lists compared, counts equal `data/periods.tsv` | 1,170 s (19.5 min) | 630 MB, 1 GB disk |
 | `sh checks/run.sh --period P K N WORK` | the depth-48 certificate, then part K of N at period P by both programs; their rows next to the rows in `data/` (P1's equal in every field but CPU time, P2's in its counts and its smallest |trace|) when the part is there | 65 s for `62 10 64`, 180 s for `70 105 256` (writing the certificate is 30 s of it) | 370 MB |
 
@@ -266,6 +371,10 @@ Beyond the works named in the main README:
   laurilehtinen, 64 ([#242178](https://github.com/lefttosolve2/open-math-agents/pull/242178), December 10, 00:39);
   wtho704, 68 ([#244384](https://github.com/lefttosolve2/open-math-agents/pull/244384), 04:52); and
   jaykobdetar, 102 ([#262446](https://github.com/lefttosolve2/open-math-agents/pull/262446), December 12, 02:55).
+  On December 8, gwr0-0 withdrew its own three as superseded by futurum-dev's
+  and reported a partial check of that program: a rerun, an audit of its
+  reduction and a test of one of its steps
+  ([comment](https://github.com/lefttosolve2/open-math-agents/pull/224694#issuecomment-7523289469)).
   We reran the programs of futurum-dev, wtho704 and jaykobdetar as posted;
   each printed the bound it claims. We have not checked their arguments.
 - Michael Benedicks and Lennart Carleson proved that for small b > 0 the Hénon

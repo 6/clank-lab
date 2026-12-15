@@ -19,10 +19,11 @@ The table has a header line and one tab-separated line per period:
   the smallest |trace| over its saddles, then the same five for P2 and its
   number of trace-only boxes. "-" stands for no saddle. The smallest |trace|
   is the printed value, rounded down by the program, of the row that has it.
-The check compares every column but the two smallest |trace| (those depend
-on how a program prints them) and exits 1 on the first difference.
+The check compares every column, the two smallest |trace| as decimal numbers
+(so that "1.50" equals "1.5"), and exits 1 on the first difference.
 """
 import sys
+from decimal import Decimal
 
 COLS = ["period", "p1_zeros", "p1_saddles", "p1_sinks", "p1_unproved", "p1_min_abs_trace",
         "p2_zeros", "p2_saddles", "p2_sinks", "p2_unproved", "p2_trace_only", "p2_min_abs_trace"]
@@ -97,7 +98,12 @@ def main(argv):
             for line in fh:
                 r = line.rstrip("\n").split("\t")
                 want[int(r[0])] = r
-        skip = {COLS.index("p1_min_abs_trace"), COLS.index("p2_min_abs_trace")}
+        traces = {COLS.index("p1_min_abs_trace"), COLS.index("p2_min_abs_trace")}
+
+        def same(i, x, y):
+            if i in traces and x != "-" and y != "-":
+                return Decimal(x) == Decimal(y)
+            return x == y
         for p in range(first, last + 1):
             if p not in got:
                 print(f"FAIL: no rows of both programs for period {p}")
@@ -106,12 +112,12 @@ def main(argv):
                 print(f"FAIL: the table has no period {p}")
                 return 1
             for i, name in enumerate(COLS):
-                if i not in skip and got[p][i] != want[p][i]:
+                if not same(i, got[p][i], want[p][i]):
                     print(f"FAIL: period {p}, {name}: found {got[p][i]}, table has {want[p][i]}")
                     return 1
         z1 = sum(int(got[p][1]) for p in range(first, last + 1))
         z2 = sum(int(got[p][6]) for p in range(first, last + 1))
-        print(f"periods {first}..{last}: the counts of both programs equal the table; zeros listed: P1 {z1}, P2 {z2}")
+        print(f"periods {first}..{last}: the counts and smallest |trace| of both programs equal the table; zeros listed: P1 {z1}, P2 {z2}")
         return 0
     if not argv:
         sys.exit(__doc__)

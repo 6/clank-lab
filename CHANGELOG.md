@@ -83,8 +83,8 @@ Zenodo records.
 ## henon-periodic-orbits v1 (December 12, 2026)
 
 - Proves that every periodic orbit of period at most 70 of the Hénon map at the classical parameters 1.4 and 0.3 is a saddle; Galias (2001) had found all periodic orbits of period at most 30 in the map's trapping region.
-- Shows, for all periods at once, that a periodic orbit that is not a saddle passes through an explicit set of area less than 3.4·10⁻⁷.
-- Two independently written programs carry out the computation, and the deduction of the theorem from their results is checked in Lean.
+- Shows, for all periods at once, that a periodic orbit that is not a saddle passes through an explicit set of area less than 3.4·10⁻⁷; two independently written programs carry out the computation, and the deduction of the theorem from their results is checked in Lean.
+- Correction: credit for earlier work. From December 7 to 12, 2026, before this release, contributors to the Left to Solve repository posted programs excluding stable periodic orbits up to period 102; with two short facts, that computation, if correct, already gives this theorem's statement. The README now credits each contributor. The theorem and its checks are unchanged.
 - Zenodo: [10.5281/zenodo.25123675](https://doi.org/10.5281/zenodo.25123675)
 
 ## bandini-valentino-old-new v1 (December 12, 2026)

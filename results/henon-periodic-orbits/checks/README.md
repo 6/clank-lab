@@ -250,6 +250,24 @@ any other box goes through the same rules in ball arithmetic.
 
 Beyond the works named in the main README:
 
+- Contributors to the Left to Solve repository
+  [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents)
+  posted these pull requests before this result was posted (December 12, 2026,
+  12:11 UTC), each with a program claiming to exclude stable cycles (sinks) up
+  to the period shown: tarnhold, 32
+  ([#218305](https://github.com/lefttosolve2/open-math-agents/pull/218305), December 7, 00:23 UTC);
+  joehalloweenflorida, 35 ([#219029](https://github.com/lefttosolve2/open-math-agents/pull/219029), 03:05);
+  PhantasticUniverse, 37 ([#219982](https://github.com/lefttosolve2/open-math-agents/pull/219982), 07:10);
+  Dave-lab12, 40 ([#220733](https://github.com/lefttosolve2/open-math-agents/pull/220733), 10:10);
+  gwr0-0, 38, 39 and 40 ([#220922](https://github.com/lefttosolve2/open-math-agents/pull/220922),
+  [#221356](https://github.com/lefttosolve2/open-math-agents/pull/221356) and
+  [#224694](https://github.com/lefttosolve2/open-math-agents/pull/224694), all three since closed);
+  futurum-dev, 56 ([#223606](https://github.com/lefttosolve2/open-math-agents/pull/223606), 17:32);
+  laurilehtinen, 64 ([#242178](https://github.com/lefttosolve2/open-math-agents/pull/242178), December 10, 00:39);
+  wtho704, 68 ([#244384](https://github.com/lefttosolve2/open-math-agents/pull/244384), 04:52); and
+  jaykobdetar, 102 ([#262446](https://github.com/lefttosolve2/open-math-agents/pull/262446), December 12, 02:55).
+  We reran the programs of futurum-dev, wtho704 and jaykobdetar as posted;
+  each printed the bound it claims. We have not checked their arguments.
 - Michael Benedicks and Lennart Carleson proved that for small b > 0 the Hénon
   map has a strange attractor for a set of parameters a of positive measure
   ([Annals of Mathematics 133 (1991)](https://doi.org/10.2307/2944326)).
@@ -277,13 +295,19 @@ Beyond the works named in the main README:
   strange attractor in the sense they define
   ([arXiv:1611.04133](https://arxiv.org/abs/1611.04133)); that does not decide
   whether the orbits Hénon observed approach a stable cycle.
-- The papers of Hruska, of Arai, of Arias Cantillo, Álvarez Bilbao and Rojas
-  Rodríguez, and of Day, Frongillo and Treviño named in the main README:
-  [Foundations of Computational Mathematics 6
-  (2006)](https://doi.org/10.1007/s10208-006-0141-2), [Experimental Mathematics
-  16 (2007)](https://doi.org/10.1080/10586458.2007.10128992), [Chaos, Solitons
-  & Fractals (2026)](https://doi.org/10.1016/j.chaos.2026.119235) and [SIAM
-  Journal on Applied Dynamical Systems 7 (2008)](https://doi.org/10.1137/070688080).
+- Suzanne Lynch Hruska proved hyperbolicity of complex Hénon maps by a cone
+  condition checked by computer on a model made of boxes ([Foundations of
+  Computational Mathematics 6 (2006)](https://doi.org/10.1007/s10208-006-0141-2)),
+  and Zin Arai proved hyperbolicity of real Hénon maps on large parameter
+  regions by another criterion, quasihyperbolicity ([Experimental Mathematics
+  16 (2007)](https://doi.org/10.1080/10586458.2007.10128992)). R. Arias
+  Cantillo, R. J. Álvarez Bilbao and D. Rojas Rodríguez used invariant cone
+  fields in 2026 for a horseshoe of the map at b = 0.3 and large a ([Chaos,
+  Solitons & Fractals (2026)](https://doi.org/10.1016/j.chaos.2026.119235)).
+  Sarah Day, Rafael Frongillo and Rodrigo Treviño proved that the classical map
+  has positive topological entropy, and removed a neighborhood of the fold of
+  the attractor in one of their bounds ([SIAM Journal on Applied Dynamical
+  Systems 7 (2008)](https://doi.org/10.1137/070688080)).
 - Guilherme Silveira's second record, on the Lyapunov exponents of the periodic
   orbits of periods 13 to 42:
   [doi:10.5281/zenodo.18824095](https://doi.org/10.5281/zenodo.18824095).

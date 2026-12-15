@@ -7,13 +7,16 @@ from email.utils import parsedate_to_datetime
 import hashlib
 import html
 from html.parser import HTMLParser
+from http.client import IncompleteRead
 import json
 from pathlib import Path
 import re
 import shutil
+import socket
+import ssl
 import sys
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
@@ -81,8 +84,30 @@ def public_url(url):
     return url
 
 
+def retry_reason(error):
+    """Name a busy-server status, timeout or dropped connection worth retrying, else None."""
+    if isinstance(error, HTTPError):
+        return f"HTTP {error.code}" if error.code in (429, 500, 502, 503, 504) else None
+    if isinstance(error, URLError):
+        # urlopen wraps socket, DNS and TLS errors raised while connecting or sending.
+        # A certificate that fails verification will fail again.
+        error = error.reason
+        transient = isinstance(error, OSError) and not isinstance(error, ssl.SSLCertVerificationError)
+    else:
+        # Reading the status line, headers or body raises these unwrapped (RemoteDisconnected
+        # is a ConnectionError). Other OSErrors, such as local file errors, are not retried.
+        transient = isinstance(error, (TimeoutError, socket.timeout, ConnectionError, IncompleteRead))
+    if not transient:
+        return None
+    return type(error).__name__ + (f": {error}" if str(error) else "")
+
+
 def fetch(url, destination=None, *, landing_record=None):
-    """Read Zenodo metadata or files, or verify a DOI's Zenodo landing page."""
+    """Read Zenodo metadata or files, or verify a DOI's Zenodo landing page.
+
+    Retries busy-server statuses, timeouts and dropped connections, up to five attempts in all.
+    Each attempt starts over, overwriting any partial download.
+    """
     if landing_record is None:
         public_url(url)
     elif not re.fullmatch(r"https://doi\.org/10\.5281/zenodo\.\d+", url):
@@ -99,21 +124,23 @@ def fetch(url, destination=None, *, landing_record=None):
                     return
                 if destination is None:
                     return json.load(response)
-                with destination.open("wb") as stream:
+                with destination.open("wb") as stream:  # Truncates any partial earlier attempt.
                     while chunk := response.read(128 * 1024):
                         stream.write(chunk)
             return
-        except HTTPError as error:
-            if error.code not in (429, 500, 502, 503, 504) or attempt == 4:
+        except (OSError, IncompleteRead) as error:  # HTTPError and URLError are OSErrors.
+            reason = retry_reason(error)
+            if reason is None or attempt == 4:
                 raise
-            delay = 60 if error.code == 429 else 2 ** attempt
-            retry_after = error.headers.get("Retry-After")
+            http_error = isinstance(error, HTTPError)
+            delay = 60 if http_error and error.code == 429 else 2 ** attempt
+            retry_after = error.headers.get("Retry-After") if http_error else None
             if retry_after:
                 try:
                     delay = max(delay, float(retry_after))
                 except ValueError:
                     delay = max(delay, parsedate_to_datetime(retry_after).timestamp() - time.time())
-            print(f"Retrying HTTP {error.code} in {delay:.0f}s ({attempt + 1}/4)", file=sys.stderr)
+            print(f"Retrying {url} in {delay:.0f}s ({attempt + 1}/4) after {reason}", file=sys.stderr)
             # Bound each pause so the caller can interrupt long server backoffs.
             while delay > 0:
                 pause = min(delay, 60)

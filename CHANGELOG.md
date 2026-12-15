@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: credit for earlier work. The paper now credits programs that contributors to the Left to Solve repository posted from December 7 to 12, 2026, before version 1, excluding stable periodic orbits up to period 102. The theorem is unchanged.
 - Appendix E adds two short facts: every periodic orbit has its x-coordinates in [−1.33, 1.282], and no periodic point has an eigenvalue ±1. With them, the computation to period 102, if correct, gives this theorem's statement up to period 102.
 - States more precisely what the computations show; the supplement adds the rows of the test runs and a replay that recomputes the paper's two tables from the released rows.
+- Zenodo: [10.5281/zenodo.25252097](https://doi.org/10.5281/zenodo.25252097)
 
 ## gaia-dr4-resolved-pairs-roman v2 (December 14, 2026)
 

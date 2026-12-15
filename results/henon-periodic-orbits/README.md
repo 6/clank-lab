@@ -12,7 +12,7 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25123675](https://doi.org/10.5281/zenodo.25123675)
+Archived on Zenodo: [doi:10.5281/zenodo.25252097](https://doi.org/10.5281/zenodo.25252097)
 
 ## Abstract
 
@@ -59,6 +59,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{Every periodic orbit of period at most 70 for the classical Hénon map is a saddle}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/henon-periodic-orbits-v2/results/henon-periodic-orbits}},
-  doi          = {10.5281/zenodo.25123675}
+  doi          = {10.5281/zenodo.25252097}
 }
 ```

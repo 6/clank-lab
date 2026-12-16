@@ -1,0 +1,574 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+ pdfauthor={Peter Graham},pdftitle={Sharpness for the XY model in dimensions five and higher}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\m}{\beta_{\mathrm m}}
+\newcommand{\ex}{\beta_{\mathrm{exp}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{Sharpness for the XY model in dimensions five and higher}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 16, 2026}
+\begin{document}
+\maketitle
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\begin{abstract}
+For the nearest-neighbor XY model on $\Z^d$ with $d\ge5$, we prove exponential
+decay of two-point correlations at every inverse temperature below the onset of
+spontaneous magnetization, answering Duminil-Copin's sharpness question in
+these dimensions: the exponential-decay and magnetization thresholds coincide,
+there is no intermediate phase, and the decay rate is explicit.
+Using the Brydges--Fröhlich--Spencer random-walk representation in the direct XY
+form of Lammers, we compare each walk's weight across two temperatures.
+By the Fröhlich--Simon--Spencer infrared bound and a lattice Green's function
+estimate, each visit to a site costs at most $3/5$ in the logarithmic derivative
+of the weight, while each step contributes one.
+The needed lattice Green's function partial sums are computed exactly by two
+independent methods, and their tails and the conditional comparison argument
+are verified in Lean.
+
+This work has not yet been reviewed by experts.
+The proofs, computations, Lean formalization, code and text were produced
+by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 82B20, 82B26. \textit{arXiv subject:} math.PR.
+
+\section{Introduction}
+For the XY (plane rotator) model on $\Z^d$, two natural critical inverse
+temperatures are the threshold $\ex$ below which spin correlations decay
+exponentially and the threshold $\m$ above which spontaneous magnetization is
+positive. Between them, an intermediate phase with zero magnetization and only
+slow decay could in principle intervene. In one-component (Ising-type) models,
+sharpness ($\ex=\m$) was established by Aizenman \cite{aiz},
+Aizenman--Barsky--Fernández \cite{abf} and Duminil-Copin--Tassion \cite{dct}.
+For continuous-spin $O(n)$ models in $d\ge3$, including XY, Duminil-Copin
+\cite{dc} records that sharpness of the phase transition remains open.
+Below the susceptibility threshold $\beta_\chi=\inf\{\beta>0:\sum_x G_\beta(x)=\infty\}$,
+correlations of plane rotators already decay exponentially by Rivasseau's
+extension of the Simon--Lieb inequality \cite{riv}, so the open question is
+whether the susceptibility can be infinite while the magnetization vanishes.
+In discussing critical exponents, Fernández, Fröhlich and Sokal \cite{ffs}
+implicitly assume there is no interval of infinite susceptibility and zero
+magnetization, and the threshold equality for plane rotators remained open
+\cite{dl}. Duminil-Copin, Markar, Panis and Slade \cite{dmps} treat spread-out
+XY interactions of sufficiently large range using the susceptibility threshold,
+rather than nearest-neighbor XY and magnetic onset. Here we prove $\ex=\m$ for
+the nearest-neighbor XY model in every dimension $d\ge5$, with an explicit
+exponential decay rate throughout $(0,\m)$.
+
+For a finite box $\Lambda\subset\Z^d$, the nearest-neighbor XY model at inverse
+temperature $\beta>0$ assigns angles $\theta\in[0,2\pi)^\Lambda$ the
+probability density proportional to $\exp(\beta\sum_{\{u,v\}} C_{uv})$ with
+respect to uniform product measure, where $C_{uv}=\cos(\theta_u-\theta_v)$ and
+the sum runs over unordered nearest-neighbor pairs in $\Lambda$. Let
+$G_\beta(x)$ be the infinite-volume limit of $\langle C_{0x}\rangle$ with free
+boundary conditions, and let $m(\beta)$ be the limiting expectation of
+$\cos\theta_0$ on growing cubes with exterior angles fixed to zero. Put
+\[
+ \ex=\sup\{\beta>0:\exists c>0\ \forall x,\ G_\beta(x)\le e^{-c\norm{x}_2}\},
+ \qquad \m=\inf\{\beta>0:m(\beta)>0\}
+\]
+(any norm on $\Z^d$ gives the same $\ex$).
+
+\begin{theorem}\label{thm}
+For $d\ge5$, we have $\ex=\m$. More precisely, if $0<a<b$ and $m(b)=0$, then
+\begin{equation}\label{decay}
+ G_a(x)\le\exp\!\left[-\tfrac25\min\{\log(b/a),\log(5/3)\}\norm{x}_1\right]
+ \qquad(x\in\Z^d),
+\end{equation}
+and the same bound holds for $G_J(u,v)$ with $\norm{u-v}_1$ in place of
+$\norm{x}_1$ for every pair of vertices $u,v$ in a finite subgraph of $\Z^d$
+with free boundary conditions and couplings $J$ in $[0,a]$. Moreover,
+$1/d\le\m<1.16/d$.
+\end{theorem}
+
+In \eqref{decay} we can let $b$ approach $\m$ from below without knowing
+$m(\m)$. The lower bound $1/d\le\m$ is the classical high-temperature
+expansion, while $\m<1.16/d$ combines the Fröhlich--Simon--Spencer infrared
+bound \cite{fss} with our dimension-five bound on the lattice Green's function
+$g$.
+
+\subsection*{Proof overview}
+All analytic ingredients are classical: the Brydges--Fröhlich--Spencer
+random-walk representation in Lammers's direct XY derivation,
+Ginibre's inequalities, the Lebowitz upper pairing bound, and the
+Fröhlich--Simon--Spencer infrared bound with
+Fröhlich's observation \cite{fro} that $m(b)=0$ removes the Fourier atom at
+zero. What is new is integrating a temperature comparison walk by walk up to
+$\m$ without an a priori susceptibility bound, together with a mean loss bound
+sharp enough already at $d=5$.
+
+The walk representation writes $G_\beta(0,x)$ as a sum over walks $p$ from $0$
+to $x$ of positive weights $q_\beta(p)$, each obtained by iteratively weakening
+the bonds at every visited site by a random mark $s_i\in[0,1]$. Differentiating
+$\log q_\beta(p)$ in $\log\beta$ gives the walk length $n$ minus the sum of
+expected energy drops at the $n+1$ visits. Because $m(b)=0$, the infrared bound
+holds down to zero frequency and gives a square-summable Fourier majorant above
+four dimensions, bounding the energy drop at a visit by $2c(1-\sqrt{s_i})$,
+where $c$ is an explicit lattice Green's function constant. Averaging over the
+mark after fixing the walk yields $\E_p(1-\sqrt{s_i})\le1/3$, and in $d\ge5$ we
+have $2c/3<3/5$. Thus each step gains at least $2/5$ while the boundary term
+costs $3/5$, and integrating from $a$ to $b'=\min(b,5a/3)$ turns $n\ge\norm x_1$
+into \eqref{decay}. The required dimension-five lattice Green's function bounds
+are verified by exact rational arithmetic, and both the infinite tails and the
+conditional comparison argument are proved in Lean; Section~\ref{sec:verif}
+details what is machine-checked and what remains a written proof.
+
+\section{Walk weights}
+On a finite graph with nonnegative bond strengths $J$, write $Z(J)$ for the
+partition function and $G_J(x,y)=\langle C_{xy}\rangle_J$ with free boundary
+conditions. We use Ginibre's inequalities \cite{gin} in the form $G_J\ge0$ and
+$\operatorname{Cov}_J(C_{xy},C_{uv})\ge0$. Thus $Z$ and $G$ increase with the
+couplings, and in particular free correlations have limits by exhaustion.
+Supporting proofs are collected in Appendix~\ref{checks}.
+
+Expanding each factor $\exp(J_{uv}\cos(\theta_u-\theta_v))$ in powers of
+$e^{\pm i(\theta_u-\theta_v)}$ and integrating over the angles expresses
+$Z(J)G_J(x,y)$ as a sum over multigraphs of oriented arrows with divergence
+$\delta_x-\delta_y$ (a net source at $x$ and sink at $y$), weighted by
+$\prod_{u,v}(J_{uv}/2)^{n_{uv}}/n_{uv}!$. Lammers
+\cite[Corollary~2.4 and Lemma~2.6]{lam} derived the
+Brydges--Fröhlich--Spencer walk expansion \cite{bfs} directly for XY by
+expanding these currents and exploring them one step at a time, removing local
+time at the current vertex. Identity \eqref{step} below is this one-step
+exploration with the removed local time parametrized as a multiplicative mark
+$s\in[0,1]$; we use a stopping rule that chooses uniformly among all available
+departures and stops. Concretely, if the current vertex $x$ has $k$ arrivals,
+there are $k+1-\iota$ outgoing arrows and $\iota$ available stops, where
+$\iota=\mathbf1_{\{x=y\}}$, and deleting a uniformly chosen arrow (or stopping)
+produces the integral in $s$.
+
+Multiply all bonds incident to $x$ by $\sqrt s$ to obtain $J[x,s]$.
+With $R=Z(J[x,s])/Z(J)$ and $\iota=\mathbf1_{\{x=y\}}$, Appendix~\ref{checks}
+proves
+\begin{equation}\label{step}
+ G_J(x,y)=\iota\int_0^1 R\,ds+
+ \sum_{z\sim x}\frac{J_{xz}}2\int_0^1 R\,s^{\iota/2}G_{J[x,s]}(z,y)\,ds .
+\end{equation}
+Since $R\le1$ and $G_{J[x,s]}\le G_J$, we obtain the matrix inequality
+$G_J\le I+(J/2)G_J$ entrywise.
+
+Iterating \eqref{step} produces a completed walk $p=(x_0,\ldots,x_n=y)$ with a
+mark $s_i\in[0,1]$ at each visit, including the final stop; the walk may depart
+from $y$ on earlier visits before stopping there. Put $J_0=J$ and
+$J_{i+1}=J_i[x_i,s_i]$. For constant strength $\beta>0$, the partition ratios
+telescope to give the walk mass
+\begin{equation}\label{mass}
+ q_\beta(p)=(\beta/2)^n\int_{[0,1]^{n+1}} A_p(s)
+ \frac{Z(J_{n+1})}{Z(J_0)}\,ds,\qquad
+ A_p(s)=\prod_{i<n}\frac{J_i(x_i,x_{i+1})}{\beta}
+ s_i^{\mathbf1_{\{x_i=y\}}/2}.
+\end{equation}
+For example, a walk $x,y,x,y$ stops on its second visit to $y$ and has four
+marks. The monomial $A_p$ is independent of $\beta$ and nondecreasing in each
+mark. Appendix~\ref{checks} shows that the masses sum to $G_J(x_0,y)$; the same
+expansion holds for nonconstant strengths using the actual step factors.
+
+We also use the upper pairing (Lebowitz) bound (compare
+\cite[Theorem~12.2]{ffs}), normalized for unit-circle spins and including
+coincident sites, which Appendix~\ref{checks} proves directly by the same
+deletion rule:
+\begin{equation}\label{pair}
+ \operatorname{Cov}_J(C_{xw},C_{uv})\le
+ \tfrac12\{G_J(x,u)G_J(w,v)+G_J(x,v)G_J(w,u)\}.
+\end{equation}
+
+\section{Energy change at one visit}
+Fix $b>0$ with $m(b)=0$. Let $D$ be the step distribution of simple random walk
+on $\Z^d$, let $X(k)=\widehat D(k)=d^{-1}\sum_{j=1}^d\cos k_j$ be its Fourier
+transform, and let $\E$ denote normalized integration over $[-\pi,\pi]^d$.
+Define the lattice Green's function at the origin $g$, the weighted return sum
+$M$, and the combined constant $c$ by
+\[
+ g=\E\frac1{1-X},\qquad M=\E\frac{X^2}{(1-X)^2},\qquad c=g(g-1)+M.
+\]
+Appendix~\ref{checks} proves $g<29/25$ and $M<2/3$ for all $d\ge5$ (at $d=5$,
+$g\approx1.156$ and $M\approx0.582$). Set $\lambda=bd$, define the scaled step
+kernel $T=\lambda D$, and write $B=T*G_b$ for its convolution with $G_b$. We
+claim
+\begin{equation}\label{infra}
+ \lambda\le g,\qquad \norm B_2^2\le M,\qquad B(0)\le\lambda(g-1).
+\end{equation}
+The proof in Appendix~\ref{checks} uses $m(b)=0$ to remove the Fourier atom at
+zero; this is the only place where absence of magnetization enters the decay
+estimate.
+
+Take a finite subgraph of the nearest-neighbor lattice $\Z^d$. For couplings
+$0\le K\le b$, define the mean energy $H(K)=\sum_{\{u,v\}} K_{uv}G_K(u,v)$. Let
+$L$ be obtained from $K$ by scaling all bonds incident to $x$ by $r\in[0,1]$.
+Then
+\begin{equation}\label{energy}
+ \frac d{dr}H(L)\le 2B(0)+2\norm B_2^2\le 2c.
+\end{equation}
+Indeed, the direct derivative is $\sum_w K_{xw}G_L(x,w)\le 2B(0)$, and by
+\eqref{pair} the remaining covariance term satisfies
+\begin{align*}
+ &\sum_w K_{xw}\sum_{\{u,v\}}L_{uv}\operatorname{Cov}_L(C_{xw},C_{uv})
+ \le \tfrac12\sum_{w,u,v}K_{xw}L_{uv}G_L(x,u)G_L(w,v)\\
+ &\qquad\le 2\sum_v\left(\sum_u T(v-u)G_b(u-x)\right)
+                  \left(\sum_w T(w-x)G_b(v-w)\right)=2\norm B_2^2 .
+\end{align*}
+The first bound sums over ordered pairs; in the second, each coupling is
+bounded by twice the corresponding entry of $T$ and each correlation by its
+free infinite-volume limit at $b$. Integrating \eqref{energy} over
+$r\in[\sqrt{s_i},1]$ gives
+\begin{equation}\label{drop}
+ H(J_i)-H(J_{i+1})\le 2c(1-\sqrt{s_i})\qquad (0<\beta\le b).
+\end{equation}
+
+\section{Comparing temperatures}
+Fix a completed walk $p$ and normalize the integrand in \eqref{mass} to a
+probability density on $[0,1]^{n+1}$, writing $\E_p$ for its expectation. This
+density is nondecreasing in each coordinate, since both $A_p$ and the numerator
+$Z(J_{n+1})$ are. Hence, by Chebyshev's integral inequality applied to each
+marginal, $\E_p\sqrt{s_i}\ge\int_0^1\sqrt s\,ds=2/3$, including at the final
+stop. Concretely, fixing the other coordinates, integrating
+$(f(s)-f(t))(\sqrt s-\sqrt t)\ge0$ over $[0,1]^2$ for the conditional weight
+$f$, and then integrating over the remaining marks yields the inequality.
+
+\begin{proof}[Proof of \eqref{decay}]
+All weakened couplings $J_i$ scale linearly with $\beta$, so
+$\partial_{\log\beta}\log Z(J_i)=H(J_i)$. Differentiating \eqref{mass} for a
+single walk is justified on any compact interval of positive temperatures by
+compactness of the mark cube. Telescoping and applying \eqref{drop} give
+\begin{equation}\label{cost}
+ \frac{d\log q_\beta(p)}{d\log\beta}
+ =n-\sum_{i=0}^n\E_p[H(J_i)-H(J_{i+1})]
+ \ge n-\tfrac{2c}3(n+1)\ge\tfrac25 n-\tfrac35 .
+\end{equation}
+Here $2c/3<(2/3)[(29/25)(4/25)+2/3]<3/5$. Set $b'=\min(b,5a/3)$; the cap
+$5a/3$ ensures that the prefactor $(b'/a)^{3/5}(3/5)$ below is at most $1$.
+On a finite box $\Lambda\subset\Z^d$ with free boundary conditions, write
+$G_{\beta,\Lambda}(u,v)$ for the two-point correlation at constant coupling
+$\beta$. Integrating \eqref{cost} over $[a,b']$, summing over all completed
+walks from $0$ to $x$, and using $n\ge\norm x_1$ give
+\[
+ G_{a,\Lambda}(0,x)\le
+ (b'/a)^{3/5}e^{-(2/5)\log(b'/a)\norm x_1}G_{b',\Lambda}(0,x).
+\]
+For $x\ne0$, \eqref{step} gives $G_{b',\Lambda}(0,x)\le G_b(x)\le B(x)$; since
+$B(x)=B(-x)$, we have $\norm B_2^2\ge2B(x)^2$ and hence
+$B(x)\le\sqrt{M/2}<3/5$. Thus $(b'/a)^{3/5}(3/5)\le(5/3)(3/5)=1$. At the
+origin, use $G_a(0)=1$. Exhaustion and monotonicity prove \eqref{decay}, and
+monotonicity in the couplings gives the same bound for $G_J(u,v)$ with
+$\norm{u-v}_1$ on every finite subgraph of $\Z^d$ with free boundary conditions
+and couplings in $[0,a]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+First, we show that $m(a)=0$ for $a<1/d$, hence $\m\ge1/d$. In
+$\Lambda_R=[-R,R]^d\cap\Z^d$, redirect each exit bond to a common ghost vertex
+$z$, keeping parallel bonds labeled. Write $J_0$ for the couplings of this
+graph, all equal to $a$. Rotating $z$ to angle zero gives the aligned boundary
+expectation $m_R(a)=G_{J_0}(0,z)$. For $ad<1$, iterating \eqref{step} for $R$
+steps gives $m_R(a)\le(ad)^R\to0$, so $m(a)=0$.
+
+Next, we show that exponential decay at $a$ implies $m(a)=0$, so $\ex\le\m$.
+Let $\partial_E\Lambda_R$ consist of the labeled exits $(u,v)$ with
+$u\in\Lambda_R$ and $v\notin\Lambda_R$. Split a walk from $0$ to $z$ at its
+first step into $z$. For a fixed exit $(u,v)$, write $p=(0,\ldots,x_i=u)$ for
+the prefix inside $\Lambda_R$. With $A_p$ from \eqref{mass} for target $u$, we
+get
+\[
+ m_R(a)=\frac a2\sum_{(u,v)\in\partial_E\Lambda_R}
+ \sum_{\substack{p:0\to u\\p\subset\Lambda_R}}
+ (a/2)^i\int_{[0,1]^{i+1}} A_p(s)\frac{Z(J_{i+1})}{Z(J_0)}\,ds .
+\]
+Indeed, the exit bond has strength $a\prod_{j<i:\,x_j=u}\sqrt{s_j}$, since $z$
+has not been visited, and this product supplies exactly the factors for
+departures from $u$ before the stop in \eqref{mass}. All continuations from $z$
+sum to $G_{J_{i+1}}(z,z)=1$, leaving the integral in $s_i$ of the partition
+ratio, just as for a stop at $u$.
+
+For fixed marks, write $J_{i+1}=hJ_0$ with $0\le h_e\le1$, and delete the ghost
+bonds to get $J_{\rm free}$. Then
+\[
+ \frac{Z(hJ_0)}{Z(J_0)}\le
+ \frac{Z(hJ_{\rm free})}{Z(J_{\rm free})},
+ \qquad
+ \partial_{J_e}\log\frac{Z(hJ)}{Z(J)}=h_eG_{hJ}(e)-G_J(e)\le0
+\]
+by Ginibre's inequalities. Hence the inner sum is bounded by the free walk sum
+$G_{a,\Lambda_R}(0,u)\le G_a(u)$, so
+$m_R(a)\le(a/2)\sum_{(u,v)\in\partial_E\Lambda_R}G_a(u)$. There are
+$2d(2R+1)^{d-1}$ exits, each with $\norm u_2\ge R$, so exponential decay of
+$G_a$ implies $m(a)=0$. Together with \eqref{decay}, monotonicity in $\beta$,
+and $bd\le g<29/25=1.16$ whenever $m(b)=0$ (from \eqref{infra}), this proves
+$1/d\le\ex=\m\le g/d<1.16/d$.
+\end{proof}
+
+\begin{appendices}
+\section{Supporting proofs}\label{checks}
+\paragraph{Ginibre's inequalities.}
+For the covariance, take two independent copies with angles $\phi+\psi$ and
+$\phi-\psi$. The map $(\phi,\psi)\mapsto(\phi+\psi,\phi-\psi)$ is a
+surjective continuous homomorphism of compact tori, so it pushes product Haar
+measure forward to product Haar measure. The covariance is half the expectation
+of the product of the two replica differences. Each difference is
+$-2\sin\phi_{xy}\sin\psi_{xy}$, writing subscripts for angle differences.
+Expanding the doubled weight in powers of $2J_{ij}\cos\phi_{ij}\cos\psi_{ij}$
+gives squares of real integrals with nonnegative coefficients. Nonnegativity of
+$G_J$ follows from the arrow expansion below.
+
+\paragraph{Deletion and completeness.}
+We prove \eqref{step} and \eqref{mass}. Expanding the exponential in the two
+orientations and integrating the angles writes $Z(J)G_J(x,y)$ as the sum over
+arrow configurations with divergence $\delta_x-\delta_y$ of
+$\prod_{uv}(J_{uv}/2)^{n_{uv}}/n_{uv}!$; the two signs in the cosine give equal
+sums by reversal. With $k$ arrivals at $x$, choose uniformly among
+$k+1-\iota$ departures and $\iota$ stops, where $\iota=\mathbf1_{\{x=y\}}$.
+Deleting a chosen arrow $x\to z$ cancels its multiplicity against the factorial
+and leaves a factor $J_{xz}/2$. The remaining incident degree is $2k-\iota$,
+whereas for a stop the unchanged degree is $2k$. In both cases the displayed
+integrand in \eqref{step} supplies $\int_0^1s^k\,ds=1/(k+1)$, and reinsertion
+reverses the operation. Since $R\le1$ and $G_{J[x,s]}\le G_J$, the entrywise
+matrix bound follows.
+
+To check completeness, scale all bonds by $w$. Iterating \eqref{step} to depth
+$k$ and canceling partition denominators gives
+\[
+ Z(wJ)G_{wJ}(x,y)=
+ \sum_{\substack{p:x\to y\\ |p|<k}} Z(wJ)q_{wJ}(p)+w^k R_k(w),
+\]
+where $|p|$ counts steps and $q_{wJ}$ uses the actual bond strengths. Each
+unfinished prefix contributes $k$ factors of $w$, leaving in $R_k$ a weighted
+integral of $Z(wJ_k)G_{wJ_k}(x_k,y)$. In a completed term, only
+$Z(wJ_{|p|+1})$ remains inside the integral besides the step and mark factors.
+By the arrow expansion, all three expressions therefore have nonnegative power
+series. For each weakened graph the absolute arrow sum is bounded by
+$\exp(|w|\sum_e J_e)$ uniformly in the marks. At degree $j$ take $k=j+1$: the
+remainder and every completed walk of length at least $k$ contribute zero, so
+the coefficients agree with the sum over all completed walks. Tonelli's theorem
+at $w=1$ and division by $Z(J)$ give $G_J(x,y)=\sum_p q_J(p)$.
+
+\paragraph{The pairing bound.}
+We prove \eqref{pair} with the same deletion rule. First take the charge
+expansion with sources $x,u$ and sinks $w,v$, with all slots labeled. Follow
+the first source from $x$. At its current vertex let $f$ indicate the presence
+of the second source $u$, let $\iota$ count sink slots there, and let $k$ count
+arrivals. There are $k+1+f-\iota$ departures and $\iota$ possible stops. To
+integrate the choice denominator $1/(k+1+f)$, weaken as before and insert
+$s^{(f+\iota)/2}$ on departure or $s^{(f+\iota-1)/2}$ on stopping; indeed, the
+remaining degrees are $2k+f-\iota$ and $2k+1+f-\iota$, respectively.
+
+Group terms by the sink $j$ chosen at the stop, and call the other sink $l$.
+The extra factors relative to a single walk to $j$ are $\sqrt s$ at visits to
+$u$ and to $l$, counting both if they coincide. The remaining normalized
+expansion is $G_{J_{n+1}}(u,l)\le G_J(u,l)$. Dropping the extra factors and
+summing bounds this pairing by $G_J(x,j)G_J(u,l)$. Completeness follows by the
+same coefficient argument. Averaging this charge assignment and the one
+interchanging $u,v$ gives, with $G=G_J$,
+\[
+ \langle C_{xw}C_{uv}\rangle_J\le G(x,w)G(u,v)
+ +\tfrac12\{G(x,v)G(u,w)+G(x,u)G(v,w)\}.
+\]
+Subtracting the direct product gives \eqref{pair}.
+
+\paragraph{Infrared estimates.}
+Take a subsequential limit $P$ of the dot-product correlations on growing even
+tori $(\Z/L\Z)^d$ ($L$ even). It dominates $G_b$, since every fixed box embeds
+in large tori. In a cube $\Lambda_R=[-R,R]^d\cap\Z^d$ let $m_R$ denote the
+aligned expectation defining $m$. Identifying exterior spins with a single
+rotating spin gives this boundary condition by rotation invariance.
+Identifications increase correlations by Ginibre's inequalities, as one sees by
+adding bonds whose strength tends to infinity. This proves $m_R\downarrow m$ by
+comparing nested cubes. For $x$ outside $\Lambda_R$, identifying the exterior
+with the spin at $x$ gives $P(x)\le m_R(b)$, so $P$ vanishes at infinity.
+
+We normalize the Fröhlich--Simon--Spencer infrared bound as follows.
+On the even torus $(\Z/L\Z)^d$ with even side length $L$ and nearest-neighbor
+coupling $b>0$, put $Q=I-D$ with counting measure, so that for any vector field
+$v$,
+\[
+ \lambda\langle v,Qv\rangle = \frac{b}{2}\sum_{\{u,w\}} |v_u-v_w|^2
+ \qquad(\lambda=bd).
+\]
+By reflection positivity on the even torus, Gaussian domination
+\cite[Theorem~2.1]{fss} states that for every real $\mathbb R^2$-valued field
+$h$ on the torus, the integral of $\exp[-\lambda\langle S+h,Q(S+h)\rangle]$
+over product Haar measure for unit spins $S$ is maximal at $h=0$. Differentiate
+twice along a real eigenfunction $f$ of $Q$ in one spin component; for
+eigenvalue $\mu>0$ and unit eigenfunction $f$, this gives
+$2\lambda\mu\langle\langle S^1,f\rangle^2\rangle_b\le1$. Summing over both spin
+components and taking Fourier modes gives the unnormalized dot-product
+correlation bound $0\le\widehat G(k)\le1/[\lambda(1-X(k))]$ for $k\ne0$. The
+masses $\widehat G(k)$ divided by volume sum to one. A weak limit has Fourier
+coefficients $P$ and, away from zero, density $w\le1/[\lambda(1-X)]$ relative
+to normalized measure, by testing against continuous functions supported there
+and taking Riemann sums. Its atom at zero is the limit of cube averages of $P$,
+by dominated convergence of averaged characters, hence it vanishes. Integrating
+the bound gives $\lambda\le g$. Since $1-X$ is comparable to $|k|^2$ near zero,
+$w\in L^2$ for $d>4$. By positive convolution and Parseval's identity,
+$\norm B_2^2\le\E(\lambda X w)^2\le M$. Finally \eqref{step} gives
+$G_b\le\delta_0+B$, so that
+\[
+ B(0)\le\lambda\langle D,B\rangle
+ \le\lambda^2\E X^2w\le\lambda(g-1),
+\]
+using $D(0)=0$ and $\E X=0$. This proves \eqref{infra}.
+
+\paragraph{Two exact return sums.}
+Put $r_d(j)=\E X^{2j}$. Symmetry under $X\mapsto-X$ and monotone convergence
+give
+\[
+ g=\sum_{j\ge0}r_d(j),\qquad M=\sum_{j\ge1}(2j-1)r_d(j).
+\]
+Each moment decreases with $d$ by Jensen's inequality applied to the $d+1$
+means obtained by omitting one of $d+1$ cosines. At $d=5$, exact rational
+computation of the partial sums through $j=400$ yields the following upper
+roundings.
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+ & Partial sum rounded up to $10^{-6}$ & Tail bound\\
+\hline
+$g$ & $1.156292$ & $0.000100$\\
+$M$ & $0.582443$ & $0.080000$\\
+\hline
+\end{tabular}
+\end{center}
+Here are two independent ways to reproduce the partial sums in the table.
+Counting positive and negative steps in each coordinate gives
+\[
+ r_5(j)=\frac{(2j)!}{10^{2j}(j!)^2}a_j,\qquad
+ a_j=\sum_{j_1+\dots+j_5=j}\binom{j}{j_1,\ldots,j_5}^{\!2}.
+\]
+First, compute these sums in successive dimensions by convolution with
+$\binom ji^2$, where $i$ counts pairs on the last axis, starting in dimension
+one with the value one at every index. Independently, put
+$y=\sum_{i\ge0}z^i/(i!)^2$ and $F=y^5$; comparing coefficients in $yF'=5y'F$
+gives
+\[
+ a_0=1,\qquad j a_j=\sum_{i=1}^j(6i-j)\binom ji^2a_{j-i}.
+\]
+In exact rational arithmetic, the convolution and the recurrence each give the
+displayed upper roundings of the partial sums.
+
+\paragraph{Tail.}
+For $j>400$, symmetry and $\log t\le t-1$ on $t>0$ give
+\[
+ r_5(j)\le 2\E e^{-2j(1-X)}
+ \le 2\left(\sqrt{\frac{5\pi}{32j}}+e^{-2j/5}\right)^5
+ \le \tfrac25 j^{-5/2}.
+\]
+Indeed, on $|k|\le\pi/2$ use $1-\cos k\ge4k^2/\pi^2$ by concavity of sine on
+$[0,\pi/4]$, and integrate the Gaussian on the line; elsewhere, use
+$1-\cos k\ge1$. The two terms are bounded by $0.71/\sqrt j$ and $0.01/\sqrt j$,
+using $\pi<22/7$ and $e^{2j/5}\ge2j^2/25$. Now $0.72^5<1/5$. The $M$ tail is at
+most $(4/5)\int_{400}^\infty t^{-3/2}\,dt=2/25$, and dividing by $800$ gives
+the $g$ tail since $2j-1\ge801$. This proves $g<29/25$ and $M<2/3$; exact
+rational checks verify the inequalities in this argument.
+
+\section{Formal and computational verification}\label{sec:verif}
+The accompanying repository contains the exact Python scripts for the
+dimension-five partial sums (taking a few seconds) and the Lean~4
+formalization; reproduction commands and software versions are given in its
+README. The formal statements live in \texttt{Challenge.lean}, and an
+independent Lean proof checker (\texttt{nanoda}) rechecks the exported proofs
+with only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+allowed. (The file \texttt{Challenge.lean} also guards an unused earlier
+reduction \texttt{Rotor.main\_of\_inputs} from \texttt{Top.lean}, on which
+Theorem~\ref{thm} does not depend.)
+
+For a finite free graph with distinct endpoints, write $\alpha=\log a$,
+$\gamma=\log b'$, $\rho=\norm x_1$, and $\ell_p(t)=\log q_{\exp t}(p)$ for
+walks $p$ of length $n_p$. The Lean theorem \texttt{Rotor.Five.main\_of\_inputs}
+assumes:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item $\alpha<\gamma$, $e^{\gamma-\alpha}\le5/3$, $1\le g\le29/25$,
+$0\le M\le2/3$, and $\rho\le n_p$ for every walk $p$;
+\item the sums of $e^{\ell_p(t)}$ at $\alpha$ and $\gamma$ converge to values
+$U$ and $V$ (in the sense of \texttt{HasSum}), with $V\le3/5$;
+\item on $[\alpha,\gamma]$, $\ell_p$ has derivative
+$\ell_p'(t)=n_p-\sum_{i=0}^{n_p}\Delta_{pi}(t)$, with interior bounds
+$\Delta_{pi}(t)\le2[g(g-1)+M]\delta_{pi}(t)$ and $\delta_{pi}(t)\le1/3$, where
+$\Delta_{pi}$ is the mean energy drop and $\delta_{pi}$ is the mean of
+$1-\sqrt{s_i}$.
+\end{itemize}
+From these hypotheses, \texttt{Rotor.Five.main\_of\_inputs} proves
+$U\le\exp[-(2/5)(\gamma-\alpha)\rho]$ by the mean value theorem and summation.
+From $2V^2\le M$, the local response estimates and continuous increasing mark
+densities, \texttt{comparison\_of\_visits} derives the three bounds on
+$V,\Delta_{pi},\delta_{pi}$ by summing both covariance majorants, integrating
+the energy drop, and applying $(f(s)-f(4/9))(2/3-\sqrt s)\le0$ to each marginal
+density $f$.
+
+The Lean theorem \texttt{gaussian\_tails} proves convergence and both tail
+bounds in the table directly from the iterated five-angle moment integral on
+$[0,\pi]$, by bounding $(x/5)^{2j}$ by the sum of the two exponentials
+$e^{2j(\pm x/5-1)}$, integrating angle by angle using $k\mapsto\pi-k$, and
+telescoping the integral test for $j>400$:
+$\frac4{5j^{3/2}}\le\frac85(\frac1{\sqrt{j-1}}-\frac1{\sqrt j})$. Given
+$0<a<b$ and $b'=\min(b,5a/3)$, \texttt{certified\_comparison} combines these
+tails with the given upper bounds on the finite partial sums and dimension
+comparison to derive the interval bounds, telescopes the mean energies from the
+given mass derivative to obtain the logarithmic derivative, and proves
+\eqref{decay} on the initial walk sum $U$ for abstract walk data satisfying
+\texttt{LocalInputs}.
+
+The walk representation, length and endpoint sums, mass derivative,
+identification of $U$ with $G_{a,\Lambda}(0,x)$, mark densities and energy
+response, spin and infrared inequalities, two-site bound, moment expansion and
+dimension comparison, exhaustion and ghost argument remain written proofs. Two
+independent exact rational computations (convolution and recurrence) verify the
+upper bounds on the finite partial sums, and on a $4$-cycle an independent
+test checks the arrow and walk expansions through degree ten in $\beta/2$
+(2,047 walks).
+\end{appendices}
+
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{aiz} M. Aizenman. Absence of an intermediate phase for a general
+class of one-component ferromagnetic models.
+\emph{Phys. Rev. Lett.} \textbf{54} (1985),
+\href{https://doi.org/10.1103/PhysRevLett.54.839}{839--842}.
+\bibitem{abf} M. Aizenman, D. J. Barsky and R. Fernández.
+The phase transition in a general class of Ising-type models is sharp.
+\emph{J. Stat. Phys.} \textbf{47} (1987), 343--374.
+\bibitem{bfs} D. Brydges, J. Fröhlich and T. Spencer.
+The random walk representation of classical spin systems and correlation
+inequalities. \emph{Commun. Math. Phys.} \textbf{83} (1982), 123--150.
+\bibitem{dl} L. D'Alimonte and P. Lammers.
+Free energy analyticity of the disordered XY model and Debye screening
+in the 2D Coulomb gas. \href{https://arxiv.org/abs/2603.28734v2}{arXiv:2603.28734v2} (2026).
+\bibitem{dc} H. Duminil-Copin. Lectures on the Ising and Potts models on the
+hypercubic lattice. In \emph{Random Graphs, Phase Transitions, and the
+Gaussian Free Field}, Springer Proc. Math. Stat. \textbf{304} (2019),
+\href{https://doi.org/10.1007/978-3-030-32011-9_2}{35--161}.
+\bibitem{dmps} H. Duminil-Copin, A. Markar, R. Panis and G. Slade.
+A random walk approach to high-dimensional critical phenomena.
+\href{https://arxiv.org/abs/2605.21438v2}{arXiv:2605.21438v2} (2026).
+\bibitem{dct} H. Duminil-Copin and V. Tassion.
+A new proof of the sharpness of the phase transition for Bernoulli
+percolation and the Ising model. \emph{Commun. Math. Phys.}
+\textbf{343} (2016), 725--745.
+\href{https://doi.org/10.1007/s00220-018-3118-8}{Correction}:
+\emph{Commun. Math. Phys.} \textbf{359} (2018), 821--822.
+\bibitem{ffs} R. Fernández, J. Fröhlich and A. D. Sokal.
+\emph{Random Walks, Critical Phenomena, and Triviality in Quantum Field Theory}.
+Springer, 1992. References follow the
+\href{https://webspace.science.uu.nl/~ferna107/papers/root.pdf}{authors' copy} of February 8, 2012.
+\bibitem{fro} J. Fröhlich. On the triviality of $\lambda\phi^4_d$ theories and
+the approach to the critical point in $d$ ($\ge$) 4 dimensions.
+\href{https://doi.org/10.1016/0550-3213(82)90088-8}{\emph{Nucl. Phys. B} \textbf{200} (1982), 281--296}
+(preprint IHES/P/81/41).
+\bibitem{fss} J. Fröhlich, B. Simon and T. Spencer.
+Infrared bounds, phase transitions and continuous symmetry breaking.
+\emph{Commun. Math. Phys.} \textbf{50} (1976),
+\href{https://doi.org/10.1007/BF01608557}{79--95}.
+\bibitem{gin} J. Ginibre. General formulation of Griffiths' inequalities.
+\emph{Commun. Math. Phys.} \textbf{16} (1970), 310--328.
+\bibitem{lam} P. Lammers. Bijecting the BKT transition.
+\href{https://arxiv.org/abs/2301.06905v3}{arXiv:2301.06905v3} (2026).
+\bibitem{riv} V. Rivasseau. Lieb's correlation inequality for plane rotors.
+\emph{Commun. Math. Phys.} \textbf{77} (1980),
+\href{https://doi.org/10.1007/BF01982714}{145--147}.
+\end{thebibliography}
+\end{document}

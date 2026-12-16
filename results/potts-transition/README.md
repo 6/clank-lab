@@ -8,7 +8,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25303567](https://doi.org/10.5281/zenodo.25303567)
+Archived on Zenodo: [doi:10.5281/zenodo.25306884](https://doi.org/10.5281/zenodo.25306884)
 
 ## Abstract
 
@@ -43,6 +43,6 @@ License: Apache-2.0 (see the repository's LICENSE).
   title = {{Potts models have a discontinuous transition in high dimensions uniformly in the number of colors}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/potts-transition-v2/results/potts-transition}},
-  doi          = {10.5281/zenodo.25303567}
+  doi          = {10.5281/zenodo.25306884}
 }
 ```

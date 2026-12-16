@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## marin-krammer-g333 v2 (December 16, 2026)
+
+- Reformats the paper into a two-page Lean-checked note with the Zenodo code DOI and replay link, moving the detailed proofs into Appendix A ("Proof details (also checked in Lean)") and crediting Krammer's method, Corran–Picantin's presentation, and Bessis–Corran's dual Garside structure.
+- The theorem and its checks are unchanged.
+
 ## xy-sharpness v2 (December 16, 2026)
 
 - Correction: fixes a numerical misstatement in Section 3 of version 1, which gave the j ≤ 400 partial sum 0.582 as the approximate value of the dimension-five return constant M instead of the full sum M ≈ 0.622 (still below the proved bound 2/3).

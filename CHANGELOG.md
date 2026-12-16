@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## potts-transition v2 (December 16, 2026)
+
+- Rewrite in the new paper format: moves the Lean theorem table to Appendix A, states the single-color Gaussian domination bound in the main text, clarifies notation and definitions, and sets the arXiv subject to math.MP. The theorem and its checks are unchanged.
+
 ## percolation-ten v2 (December 16, 2026)
 
 - Shorter rewrite of the paper moving routine subcritical derivations to the appendices; the theorem and its checks are unchanged.

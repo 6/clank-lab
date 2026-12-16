@@ -2,6 +2,8 @@
 """Agreement of two search lists in the format of checks/README.md.
 
 Usage: compare-lists.py A B [PMIN PMAX]
+       compare-lists.py --part P K N CERT P1_OUT P1_LIST P2_OUT P2_LIST
+The second form checks saddle counts and boundary exceptions (see check_search.py).
 With PMIN PMAX only the periods in that range are read and compared (a
 list may cover more). Comparing a list with itself tests that its Z boxes
 are pairwise disjoint. A and B hold lines  Z p KIND TRLO TRHI LO_0 HI_0 ...,  T p TRLO TRHI LO_0 HI_0 ...
@@ -116,4 +118,7 @@ def main():
     return 0 if ok else 1
 
 
+if sys.argv[1:2] == ["--part"]:
+    from check_search import part
+    sys.exit(part(sys.modules[__name__], *sys.argv[2:]))
 sys.exit(main())

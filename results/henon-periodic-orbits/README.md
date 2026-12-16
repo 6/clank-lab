@@ -22,6 +22,8 @@ This work has not yet been reviewed by experts. The proofs, computations, code a
 
 ## Check it
 
+Use the [checker in this version](checks/README.md) for single parts. The paper links to the version 2 supplement, whose checker could print `PASS` with an undecided box. Version 3 corrects that error. The theorem and the archived computations are unchanged.
+
 A C compiler and a C++ compiler, Python 3 and the FLINT library with MPFR ([requirements](checks/requirements.txt), [guide](checks/README.md)). From this folder:
 
 ```sh
@@ -58,7 +60,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Every periodic orbit of period at most 70 for the classical Hénon map is a saddle}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/henon-periodic-orbits-v2/results/henon-periodic-orbits}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/henon-periodic-orbits-v3/results/henon-periodic-orbits}},
   doi          = {10.5281/zenodo.25252097}
 }
 ```

@@ -139,6 +139,9 @@ tree() {   # tree DEPTH OUT : P1's tree builder, the settings of the certificate
 p1_core() {   # p1_core PMIN PMAX CERT LIST OUT [K N]
     if [ $# -ge 7 ]; then pk=$6; pn=$7; else pk=1; pn=1; fi
     lim "$b/p1arb" 7 5 3 10 "$1" "$2" - 0 1 "$3" "$4" - "$pk" "$pn" > "$5" 2>&1 || { tail -3 "$5"; fail "p1arb on the C leaves, periods $1..$2"; }
+    if [ "$mode" != period ]; then
+        "$py" "$here/check_search.py" P1 "$1" "$2" "$5" "$4"
+    fi
 }
 p2_core() {   # p2_core PMIN PMAX CERT LIST OUT [K N] : one process per period; the lists are put together
     lo=$1; hi=$2; cert=$3; list=$4; out=$5; shift 5
@@ -149,8 +152,11 @@ p2_core() {   # p2_core PMIN PMAX CERT LIST OUT [K N] : one process per period; 
         cat "$list.$q" >> "$list"; rm -f "$list.$q"
         q=$((q + 1))
     done
+    if [ "$mode" != period ]; then
+        "$py" "$here/check_search.py" P2 "$lo" "$hi" "$out" "$list"
+    fi
 }
-zcount() { grep -c '^Z' "$1" || true; }
+zcount() { awk '/^Z/{n++} END{print n+0}' "$1"; }
 agree() {   # agree LISTA LISTB PMIN PMAX : compare-lists.py must end AGREE
     "$py" "$here/compare-lists.py" "$1" "$2" "$3" "$4" > "$work/compare.out" 2>&1 || { tail -5 "$work/compare.out"; fail "the lists of P1 and P2 differ at periods $3..$4"; }
     tail -1 "$work/compare.out" | grep -q '^AGREE' || { tail -3 "$work/compare.out"; fail "compare-lists.py does not end AGREE"; }
@@ -258,6 +264,12 @@ fi
 # ---- --period P K N WORK ---------------------------------------------------------------------
 p1_core "$PP" "$PP" "$cert" "$work/p1-part.lst" "$work/p1-part.out" "$KK" "$NN"
 p2_core "$PP" "$PP" "$cert" "$work/p2-part.lst" "$work/p2-part.out" "$KK" "$NN"
+# Require clean rows and lists even when neither part has an archived row.
+"$py" -B "$here/compare-lists.py" --part "$PP" "$KK" "$NN" "$cert" \
+    "$work/p1-part.out" "$work/p1-part.lst" "$work/p2-part.out" "$work/p2-part.lst" \
+    > "$work/compare.out" 2>&1 || { tail -5 "$work/compare.out"; fail "part comparison"; }
+tail -1 "$work/compare.out" | grep -q '^AGREE:' || fail "no part comparison verdict"
+cat "$work/compare.out"
 r1=$(awk -v p="$PP" '$1 == p' "$work/p1-part.out")
 r2=$(grep "^S $PP " "$work/p2-part.out" | head -1)
 [ -n "$r1" ] && [ -n "$r2" ] || fail "a program printed no row for period $PP"
@@ -275,9 +287,6 @@ row2="$KK $NN $PP $(echo "$r2" | awk '{ print $3, $4, $5, $6, $7, $8, $9 }') $nd
 echo "P2 this run: $row2"
 d2=$(cat "$data"/p2e-"$PP"-*.out 2> /dev/null | awk -v k="$KK" -v n="$NN" -v p="$PP" '$1 == k && $2 == n && $3 == p')
 if [ -n "$d2" ]; then echo "P2 in data (compact: the first nine fields, the trace rounded down to 8 digits): $d2"; else echo "P2 in data: this part is not in data/"; fi
-st=0
-"$py" "$here/compare-lists.py" "$work/p1-part.lst" "$work/p2-part.lst" "$PP" "$PP" > "$work/compare.out" 2>&1 || st=$?
-echo "lists compared: $(tail -1 "$work/compare.out") (exit $st; a zero on a part's edge may be listed by one program only)"
 # the counts of this run equal the row in data/ (all fields but CPU time)
 if [ -n "$d1" ]; then
     mine=$(echo "$KK $NN $r1" | awk '{ $18 = ""; print }'); theirs=$(echo "$d1" | awk '{ $18 = ""; print }')

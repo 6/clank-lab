@@ -7,6 +7,7 @@ Zenodo records.
 ## percolation-ten v2 (December 16, 2026)
 
 - Shorter rewrite of the paper moving routine subcritical derivations to the appendices; the theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25306699](https://doi.org/10.5281/zenodo.25306699)
 
 ## marin-krammer-g333 v2 (December 16, 2026)
 

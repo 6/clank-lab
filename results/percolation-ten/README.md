@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25299037](https://doi.org/10.5281/zenodo.25299037)
+
 ## Abstract
 
 We prove the critical triangle condition for independent nearest-neighbor bond percolation on $\mathbb{Z}^{10}$. By the theorem of Barsky and Aizenman, the probability that the critical cluster of the origin has at least $n$ sites is then of order $n^{-1/2}$. Hara and Slade proved the triangle condition in sufficiently high dimensions (later announced for $d\ge19$), and Fitzner and van der Hofstad proved it for $d\ge11$; dimensions $7$, $8$ and $9$ remain open. Instead of the lace expansion, we use a differential inequality in $p$: showing that the decrease rate of $1/\chi(p)$ stays bounded away from zero up to $p_c$ bounds the integral of a bubble-type diagram and hence the triangle sum, reducing the proof to a polynomial inequality and path-counting estimates at a single subcritical parameter $p=1/19$. Two independent programs verify the finite inequalities by exact arithmetic and rigorous outward rounding.
@@ -39,6 +41,7 @@ License: Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{The triangle condition for nearest-neighbor bond percolation in ten dimensions}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/percolation-ten-v1/results/percolation-ten}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/percolation-ten-v1/results/percolation-ten}},
+  doi          = {10.5281/zenodo.25299037}
 }
 ```

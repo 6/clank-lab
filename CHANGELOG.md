@@ -26,8 +26,8 @@ Zenodo records.
 ## xy-sharpness v2 (December 16, 2026)
 
 - Correction: fixes a numerical misstatement in Section 3 of version 1, which gave the j ≤ 400 partial sum 0.582 as the approximate value of the dimension-five return constant M instead of the full sum M ≈ 0.622 (still below the proved bound 2/3).
-- Trims the paper's main text (tightening the introduction and proof overview, keeping Section 5 on machine-checked verification in the main text, and moving the ghost-vertex argument to Appendix A), adds archive links, and sharpens the abstract framing and literature citations.
-- The theorem and its checks are unchanged.
+- Correction: version 1's abstract said each visit costs at most 3/5 (true only on average over the marks) and that the paper answers Duminil-Copin's sharpness question (Duminil-Copin's lectures record sharpness and continuity as open for O(n) models; we prove only sharpness for XY); Section 2 also cited the wrong Lammers results for the walk expansion.
+- Trims the paper's main text (tightening the introduction and proof overview, keeping Section 5 on machine-checked verification in the main text, and moving the ghost-vertex argument to Appendix A), adds archive links, and sharpens the abstract framing and literature citations. The theorem and its checks are unchanged.
 - Zenodo: [10.5281/zenodo.25305585](https://doi.org/10.5281/zenodo.25305585)
 
 ## potts-transition v1 (December 16, 2026)

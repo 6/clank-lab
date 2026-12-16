@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## percolation-ten v1 (December 16, 2026)
+
+- Proves the triangle condition for nearest-neighbor bond percolation in ten dimensions and derives mean-field estimates for cluster size and susceptibility.
+- Includes two computations of the finite bounds.
+
 ## henon-periodic-orbits v3 (December 15, 2026)
 
 - Correction: when a part had no archived row, the single-part checker could print `PASS` even if a search left a box undecided or found a sink or another non-saddle orbit.

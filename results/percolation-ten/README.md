@@ -8,7 +8,7 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25299037](https://doi.org/10.5281/zenodo.25299037)
+Archived on Zenodo: [doi:10.5281/zenodo.25306699](https://doi.org/10.5281/zenodo.25306699)
 
 ## Abstract
 
@@ -42,6 +42,6 @@ License: Apache-2.0 (see the repository's LICENSE).
   title = {{The triangle condition for nearest-neighbor bond percolation in ten dimensions}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/percolation-ten-v2/results/percolation-ten}},
-  doi          = {10.5281/zenodo.25299037}
+  doi          = {10.5281/zenodo.25306699}
 }
 ```

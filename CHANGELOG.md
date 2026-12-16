@@ -8,6 +8,7 @@ Zenodo records.
 
 - Reformats the paper into a two-page Lean-checked note with the Zenodo code DOI and replay link, moving the detailed proofs into Appendix A ("Proof details (also checked in Lean)") and crediting Krammer's method, Corran–Picantin's presentation, and Bessis–Corran's dual Garside structure.
 - The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25305956](https://doi.org/10.5281/zenodo.25305956)
 
 ## xy-sharpness v2 (December 16, 2026)
 

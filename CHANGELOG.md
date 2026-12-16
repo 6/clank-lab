@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## percolation-ten v2 (December 16, 2026)
+
+- Shorter rewrite of the paper moving routine subcritical derivations to the appendices; the theorem and its checks are unchanged.
+
 ## marin-krammer-g333 v2 (December 16, 2026)
 
 - Reformats the paper into a two-page Lean-checked note with the Zenodo code DOI and replay link, moving the detailed proofs into Appendix A ("Proof details (also checked in Lean)") and crediting Krammer's method, Corran–Picantin's presentation, and Bessis–Corran's dual Garside structure.

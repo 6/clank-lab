@@ -12,7 +12,7 @@ Archived on Zenodo: [doi:10.5281/zenodo.25299037](https://doi.org/10.5281/zenodo
 
 ## Abstract
 
-We prove the critical triangle condition for independent nearest-neighbor bond percolation on $\mathbb{Z}^{10}$. By the theorem of Barsky and Aizenman, the probability that the critical cluster of the origin has at least $n$ sites is then of order $n^{-1/2}$. Hara and Slade proved the triangle condition in sufficiently high dimensions (later announced for $d\ge19$), and Fitzner and van der Hofstad proved it for $d\ge11$; dimensions $7$, $8$ and $9$ remain open. Instead of the lace expansion, we use a differential inequality in $p$: showing that the decrease rate of $1/\chi(p)$ stays bounded away from zero up to $p_c$ bounds the integral of a bubble-type diagram and hence the triangle sum, reducing the proof to a polynomial inequality and path-counting estimates at a single subcritical parameter $p=1/19$. Two independent programs verify the finite inequalities by exact arithmetic and rigorous outward rounding.
+We prove the critical triangle condition for independent nearest-neighbor bond percolation on $\mathbb{Z}^{10}$. By the theorem of Barsky and Aizenman, the probability that the critical cluster of the origin has at least $n$ sites is then of order $n^{-1/2}$. Hara and Slade proved the triangle condition in sufficiently high dimensions (later announcing $d\ge19$), and Fitzner and van der Hofstad proved it for $d\ge11$; dimensions $7$, $8$ and $9$ remain open. Instead of the lace expansion, we track how fast the reciprocal of the expected cluster size $\chi(p)$ decreases as edges open at constant rate. If this rate stays bounded away from zero up to $p_c$, a smoothed four-point loop diagram has finite integral and so does the triangle sum, reducing the proof to a polynomial inequality and path-counting estimates at $p=1/19$. Two independent programs verify the finite inequalities by exact arithmetic and rigorous outward rounding.
 
 This work has not yet been reviewed by experts. The proof, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
@@ -28,9 +28,9 @@ Each program prints PASS on success. They verify the finite inequalities. The pa
 
 ## Credits
 
-Takashi Hara and Gordon Slade used the lace expansion to establish the triangle condition in sufficiently high dimensions for nearest neighbors (later announcing a computer-assisted proof for $d\ge19$) and above six dimensions for sufficiently spread-out bonds. Robert Fitzner and Remco van der Hofstad obtained an infrared bound for nearest neighbors in dimensions eleven and higher. [Arthur Blanc-Renaudie](https://arxiv.org/abs/2609.20764) proved a competing semi-decidability criterion reducing critical two-point asymptotics for $d>6$ to a pointwise estimate at one subcritical parameter. We reach ten by estimating how quickly the inverse susceptibility can change and verifying an explicit integrated and Fourier criterion at $p=1/19$.
+Takashi Hara and Gordon Slade used the lace expansion to establish the triangle condition in sufficiently high dimensions for nearest neighbors (later announcing $d\ge19$) and above six dimensions for sufficiently spread-out bonds. Robert Fitzner and Remco van der Hofstad obtained an infrared bound for nearest neighbors in dimensions eleven and higher. [Arthur Blanc-Renaudie](https://arxiv.org/abs/2609.20764) proved a competing semi-decidability criterion reducing critical two-point asymptotics for $d>6$ to an explicit pointwise bound at one subcritical parameter with sufficiently large susceptibility. We reach ten by estimating how quickly the inverse susceptibility can change and verifying an explicit integrated and Fourier criterion at $p=1/19$.
 
-Michael Aizenman and Charles Newman, and David Barsky and Aizenman, derived mean-field consequences of the triangle condition. [Tom Hutchcroft](https://doi.org/10.1007/s10955-022-02967-7) gives versions with explicit constants in terms of the triangle diagram. We use sharpness due to Aizenman and Barsky and to Mikhail Menshikov, in the form proved by [Hugo Duminil-Copin and Vincent Tassion](https://doi.org/10.1007/s00220-015-2480-z). We also use the Harris–FKG inequality, the van den Berg–Kesten inequality and Russo’s formula. See [Further credits](checks/README.md#further-credits) for recent work on these models.
+Michael Aizenman and Charles Newman, and David Barsky and Aizenman, derived mean-field consequences of the triangle condition. [Tom Hutchcroft](https://doi.org/10.1007/s10955-022-02967-7) gives upper bounds with explicit constants in terms of the triangle diagram. We use sharpness due to Aizenman and Barsky and to Mikhail Menshikov, in the form proved by [Hugo Duminil-Copin and Vincent Tassion](https://doi.org/10.1007/s00220-015-2480-z). We also use the Harris–FKG inequality, the van den Berg–Kesten inequality and Russo’s formula. See [Further credits](checks/README.md#further-credits) for recent work on these models.
 
 License: Apache-2.0 (see the repository's LICENSE).
 
@@ -41,7 +41,7 @@ License: Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{The triangle condition for nearest-neighbor bond percolation in ten dimensions}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/percolation-ten-v1/results/percolation-ten}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/percolation-ten-v2/results/percolation-ten}},
   doi          = {10.5281/zenodo.25299037}
 }
 ```

@@ -13,7 +13,8 @@ Zenodo records.
 
 ## percolation-ten v2 (December 16, 2026)
 
-- Shorter rewrite of the paper moving routine subcritical derivations to the appendices; the theorem and its checks are unchanged.
+- Correction: version 1 did not state in Section 5 that the listed polynomial coefficients of Appendix F are positive (used in Lemmas 1–2 and Proposition 3); it also glossed Fitzner and van der Hofstad's weighted open bubbles as sums over open triangles and described Hutchcroft's explicit upper bounds as two-sided. The theorem and its checks are unchanged.
+- Shorter rewrite of the paper moving routine subcritical derivations to the appendices.
 - Zenodo: [10.5281/zenodo.25306699](https://doi.org/10.5281/zenodo.25306699)
 
 ## marin-krammer-g333 v2 (December 16, 2026)

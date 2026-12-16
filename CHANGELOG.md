@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## potts-transition v1 (December 16, 2026)
+
+- Proves a uniform lower bound of $1/1000$ on wired percolation at criticality for integers $q\ge3$ and $d\ge10^9$.
+- Proves finite critical free susceptibility and a pressure-derivative jump. Lean checks the finite wired and torus estimates.
+
 ## xy-sharpness v1 (December 16, 2026)
 
 - Proves that the two thresholds agree in the nearest-neighbor XY model in dimensions five and higher.

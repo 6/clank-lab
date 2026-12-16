@@ -36,6 +36,7 @@ starting `ok:`; the last line of a run that passed is `PASS`.
 | `p1tree.cpp` | writes the tree certificate (below) |
 | `p1-selftest.py` | checks the interval operations that `p1 selftest` prints against exact rational arithmetic |
 | `p2.c` | P2, written separately in C with FLINT balls: `p2 check` checks a certificate leaf by leaf, `p2 search` lists the zeros |
+| `check_search.py` | checks fresh search rows and lists and verifies the boundary cases for a single part |
 | `compare-lists.py` | compares the lists of the two programs box for box |
 | `cover-check.py` | checks that the parts searched at each period 59–70 cover every leaf of the certificate exactly once and that every row is clean |
 | `fifth-box.py` | checks, in exact rational arithmetic, the box at period 67 that only P1 lists: it holds one zero, whose pair lies just outside the `C` leaves (below, "The fifth box") |
@@ -118,6 +119,27 @@ A period passes when its lists have only `SADDLE` boxes and no `T`, `U`,
 meets exactly one `Z` or `T` box of the other, with the same kind and meeting
 traces; it prints `AGREE at every period` and exits 0 when they do.
 
+In all three modes `run.sh` also checks each fresh row against its list.
+It requires every box to be decided, every zero to be a saddle and every
+listed trace interval to prove the strict saddle inequality
+|trace| > 1 + (−3/10)ᵖ. P1 must also report zero boxes meeting only leaves
+certified empty (`in_empty`). These checks apply even when there is no archived row.
+
+For a single part the wrapper runs
+`compare-lists.py --part P K N CERT P1_OUT P1_LIST P2_OUT P2_LIST` with the
+certificate whose SHA-256 it has checked. This mode permits just two exceptions
+to one-to-one agreement, as in Appendix D.
+
+- Two nested P1 boxes can represent one zero. Both must meet the same single
+  P2 box, all three traces must have a common point, and P1 must report two
+  edge boxes per pair. The inner box contains the unique zero of the outer.
+- A box with no partner must meet a closed `C` leaf of this part in the
+  (x_{p−1}, x₀) plane. The exact test from `fifth-box.py` must prove a zero
+  and narrow its box until it misses every such leaf. A zero that might
+  belong to the part fails this test.
+
+Other discrepancies stop the run with a nonzero exit status before `PASS`.
+
 Standard output of `p2 search` has the line
 
 ```text
@@ -142,7 +164,7 @@ the part in front:
 
 | files | one row |
 |---|---|
-| `p1e-P-W.out` | `K N` and the 21 columns of P1's row (period P, worker W) |
+| `p1e-P-W.out` | `K N` and the 19 columns of P1's row (period P, worker W) |
 | `p1d-parts-P-of-64-A-B.out` | `part` (K of 64) and the same columns, without N, for periods 60 and 64 |
 | `p2e-P-W.out` | `K N period zeros saddles sinks trace_only unproved min_abs_trace`, the smallest \|trace\| rounded down to 8 digits (`compact-p2-rows.py` makes these rows from the longer rows of P2's runs, which end `cpu_s nodes maxdepth list_bytes list_sha256`) |
 

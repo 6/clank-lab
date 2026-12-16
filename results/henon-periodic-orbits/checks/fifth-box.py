@@ -404,4 +404,5 @@ def main():
     print("FIFTH BOX CHECK PASSED")
 
 
-main()
+if __name__ == "__main__":
+    main()

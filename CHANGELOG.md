@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## henon-periodic-orbits v3 (December 15, 2026)
+
+- Correction: when a part had no archived row, the single-part checker could print `PASS` even if a search left a box undecided or found a sink or another non-saddle orbit.
+- The checker now rejects undecided boxes and requires both searches to prove that every listed orbit is a saddle. It verifies any boundary differences between the two lists.
+- The theorem is unchanged. The archived coverage and both tables still pass their checks.
+
 ## henon-periodic-orbits v2 (December 15, 2026)
 
 - Correction: credit for earlier work. The paper now credits programs that contributors to the Left to Solve repository posted from December 7 to 12, 2026, before version 1, excluding stable periodic orbits up to period 102. The theorem is unchanged.

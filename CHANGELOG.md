@@ -6,7 +6,9 @@ Zenodo records.
 
 ## potts-transition v2 (December 16, 2026)
 
-- Rewrite in the new paper format: moves the Lean theorem table to Appendix A, states the single-color Gaussian domination bound in the main text, clarifies notation and definitions, and sets the arXiv subject to math.MP. The theorem and its checks are unchanged.
+- Correction: version 1 justified 2dp >= 1 in Appendix A by positivity of the crossing probability; the argument uses its uniform lower bound 1/(2K). The theorem and its checks are unchanged.
+- Correction: version 1 also stated the monotonicity in Appendix A's cost-of-a-step argument backwards: changing a starting site's color from 0 can only lower other sites' color-0 counts, so the remaining bounds stay satisfied.
+- Rewrite in the new paper format: moves the Lean theorem table to Appendix A, states the single-color Gaussian domination bound in the main text, clarifies notation and definitions, and sets the arXiv subject to math.MP.
 - Zenodo: [10.5281/zenodo.25306884](https://doi.org/10.5281/zenodo.25306884)
 
 ## percolation-ten v2 (December 16, 2026)

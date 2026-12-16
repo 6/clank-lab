@@ -12,7 +12,7 @@ Archived on Zenodo: [doi:10.5281/zenodo.25303567](https://doi.org/10.5281/zenodo
 
 ## Abstract
 
-For the nearest-neighbor $q$-state Potts model on $\mathbb{Z}^d$ with integer $q\ge3$ and $d\ge10^9$, we prove that the infinite-volume normalized magnetization jumps from zero to at least $1/1000$ at the critical point. At criticality, the cluster of the origin in the free-boundary random-cluster representation has finite expected size and the derivative of the pressure jumps, giving positive latent heat. This settles, for $d\ge10^9$, the conjecture recorded by Duminil-Copin that the transition is discontinuous for every integer $q\ge3$. Biskup and Chayes proved a jump for each fixed $q$ once $d$ exceeds a $q$-dependent bound, at an inverse temperature not shown to be the critical one, so their estimates left open a continuous rise of the magnetization before the jump. Building on Biskup and Chayes's mean-field method, we apply Gaussian domination to the indicator of a single color rather than the $(q-1)$-dimensional spin, avoiding the $q$-dependent factor in their error term; with a path-counting bound, this makes long open paths exponentially unlikely uniformly in $q$ when finite-volume wired order is small. Two finite-volume estimates on tori are proved in Lean; the passage to infinite volume is a written proof.
+For the nearest-neighbor $q$-state Potts model on $\mathbb{Z}^d$ with integer $q\ge3$ and $d\ge10^9$, we prove that the infinite-volume normalized magnetization jumps from zero to at least $1/1000$ at the critical point, settling for $d\ge10^9$ the conjecture recorded by Duminil-Copin that the transition is discontinuous for every integer $q\ge3$. At criticality, the cluster of the origin in the free-boundary random-cluster representation has finite expected size and the derivative of the pressure jumps, giving positive latent heat. Biskup and Chayes proved a jump for each fixed $q$ above a $q$-dependent dimension threshold, at an inverse temperature not shown to be the critical one. As in Biskup and Chayes's mean-field method, we use Gaussian domination, but we apply it to the indicator of a single color rather than the $(q-1)$-dimensional spin, removing the $q$-dependent factor from their bound. Combined with a path count, this shows that whenever the origin is unlikely to connect to the boundary of some wired box, long connections are exponentially unlikely uniformly in $q$. Two finite-volume estimates on tori are proved in Lean; the passage to infinite volume is a written proof.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
@@ -42,7 +42,7 @@ License: Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Potts models have a discontinuous transition in high dimensions uniformly in the number of colors}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/potts-transition-v1/results/potts-transition}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/potts-transition-v2/results/potts-transition}},
   doi          = {10.5281/zenodo.25303567}
 }
 ```

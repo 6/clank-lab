@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the triangle condition for nearest-neighbor bond percolation in ten dimensions and derives mean-field estimates for cluster size and susceptibility.
 - Includes two computations of the finite bounds.
+- Zenodo: [10.5281/zenodo.25299037](https://doi.org/10.5281/zenodo.25299037)
 
 ## henon-periodic-orbits v3 (December 15, 2026)
 

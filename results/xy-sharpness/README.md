@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25300748](https://doi.org/10.5281/zenodo.25300748)
+
 ## Abstract
 
 For the nearest-neighbor XY model on $\mathbb{Z}^d$ with $d\ge5$, we prove exponential decay of two-point correlations at every inverse temperature below the onset of spontaneous magnetization, answering Duminil-Copin's sharpness question in these dimensions: the exponential-decay and magnetization thresholds coincide, there is no intermediate phase, and the decay rate is explicit. Using the Brydges–Fröhlich–Spencer random-walk representation in the direct XY form of Lammers, we compare each walk's weight across two temperatures. By the Fröhlich–Simon–Spencer infrared bound and a lattice Green's function estimate, each visit to a site costs at most $3/5$ in the logarithmic derivative of the weight, while each step contributes one. The needed lattice Green's function partial sums are computed exactly by two independent methods, and their tails and the conditional comparison argument are verified in Lean.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Sharpness for the XY model in dimensions five and higher}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/xy-sharpness-v1/results/xy-sharpness}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/xy-sharpness-v1/results/xy-sharpness}},
+  doi          = {10.5281/zenodo.25300748}
 }
 ```

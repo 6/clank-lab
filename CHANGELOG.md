@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that the two thresholds agree in the nearest-neighbor XY model in dimensions five and higher.
 - Gives an explicit exponential decay rate below the onset of spontaneous magnetization in inverse temperature.
+- Zenodo: [10.5281/zenodo.25300748](https://doi.org/10.5281/zenodo.25300748)
 
 ## marin-krammer-g333 v1 (December 16, 2026)
 

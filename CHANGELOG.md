@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: when a part had no archived row, the single-part checker could print `PASS` even if a search left a box undecided or found a sink or another non-saddle orbit.
 - The checker now rejects undecided boxes and requires both searches to prove that every listed orbit is a saddle. It verifies any boundary differences between the two lists.
 - The theorem is unchanged. The archived coverage and both tables still pass their checks.
+- Zenodo: [10.5281/zenodo.25262751](https://doi.org/10.5281/zenodo.25262751)
 
 ## henon-periodic-orbits v2 (December 15, 2026)
 

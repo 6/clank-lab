@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25299522](https://doi.org/10.5281/zenodo.25299522)
+Archived on Zenodo: [doi:10.5281/zenodo.25305956](https://doi.org/10.5281/zenodo.25305956)
 
 ## Abstract
 
@@ -44,6 +44,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Marin's monodromy representation of the braid group of G(3,3,3) is faithful}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/marin-krammer-g333-v2/results/marin-krammer-g333}},
-  doi          = {10.5281/zenodo.25299522}
+  doi          = {10.5281/zenodo.25305956}
 }
 ```

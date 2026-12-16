@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: fixes a numerical misstatement in Section 3 of version 1, which gave the j ≤ 400 partial sum 0.582 as the approximate value of the dimension-five return constant M instead of the full sum M ≈ 0.622 (still below the proved bound 2/3).
 - Trims the paper's main text (tightening the introduction and proof overview, keeping Section 5 on machine-checked verification in the main text, and moving the ghost-vertex argument to Appendix A), adds archive links, and sharpens the abstract framing and literature citations.
 - The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25305585](https://doi.org/10.5281/zenodo.25305585)
 
 ## potts-transition v1 (December 16, 2026)
 

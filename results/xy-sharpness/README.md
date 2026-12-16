@@ -8,7 +8,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25300748](https://doi.org/10.5281/zenodo.25300748)
+Archived on Zenodo: [doi:10.5281/zenodo.25305585](https://doi.org/10.5281/zenodo.25305585)
 
 ## Abstract
 
@@ -45,6 +45,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Sharpness for the XY model in dimensions five and higher}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/xy-sharpness-v2/results/xy-sharpness}},
-  doi          = {10.5281/zenodo.25300748}
+  doi          = {10.5281/zenodo.25305585}
 }
 ```

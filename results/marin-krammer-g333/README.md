@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25299522](https://doi.org/10.5281/zenodo.25299522)
+
 ## Abstract
 
 Generalizing the Lawrence–Krammer representation that proved classical braid groups linear, Marin defined for each finite complex reflection group $W$ a formal monodromy representation $R_m$ of its braid group $B(W)$ depending on a complex parameter $m$ and a formal variable $h$, and conjectured that $R_m$ is faithful for every irrational $m$ when $W$ has a single conjugacy class of reflections. We prove this conjecture for $W = G(3,3,3)$: the nine-dimensional representation $R_m$ of $B(3,3,3)$ over $\mathbb{C}((h))$ is faithful for every $m \in \mathbb{C} \setminus \mathbb{Q}$. Consequently, $B(3,3,3)$ is linear and its pure braid group is residually torsion-free nilpotent and biorderable. Using the reflection relations of Corran and Picantin and the dual Garside structure of Bessis and Corran, we write $R_m$ as an explicit two-parameter matrix representation and show that no nontrivial normal form maps to the identity by degenerating one parameter and tracking signs of leading coefficients in the other. The proof of faithfulness is formally verified in Lean 4.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Marin's monodromy representation of the braid group of G(3,3,3) is faithful}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/marin-krammer-g333-v1/results/marin-krammer-g333}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/marin-krammer-g333-v1/results/marin-krammer-g333}},
+  doi          = {10.5281/zenodo.25299522}
 }
 ```

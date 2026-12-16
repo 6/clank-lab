@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves Marin's Conjecture 6.3 for the complex reflection group G(3,3,3) and every nonrational complex parameter m, with a complete Lean 4 formalization from the definitions.
 - Establishes linearity of the complex braid group B(3,3,3) and residual torsion-free nilpotence and biorderability of its pure braid group P(3,3,3).
+- Zenodo: [10.5281/zenodo.25299522](https://doi.org/10.5281/zenodo.25299522)
 
 ## percolation-ten v1 (December 16, 2026)
 

@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves a uniform lower bound of $1/1000$ on wired percolation at criticality for integers $q\ge3$ and $d\ge10^9$.
 - Proves finite critical free susceptibility and a pressure-derivative jump. Lean checks the finite wired and torus estimates.
+- Zenodo: [10.5281/zenodo.25303567](https://doi.org/10.5281/zenodo.25303567)
 
 ## xy-sharpness v1 (December 16, 2026)
 

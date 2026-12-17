@@ -8,7 +8,7 @@ Written proof, with the sharp bound checked in Lean, given five published theore
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25328486](https://doi.org/10.5281/zenodo.25328486)
+Archived on Zenodo: [doi:10.5281/zenodo.25343172](https://doi.org/10.5281/zenodo.25343172)
 
 ## Abstract
 
@@ -45,6 +45,6 @@ The remaining arguments use Amitsur's generic division algebra, Fillmore's presc
   title = {{Waring-type width of polynomials on complex matrix algebras}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/matrix-width-v2/results/matrix-width}},
-  doi          = {10.5281/zenodo.25328486}
+  doi          = {10.5281/zenodo.25343172}
 }
 ```

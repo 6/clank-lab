@@ -8,6 +8,7 @@ Zenodo records.
 
 - Adds the Lean proof that four scaled values always suffice and that some cases at size ten require four. The proof uses five named theorems by others.
 - Updates the abstract and paper to describe the five hypotheses and what Lean checks. The full classification by size and the reduction to powers of two still rely on written arguments.
+- Zenodo: [10.5281/zenodo.25343172](https://doi.org/10.5281/zenodo.25343172)
 
 ## gieseking-random-permutations v1 (December 17, 2026)
 

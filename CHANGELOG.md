@@ -7,6 +7,7 @@ Zenodo records.
 ## chord-arc-bilipschitz v1 (December 17, 2026)
 
 - Smooth chord-arc surfaces with small constant need not admit uniform bi-Lipschitz parametrizations.
+- Zenodo: [10.5281/zenodo.25326959](https://doi.org/10.5281/zenodo.25326959)
 
 ## marin-krammer-g333 v3 (December 17, 2026)
 

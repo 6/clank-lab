@@ -8,6 +8,8 @@ Written proof, with the deduction checked in Lean from paper-proved inputs and a
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25327282](https://doi.org/10.5281/zenodo.25327282)
+
 ## Abstract
 
 We determine the exact set of conductors of degree-two $L$-functions in the extended Selberg class $`\mathcal{S}_2^\sharp`$: a real number $q$ is the conductor of some $`F \in \mathcal{S}_2^\sharp`$ if and only if $q \ge 4$ or $q = 4\cos^2(\pi/m)$ for an integer $m \ge 3$. In particular, every $`F \in \mathcal{S}_2^\sharp`$ has conductor $q \ge 1$, and none has conductor $(3-\sqrt{5})/2$, answering an open problem of Jerzy Kaczorowski, Alberto Perelli, and Maciej Radziejewski. Kaczorowski, Perelli, and Radziejewski proved sufficiency via Hecke groups; where Hecke (1936) proved the analogous width restriction under his single-gamma hypotheses, we prove necessity without assuming an Euler product, the Ramanujan conjecture, real coefficients, or a special gamma factor. For $h = \sqrt{q} \in (0,2)$ outside the Hecke values, a parabolic iteration in $`\mathrm{SL}_2(\mathbb{R})`$ yields words that approximate small horizontal translations near cusp points over zero and cancel unit phases in pairs, forcing a nonconstant Fourier series to be constant by approximate Mellin inversion. Lean checks the deduction of the theorem from two hypotheses proved on paper (`GrowingEstimate` and `WordBounds`) and from Lemma 6 of Kaczorowski, Perelli, and Radziejewski, which enters Lean as an axiom and is not checked in Lean. The paper-only proofs establish `GrowingEstimate` (contour shift, Phragmén–Lindelöf strip bound, Stirling gamma expansion, and residue bounds) and `WordBounds` (parabolic-iteration asymptotics and rates, safe rectangles, and paired-path estimates).
@@ -39,6 +41,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Conductors of degree-two functions in the extended Selberg class}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/degree-two-conductors-v1/results/degree-two-conductors}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/degree-two-conductors-v1/results/degree-two-conductors}},
+  doi          = {10.5281/zenodo.25327282}
 }
 ```

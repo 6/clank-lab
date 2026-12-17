@@ -1,4 +1,3 @@
-/- Scalar-line bound and conjugation invariance over arbitrary fields. -/
 import Top
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Field.Basic

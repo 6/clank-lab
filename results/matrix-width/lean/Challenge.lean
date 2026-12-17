@@ -1,5 +1,7 @@
-/- These results use the hypotheses stated in the paper. -/
 import Join
+
+/- See Sharp.lean for Challenge.Published.sharp, which gives the uniform
+bound and exactWidth 10 4 from the five published inputs. -/
 
 namespace Challenge
 open Width Width.Moments
@@ -29,7 +31,7 @@ def test (n : ℕ) :=
     (∀ A : MatrixN n, InImage p A → ∃ c : ℂ, A * A = c • (1 : MatrixN n)) ∧
     (∃ A : MatrixN n, InImage p A ∧ A * A ≠ 0)
 
-private theorem test_iff (n : ℕ) : test n ↔ Binary ℂ n := by
+theorem test_iff (n : ℕ) : test n ↔ Binary ℂ n := by
   have sc (c : ℂ) : scalar (n:=n) c = Matrix.of.symm (c • (1 : MatrixN n)) := by
     funext i j
     by_cases h : i = j <;> simp [scalar, Width.diag, Matrix.smul_apply, h]

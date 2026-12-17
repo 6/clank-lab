@@ -1,4 +1,3 @@
-/- A finite moment obstruction, independent of spectral theory. -/
 import Trace
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NoncommRing

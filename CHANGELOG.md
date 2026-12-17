@@ -13,6 +13,7 @@ Zenodo records.
 
 - Proves the Tutte–Coxeter occupancy bound for nonempty finite simple cubic graphs of girth at least seven at every positive activity at most one.
 - Gives the sharp bound on the number of independent sets, with exact certificates and a partial Lean formalization.
+- Zenodo: [10.5281/zenodo.25322442](https://doi.org/10.5281/zenodo.25322442)
 
 ## stump-diagonal-catalan v1 (December 17, 2026)
 

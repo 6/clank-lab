@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## tutte-coxeter-occupancy v1 (December 17, 2026)
+
+- Proves the Tutte–Coxeter occupancy bound for nonempty finite simple cubic graphs of girth at least seven at every positive activity at most one.
+- Gives the sharp bound on the number of independent sets, with exact certificates and a partial Lean formalization.
+
 ## stump-diagonal-catalan v1 (December 17, 2026)
 
 - Disproves Stump's universal Fuss–Catalan dimension and specialization conjectures (Conjectures 2 and 3) via $G_4$ at $m = 1$ (exact dimension $6$ against $5$, breaking palindromy with excess $q^2$) and real $H_3$ at $m = 2$ (lower bound $\ge 145$ against $143$, shifted excess at least $q^{28} + q^{32}$).

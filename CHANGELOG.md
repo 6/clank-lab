@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## marin-krammer-g333 v3 (December 17, 2026)
+
+- Correction: fixes an introductory phrase in version 2 that overstated linearity as covering the whole open range $B(e,e,n)$ ($e, n \ge 3$); the theorem covers only $B(3,3,3)$, a case in that range. The theorem and its checks are unchanged.
+- Clarifies before Corollary 2 that $R_m$ over $\mathbb{C}((h))$ already shows linearity of $B(3,3,3)$ (the linearity part of Marin's Conjecture 7.2 for $`G(3,3,3)`$), states Marin's Theorem 7.1 explicitly, and tightens the abstract, introduction, and appendix notation.
+- Clarifies in Section 2 that every step of the surjection proof (Lemma 5), including Appendix D, lies inside the Lean proof of `Marin.Paths.faithful333`, corrects a parenthetical in Appendix D.3 and the `orbit_columns` module reference in Appendix C, and separates outside-Lean finite checks from literature matches.
+
 ## degree-two-conductors v1 (December 17, 2026)
 
 - Determines all conductors of degree-two functions in the extended Selberg class.

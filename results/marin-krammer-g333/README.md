@@ -12,7 +12,7 @@ Archived on Zenodo: [doi:10.5281/zenodo.25305956](https://doi.org/10.5281/zenodo
 
 ## Abstract
 
-We prove Marin's Conjecture 6.3 for $G(3,3,3)$: Marin's nine-dimensional generalized Krammer representation $R_m$ of $B(3,3,3)$ over $\mathbb{C}((h))$ is faithful for every $m \in \mathbb{C} \setminus \mathbb{Q}$. Consequently, $B(3,3,3)$ is linear and its pure braid group is residually torsion-free nilpotent and biorderable. Using Corran and Picantin's reflection presentation, we realize $R_m$ explicitly over $\mathbb{Z}[d, u^{\pm 1}]$. Adapting Krammer's method to Bessis and Corran's dual Garside structure, we rule out nontrivial kernel elements by degenerating one parameter and tracking signs of leading coefficients in the other. Faithfulness is formally verified in Lean 4.
+We prove Marin's Conjecture 6.3 for the complex reflection group $G(3,3,3)$: for complex parameter $m \in \mathbb{C} \setminus \mathbb{Q}$, the nine-dimensional monodromy representation $R_m$ of its braid group $B(3,3,3)$ over formal Laurent series $\mathbb{C}((h))$ is faithful. Hence $B(3,3,3)$ is linear; linearity of $B(e,e,n)$ for other $e, n \ge 3$ remains open. From Corran and Picantin's four-generator presentation, we build a $9 \times 9$ matrix model over a two-parameter Laurent ring. Adapting Krammer's method to normal forms from Bessis and Corran, we set one parameter to zero and use a positivity invariant on the other to rule out kernel elements. Faithfulness is checked in Lean 4.
 
 This work has not yet been reviewed by experts. The proofs, computations, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
@@ -43,7 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Marin's monodromy representation of the braid group of G(3,3,3) is faithful}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/marin-krammer-g333-v2/results/marin-krammer-g333}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/marin-krammer-g333-v3/results/marin-krammer-g333}},
   doi          = {10.5281/zenodo.25305956}
 }
 ```

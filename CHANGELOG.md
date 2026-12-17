@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## degree-two-conductors v1 (December 17, 2026)
+
+- Determines all conductors of degree-two functions in the extended Selberg class.
+- Proves that every such conductor is at least one, answering a question of Kaczorowski, Perelli and Radziejewski.
+
 ## heinonen-semmes-line v1 (December 17, 2026)
 
 - Proves the real-line case of Heinonen and Semmes's Question 8 for every positive growth exponent.

@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[title]{appendix}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Conductors of degree-two functions in the extended Selberg class},
+  pdfauthor={Peter Graham},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\cS}{\mathcal{S}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+
+\title{Conductors of degree-two functions in the extended Selberg class}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact set of conductors of degree-two $L$-functions in the extended Selberg class $\cS_2^\sharp$: a real number $q$ is the conductor of some $F \in \cS_2^\sharp$ if and only if $q \ge 4$ or $q = 4\cos^2(\pi/m)$ for an integer $m \ge 3$. In particular, every $F \in \cS_2^\sharp$ has conductor $q \ge 1$, and none has conductor $(3-\sqrt{5})/2$, answering an open problem of Jerzy Kaczorowski, Alberto Perelli, and Maciej Radziejewski. Kaczorowski, Perelli, and Radziejewski proved sufficiency via Hecke groups; where Hecke (1936) proved the analogous width restriction under his single-gamma hypotheses, we prove necessity without assuming an Euler product, the Ramanujan conjecture, real coefficients, or a special gamma factor. For $h = \sqrt{q} \in (0,2)$ outside the Hecke values, a parabolic iteration in $\mathrm{SL}_2(\R)$ yields words that approximate small horizontal translations near cusp points over zero and cancel unit phases in pairs, forcing a nonconstant Fourier series to be constant by approximate Mellin inversion. Lean checks the deduction of the theorem from two hypotheses proved on paper (\texttt{GrowingEstimate} and \texttt{WordBounds}) and from Lemma~6 of Kaczorowski, Perelli, and Radziejewski, which enters Lean as an axiom and is not checked in Lean. The paper-only proofs establish \texttt{GrowingEstimate} (contour shift, Phragm\'en--Lindel\"of strip bound, Stirling gamma expansion, and residue bounds) and \texttt{WordBounds} (parabolic-iteration asymptotics and rates, safe rectangles, and paired-path estimates).
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+
+\medskip
+\noindent\textit{MSC 2020:} 11M41, 11F06. \textit{arXiv subject:} math.NT.
+
+\section{Introduction}
+
+We classify the conductors of degree-two Dirichlet series in the extended Selberg class $\cS^\sharp$. The sharp lower bound is $1$. Among the excluded values are all transcendental numbers in $(0,4)$ and the totally positive algebraic integer $(3-\sqrt{5})/2$. The continued-fraction weight test of Kaczorowski, Perelli, and Radziejewski gives no obstruction in these cases.
+
+Following Kaczorowski, Perelli, and Radziejewski \cite[Section~2]{kpr}, the extended Selberg class $\cS^\sharp$ consists of non-identically-vanishing Dirichlet series $F(s) = \sum_{n=1}^\infty a(n) n^{-s}$, absolutely convergent for $\Re s > 1$, such that $(s-1)^m F(s)$ is entire of finite order for some integer $m \ge 0$, and satisfying a functional equation
+\begin{equation}\label{eq:fe}
+F(s)\gamma(s) = \omega \overline{\gamma(1-\bar{s}) F(1-\bar{s})},
+\end{equation}
+where $|\omega| = 1$ and $\gamma(s) = Q^s \prod_{j=1}^r \Gamma(\lambda_j s + \mu_j)$ with $Q > 0$, $r \ge 0$, $\lambda_j > 0$, and $\Re \mu_j \ge 0$. Its degree and conductor are $d = 2\sum_{j=1}^r \lambda_j$ and $q = (2\pi)^d Q^2 \prod_{j=1}^r \lambda_j^{2\lambda_j}$, which are invariants of $F$ independent of the chosen $\gamma$-factor (see \cite[pp.~97--98]{kp4}); $\cS_2^\sharp$ denotes the subclass of functions in $\cS^\sharp$ with $d = 2$. For $F \in \cS_2^\sharp$, one has $\sum_{j=1}^r \lambda_j = 1$ and $q = h^2$ with $h = 2\pi Q \prod_{j=1}^r \lambda_j^{\lambda_j} > 0$.
+
+\begin{theorem}\label{thm:main}
+A real number $q$ is the conductor of a function $F \in \cS_2^\sharp$ if and only if
+\[
+q \in \{4\cos^2(\pi/m) : m \in \Z,\; m \ge 3\} \cup [4,\infty).
+\]
+In particular, every $F \in \cS_2^\sharp$ has conductor $q \ge 1$; the value $q_+ = (3+\sqrt{5})/2$ occurs as the conductor of a function in $\cS_2^\sharp$, whereas $q_- = (3-\sqrt{5})/2$ does not.
+\end{theorem}
+
+Kaczorowski, Perelli, and Radziejewski \cite[Section~1]{kpr} record the expectation that degree-two functions in $\cS^\sharp$ cannot have conductor $q<1$, which they describe as far from being proved. They proved sufficiency in Theorem~\ref{thm:main} via Hecke groups \cite[Lemma~6]{kpr}. Its statement leaves $m$ unqualified, and its proof specifies integer $m \ge 3$; that is the form we use and the form the Lean axiom states. Their Theorem~1 shows that the weight $w_q$ of every conductor $q$ is unique, and their Lemma~4 shows that uniqueness is equivalent to $w_q(\mathbf{m}) = 1$ for every proper loop $\mathbf{m}$. By their Theorems~2 and~3, uniqueness holds for positive transcendental $q$, for $q \ge 4$, and for positive algebraic $q$ having a conjugate at least $4$ or being a totally positive algebraic integer. In particular, $q_\pm$ both have unique weight, and $q_+$ occurs by $m=5$ \cite[Remark~2]{kpr}. Their Theorem~4 shows that the weight is not unique, so no function in $\cS_2^\sharp$ exists, for $q = \frac{4}{n}\cos^2(\pi\ell/(2k+1))$ with $k \ge 1$, $1 \le \ell < 2k+1$, $(\ell, 2k+1) = 1$ and $n \ge 2$. Their Open Problem~1 asks whether $q_-$ occurs and seeks a positive number with unique weight that fails to occur. Theorem~\ref{thm:main} excludes $q_-$, which thus also supplies the requested example. For Hecke's single-gamma signature $\{h, k, \varepsilon\}$ with $0 < h < 2$, Hecke \cite[S\"atze~3 and~5]{hecke} proved that a nonzero solution requires $h = 2\cos(\pi/m)$ for an integer $m \ge 3$; here $k > 0$, $R(s) = (h/(2\pi))^s \Gamma(s)\varphi(s) = \varepsilon R(k-s)$ with $\varepsilon = \pm 1$, $\varphi$ is a Dirichlet series converging somewhere, and $(s-k)\varphi(s)$ is entire of finite order. That theorem applies under Hecke's hypotheses and does not by itself cover general gamma factors, arbitrary shifts, higher-order poles, or conjugate functional equations.
+
+Radziejewski \cite[(3), Theorems~1 and~2]{radz} calls parameters failing the loop condition forbidden, proves their density in $(0,4)$, and shows that both $q_\pm$ are accumulation points of forbidden rationals. Our theorem concerns which numbers are conductors; it gives no new information on which parameters satisfy the loop condition.
+
+\paragraph{Proof overview.}
+Sufficiency is \cite[Lemma~6]{kpr}. For necessity, assume $F \in \cS_2^\sharp$ has conductor $q = h^2$ outside the stated set, so $0 < h < 2$ and $h \ne 2\cos(\pi/m)$ for all integers $m \ge 3$. After centering the imaginary parts of the gamma shifts, Mellin inversion and Stirling's expansion relate the $h$-periodic exponential series $f, g$ of $F_0, F_0^*$ on the upper half-plane $\HH = \{z \in \C : \Im z > 0\}$ by a uniform approximate inversion formula (Proposition~\ref{prop:inversion}). For $U_f(z) = \sqrt{\Im z}\,f(z)$, this yields an approximate unit-phase transformation under $Sz = -1/z$ with error $E_n y^{3/8}$ on safe regions and a cusp limit $U_f(w_n) - \sqrt{y_{j_n}}P(-iz_{j_n}) \to i C_- g(i+t)$ around $z_j = (jh - i)^{-1}$ (Lemma~\ref{lem:normalized}).
+
+On the group side, writing $h = 2\cos\theta$ ($\theta \in (0,\pi/2)$) and setting $k = \lfloor \pi/\theta + 1/2 \rfloor$ gives a seed $G_0 = (ST)^k$ in $\langle S, T\rangle \subset \mathrm{SL}_2(\R)$ ($Tz = z+h$) with lower-left entry $0 < h|c_0| < 1$ (Lemma~\ref{lem:seed}). Iterating $G_{n+1} = G_n T G_n^{-1}$ yields commutators $W_n = G_{n+1}T^{-1}$ approximating horizontal translations by $r_n \to 0$ shrinking doubly exponentially. We use the conjugation iteration from the standard proof of Shimizu's lemma \cite{shimizu} (see \cite[Step~1]{parker} for the recurrence formula); applying it here to paired words with controlled errors requires keeping all prefix evaluations inside a common safe region. Choosing a translate $x_n = 10 d_n h$ away from all prefix poles and zeros places the starting points of both traversals $v \mapsto G_n v$ and $v+h \mapsto G_n(v+h)$ inside a common safe rectangle where every inversion input has constant real-part sign, canceling all unit phases when paired (Proposition~\ref{prop:words}). Matching cusp heights $y_n \asymp r_n$ lets $y_n^{3/8}$ beat the exponential growth of the word length and safety constants, forcing $g(i+t) = g(i)$ for all $t \in \R$ and contradicting $F \not\equiv 0$. Section~\ref{sec:verification} details the Lean verification boundary.
+
+\section{Approximate inversion and cusp behavior}\label{sec:analytic}
+
+Let $F \in \cS_2^\sharp$ have conductor $q = h^2$ ($h > 0$), and put $b = 2\pi/h$. For any function $H$ of $s \in \C$, write $H^*(s) = \overline{H(\bar{s})}$, so \eqref{eq:fe} reads $\gamma(s) F(s) = \omega \gamma^*(1-s) F^*(1-s)$.
+
+First center the gamma shifts. Set $\kappa = \sum_{j=1}^r \Im \mu_j \in \R$, $F_0(s) = F(s - i\kappa) = \sum_{n=1}^\infty a_0(n) n^{-s}$ with $a_0(n) = a(n) n^{i\kappa}$, and $\tilde{\mu}_j = \mu_j - i\lambda_j \kappa$. Since $\sum_{j=1}^r \lambda_j = 1$, we have $\Re\tilde{\mu}_j = \Re\mu_j \ge 0$ and $\sum_{j=1}^r \Im\tilde{\mu}_j = 0$. With $\tilde{\gamma}(s) = Q^s \prod_{j=1}^r \Gamma(\lambda_j s + \tilde{\mu}_j)$ and $\tilde{\omega} = \omega Q^{2i\kappa}$ ($|\tilde{\omega}| = 1$), equation \eqref{eq:fe} becomes
+\begin{equation}\label{eq:fe-centered}
+\tilde{\gamma}(s) F_0(s) = \tilde{\omega} \tilde{\gamma}^*(1-s) F_0^*(1-s),
+\end{equation}
+while $|a_0(n)| = |a(n)|$, $b^{-1} = Q \prod_{j=1}^r \lambda_j^{\lambda_j}$, and $F_0$ has at most a pole of order $m$ at $s_0 = 1 + i\kappa$. Dropping tildes and subscripts, define for $z \in \HH$,
+\[
+f(z) = \sum_{n=1}^\infty a(n) e^{ibnz}, \qquad g(z) = \sum_{n=1}^\infty \overline{a(n)} e^{ibnz}, \qquad \tilde{g}(z) = \sum_{n=1}^\infty \frac{\overline{a(n)}}{bn} e^{ibnz},
+\]
+and symmetrically $\tilde{f}(z) = \sum_{n=1}^\infty \frac{a(n)}{bn} e^{ibnz}$. Because $bh = 2\pi$, all four functions are $h$-periodic on $\HH$.
+
+A sequence $(u_n)_{n \ge 0}$ of nonnegative reals is called \emph{moderate} if there exists $D \ge 1$ such that $u_n \le D^{n+1}$ for all $n \ge 0$. For $j \in \N$, define the cusp center $z_j = (jh - i)^{-1} \in \HH$, with height $y_j = \Im z_j = (1 + j^2 h^2)^{-1}$ and $-1/z_j = -jh + i$. Given $t \in \R$ and $j_n \to \infty$, we say that $(w_n)$ lies in a \emph{cusp window} at $t$ around $(z_{j_n})$ if there exists $D > 0$ such that
+\[
+\left|\frac{w_n - z_{j_n}}{y_{j_n}} - t\right| \le D \sqrt{y_{j_n}}
+\]
+for all sufficiently large $n$.
+
+\begin{proposition}\label{prop:inversion}
+For the centered data of $F \in \cS_2^\sharp$ there exist unit-modulus constants $C_+, C_- \in \C$, constants $B_+, B_- \in \C$, a constant $K_F > 0$, and a holomorphic function $P$ on $\{\Re w > 0\}$ of the form
+\begin{equation}\label{eq:pole}
+P(w) = F(0) + w^{-s_0} \sum_{j=1}^m d_{-j} \frac{(-\log w)^{j-1}}{(j-1)!}
+\end{equation}
+(principal branch of $\log w$ on $\Re w > 0$, empty sum if $m = 0$) such that, setting $w = -iz$ and selecting $(C, B) = (C_-, B_-)$ when $\Re z > 0$ and $(C_+, B_+)$ when $\Re z \le 0$,
+\begin{equation}\label{eq:approx-inv}
+\left|f(z) - P(w) - C w^{-1} g(-1/z) - B \tilde{g}(-1/z)\right| \le K_F |w|^{1/4}
+\end{equation}
+for every $z \in \HH$. The same estimate holds with $f$ and $g$ interchanged (with corresponding $C_\pm', B_\pm', P'$). Moreover:
+\begin{enumerate}
+\item[(a)] For every moderate sequence $B_n \ge 1$, there exist moderate sequences $L_n, K_n > 0$ such that for all $n$ and all $z \in \HH$, one has $|P(-iz)| \le L_n$ whenever $1/B_n \le |\Re z|$ and $|z| \le 2B_n$, and
+\[
+\left|f(z) - C(-iz)^{-1} g(-1/z) - P(-iz)\right| \le K_n\big(1 + |\tilde{g}(-1/z)|\big)
+\]
+whenever $|z| \le 2B_n$, and likewise for $g, f, P'$.
+\item[(b)] For every sequence $j_n \to \infty$, every $t \in \R$, and every $(w_n)$ in a cusp window at $t$ around $(z_{j_n})$, there exist $B, M > 0$ such that eventually $|P(-iz_{j_n})| \le B y_{j_n}^{-3/4}$, and for every $u$ on the straight segment $[z_{j_n}, w_n] \subset \HH$, the map $z \mapsto P(-iz)$ is holomorphic at $u$ with $\left|\frac{d}{du}P(-iu)\right| \le M y_{j_n}^{-5/4}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Set $V(s) = b^{-s}\Gamma(s)$ and $D(s) = V(s)/\gamma(s)$. For $z \in \HH$ and $w = -iz$ ($\Re w > 0$, $|\arg w| < \pi/2$), Mellin inversion of $e^{-bnw}$ on $\Re s = 5/4$ and absolute convergence of $\sum_{n=1}^\infty |a(n)| n^{-5/4}$ give
+\[
+f(z) = \frac{1}{2\pi i}\int_{(5/4)} V(s) F(s) w^{-s}\,ds.
+\]
+Shift the contour to $\Re s = -1/4$. On $\Re s = 5/4$, $F(s)$ is bounded by absolute convergence. On $\Re s = -1/4$, $u = 1-s$ has $\Re u = 5/4$, so $F^*(u)$ is bounded while $\lambda_j s + \mu_j$ and $\lambda_j(1-s) + \overline{\mu_j}$ have opposite imaginary parts and real parts differing by $\frac{3}{2}\lambda_j$. By Stirling's formula, $|\gamma^*(1-s)/\gamma(s)| = O((1+|t|)^{3/2})$ since $\sum_j \frac{3}{2}\lambda_j = 3/2$, giving $F(-1/4+it) = O((1+|t|)^{3/2})$. Because $(s-s_0)^m F(s)$ is entire of finite order, the Phragm\'en--Lindel\"of bound in Appendix~\ref{app:analytic} gives $F(s) = O((1+|t|)^2)$ uniformly across $-1/4 \le \Re s \le 5/4$ for large $|t|$, so the horizontal integrals vanish for each fixed $|\arg w| < \pi/2$.
+
+In $-1/4 < \Re s < 5/4$, $V(s)F(s)w^{-s}$ has at most a simple pole at $0$ (residue $F(0)$) and at most a pole of order $m$ at $s_0$. Writing the principal part of $V(s)F(s)$ at $s_0$ as $\sum_{j=1}^m d_{-j}(s-s_0)^{-j}$ gives the residue $P(w)$ in \eqref{eq:pole}. On $\Re s = -1/4$, both $\Gamma(u)$ and $\gamma^*(u)$ are finite and nonvanishing ($\Re u = 5/4$, $\Re\mu_j \ge 0$), while $1/\gamma(s)$ is entire and $\Gamma(s)$ is holomorphic on $\Re s = -1/4$. Hence $R(s) = \omega D(s)/D^*(1-s)$ is holomorphic on $\Re s = -1/4$, and \eqref{eq:fe-centered} yields
+\[
+f(z) = P(w) + \frac{1}{2\pi i}\int_{(-1/4)} R(s) V(u) F^*(u) w^{-s}\,ds.
+\]
+
+As $t = \Im s \to \pm\infty$ on $\Re s = -1/4$, Stirling's expansion of $\log D(s)$ cancels $s\log s$ (since $\sum_j \lambda_j = 1$) and $s$ (since $b^{-1} = Q\prod_j \lambda_j^{\lambda_j}$), leaving
+\[
+D(s) = K s^\beta\left(1 + \frac{d}{s} + O(|t|^{-2})\right), \qquad \beta = -\frac{1}{2} - \sum_{j=1}^r \left(\mu_j - \frac{1}{2}\right) \in \R, \quad K \in \C^\times,
+\]
+with $\beta \in \R$ because $\sum_j \Im\mu_j = 0$. Using $D^*(u) = \overline{D(\bar{u})}$, $\log s - \log u = \pm i\pi - u^{-1} + O(|t|^{-2})$ as $t \to \pm\infty$, and $s^{-1} = -(u-1)^{-1}$, we obtain on each tail
+\begin{equation}\label{eq:R-tails}
+R(s) = C_\pm + \frac{B_\pm}{u-1} + O(|t|^{-2}), \qquad C_\pm = \omega \frac{K}{\bar{K}} e^{\pm i\pi\beta}, \quad |C_\pm| = 1.
+\end{equation}
+
+For $z \in \HH$, select $(C, B)$ from the tail where $t$ has the sign of $\arg w$ (either tail for $\arg w=0$): $(C_-, B_-)$ when $\Re z > 0$ ($\arg w \in (-\pi/2, 0)$) and $(C_+, B_+)$ when $\Re z \le 0$ ($\arg w \in [0, \pi/2)$). Subtract $C + B/(u-1)$ from $R(s)$ along the whole line $\Re s = -1/4$ (where $\Re(u-1) = 1/4 > 0$). Absolute convergence at $5/4$ and exponential decay for fixed $w$ justify termwise integration. Substituting $u = 1-s$ evaluates the $C$ integral to $C w^{-1}\sum_{n=1}^\infty \overline{a(n)} e^{-bn/w} = C w^{-1} g(-1/z)$. Using $\Gamma(u)/(u-1) = \Gamma(u-1)$ and substituting $v = u-1$ on $\Re v = 1/4$ evaluates the $B$ integral to $B\sum_{n=1}^\infty \frac{\overline{a(n)}}{bn} e^{-bn/w} = B\tilde{g}(-1/z)$. On the matching tail, $|w^{-s} V(u)| \ll |w|^{1/4}(1+|t|)^{3/4}$ multiplies $O(|t|^{-2})$, which is integrable; on the opposite tail, $t\arg w \le 0$ leaves exponential damping $e^{-\pi|t|/2}$. Together with the bounded finite segment, this proves \eqref{eq:approx-inv} uniformly in $z \in \HH$. Interchanging $F$ and $F^*$ gives the symmetric estimate for $g$, with possible pole of $F^*$ at $1-i\kappa$. Parts~(a) and~(b) and the explicit constant $K_F$ are proved on paper in Appendix~\ref{app:analytic}.
+\end{proof}
+
+Set $U_f(z) = \sqrt{\Im z}\,f(z)$ and $U_g(z) = \sqrt{\Im z}\,g(z)$. For $B \ge 1$ and $y > 0$, call $z \in \HH$ \emph{$(B,y)$-safe} if $B^{-1} \le |\Re z| \le B$ and $y/B \le \Im z \le B y$. Define unit phases $\chi_f(\sigma) = \sigma i C_{-\sigma}$ for $\sigma \in \{+,-\}$ (so $\chi_f(+) = i C_-$ for $\Re z > 0$ and $\chi_f(-) = -i C_+$ for $\Re z \le 0$), and similarly $\chi_g(\sigma) = \sigma i C_{-\sigma}'$.
+
+\begin{lemma}\label{lem:normalized}
+Under the conclusions of Proposition~\ref{prop:inversion}:
+\begin{enumerate}
+\item[(a)] For every moderate sequence $B_n \ge 1$, there exists a moderate sequence $E_n > 0$ such that for every $n$, every $y \in (0,1)$, and every $(B_n, y)$-safe point $z \in \HH$,
+\[
+\left|U_f(z) - \chi_f(\operatorname{sgn}\Re z)\, U_g(-1/z)\right| \le E_n y^{3/8},
+\]
+and likewise with $f$ and $g$ interchanged.
+\item[(b)] For every sequence $j_n \to \infty$, every $t \in \R$, and every $(w_n)$ in a cusp window at $t$ around $(z_{j_n})$,
+\[
+\lim_{n\to\infty}\Big(U_f(w_n) - \sqrt{y_{j_n}}\,P(-iz_{j_n})\Big) = i C_- g(i+t).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The Lean argument uses the estimate in~(a) with $E_n\ge 0$ and the limit in~(b) at the selected displacement (\texttt{GrowingEstimate.step}, \texttt{LocalFormula.centered} and the limit argument in \texttt{Expansion.obstructs}, Section~\ref{sec:verification}). Briefly, for~(a), absolute convergence of $\sum |a(n)| n^{-9/8}$ gives $|f(v)|, |g(v)| \le A (\Im v)^{-9/8}$ and $|\tilde{f}(v)|, |\tilde{g}(v)| \le A (\Im v)^{-1/8}$ on $\HH$. For $(B_n, y)$-safe $z$ with $0 < y < 1$, we have $1/B_n \le |z| \le 2B_n$ and $\Im(-1/z) = \Im z/|z|^2 \ge y/(4B_n^3)$. By Proposition~\ref{prop:inversion}(a), $|f(z) - C(-iz)^{-1}g(-1/z)| \le M_n y^{-1/8}$ and $|g(-1/z)| \le M_n y^{-9/8}$ for a moderate sequence $M_n$. Multiplying the first bound by $\sqrt{\Im z} \le \sqrt{B_n y}$ gives $\sqrt{B_n} M_n y^{3/8}$. Writing $\sqrt{\Im z}/(-iz) = (i|z|/z)\sqrt{\Im(-1/z)}$ and $\sigma = \operatorname{sgn}\Re z$, the phase error satisfies $\left|i|z|/z - \sigma i\right| \le 2\Im z/|z| \le 2B_n^2 y$, which multiplied by $\sqrt{\Im(-1/z)}\,|g(-1/z)| \le B_n\sqrt{B_n y}\, M_n y^{-9/8}$ contributes $2 B_n^3 \sqrt{B_n} M_n y^{3/8}$.
+
+For~(b), as $n \to \infty$ we have $z_{j_n} \to 0$, $\sqrt{y_{j_n}}/z_{j_n} \to 1$, $\Im w_n / y_{j_n} \to 1$, $\Re w_n > 0$ eventually, $-1/w_n - (-1/z_{j_n}) = (w_n - z_{j_n})/(w_n z_{j_n}) \to t$, and $\Im(-1/w_n) \to 1$. Thus $\tilde g(-1/w_n)$ stays bounded and its scaled contribution vanishes. The remainder in \eqref{eq:approx-inv} times $\sqrt{\Im w_n}$ tends to $0$, the leading term tends to $iC_- g(-j_n h + i + t) = iC_- g(i+t)$ by $h$-periodicity, and the polar drift $\sqrt{\Im w_n}\,P(-iw_n) - \sqrt{y_{j_n}}\,P(-iz_{j_n})$ tends to $0$ by Proposition~\ref{prop:inversion}(b), as $|\sqrt{\Im w_n} - \sqrt{y_{j_n}}| \ll_t y_{j_n}$ beats $y_{j_n}^{-3/4}$ and $|w_n - z_{j_n}| \ll_t y_{j_n}$ times $\sqrt{\Im w_n} \ll y_{j_n}^{1/2}$ beats $y_{j_n}^{-5/4}$.
+\end{proof}
+
+\section{Parabolic iteration and safe paired traversals}\label{sec:geometry}
+
+Let $S = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$ and $T = \bigl(\begin{smallmatrix} 1 & h \\ 0 & 1 \end{smallmatrix}\bigr)$ in $\mathrm{SL}_2(\R)$ act on $\HH$ by $Sz = -1/z$ and $Tz = z+h$.
+
+\begin{lemma}\label{lem:seed}
+Let $h > 0$ satisfy $h^2 \notin \{4\cos^2(\pi/m) : m \in \Z,\; m \ge 3\} \cup [4,\infty)$. Then there exists an integer $k \ge 2$ such that the lower-left entry $c_0$ of $G_0 = (ST)^k$ satisfies $0 < h|c_0| < 1$.
+\end{lemma}
+
+\begin{proof}
+Since $0 < h < 2$, write $h = 2\cos\theta$ with $\theta \in (0,\pi/2)$. Because $ST = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & h \end{smallmatrix}\bigr)$ maps $(a,c)^t \mapsto (-c, a+hc)^t$, induction on $k \ge 0$ shows that the first column of $(ST)^k$ is $(\sin(\theta - k\theta)/\sin\theta,\; \sin(k\theta)/\sin\theta)^t$. Set $k = \lfloor \pi/\theta + 1/2 \rfloor$; then $k \ge 2$ (as $\pi/\theta > 2$) and $|k\theta - \pi| \le \theta/2$. If $k\theta = \pi$, then $k \ge 3$ and $h^2 = 4\cos^2(\pi/k)$, excluded by hypothesis. Thus $0 < |k\theta - \pi| \le \theta/2 < \pi/2$, and
+\[
+0 < h|c_0| = \frac{2\cos\theta\,\sin|k\theta - \pi|}{\sin\theta} \le \frac{2\cos\theta\,\sin(\theta/2)}{2\sin(\theta/2)\cos(\theta/2)} = \frac{\cos\theta}{\cos(\theta/2)} < 1. \qedhere
+\]
+\end{proof}
+
+A \emph{$(B,y)$-safe path} of inversion cost $N$ and phase $p \in \C$ from $(i_0, z_0)$ to $(i_1, z_1)$ ($i_0, i_1 \in \{f, g\}$) is a finite sequence of $h$-translations $T^{\pm 1}$ (cost $0$, phase $1$, index unchanged) and inversions $S$ applied only at $(B,y)$-safe points $v$ (cost $1$, multiplying $p$ by $\chi_i(\operatorname{sgn}\Re v)$ and flipping $i$), together with formal reversals (keeping cost $N$ and inverting $p$). For the phases of Lemma~\ref{lem:normalized}, by the triangle inequality and Lemma~\ref{lem:normalized}(a), any $(B_n, y)$-safe path from $(f, z)$ to $(f, w)$ of phase $1$ and cost $N$ satisfies $|U_f(z) - U_f(w)| \le N E_n y^{3/8}$ for $0 < y < 1$ (by the estimate for paths in \texttt{cost}).
+
+\begin{proposition}\label{prop:words}
+Let $h > 0$ and suppose $G_0 = (ST)^k$ has lower-left entry $c_0$ with $0 < h|c_0| < 1$. Then there exists a sequence $r_n > 0$ with $r_n \to 0$ such that for every sign $\varepsilon \in \{+,-\}$, every unit-modulus phase assignment $\chi$, every sequence $j_n \to \infty$, and all $0 < c \le C$ with $c r_n \le y_{j_n} \le C r_n$ eventually, there exist $w_n \in \HH$, moderate $B_n \ge 1$, moderate inversion counts $k_n \in \N$, and $A > 0$ such that:
+\begin{enumerate}
+\item[(a)] Eventually, $\left|(w_n - z_{j_n})/y_{j_n} - \varepsilon r_n/y_{j_n}\right| \le A\sqrt{y_{j_n}}$.
+\item[(b)] Eventually, there exist $m_n \in \N$, $v_n \in \HH$, $i_n \in \{f,g\}$, and $p_n \ne 0$ with two $(B_n, y_{j_n})$-safe paths of cost $k_n$ and identical phase $p_n$, going from $(i_n, v_n)$ to $(f, z_{j_n} + m_n h - h)$ and from $(i_n, v_n + h)$ to $(f, w_n + m_n h)$ when $\varepsilon = +$ (and with $z_{j_n}, w_n$ interchanged when $\varepsilon = -$).
+\item[(c)] For every moderate sequence $E_n$, one has $E_n y_{j_n}^{3/8} \to 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Define $G_{n+1} = G_n T G_n^{-1}$ and $W_n = G_{n+1} T^{-1} = G_n T G_n^{-1} T^{-1}$. Writing $(a_n, c_n)^t$ for the first column of $G_n \in \mathrm{SL}_2(\R)$, direct multiplication gives
+\[
+G_{n+1} = \begin{pmatrix} 1 - h a_n c_n & h a_n^2 \\ -h c_n^2 & 1 + h a_n c_n \end{pmatrix}, \qquad
+W_n = \begin{pmatrix} 1 - h a_n c_n & \rho_n + h^2 a_n c_n \\ -h c_n^2 & 1 + h a_n c_n + h^2 c_n^2 \end{pmatrix},
+\]
+where $\rho_n := h(a_n^2 - 1)$. Set $r_n = \rho_n$ if $\rho_n>0$ and $r_n=1$ otherwise. With $q_0 = h|c_0| \in (0,1)$, induction gives $h|c_n| = q_0^{2^n}$ and $c_n < 0$ for all $n \ge 1$. Since $|a_{n+1}| \le 1 + |a_n| q_0^{2^n}$, $(a_n)$ is bounded and $a_{n+1} = 1 - h a_n c_n \to 1$. Hence eventually $a_n > 0$, $a_{n+1} = 1 + h a_n |c_n| > 1$, and
+\[
+r_{n+1} = h(a_{n+1}^2 - 1) \sim 2 h^2 |c_n| = 2 h q_0^{2^n} > 0, \qquad |c_n| = h c_{n-1}^2 \sim \frac{r_n^2}{4h^3}.
+\]
+Because $r_n$ decays doubly exponentially, $D^{n+1} r_n^\delta \to 0$ for every fixed $D \ge 1$ and $\delta > 0$; since $y_{j_n} \le C r_n$ eventually, this proves~(c). Moreover, for any moderate $L_n$ and $|u| \le L_n$,
+\begin{equation}\label{eq:W-disp}
+W_n^{\pm 1} u = u \pm r_n + O\big((1+L_n)^2 r_n^2\big)
+\end{equation}
+as $n \to \infty$, since the denominator is $1 + O((1+L_n) r_n^2)$.
+
+Spell out $G_n$ and $G_n^{-1}$ recursively in order of action using $G_{n+1}^{\pm 1} = G_n T^{\pm 1} G_n^{-1}$ and $S^{-1} = S$ on $\HH$. The word length satisfies $\ell_{n+1} = 2\ell_n + 1$ ($\ell_0 = 2k$) and the inversion count is $k_n = k \cdot 2^n$; both are moderate. Since $G_n^{\pm 1} \to T^{\pm 1}$, one constant $M \ge 1$ bounds the operator norms of all $G_n^{\pm 1}$ and $T^{\pm 1}$. Let $R_n$ be the maximum operator norm over prefixes of both spellings, including the empty prefix. A prefix at level $n+1$ comprises a prefix of a level-$n$ spelling after at most two whole factors, so $R_{n+1}\le M^2 R_n$.
+
+Each of the $N_n \le \ell_n + 1$ prefixes of the forward spelling of $G_n$ has two rows $(\alpha, \beta)$, contributing at most $2 N_n$ finite real roots $-\beta/\alpha$ ($\alpha \ne 0$). Among the $2 N_n + 1$ points $x = 10 m h$ ($0 \le m \le 2 N_n$), consecutive points are $10h > 8h$ apart, so each root lies within $4h$ of at most one choice. Pick $d_n \in \{0, \dots, 2N_n\}$ so that $x_n = 10 d_n h$ has distance at least $4h$ from every root; then $x_n$ is moderate. Take $m_n=10d_n$ in~(b). As proved on paper in Appendix~\ref{app:geometry}, the prefix row bounds on $[x_n - 3h, x_n + 3h]$ and the sign of $\Re(Pu)$ persist on a complex rectangle
+\[
+\mathcal{R}_n = \{X + iY : X \in [x_n - 3h, x_n + 3h],\; 0 < Y \le Y_n\}
+\]
+with $Y_n^{-1}$ moderate, giving a moderate sequence $B_n \ge 1$ such that for any $v \in \mathcal{R}_n$ with $y_{j_n}/2 \le \Im v \le 2 y_{j_n}$, every inversion along the forward spelling of $G_n$ starting at $v$ is $(B_n, y_{j_n})$-safe with real-part sign independent of $v \in \mathcal{R}_n$.
+
+For $\varepsilon = +$, set $u_n = x_n + z_{j_n}$, $w_n = W_n u_n - x_n$, and $v_n = G_n^{-1}(u_n - h)$. Since $z_{j_n} \to 0$ and $G_n^{-1} = T^{-1} + O(r_{n-1})$, both $v_n = x_n - 2h + o(1)$ and $v_n + h = x_n - h + o(1)$ lie in $\mathcal{R}_n$ with imaginary parts asymptotic to $y_{j_n}$. Starting from the parity index $i_n \in \{f, g\}$ so that $k_n$ swaps end on $f$ ($i_n = f$ for $n \ge 1$), the forward spelling of $G_n$ applied to $v_n$ and $v_n + h$ yields two $(B_n, y_{j_n})$-safe paths of cost $k_n$ and identical phase $p_n \ne 0$, ending at $z_{j_n} + 10 d_n h - h$ and $W_n u_n = w_n + 10 d_n h$. By \eqref{eq:W-disp},
+\[
+\left|\frac{w_n - z_{j_n}}{y_{j_n}} - \frac{r_n}{y_{j_n}}\right| = O\left(\frac{(1 + x_n)^2 r_n^2}{y_{j_n}}\right) = O\big((1+x_n)^2 r_n\big) \le \sqrt{y_{j_n}}
+\]
+eventually. For $\varepsilon = -$, set $w_n = W_n^{-1} u_n - x_n$, $u_n' = W_n^{-1} u_n = x_n + w_n$, and $v_n' = G_n^{-1}(u_n' - h)$; the same construction sends $v_n' \mapsto w_n + 10 d_n h - h$ and $v_n' + h \mapsto W_n u_n' = z_{j_n} + 10 d_n h$ (Appendix~\ref{app:geometry}).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Sufficiency is \cite[Lemma~6]{kpr}. Conversely, suppose $F \in \cS_2^\sharp$ has conductor $q = h^2$ ($h > 0$) outside $\{4\cos^2(\pi/m) : m \in \Z,\; m \ge 3\} \cup [4,\infty)$. Lemma~\ref{lem:seed} provides $k \ge 2$ such that $G_0 = (ST)^k$ has lower-left entry $0 < h|c_0| < 1$, and Proposition~\ref{prop:words} supplies $r_n > 0$ with $r_n \to 0$.
+
+Fix $t \in \R \setminus \{0\}$, set $\varepsilon = \operatorname{sgn} t$, and define $j_n = \lfloor \sqrt{|t|/r_n}/h \rfloor$. Then $j_n \to \infty$, and from $y_j = (1 + j^2 h^2)^{-1}$ elementary rounding gives $0 < c \le C$ and $D_0 > 0$ such that eventually $c r_n \le y_{j_n} \le C r_n$ and $|r_n/y_{j_n} - |t|| \le D_0\sqrt{y_{j_n}}$ (Lean's \texttt{cuspCenter\_rounding} proves that a sequence $j_n \to \infty$ with these bounds exists). Applying Proposition~\ref{prop:words} with $\chi = (\chi_f, \chi_g)$ from Lemma~\ref{lem:normalized} gives $w_n \in \HH$, moderate $B_n \ge 1$, moderate $k_n \in \N$, and $A > 0$. By Proposition~\ref{prop:words}(a) and the rounding bound, $(w_n)$ lies in a cusp window at $t$ around $(z_{j_n})$:
+\[
+\left|\frac{w_n - z_{j_n}}{y_{j_n}} - t\right| \le (A + D_0)\sqrt{y_{j_n}} \qquad \text{eventually}.
+\]
+For $\varepsilon=+$, start at $(f,z_{j_n})$ and apply $T^{m_n-1}$. Follow the first path in Proposition~\ref{prop:words}(b) backwards, translate $v_n$ to $v_n+h$, follow the second path forwards and apply $T^{-m_n}$ to reach $(f,w_n)$. For $\varepsilon=-$, interchange $z_{j_n}$ and $w_n$ and reverse the resulting path. The phases cancel and the cost is $2k_n$ (\texttt{Path.pair} and \texttt{Traversals.cancel}). By Lemma~\ref{lem:normalized}(a) and path-cost accumulation, there is a moderate sequence $E_n$ such that eventually $|U_f(z_{j_n}) - U_f(w_n)| \le 2 k_n E_n y_{j_n}^{3/8}$. Because $2k_n E_n$ is moderate, Proposition~\ref{prop:words}(c) gives $|U_f(z_{j_n}) - U_f(w_n)| \to 0$.
+
+By Lemma~\ref{lem:normalized}(b) applied at $0$ to $(z_{j_n})$ and at $t$ to $(w_n)$,
+\[
+U_f(z_{j_n}) - \sqrt{y_{j_n}}\,P(-iz_{j_n}) \to i C_- g(i), \qquad
+U_f(w_n) - \sqrt{y_{j_n}}\,P(-iz_{j_n}) \to i C_- g(i+t).
+\]
+Subtracting and using $|iC_-| = 1$ gives $g(i+t) = g(i)$ for all $t \in \R$. Since $g$ is holomorphic on $\HH$, it is constant on $\HH$. Because $g(iy) = \sum_{n=1}^\infty \overline{a(n)} e^{-bny} \to 0$ as $y \to +\infty$, we have $g \equiv 0$, whence $a(n) = 0$ for all $n \ge 1$ by induction on the leading term, contradicting $F \not\equiv 0$.
+
+Finally, for every integer $m \ge 3$, $\cos(\pi/m) \ge \cos(\pi/3) = 1/2$ gives $4\cos^2(\pi/m) \ge 1$, so every conductor in $\cS_2^\sharp$ satisfies $q \ge 1$. At $m=5$, $4\cos^2(\pi/5) = (3+\sqrt{5})/2 = q_+$ occurs, while $q_- = (3-\sqrt{5})/2 < 1$ does not.
+\end{proof}
+
+\section{Formal verification}\label{sec:verification}
+
+The final reduction to Theorem~\ref{thm:main} is formalized in Lean~4 using Mathlib. The main formal declaration in \texttt{Final.lean} is
+\begin{center}
+\texttt{theorem main\_of\_obligations (o : Obligations) : Claim}
+\end{center}
+where \texttt{Claim} (in \texttt{Reduction.lean}) is
+\[\begin{aligned}
+\texttt{(}\forall\;\texttt{q, Occurs q}\;\leftrightarrow\;\texttt{Allowed q)}
+&\;\wedge\;\texttt{Occurs ((3 + Real.sqrt 5) / 2)} \\
+&\;\wedge\;\neg\,\texttt{Occurs ((3 - Real.sqrt 5) / 2)}.
+\end{aligned}\]
+Here \texttt{Allowed q} states $4 \le q \vee \exists m \in \N,\, (3 \le m \wedge q = 4\cos^2(\pi/m))$, and \texttt{Occurs q} asserts the existence of $h > 0$ and \texttt{d : Data} satisfying \texttt{d.valid h} and $q = h^2$. Degree and conductor do not depend on the chosen $\gamma$-factor (see \cite[pp.~97--98]{kp4}), so \texttt{Occurs q} says exactly that $q$ is the conductor of some $F \in \cS_2^\sharp$.
+
+The predicate \texttt{Data.valid} (\texttt{Reduction.lean}) matches \cite[Section~2]{kpr}: it uses $0$-based indexing with term $d.a(n)/(n+1)^s$; \texttt{HasSum} over $\N$ in $\C$ is unconditional and hence absolute convergence; $(s-1)^m F(s)$ extends to an entire function $E$ satisfying $\|E(s)\| \le \exp(C(1+\|s\|)^k)$, equivalent to finite order; \eqref{eq:fe} is required on the common regular set where both $s$ and $1-\bar s$ differ from $1$ and neither has a nonpositive integer gamma argument, with conjugation applied after evaluation at $1 - \bar{s}$; and $\sum_j \lambda_j = 1$ with $h = 2\pi Q \prod_j \lambda_j^{\lambda_j}$ gives degree $2$ and conductor $q = h^2$.
+
+The check \texttt{\#print axioms KPR.main\_of\_obligations} reports exactly four axioms: the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, plus one cited-input axiom \texttt{KPR.KPR\_Lemma6} (\texttt{Assembly.lean}), encoding \cite[Lemma~6]{kpr} with integer $m \ge 3$. The published statement of \cite[Lemma~6]{kpr} reads:
+\begin{quote}
+Let $q\in\R$. Suppose that either $q=4\cos^2(\pi/m)$ for some $m\ge 3$, or $q\ge 4$. Then there exists an $L$-function in $S^\sharp$ with degree $2$ and conductor $q$.
+\end{quote}
+Its proof specifies integer $m \ge 3$, matching the Lean axiom \texttt{KPR\_Lemma6}, which is not checked in Lean.
+
+Because \texttt{main\_of\_obligations} takes \texttt{o : Obligations} as a hypothesis, its two fields remain outside Lean and are proved on paper in this article:
+\begin{enumerate}
+\item \texttt{Obligations.inversion}: for every $h, d$ with \texttt{d.valid h}, there exist $b, a, C, P$ satisfying \texttt{GrowingEstimate h d b a C P} (\texttt{Moderate.lean}, extending \texttt{MellinEstimate} in \texttt{Raw.lean}). The contour shift, Phragm\'en--Lindel\"of strip bound, centered Stirling expansion, uniform two-tail remainder, and residue bounds proving this field are given in Proposition~\ref{prop:inversion} and Appendix~\ref{app:analytic}.
+\item \texttt{Obligations.geometry}: for every $h > 0$ and $n \in \N$ with $0 < h|(\texttt{col}\;h\;n).2| < 1$, \texttt{WordBounds h} (\texttt{Final.lean}) holds. The parabolic-iteration asymptotics, safe complex rectangle bounds, paired-path construction, and displacement and cost rates proving this field are given in Proposition~\ref{prop:words} and Appendix~\ref{app:geometry}.
+\end{enumerate}
+The proof of \texttt{KPR\_Lemma6} is likewise outside Lean and taken from \cite[Lemma~6]{kpr}.
+
+Lean proves the implication from \texttt{Obligations} to \texttt{Claim} using \texttt{KPR\_Lemma6}. The formal argument includes
+\begin{itemize}\setlength{\emergencystretch}{2em}
+\item existence of an exponent with $0<h|c_0|<1$ (\texttt{small\_entry}) in \texttt{Seed.lean} (the bound $k \ge 2$ in Lemma~\ref{lem:seed} is not used and is not part of the formal statement), and the membership facts \texttt{plus\_allowed} and \texttt{minus\_excluded} in \texttt{Signs.lean};
+\item Fourier decay bounds from absolute convergence at $9/8$ (in \texttt{Decay.lean}, \texttt{Waves.lean}, and \texttt{Raw.lean}), and the quantitative step \texttt{GrowingEstimate.step} (in \texttt{Boundary.lean}, \texttt{InversionBound.lean}, and \texttt{Moderate.lean});
+\item residue differencing, cusp geometry, local limits, and nonconstancy (in \texttt{Drift.lean}, \texttt{CuspCenters.lean}, \texttt{LocalFormula.lean}, \texttt{Profile.lean}, \texttt{Cusp.lean}, and \texttt{Sparse.lean});
+\item phase cancellation (\texttt{Match.lean}, \texttt{Final.lean}), cusp rounding (\texttt{Rounding.lean}), path cost (\texttt{Reduction.lean}), and the contradiction (\texttt{Moderate.lean}, \texttt{Final.lean}).
+\end{itemize}
+{\emergencystretch=2em
+Four standalone modules (\texttt{Shimizu.lean}, \texttt{Letters.lean}, \texttt{Marks.lean}, and \texttt{Grid.lean}) check the doubly exponential rate $h|c_n| = (h|c_0|)^{2^n}$ for the entries defined by the recurrence $a_{n+1} = 1 - h a_n c_n$, $c_{n+1} = -h c_n^2$, together with the matrix-conjugation and word-evaluation link (\texttt{shimizuG\_firstColumn}, \texttt{shimizuG\_succ}, and \texttt{wordMatrix\_shimizuWord} in \texttt{Letters.lean}), length and prefix-matrix bounds for the iterated words, and real zero-avoiding translate selection; they compile in the default build, their public theorems use only subsets of the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) with no \texttt{sorry}, and they lie outside the dependency chain of \texttt{main\_of\_obligations}. The Lean files and replay commands (\texttt{lake exe cache get}, \texttt{lake build}) accompany this paper.\par}
+
+\begin{appendices}
+
+\section{Analytic estimates for the approximate inversion law}\label{app:analytic}
+
+We prove on paper the explicit constants used in Proposition~\ref{prop:inversion} and each field of the Lean structure \texttt{GrowingEstimate}. Take $b=2\pi/h$ and assign to the two indices (false, true) the coefficients $a_0(n+1),\overline{a_0(n+1)}$ and the functions $P(-iz),P'(-iz)$ respectively, extended by zero off $\HH$. Use $C_-,C_+$ for side true, false respectively, and their primed counterparts for the second index. This gives \texttt{freq}, \texttt{same} and \texttt{unit}.
+
+\paragraph{Strip growth and contour shift.}
+With centered data ($s_0 = 1 + i\kappa$, pole order $m \ge 0$), let $H(s) = (s - s_0)^m F(s)/(s + 2)^{m+2}$. On $-1/4 \le \Re s \le 5/4$, $H$ is holomorphic, bounded on both edges (by absolute convergence on $\Re s = 5/4$, and by $F(-1/4+it) = O((1+|t|)^{3/2})$ on $\Re s = -1/4$), and satisfies $|H(s)| \le \exp(C_1(1+|s|)^{k_1})$ for some $C_1, k_1 > 0$. For any $\varepsilon > 0$, put $H_\varepsilon(s) = H(s)\exp(-\varepsilon\cos(s - 1/2))$. On the strip, $|\Re s - 1/2| \le 3/4 < \pi/2$, so
+\[
+\Re\cos(s - 1/2) = \cos(\Re s - 1/2)\cosh(\Im s) \ge \cos(3/4)\cosh(\Im s).
+\]
+Since $\cos(3/4) > 0$, $H_\varepsilon(\sigma + it) \to 0$ uniformly in $\sigma \in [-1/4, 5/4]$ as $|t| \to \infty$. Applying the maximum modulus principle on $[-1/4, 5/4] \times [-T, T]$, letting $T \to \infty$, and sending $\varepsilon \downarrow 0$ shows $|H(s)| \le M_0$ on the strip, where $M_0$ bounds $|H|$ on the two vertical edges. Hence $F(s) = O((1+|t|)^2)$ uniformly on $-1/4 \le \Re s \le 5/4$ for large $|t|$. For each fixed $w$ with $|\arg w| < \pi/2$, Stirling's bound $|\Gamma(\sigma+it)| \ll (1+|t|)^{\sigma-1/2} e^{-\pi|t|/2}$ gives $|V(s)F(s)w^{-s}| \ll_w (1+|t|)^{11/4} e^{-(\pi/2 - |\arg w|)|t|}$, so the horizontal integrals vanish as $T \to \infty$.
+
+\paragraph{Uniform two-tail remainder constant.}
+On $\Re s = -1/4$ ($u = 1 - s = 5/4 - it$), choose $T_0 \ge 1$ and $A > 0$ so that $|R(-1/4+it) - C_\pm - B_\pm/(u-1)| \le A t^{-2}$ whenever $\pm t \ge T_0$. Let $D_0$ bound $|R(-1/4+it) - C_\pm - B_\pm/(u-1)|$ for both signs and all $t \in \R$, let $D_1 = \sum_{n=1}^\infty |a(n)| n^{-5/4}$ bound $|F^*(u)|$, and let $D_2$ bound $|V(u)| e^{\pi|t|/2}/(1+|t|)^{3/4}$ on $\Re u = 5/4$. For any $z \in \HH$ and $w = -iz$, we have $|w^{-s}| = |w|^{1/4} e^{t\arg w} \le |w|^{1/4} e^{\pi|t|/2}$ for all $t$, and $t\arg w \le 0$ on the opposite tail. Splitting the integral over $|t| \le T_0$, the matching tail, and the opposite tail yields \eqref{eq:approx-inv} with
+\[
+K_F = \frac{D_1 D_2}{2\pi}\left[2 T_0 D_0 (1+T_0)^{3/4} + \int_{T_0}^\infty (1+t)^{3/4}\left(A t^{-2} + D_0 e^{-\pi t/2}\right) dt\right],
+\]
+which is finite and independent of $w$.
+Enlarge $K_F$ to cover the conjugate series as well.
+\paragraph{Proof of \texttt{polar}, \texttt{tail}, and \texttt{scale}.}
+For any $B \ge 1$ and $z \in \HH$ with $|z| \le 2B$ (so $|w| \le 2B$), \eqref{eq:approx-inv} implies
+\[
+\left|f(z) - C(-iz)^{-1} g(-1/z) - P(-iz)\right| \le \Big(1 + \max(|B_+|, |B_-|) + K_F (2B)^{1/4}\Big)\big(1 + |\tilde{g}(-1/z)|\big).
+\]
+Enlarging the factor to cover both $f$ and $g$ gives $K_n = O(B_n^{1/4})$, which is moderate whenever $B_n$ is moderate. For $z \in \HH$ with $1/B \le |\Re z|$ and $|z| \le 2B$, we have $1/B \le |w| \le 2B$ and $|\arg w| < \pi/2$, so $|w^{-s_0}| = |w|^{-1} e^{\kappa\arg w} \le B e^{\pi|\kappa|/2}$ and $|\log w| \le \log(2B) + \pi/2$. By \eqref{eq:pole},
+\[
+|P(w)| \le |F(0)| + B e^{\pi|\kappa|/2}\sum_{j=1}^m \frac{|d_{-j}|}{(j-1)!}\left(\log(2B) + \frac{\pi}{2}\right)^{j-1},
+\]
+which is bounded by a polynomial in $B$ and after taking the maximum with its analogue for $g$ and with $1$ defines a moderate sequence $L_n$ whenever $B_n$ is moderate.
+
+\paragraph{Proof of \texttt{localPole}.}
+Let $j_n \to \infty$, $t \in \R$, and let $(w_n)$ satisfy $|(w_n - z_{j_n})/y_{j_n} - t| \le D\sqrt{y_{j_n}}$ eventually, where $z_j = (jh - i)^{-1}$, $y_j = \Im z_j = (1 + j^2 h^2)^{-1}$, and $|z_j| = \sqrt{y_j}$. Then $|w_n - z_{j_n}| \le (|t| + D\sqrt{y_{j_n}}) y_{j_n} = O_t(y_{j_n})$ and $|\Im w_n - y_{j_n}| \le D y_{j_n}^{3/2}$. Consequently, for all sufficiently large $n$ and every $u$ on the straight segment $[z_{j_n}, w_n]$, we have $\Im u \ge y_{j_n}/2 > 0$ (so $\Re(-iu) > 0$ and $z \mapsto P(-iz)$ is holomorphic at $u$) and $\sqrt{y_{j_n}}/2 \le |u| \le 2\sqrt{y_{j_n}}$. At the center $z_{j_n}$, $|-iz_{j_n}| = \sqrt{y_{j_n}}$ gives
+\[
+|P(-iz_{j_n})| \ll y_{j_n}^{-1/2}\big(1 + |\log y_{j_n}|\big)^m \le B y_{j_n}^{-3/4}
+\]
+eventually for any $B > 0$. Differentiating \eqref{eq:pole} with respect to $w$ gives $|\tfrac{dP}{dw}(w)| \ll |w|^{-2}(1 + |\log|w||)^m$ on $\Re w > 0$, so on the segment $[z_{j_n}, w_n]$,
+\[
+\left|\frac{d}{du}P(-iu)\right| = |\tfrac{dP}{dw}(-iu)| \ll y_{j_n}^{-1}\big(1 + |\log y_{j_n}|\big)^m \le M y_{j_n}^{-5/4}
+\]
+eventually for any $M > 0$. This proves, on paper, every field of \texttt{GrowingEstimate}.
+
+\section{Safe rectangle and rate estimates for paired traversals}\label{app:geometry}
+
+We prove on paper the rectangle bounds, sign constancy, negative-orientation reversal, and rates needed for Proposition~\ref{prop:words} and \texttt{WordBounds}.
+
+\paragraph{Row bounds on the real interval and complex rectangle.}
+Let $R_n \ge 1$ bound the absolute values of all entries of all $N_n \le \ell_n + 1$ prefix matrices $P = \bigl(\begin{smallmatrix} \alpha & \beta \\ \gamma & \delta \end{smallmatrix}\bigr) \in \mathrm{SL}_2(\R)$ of the forward spelling of $G_n$. As shown in Section~\ref{sec:geometry}, $R_n$, $N_n$, and $x_n = 10 d_n h \le 20 N_n h$ are moderate, and every $X \in [x_n - 3h, x_n + 3h]$ lies at distance at least $h$ from every finite root $-\beta/\alpha$ ($\alpha \ne 0$) of every prefix row. For any prefix row $(\alpha, \beta)$ and any $X \in [x_n - 3h, x_n + 3h]$:
+\begin{itemize}\setlength{\emergencystretch}{2em}
+\item Upper bound: $|\alpha X + \beta| \le R_n(|x_n| + 3h + 1) =: U_n$ (moderate).
+\item Lower bound: since $\alpha\delta - \beta\gamma = 1$, we have $1 \le 2 R_n \max(|\alpha|, |\beta|)$, so $\max(|\alpha|, |\beta|) \ge 1/(2R_n)$. If $\alpha = 0$, then $|\alpha X + \beta| = |\beta| \ge 1/(2R_n)$. If $\alpha \ne 0$, then $|\alpha X + \beta| = |\alpha|\,|X + \beta/\alpha| \ge |\alpha|h$, so $|\alpha| \le |\alpha X + \beta|/h$ and $|\beta| \le |\alpha X + \beta| + |\alpha|\,|X| \le (1 + |X|/h)|\alpha X + \beta|$. In both cases,
+\[
+|\alpha X + \beta| \ge \frac{1}{2 R_n\big(1 + (|x_n| + 3h + 1)/h\big)} =: \mu_n > 0,
+\]
+with $\mu_n^{-1}$ moderate.
+\end{itemize}
+
+Set $Y_n = \mu_n/(4 R_n)$, so $Y_n^{-1}$ is moderate, and let $u = X + iY \in \mathcal{R}_n$ (meaning $X \in [x_n - 3h, x_n + 3h]$ and $0 < Y \le Y_n$). For every prefix row $(\alpha, \beta)$,
+\[
+|(\alpha u + \beta) - (\alpha X + \beta)| = |\alpha| Y \le R_n Y_n = \frac{\mu_n}{4} \le \frac{1}{4}|\alpha X + \beta|,
+\]
+so $\frac{3}{4}\mu_n \le |\alpha u + \beta| \le \frac{5}{4} U_n$. For the image $Pu = (\alpha u + \beta)/(\gamma u + \delta)$,
+\[
+\Re(Pu) = \frac{(\alpha X + \beta)(\gamma X + \delta) + \alpha\gamma Y^2}{|\gamma u + \delta|^2}, \qquad \Im(Pu) = \frac{Y}{|\gamma u + \delta|^2}.
+\]
+Because $|\alpha\gamma Y^2| \le (R_n Y_n)^2 = \mu_n^2/16 \le \frac{1}{16}|(\alpha X + \beta)(\gamma X + \delta)|$, the numerator of $\Re(Pu)$ has the same sign as $(\alpha X + \beta)(\gamma X + \delta)$, which is nonzero and therefore constant on $[x_n - 3h, x_n + 3h]$. Hence $\operatorname{sgn}\Re(Pu)$ is constant on $\mathcal{R}_n$, and
+\[
+\frac{3}{5}\left(\frac{\mu_n}{U_n}\right)^2 \le |\Re(Pu)| \le \frac{17}{9}\left(\frac{U_n}{\mu_n}\right)^2, \qquad
+\frac{16}{25 U_n^2}\,Y \le \Im(Pu) \le \frac{16}{9 \mu_n^2}\,Y.
+\]
+
+\paragraph{Paired traversals, negative orientation, and rates.}
+Fix $j_n \to \infty$ with $c r_n \le y_{j_n} \le C r_n$ eventually. For $\varepsilon = +$, $u_n = x_n + z_{j_n}$ has $|u_n| \le x_n + 1$, so by $G_n^{-1} = \bigl(\begin{smallmatrix} 1+ha_{n-1}c_{n-1} & -ha_{n-1}^2 \\ hc_{n-1}^2 & 1-ha_{n-1}c_{n-1} \end{smallmatrix}\bigr)$ with $|c_{n-1}| = O(r_n)$ and $a_{n-1} - 1 = O(|c_{n-2}|) = O(r_{n-1})$ and $|z_{j_n}|=\sqrt{y_{j_n}}=O(r_{n-1})$, we have $v_n = G_n^{-1}(u_n - h) = x_n - 2h + O((1+x_n)^2 r_{n-1}) = x_n - 2h + o(1)$ and $\Im v_n = y_{j_n}/|h c_{n-1}^2(u_n - h) + 1 - h a_{n-1} c_{n-1}|^2 = y_{j_n}(1 + o(1))$. Thus eventually $v_n, v_n + h \in \mathcal{R}_n$ and $y_{j_n}/2 \le \Im v_n \le 2 y_{j_n}$ (since $C r_n Y_n^{-1}\to 0$). Taking the moderate sequence
+\[
+B_n = \max\left(1,\; \frac{5}{3}\left(\frac{U_n}{\mu_n}\right)^2,\; \frac{17}{9}\left(\frac{U_n}{\mu_n}\right)^2,\; \frac{25}{8} U_n^2,\; \frac{32}{9\mu_n^2}\right)
+\]
+makes every inversion input $P v_n$ and $P(v_n + h)$ along the forward spelling of $G_n$ satisfy $(B_n, y_{j_n})$-safety with identical real-part signs, yielding identical unit phases $p_n \ne 0$ and endpoints $z_{j_n} + 10 d_n h - h$ and $w_n + 10 d_n h$.
+
+For $\varepsilon = -$, put $w_n = W_n^{-1} u_n - x_n$ and $u_n' = x_n + w_n = W_n^{-1} u_n$. By \eqref{eq:W-disp}, $u_n' = u_n - r_n + O((1+x_n)^2 r_n^2) = x_n + o(1)$ and $\Im u_n' = y_{j_n}/|h c_n^2 u_n + 1 - h a_n c_n|^2 = y_{j_n}(1 + o(1))$, so $v_n' = G_n^{-1}(u_n' - h) = x_n - 2h + o(1)$ and $v_n' + h = x_n - h + o(1)$ again lie in $\mathcal{R}_n$ with $y_{j_n}/2 \le \Im v_n' \le 2 y_{j_n}$ eventually. The same forward spelling of $G_n$ sends $v_n'$ to $u_n' - h = w_n + 10 d_n h - h$ and $v_n' + h$ to $G_n(v_n' + h) = W_n u_n' = u_n = z_{j_n} + 10 d_n h$, with identical unit phases $p_n \ne 0$ and the same moderate $B_n$. Finally, for the finitely many initial indices where the asymptotic bounds have not yet taken effect, setting $B_n = 1$, $k_n = 0$, and $w_n = z_{j_n}$ fulfills the universal fields of \texttt{WordBounds}.
+
+\end{appendices}
+
+\begin{thebibliography}{9}
+
+\bibitem{hecke}
+E.~Hecke,
+\emph{\"Uber die Bestimmung Dirichletscher Reihen durch ihre Funktionalgleichung},
+Math. Ann. \textbf{112} (1936), 664--699.
+
+\bibitem{kp4}
+J.~Kaczorowski and A.~Perelli,
+\emph{On the structure of the Selberg class, IV: basic invariants},
+Acta Arith. \textbf{104} (2002), 97--116,
+\href{https://doi.org/10.4064/aa104-2-1}{doi:10.4064/aa104-2-1}.
+
+\bibitem{kpr}
+J.~Kaczorowski, A.~Perelli, and M.~Radziejewski,
+\emph{Forbidden conductors of $L$-functions and continued fractions of particular form},
+Acta Arith. \textbf{210} (2023), 1--21,
+\href{https://doi.org/10.4064/aa220721-30-9}{doi:10.4064/aa220721-30-9}
+(also \href{https://arxiv.org/abs/2208.12947}{arXiv:2208.12947}).
+
+\bibitem{parker}
+J.~R.~Parker,
+\emph{Parabolic isometries of hyperbolic spaces and discreteness},
+lecture slides, \url{https://surgery.matrix.jp/math/kamiya/talks/parker.pdf}
+(accessed December~17, 2026).
+
+\bibitem{radz}
+M.~Radziejewski,
+\emph{Forbidden conductors and sequences of $\pm 1$s},
+Funct. Approx. Comment. Math. \textbf{71} (2024), no.~1, 127--136,
+\href{https://doi.org/10.7169/facm/2121}{doi:10.7169/facm/2121}
+(numbering from \href{https://arxiv.org/abs/2408.10385v2}{arXiv:2408.10385v2}).
+
+\bibitem{shimizu}
+H.~Shimizu,
+\emph{On discontinuous groups operating on the product of the upper half planes},
+Ann. of Math. (2) \textbf{77} (1963), 33--71,
+\href{https://doi.org/10.2307/1970201}{doi:10.2307/1970201}.
+
+\end{thebibliography}
+
+\end{document}

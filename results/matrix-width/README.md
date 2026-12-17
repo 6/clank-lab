@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25328486](https://doi.org/10.5281/zenodo.25328486)
+
 ## Abstract
 
 For $n \ge 2$, let $W(M_n(\mathbb{C}))$ be the least $h$ such that for every free associative polynomial $f$ over $\mathbb{C}$, every element of $`\mathrm{span}\, f(M_n(\mathbb{C}))`$ is a linear combination of at most $h$ values of $f$. We prove $W(M_2(\mathbb{C})) = 2$, $W(M_n(\mathbb{C})) = 4$ when $n \ge 8$ and $M_n(\mathbb{C})$ admits a $2$-central (noncentral square-central) polynomial (condition $`P(n)`$), and $W(M_n(\mathbb{C})) = 3$ otherwise; since $`P(10)`$ holds (Kanel-Belov–Malev–Rowen), $\sup_{n \ge 2} W(M_n(\mathbb{C})) = 4$. This answers Brešar–Šemrl Question 4.4 negatively (counterexample at $n = 10$) and Question 4.6 (four suffice for all $n \ge 2$; three suffice exactly when $n < 8$ or $`P(n)`$ fails, failing at $n = 10$), and reduces Brešar–Martínez's problem to $P(2^a)$ ($a \ge 3$) via $P(2^a m) \iff P(2^a)$ for odd $m$, building on Kanel-Belov–Malev–Rowen, Crawley-Boevey, and Špenko. The main proof is written. Lean 4 checks the $n = 2$ and $n \ge 7$ lower-bound lemmas unconditionally and the $n \ge 3$ lower bound from a cited trace-polynomial input (Špenko). It derives the classification, the uniform width, and the $n \ge 8$ obstruction from stated written and cited inputs, while Python checks the six-dimensional decomposition over $\mathbb{Q}$.
@@ -38,6 +40,7 @@ The remaining arguments use Amitsur's generic division algebra, Fillmore's presc
   author = {Graham, Peter},
   title = {{Waring-type width of polynomials on complex matrix algebras}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/matrix-width-v1/results/matrix-width}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/matrix-width-v1/results/matrix-width}},
+  doi          = {10.5281/zenodo.25328486}
 }
 ```

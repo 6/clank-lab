@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## chord-arc-bilipschitz v1 (December 17, 2026)
+
+- Smooth chord-arc surfaces with small constant need not admit uniform bi-Lipschitz parametrizations.
+
 ## marin-krammer-g333 v3 (December 17, 2026)
 
 - Correction: fixes an introductory phrase in version 2 that overstated linearity as covering the whole open range $B(e,e,n)$ ($e, n \ge 3$); the theorem covers only $B(3,3,3)$, a case in that range. The theorem and its checks are unchanged.

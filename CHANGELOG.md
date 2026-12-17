@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## heinonen-semmes-line v1 (December 17, 2026)
+
+- Proves the real-line case of Heinonen and Semmes's Question 8 for every positive growth exponent.
+- Includes a Lean proof of the supremum-norm theorem; the comparison with Euclidean distance and the match to the Heinonen–Semmes and David–Semmes definitions are proved in the paper.
+
 ## tutte-coxeter-occupancy v1 (December 17, 2026)
 
 - Proves the Tutte–Coxeter occupancy bound for nonempty finite simple cubic graphs of girth at least seven at every positive activity at most one.

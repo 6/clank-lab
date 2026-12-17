@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,array,microtype}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Ahlfors regular spaces with regular maps to the real line admit bi-Lipschitz embeddings into Euclidean space}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\uIcc}[2]{[#1,#2]_{\mathrm{u}}}
+
+\title{Ahlfors regular spaces with regular maps to the real line admit bi-Lipschitz embeddings into Euclidean space}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every Ahlfors $Q$-regular metric space ($Q > 0$) admitting a David--Semmes regular map into the real line embeds bi-Lipschitzly into some Euclidean space $\R^N$. This settles affirmatively the case of maps into the real line ($d = 1$) of Question~8 of Juha Heinonen and Stephen Semmes, complementing the negative answer for target dimensions $d \ge 2$ by Guy C.~David and Sylvester Eriksson-Bique. The cases $Q \ne 1$ follow from short arguments (classical under the usual convention that metric balls have finite measure); the main case is $Q = 1$, where remote-ball mass transitions and balanced subtree jumps give, on every finite sample, a number of coordinates bounded independently of the sample, and compactness gives a global embedding. The theorem with the supremum norm in place of the Euclidean norm is formalized in Lean; the norm conversion and the match to the Heinonen--Semmes and David--Semmes definitions are on paper.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, code, text and mathematical reviews were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 30L05, 51F30, 54E40. \textit{arXiv subject:} math.MG.
+
+\section{Introduction}
+
+Regular mappings into $\R^d$ fail to force Euclidean bi-Lipschitz embeddability for $d \ge 2$, yet for $d = 1$ no such obstruction exists: every Ahlfors $Q$-regular metric space ($Q > 0$) admitting a regular map into $\R$ embeds bi-Lipschitzly into a finite-dimensional Euclidean space. This pins down $d = 2$ as the sharp target-dimension threshold for Question~8 of Heinonen and Semmes; the critical case $Q = 1$ is handled by a finite-dimensional coordinate construction using remote-ball projected mass and balanced tree jumps.
+
+Heinonen and Semmes \cite[eq.~(2.2)]{hs1997} call $(X, d)$ \emph{Ahlfors $Q$-regular} ($Q > 0$) if $\dim_H(X) = Q$ and $A^{-1} R^Q \le \mathcal{H}^Q(B_R) \le A R^Q$ for some $A \ge 1$ and every metric ball $B_R$ of radius $R < \diam(X)$, and separately remark that a Borel measure may replace $\mathcal{H}^Q$ (while \cite[Section~1]{dpt2025} takes open balls of radius $0 < r \le \diam(X)$ with every ball of finite measure). Writing $B(x, r) = \{y \in X : d(x, y) < r\}$ and $\diam(X) = \sup_{a, b \in X} d(a, b) \in [0, \infty]$, Theorem~\ref{thm:main} requires only a Borel measure $\mu$ and $A \ge 1$ satisfying
+\begin{equation}\label{eq:growth}
+  A^{-1} r^Q \le \mu(B(x, r)) \le A r^Q
+\end{equation}
+for all $x \in X$ and $0 < r < \diam(X)$. Every space under either reading of \cite[eq.~(2.2)]{hs1997} (open or closed balls, replacing $A$ by $2^Q A$ if closed; $\mathcal{H}^Q$ or a Borel measure) or \cite[Section~1]{dpt2025} satisfies \eqref{eq:growth}, so Theorem~\ref{thm:main} covers both; no converse is claimed, since \eqref{eq:growth} holds vacuously for a singleton and can hold for uncountably many distance-$1$ Cantor copies. In \cite{hs1997}, $f : X \to \R^d$ is \emph{regular} if it is $L$-Lipschitz and some $C_0 \ge 1$ bounds the number of radius-$r$ balls in $X$ covering $f^{-1}(B)$ for every radius-$r$ ball $B \subseteq \R^d$ (open or closed). Call $f : X \to \R^d$ \emph{$(C, M)$-regular} ($C \ge 1$, $M \in \N$) if it is $C$-Lipschitz and every $f^{-1}(B(t, r))$ ($t \in \R^d$, $r > 0$) is covered by at most $M$ open balls of radius $Cr$. Heinonen and Semmes's definition implies $(C, M)$-regularity with $C = \max(2, L)$ and $M = \lfloor C_0 \rfloor$ (even for closed balls); the radius-$C_0 r$ convention of Guy David and Stephen Semmes \cite[Definition~12.1]{ds1997} and \cite[Section~3.1]{dpt2025} implies it with $C = \max(1, L, 2C_0)$ and $M = \lfloor C_0 \rfloor$. Heinonen and Semmes \cite[Question~8]{hs1997} asked: ``If an Ahlfors regular metric space admits a regular map into some Euclidean space, then does it admit a bi-Lipschitz map into another, possibly different, Euclidean space?'' (See also the restatement with target $\R^d$ in \cite[Question~8]{dpt2025}.) Theorem~\ref{thm:main} answers this affirmatively for target $\R$ ($d = 1$).
+
+\begin{theorem}\label{thm:main}
+Let $(X, d)$ be a metric space equipped with a Borel measure $\mu$ satisfying \eqref{eq:growth} for some $Q > 0$, some $A \ge 1$, all $x \in X$, and all $r > 0$ with $r < \diam(X)$. If $X$ admits a $(C, M)$-regular map $f : X \to \R$ for some $C \ge 1$ and $M \in \N$ (in particular, any regular map in the sense of \cite{hs1997} or \cite{ds1997}), then there exist $N \in \N$ ($N \ge 1$), $L \ge 1$, and $g : X \to (\R^N, \|\cdot\|_2)$ such that $L^{-1} d(x, y) \le \|g(x) - g(y)\|_2 \le L\, d(x, y)$ for all $x, y \in X$.
+\end{theorem}
+
+Using Merenkov's Ahlfors $2$-regular slit carpet \cite[Section~2]{merenkov2010}, which carries a regular map to $\R^2$ given by collapsing the slits \cite[Lemma~2.3]{merenkov2010}, David and Eriksson-Bique \cite[Theorem~1.2]{deb2020} proved that it embeds bi-Lipschitzly into no uniformly convex Banach space (hence into no $\R^N$); composing with $\R^2 \subset \R^d$ settles Question~8 negatively for all $d \ge 2$ \cite[Section~3]{dpt2025}. David, Pankka, and Tyson \cite[Question~8]{dpt2025} noted in their survey that the case $d = 1$ remained open. By Guy C.~David \cite[Lemma~8.9]{david2021}, every regular map is Lipschitz light, so a regular map into $\R$ implies Cheeger--Kleiner Lipschitz dimension at most $1$; by Cheeger and Kleiner \cite[Theorem~1.7]{ck2013}, every metric space of Lipschitz dimension at most $1$ embeds bi-Lipschitzly into $L^1$. However, Lipschitz dimension $1$ alone does not yield even a Hilbert embedding: both the Ahlfors-regular Laakso spaces \cite{laakso2000} (see \cite[Corollary~1.5 and Section~10]{ck2013}) and Merenkov's slit carpet itself---shown by Eriksson-Bique and Joutsenlahti \cite[Theorems~1.1, 1.2, 1.4, and~5.4]{ebj2026} to have Lipschitz dimension $1$, to embed bi-Lipschitzly into $L^1$ but not into any Banach space with the Radon--Nikodym property, and to give quantitative forms of the negative answer for $d \ge 2$---fail to embed into Hilbert space. Our construction therefore uses the ambient measure together with the regularity of $f$, not only the Lipschitz lightness of $f$.
+
+In Theorem~\ref{thm:main}, only \eqref{eq:growth} for $0 < r < \diam(X)$ is assumed (without $\dim_H(X) = Q$ or finite measure on balls of radius $\ge \diam(X)$); $X$ need not be bounded, connected, or complete, no separability hypothesis is imposed (separability is automatic from the conclusion), and $f$ need not be surjective. The cases $Q > 1$ (where a regular map to $\R$ forces $X$ to have at most one point) and $0 < Q < 1$ are classical under the standard finite-ball-measure convention; we include short self-contained proofs in Section~\ref{sec:classical} using only the hypotheses of Theorem~\ref{thm:main} so that all branches are formalized uniformly. The main case is the critical case $Q = 1$, where we build a fixed number of scalar coordinates per finite sample separating pairs with small $|f(x) - f(y)| / d(x, y)$ by telescoping local marked-pair profiles against default cumulative-mass profiles over a dyadic tree of wide regions, balancing subtree jumps across scales, and charging every local variation to the projected mass of a remote ball.
+
+\section{Compactness reduction, projected mass, and \texorpdfstring{$Q \ne 1$}{Q != 1}}\label{sec:classical}
+
+Write $\overline{B}(t, r) = \{u \in \R : |u - t| \le r\}$ for closed intervals in $\R$, $\overline{B}_X(x, r) = \{y \in X : d(x, y) \le r\}$ for closed balls in $X$, and $\uIcc{u}{v} = [\min(u, v), \max(u, v)]$. Equip $\R^n$ with $\|u\|_\infty = \max_{1 \le i \le n} |u_i|$ (and $\|u\|_\infty = 0$ for $n = 0$).
+
+\begin{lemma}[Compactness and profile reduction]\label{lem:compactness}
+Let $(X, d)$ be a metric space.
+\begin{enumerate}
+  \item[\textup{(a)}] Suppose there exist $n \in \N$ and $a, b > 0$ such that every finite $S \subseteq X$ admits $g_S : X \to \R^n$ satisfying $a\, d(x, y) \le \|g_S(x) - g_S(y)\|_\infty \le b\, d(x, y)$ for all $x, y \in S$. Then there exists $g : X \to \R^n$ satisfying the same bounds on all of $X \times X$.
+  \item[\textup{(b)}] Suppose $f : X \to \R$ is $C$-Lipschitz ($C \ge 1$) and there exist $n \in \N$ and $\eta, a, b > 0$ such that every finite $S \subseteq X$ admits $p_S : X \to \R^n$ whose coordinates are $b$-Lipschitz on $S$ and satisfy $\max_i |p_{S,i}(x) - p_{S,i}(y)| \ge a\, d(x, y)$ whenever $x, y \in S$ and $|f(x) - f(y)| < \eta\, d(x, y)$. Then \textup{(a)} holds with dimension $n + 1$ and constants $\min(\eta, a)$ and $\max(C, b)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), if $X = \emptyset$ take $g = 0$; otherwise fix $o \in X$ and form the Tychonoff compact box $\mathcal{K} = \prod_{x \in X} \overline{B}_{\ell^\infty}(0, b\, d(x, o)) \subseteq (\R^n)^X$. For each finite $S \subseteq X$, the subset $T_S \subseteq \mathcal{K}$ of maps satisfying the $(a, b)$-bounds on $S \times S$ is closed in $\mathcal{K}$, hence compact, and nonempty because translating $g_{S \cup \{o\}}$ by $-g_{S \cup \{o\}}(o)$ on $S$ and setting it to $0$ outside $S$ lies in $T_S$. Since $T_{S_1 \cup S_2} \subseteq T_{S_1} \cap T_{S_2}$, the family $\{T_S\}$ is downward directed and $\bigcap_S T_S \ne \emptyset$; any $g \in \bigcap_S T_S$ works globally. For (b), set $g_S = (f, p_S) : X \to \R^{n+1}$.
+\end{proof}
+
+\begin{lemma}[Projected mass and $Q > 1$]\label{lem:dimension}
+Under the hypotheses of Theorem~\ref{thm:main} with $Q \ge 1$, if $X$ contains two distinct points $a \ne b$, then $W = (M + 1) A (2C)^Q > 0$ satisfies
+\begin{equation}\label{eq:projmass}
+  \mu\bigl(f^{-1}(\overline{B}(t, r))\bigr) \le W r^Q \qquad (t \in \R,\ r > 0).
+\end{equation}
+If $Q > 1$, then $X$ has at most one point.
+\end{lemma}
+
+\begin{proof}
+We prove \eqref{eq:projmass} by induction on $m \in \N$ for all $t \in \R$ and $r > 0$ with $2Cr < 2^m d(a, b)$. For $m = 0$, regularity covers $f^{-1}(B(t, 2r)) \supseteq f^{-1}(\overline{B}(t, r))$ by at most $M$ balls of radius $2Cr < d(a, b)$, each of measure at most $A (2Cr)^Q$ by \eqref{eq:growth}, giving total measure at most $M A (2C)^Q r^Q \le W r^Q$. For $m + 1$, bisecting $\overline{B}(t, r) = \overline{B}(t - r/2, r/2) \cup \overline{B}(t + r/2, r/2)$ gives measure at most $2 W (r/2)^Q = 2^{1-Q} W r^Q \le W r^Q$ since $Q \ge 1$.
+
+If $Q > 1$ and $a \ne b$, set $\rho = 2^{1-Q} \in (0, 1)$. Repeated bisection gives $\mu(f^{-1}(\overline{B}(t, r))) \le W \rho^m r^Q$ for all $m \in \N$. Taking $s = d(a, b)/2 < d(a, b)$ and $B(a, s) \subseteq f^{-1}(\overline{B}(f(a), Cs))$ yields $s^Q / A \le \mu(B(a, s)) \le W \rho^m (Cs)^Q \to 0$, a contradiction.
+\end{proof}
+
+\begin{proposition}[The case $0 < Q < 1$]\label{prop:chains}
+Under the hypotheses of Theorem~\ref{thm:main} with $0 < Q < 1$, the hypothesis of Lemma~\ref{lem:compactness}\textup{(a)} holds.
+\end{proposition}
+
+\begin{proof}
+Write $x \sim_h y$ if some finite chain $x = x_0, \dots, x_m = y$ in $X$ has $d(x_{j-1}, x_j) \le h$. Choose $N \in \N$ positive with $A^2 6^Q < N^{1-Q}$ and set $K = 3N$. Then $x \sim_h y$ implies $d(x, y) \le Kh$: otherwise $d(x, y) > 3Nh$, so for each $0 \le i < N$ the first point $z_i$ along the chain with $d(z_i, x) \ge (2i + 1)h$ satisfies $(2i + 1)h \le d(z_i, x) < (2i + 2)h$. The balls $B(z_i, h/2)$ are pairwise disjoint inside $B(x, 3Nh)$ with $h/2 < 3Nh < d(x, y)$, so \eqref{eq:growth} gives
+\[
+  N \frac{(h/2)^Q}{A} \le \sum_{i=0}^{N-1} \mu(B(z_i, h/2)) \le \mu(B(x, 3Nh)) \le A (3Nh)^Q = A 6^Q N^Q (h/2)^Q,
+\]
+contradicting $A^2 6^Q < N^{1-Q}$.
+
+Covering $[-4CK, 4CK]$ by finitely many intervals of radius $1/(3C)$ and applying regularity at radius $h/(3C)$ yields a uniform integer $P$ such that every $h$-separated subset of $\overline{B}_X(x, 4Kh)$ has cardinality at most $P$. Given finite $S \subseteq X$, let $\delta_{\min}$ and $\delta_{\max}$ be the minimum and maximum of $\{1\} \cup \{d(x, y) : x, y \in S,\ x \ne y\}$. Put $r_k = (\delta_{\min}/(2K)) \cdot 4^k$ and choose $m$ with $r_m \ge \delta_{\max}$. Each $\sim_{4r_k}$-class in $S$ has diameter $\le 4Kr_k$ and contains at most $P$ distinct $\sim_{r_k}$-classes; pick $c_k : X \to \{0, \dots, P\}$ constant on $\sim_{r_k}$-classes in $S$ and injective on $\sim_{r_k}$-classes inside each $\sim_{4r_k}$-class. Define $g : X \to \R^{P+1}$ by $g_i(x) = \sum_{k=0}^{m-1} r_k \mathbf{1}_{c_k(x) = i}$.
+
+For distinct $x, y \in S$, we have $x \sim_{r_m} y$ and $x \not\sim_{r_0} y$ (as $Kr_0 = \delta_{\min}/2 < d(x, y)$). Let $k < m$ be least with $x \sim_{r_{k+1}} y$ and $x \not\sim_{r_k} y$. Then $r_k < d(x, y) \le 4Kr_k$ and $c_j(x) = c_j(y)$ for $j > k$. For $i = c_k(x) \ne c_k(y)$, lower terms sum to at most $r_k/3$, giving $|g_i(x) - g_i(y)| \ge r_k/2 \ge d(x, y)/(8K)$, while every coordinate satisfies $|g_j(x) - g_j(y)| \le \frac{4}{3} r_k < 2\, d(x, y)$.
+\end{proof}
+
+The cases $Q \ne 1$ are classical under the standard metric-measure-space convention that every metric ball has finite measure \cite[Section~1]{dpt2025}. For $Q > 1$, the impossibility for spaces with at least two points is a standard consequence of the measure-preservation property of regular mappings \cite[Lemma~12.3]{ds1997} (cf.\ \cite[Section~2.2]{deb2020}). For $0 < Q < 1$, under that finite-ball-measure convention no regular map is needed: any Ahlfors $Q$-regular space is doubling and has Assouad dimension at most $Q < 1$, so it is uniformly disconnected \cite[Lemma~15.2]{ds1997}, hence bi-Lipschitz equivalent to an ultrametric space of Assouad dimension less than $1$ \cite[Proposition~15.7]{ds1997}, which embeds bi-Lipschitzly into $\R$ by Luukkainen and Movahedi-Lankarani \cite[Theorem~3.8]{lml1994} (see Honeycutt, Vellis, and Zimmerman \cite[Section~1.1]{hvz2024} for this chain). Without finite measure on bounded balls, however, the open-ball growth bound \eqref{eq:growth} alone does not suffice when $0 < Q < 1$: countably many copies of a two-branch ultrametric Cantor space (step scale $1/4$, diameter $1/2$, probability mass, $Q = 1/2$) at mutual distance $1$ with the sum measure satisfy \eqref{eq:growth} on every open ball of radius $\le 1 = \diam(X)$ yet contain infinitely many $1$-separated points. In Proposition~\ref{prop:chains}, the regular map $f$ supplies uniform packing (and, when $X$ has at least two points, finite mass on every bounded ball, by covering its bounded image with finitely many sufficiently small intervals and applying \eqref{eq:growth} to the preimage covers). The self-contained proofs in Lemma~\ref{lem:dimension} and Proposition~\ref{prop:chains} are included for the formalization; the main argument of this paper is for $Q = 1$.
+
+\section{Local geometry and marked-pair profiles for \texorpdfstring{$Q = 1$}{Q = 1}}
+
+Assume henceforth that $Q = 1$ and $X$ has at least two points. The rescaled map $f/C$ is $1$-Lipschitz and $(C^2, M)$-regular, and it suffices to verify Lemma~\ref{lem:compactness}(b) for $f/C$ (scaling $\eta$ by $C$ recovers the hypothesis for $f$); relabeling $C^2$ as $C$, we assume $f$ is $1$-Lipschitz and $(C, M)$-regular. By Lemma~\ref{lem:dimension}, there exists $W \ge 1$ with $\mu(f^{-1}(\overline{B}(t, r))) \le Wr$ for all $t \in \R$ and $r > 0$. Taking $r = |f(x) - f(y)|$ (or letting $r \to 0^+$ when $f(x) = f(y)$) gives
+\begin{equation}\label{eq:slabmass}
+  \mu\bigl(f^{-1}(\uIcc{f(x)}{f(y)})\bigr) \le W |f(x) - f(y)| \qquad (x, y \in X).
+\end{equation}
+
+For $t \in \R$ and $r, h > 0$, define the \emph{slab component} $\mathrm{SC}(t, r, h; a)$ of $a \in f^{-1}(\overline{B}(t, r))$ to be the set of all $x \in X$ reachable from $a$ by a finite chain $a = x_0, \dots, x_m = x$ with $d(x_{j-1}, x_j) < h$ and $|f(x_j) - t| \le r$. Write $U_s(c) = \mathrm{SC}(f(c), 16s, 4s; c)$ for the \emph{wide region} centered at $c$ of scale $s > 0$.
+
+\begin{lemma}[Region diameters and packing]\label{lem:geometry}
+Set $K = M(64C + 4) + 4 \ge 4$.
+\begin{enumerate}
+  \item[\textup{(a)}] For all $t \in \R$, $c, a \in X$, and $r, h > 0$, every $x \in \mathrm{SC}(t, r, h; a)$ satisfies $d(a, x) < M(4Cr + h)$. In particular, for all $s, b > 0$, $\diam(U_s(c)) \le Ks$ and $\diam(\mathrm{SC}(t, bs, bs; a)) \le Kbs$.
+  \item[\textup{(b)}] For all $c, a \in X$ and $s, S, b > 0$, if $2s \le S$ and $d(a, c) \le 2s$, then $U_s(a) \subseteq U_S(c)$. If $b < 1$ and $d(a, c) < 4s$, then $\mathrm{SC}(f(c), bs, bs; a) \subseteq S_{b,s}(c) := \{x \in U_s(c) : |f(x) - f(c)| \le bs\}$, and every $x \in S_{b,s}(c)$ satisfies $B(x, bs) \subseteq U_s(c)$.
+  \item[\textup{(c)}] For any $e \in (0, 1]$ and $R \ge 0$, setting $P = \lceil AW(3R + e)/e \rceil \in \N$ (depending only on $e, R, A, C, M$, and $W$), for every $c \in X$, every $0 < \rho \le \diam(X)$, and every $e\rho$-separated $T \subseteq \overline{B}_X(c, R\rho)$, we have $|T| \le P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), put $L = 4Cr + h$. If $d(a, x) \ge ML$, first-passage along the chain produces $p_0, \dots, p_M \in f^{-1}(\overline{B}(t, r))$ with $iL \le d(a, p_i) < iL + h$. Covering $f^{-1}(B(t, 2r))$ by at most $M$ balls of radius $2Cr$ puts two points $p_i, p_j$ ($i < j$) in one ball, giving $d(p_i, p_j) < 4Cr$, contradicting $d(p_i, p_j) > L - h = 4Cr$. Part (b) follows from the triangle inequality and $1$-Lipschitzness of $f$. For (c), take any finite $T' \subseteq T$. Since $e \in (0, 1]$ and $0 < \rho \le \diam(X)$, we have $0 < e\rho/3 < \diam(X)$, so the pairwise disjoint open balls $B(x, e\rho/3)$ ($x \in T'$) each have measure at least $e\rho/(3A)$ by \eqref{eq:growth}. Their union lies in $f^{-1}(\overline{B}(f(c), (R + e/3)\rho))$, of measure at most $W(R + e/3)\rho$, giving $|T'| \le AW(3R + e)/e \le P$. Hence $|T| \le P$ (otherwise $T$ contains $P + 1$ distinct points).
+\end{proof}
+
+Before choosing any finite sample, fix the uniform parameters:
+\begin{align*}
+  0 &< b < \min\!\bigl(1,\tfrac{1}{2K}\bigr), &
+  0 &< \delta < \min\!\Bigl(\tfrac{b}{32}, \tfrac{b}{64AW}\Bigr), &
+  0 &< e < \tfrac{\delta}{20}, &
+  B &= \tfrac{2A}{\delta}.
+\end{align*}
+Let $P \in \N$ come from Lemma~\ref{lem:geometry}(c) at $(R, e) = (2K + 2, e)$. Choose $J, \ell \in \N$ with $\delta \cdot 2^J > 3K + 4$ and $2^\ell > \max(2/\delta, 104P)$, and set
+\[
+  G = P(J + 1)BW, \qquad \eta = \min\!\Bigl(\tfrac{e}{2}, \tfrac{1}{8(G + 1)}\Bigr).
+\]
+Note that $e \le 1/16$ and $\delta < 1$.
+
+Call $v \in \R$ \emph{remotely charged} for $(x, y)$ at scale $s$ if there is a measurable set $E \subseteq f^{-1}(\uIcc{f(x)}{f(y)})$ with $\delta s \le d(x, z) \le (3K + 4)s$ for all $z \in E$ and $|v| \le B\,\mu(E)$. An \emph{event} at $(c, s)$ is a pair $(p, J_0)$ with $p : X \to [-1, 1]$ and $|J_0| \le 1$ such that $p(x) = 0$ for $f(x) \le f(c) - s$, $p(x) = J_0$ for $f(x) \ge f(c) + s$, and $s(p(x) - p(y))$ is remotely charged for $(x, y)$ at scale $s$ whenever $x, y \in U_s(c)$ satisfy $d(x, y) < \delta s$.
+
+\begin{lemma}[Local marked-pair event and default profile]\label{lem:local}
+Let $0 < s \le \diam(X)$ and $c \in X$.
+\begin{enumerate}
+  \item[\textup{(a)}] If $z \in X$ satisfies $s/2 \le d(c, z) < 3s$ and $|f(c) - f(z)| < 3es$, then there exists an event $(p, J_0)$ at $(c, s)$ with $J_0 \in \{0, 1\}$ such that $|p(x) - p(y)| = 1$ whenever $d(x, c) < es$ and $d(y, z) < es$.
+  \item[\textup{(b)}] There exists a default profile $q : X \to [0, 1]$ with $q(x) = 0$ for $f(x) \le f(c) - s$, $q(x) = 1$ for $f(x) \ge f(c) + s$, and $s|q(x) - q(y)| \le B\,\mu(B(c, s) \cap f^{-1}(\uIcc{f(x)}{f(y)}))$ for all $x, y \in X$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (b), $s/2 < \diam(X)$ gives $\mu(B(c, s)) \ge \mu(B(c, s/2)) \ge s/(2A)$, while $\mu(B(c, s)) \le Ws < \infty$. Setting
+\[
+  q(x) = \frac{\mu(B(c, s) \cap f^{-1}((-\infty, f(x)]))}{\mu(B(c, s))}
+\]
+yields $0 \le q \le 1$, the endpoint values, and
+\[
+  s|q(x) - q(y)| \le 2A\,\mu\bigl(B(c, s) \cap f^{-1}(\uIcc{f(x)}{f(y)})\bigr) \le B\,\mu\bigl(B(c, s) \cap f^{-1}(\uIcc{f(x)}{f(y)})\bigr)
+\]
+because $\delta < 1$.
+
+For (a), set $t = f(c)$, $w = bs$, $d_0 = \delta s$, and $S = S_{b,s}(c)$. By Lemma~\ref{lem:geometry}(a)--(b), the narrow components $C_1 = \mathrm{SC}(t, w, w; c)$ and $C_2 = \mathrm{SC}(t, w, w; z)$ lie in $S$, have diameter at most $Kbs < s/2 \le d(c, z)$ so are disjoint, and each $C_j$ is $w$-separated from $S \setminus C_j$. For any $x_0 \in C_j$ with $|f(x_0) - t| \le 4es$, the ball $B(x_0, w/4) \subseteq C_j$ satisfies $\mu(B(x_0, w/4)) \ge w/(4A)$, whereas $\mu(f^{-1}(\overline{B}(t, 4d_0))) \le 4Wd_0 < w/(16A)$ by $64AW\delta < b$. Hence each $C_j$ contains a \emph{left mark} $m \in C_j$ with $t - w/2 \le f(m) \le t - 4d_0$, or a \emph{right mark} $m \in C_j$ with $t + 4d_0 \le f(m) \le t + w/2$.
+
+A \emph{left transition} controlled on $E \subseteq S$ is a function $L : \R \to [0, 1]$ equal to $0$ on $(-\infty, t - (w/2 + d_0)]$ and $1$ on $[t - 3d_0, \infty)$ such that for all $u, v \in E$ with $d(u, v) < d_0$, either $L(f(u)) = L(f(v))$ or $s|L(f(u)) - L(f(v))| \le B\,\mu(D \cap f^{-1}(\uIcc{f(u)}{f(v)}))$ for some measurable $D \subseteq U_s(c)$ at distance $\ge d_0$ from $u$; a \emph{right transition} $R$ is defined analogously on $[t + 3d_0, t + (w/2 + d_0)]$. Two constructions supply these transitions:
+\begin{itemize}
+  \item If $C_j$ has a left (resp.\ right) mark $m$, then $B(m, d_0) \subseteq C_j \subseteq U_s(c)$ has $\mu(B(m, d_0)) \ge d_0/A$ and distance $\ge w > d_0$ from $S \setminus C_j$. Its normalized distribution $a \mapsto \mu(B(m, d_0) \cap f^{-1}((-\infty, a]))/\mu(B(m, d_0))$ is a left (resp.\ right) transition controlled on $S \setminus C_j$ with constant $A/\delta < B$.
+  \item If $C_j$ has no left (resp.\ right) mark, $f(C_j)$ misses $[t - 6d_0, t - 5d_0]$ (resp.\ $[t + 5d_0, t + 6d_0]$). Since $f$ is $1$-Lipschitz, no pair $u, v \in C_j$ with $d(u, v) < d_0$ crosses that interval, so a linear ramp across it is a zero-charge transition on $C_j$.
+\end{itemize}
+We assemble $p$ by cases on the marks of $C_1$ and $C_2$:
+\begin{itemize}
+  \item If $C_2$ has both marks, both yield transitions $L, R$ controlled on $C_1 \subseteq S \setminus C_2$; set $p = (L \circ f - R \circ f)\mathbf{1}_{C_1}$ (with $J_0 = 0$). Handle a doubly marked $C_1$ symmetrically on $C_2$.
+  \item If neither has both marks and both have marks on the same side (say left), $C_2$ yields a remote left transition $L$ on $C_1$ and $C_1$ yields a zero-charge right transition $R$ on $C_1$; again $p = (L \circ f - R \circ f)\mathbf{1}_{C_1}$ has $J_0 = 0$.
+  \item If $C_1$ and $C_2$ have opposite single marks (say $C_1$ left, $C_2$ right), $C_2$ yields a right transition $R$ on $C_1$ and $C_1$ yields a left transition $L$ on $S \setminus C_1$; set $p(x) = R(f(x))$ on $C_1$ and $p(x) = L(f(x))$ off $C_1$ (with $J_0 = 1$).
+\end{itemize}
+Any pair $u, v \in U_s(c)$ with $d(u, v) < d_0$ either lies in the flat end region $|f(\cdot) - t| \ge w/2 + d_0$ or stays in $S$ and in the same component ($u \in C_j \iff v \in C_j$ since $d_0 < w$); in the bump cases, $L$ and $R$ have transition intervals separated by $6d_0 > d_0$, so at most one varies on $(u, v)$. Since $\diam(U_s(c)) \le Ks < (3K + 4)s$, every charging set $D \subseteq U_s(c)$ lies in the annulus $d_0 \le d(u, \cdot) \le (3K + 4)s$. Finally, $d(x, c) < es$ and $d(y, z) < es$ imply $x \in C_1$, $y \in C_2$, and $|f(x) - t|, |f(y) - t| < 4es < 3d_0$, giving $|p(x) - p(y)| = 1$.
+\end{proof}
+
+\section{Balanced subtree signs and telescoping tree coordinates}
+
+\begin{lemma}[Simultaneous subtree balancing]\label{lem:balance}
+Let $S_0, \dots, S_{N-1}$ be finite subsets of $X$ (with $S_i = \emptyset$ for $i \ge N$), let $\mathrm{par}_i : S_{i+1} \to S_i$, and let $a(i, c) \in \R$. There exist signs $\sigma(i, c) \in \{\pm 1\}$ and weights $w(i, c) \in \R$ such that for all $i$ and $c \in S_i$,
+\begin{equation}\label{eq:balance}
+  w(i, c) = \sigma(i, c)\, a(i, c) + \sum_{\substack{z \in S_{i+1} \\ \mathrm{par}_i(z) = c}} w(i + 1, z),
+\end{equation}
+and for every $\Lambda \ge 0$, if $|a(j, y)| \le \Lambda$ for all $j \ge i$ and $y \in S_j$, then $|w(i, c)| \le \Lambda$.
+\end{lemma}
+
+\begin{proof}
+For any $u, v \in \R$, picking $e \in \{\pm 1\}$ with $euv \le 0$ gives $|u + ev| \le \max(|u|, |v|)$, hence $|u + ev| \le \Lambda$ simultaneously for every $\Lambda \ge \max(|u|, |v|)$. Iterating over a finite set $T$ yields signs $e_y \in \{\pm 1\}$ with $|u + \sum_{y \in T} e_y v_y| \le \Lambda$ whenever $|u| \le \Lambda$ and all $|v_y| \le \Lambda$.
+
+By induction on $N$, build provisional edge signs $d(i, z) \in \{\pm 1\}$ and weights $v(i, c)$ satisfying $v(i, c) = a(i, c) + \sum_{\mathrm{par}_i(z) = c} d(i, z) v(i + 1, z)$ and the same simultaneous bound. Propagate signs top-down by $\sigma(0, c) = 1$ and $\sigma(i + 1, z) = \sigma(i, \mathrm{par}_i(z))\, d(i, z)$, and set $w(i, c) = \sigma(i, c)\, v(i, c)$. Multiplying the provisional recurrence by $\sigma(i, c)$ gives \eqref{eq:balance}, and $|w(i, c)| = |v(i, c)|$ preserves the simultaneous bound.
+\end{proof}
+
+Fix a finite sample $F \subseteq X$ with $|F| \ge 2$. Set $s_0 = \diam(F)$, $s_i = s_0 / 2^i$, and choose $N \in \N$ so every distinct pair $x, y \in F$ has a unique $k < N$ with $s_k \le d(x, y) < 2s_k$. For each $i < N$, choose a maximal $es_i$-separated net $S_i \subseteq F$ (so $F$ is covered by $es_i$-balls around $S_i$), and put $S_i = \emptyset$ for $i \ge N$. Each $c \in S_{i+1}$ takes a nearest parent $\mathrm{par}_i(c) \in S_i$, giving $d(c, \mathrm{par}_i(c)) < es_i \le s_i$. With $U_i(c) = U_{s_i}(c)$, Lemma~\ref{lem:geometry} ensures:
+\begin{enumerate}
+  \item $U_{i+1}(c) \subseteq U_i(\mathrm{par}_i(c))$ for $c \in S_{i+1}$, $B(c, 4s_i) \subseteq U_i(c)$, and $\diam(U_i(c)) \le K s_i$;
+  \item if $d(x, y) < 2s_i$, $x \in U_i(c)$, and $y \notin U_i(c)$, then $|f(x) - f(c)| \ge 4s_i$;
+  \item for every $x \in F$ and every $i$, at most $P$ centers $c \in S_i$ satisfy $d(x, c) \le (2K + 2)s_i$.
+\end{enumerate}
+
+Greedy coloring at radius $(2K + 2)s_i$ gives $g_i : S_i \to \{0, \dots, P\}$ separating distinct centers within $(2K + 2)s_i$. For each color pair $u = (\alpha, \beta) \in \{0, \dots, P\}^2$, attach to $c \in S_i$ the event $E^u_{i,c}$ from Lemma~\ref{lem:local}(a) for $(c, z)$ if $g_i(c) = \alpha$ and there exists $z \in S_i$ with $g_i(z) = \beta$, $s_i/2 \le d(c, z) < 3s_i$, and $|f(c) - f(z)| < 3es_i$ (necessarily unique, since two such points lie within $6s_i \le (2K + 2)s_i$), and otherwise attach $(0, 0)$. For each $u$ and residue $r \in \{0, \dots, 2\ell\}$, \emph{thin} $E^u$ by keeping $E^u_{i,c}$ only when $i \equiv r \pmod{2\ell + 1}$ and setting $(p_{i,c}, J_{i,c}) = (0, 0)$ otherwise. This yields $n_{\mathrm{prof}} = (P + 1)^2 (2\ell + 1)$ thinned families.
+
+For a fixed thinned family $(p_{i,c}, J_{i,c})$, apply Lemma~\ref{lem:balance} to $a(i, c) = s_i J_{i,c}$ to obtain $\sigma(i, c), w(i, c)$, and take default profiles $q_{i,c}$ from Lemma~\ref{lem:local}(b). Put
+\[
+  A_{i,c}(x) = \sigma(i, c)\, s_i\, p_{i,c}(x), \qquad F_{i,c}(x) = w(i, c)\, q_{i,c}(x),
+\]
+\[
+  \Delta_{i,c}(x) = A_{i,c}(x) - F_{i,c}(x) + \sum_{\substack{z \in S_{i+1} \\ \mathrm{par}_i(z) = c}} F_{i+1, z}(x),
+\]
+and define the scalar coordinate
+\begin{equation}\label{eq:coord}
+  \Phi(x) = \sum_{c \in S_0} F_{0,c}(x) + \sum_{i=0}^{N-1} \sum_{\substack{c \in S_i \\ x \in U_i(c)}} \Delta_{i,c}(x).
+\end{equation}
+Set $\mathrm{live}_i(x, y) = \{c \in S_i : x, y \in U_i(c)\}$, $\mathrm{seen}_0(x, y) = S_0$, and $\mathrm{seen}_{i+1}(x, y) = \{c \in S_{i+1} : x, y \in U_i(\mathrm{par}_i(c))\}$. Every $c \in \mathrm{seen}_i(x, x)$ ($x \in F$) satisfies $d(x, c) \le (2K + 2)s_i$, so $|\mathrm{seen}_i(x, y)| \le |\mathrm{seen}_i(x, x)| \le P$.
+
+\begin{lemma}[Coherence, cut decomposition, and annular bound]\label{lem:tree}
+Let $x, y \in F$ be distinct with $s_k \le d(x, y) < 2s_k$ ($k < N$).
+\begin{enumerate}
+  \item[\textup{(a)}] If $i \le k$, $c \in S_i$, $x \in U_i(c)$, and $y \notin U_i(c)$, then $\Delta_{i,c}(x) = 0$.
+  \item[\textup{(b)}] Writing
+  \[
+    \mathrm{fee}_i(c) = \begin{cases}
+      A_{i,c}(x) - A_{i,c}(y) & \text{if } c \in \mathrm{live}_i(x, y) \text{ and } d(x, y) < \delta s_i, \\
+      0 & \text{if } c \in \mathrm{live}_i(x, y) \text{ and } d(x, y) \ge \delta s_i, \\
+      F_{i,c}(x) - F_{i,c}(y) & \text{if } c \in \mathrm{seen}_i(x, y) \setminus \mathrm{live}_i(x, y),
+    \end{cases}
+  \]
+  $\mathrm{near}_i = \mathbf{1}_{d(x,y) \ge \delta s_i} \sum_{c \in \mathrm{live}_i(x, y)} (A_{i,c}(x) - A_{i,c}(y))$, and
+  \[
+    \mathrm{rest}_{k+1}(x, y) = \sum_{c \in \mathrm{seen}_{k+1}(x, y)} F_{k+1, c}(x) + \sum_{j=0}^{N-k-2} \sum_{c \in \mathrm{live}_{k+1+j}(x, x)} \Delta_{k+1+j, c}(x),
+  \]
+  we have
+  \begin{equation}\label{eq:diff}
+    \Phi(x) - \Phi(y) = \sum_{i=0}^{k} \sum_{c \in \mathrm{seen}_i(x, y)} \mathrm{fee}_i(c) + \sum_{i=0}^{k} \mathrm{near}_i + \bigl(\mathrm{rest}_{k+1}(x, y) - \mathrm{rest}_{k+1}(y, x)\bigr).
+  \end{equation}
+  \item[\textup{(c)}] The charged sum in \eqref{eq:diff} satisfies $\left|\sum_{i=0}^{k} \sum_{c \in \mathrm{seen}_i(x, y)} \mathrm{fee}_i(c)\right| \le G\, |f(x) - f(y)|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), $d(x, y) < 2s_i$ gives $|f(x) - f(c)| \ge 4s_i$, while every child $z \in S_{i+1}$ of $c$ satisfies $|f(z) - f(c)| \le s_i$. If $f(x) \le f(c) - 4s_i$, all of $p_{i,c}, q_{i,c}, q_{i+1,z}$ vanish at $x$; if $f(x) \ge f(c) + 4s_i$, then $p_{i,c}(x) = J_{i,c}$ and $q_{i,c}(x) = q_{i+1, z}(x) = 1$, so $\Delta_{i,c}(x) = 0$ by \eqref{eq:balance}.
+
+For (b), by (a) each layer sum for $i \le k$ restricts from $\{c : x \in U_i(c)\}$ to $\mathrm{live}_i(x, y)$, and summing
+\[
+  \sum_{c \in \mathrm{live}_i(x, y)} \Delta_{i,c}(x) = \sum_{c \in \mathrm{live}_i(x, y)} A_{i,c}(x) - \sum_{c \in \mathrm{live}_i(x, y)} F_{i,c}(x) + \sum_{z \in \mathrm{seen}_{i+1}(x, y)} F_{i+1, z}(x)
+\]
+over $0 \le i \le k$ telescopes the fallback sums. Subtracting the same identity with $x, y$ swapped and grouping over $\mathrm{live}_i(x, y) \subseteq \mathrm{seen}_i(x, y)$ gives \eqref{eq:diff}.
+
+For (c), every $\mathrm{fee}_i(c)$ ($i \le k$, $c \in \mathrm{seen}_i(x, y)$) is remotely charged for $(x, y)$ at scale $s_i$: for $c \in \mathrm{live}_i(x, y)$ with $d(x, y) < \delta s_i$ by definition of an event; and for $c \in \mathrm{seen}_i(x, y) \setminus \mathrm{live}_i(x, y)$ with $q_{i,c}(x) \ne q_{i,c}(y)$ because $d(x, c) \ge 4s_i$ (otherwise $x \in U_i(c)$ and $y \notin U_i(c)$ give $|f(x) - f(c)| \ge 4s_i$, forcing $q_{i,c}(x) = q_{i,c}(y)$ since $|f(x) - f(y)| < 2s_i$), so $B(c, s_i)$ lies in the annulus $3s_i \le d(x, \cdot) \le (2K + 3)s_i \subseteq [\delta s_i, (3K + 4)s_i]$ and $|w(i, c)| \le s_i$ invokes Lemma~\ref{lem:local}(b). Letting $H = f^{-1}(\uIcc{f(x)}{f(y)})$ and $E_i = \bigcup_{c \in \mathrm{seen}_i(x, y)} E_{i,c} \subseteq H$, we have $\sum_{c \in \mathrm{seen}_i(x, y)} |\mathrm{fee}_i(c)| \le PB\,\mu(E_i)$. Whenever $i < j$ satisfy $i \equiv j \pmod{J + 1}$, we have $(3K + 4)s_j < (\delta \cdot 2^J)s_j \le \delta s_i$, so $E_i \cap E_j = \emptyset$. Summing over the $J + 1$ residue classes and applying \eqref{eq:slabmass} gives the bound $P(J + 1)B\,\mu(H) \le G|f(x) - f(y)|$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1}}
+
+\begin{proof}
+We first verify the uniform profile bounds of Lemma~\ref{lem:compactness}(b) for the $n_{\mathrm{prof}} = (P+1)^2 (2\ell + 1)$ coordinates $\Phi$ on a finite sample $F \subseteq X$ ($|F| \ge 2$). Let $x, y \in F$ be distinct with $s_k \le d(x, y) < 2s_k$ ($k < N$).
+
+If every $c \in S_i$ satisfies $|A_{i,c}|, |F_{i,c}| \le m_i$ with $m_i$ nonincreasing, then the $i$th layer sum has magnitude at most $3P m_i$. Hence, if $m_{k+1+j} \le m / 2^{\lfloor j/2 \rfloor}$ for all $j \ge 0$, using $\sum_{j=0}^{\infty} 2^{-\lfloor j/2 \rfloor} = 4$ gives
+\begin{equation}\label{eq:rest}
+  |\mathrm{rest}_{k+1}(x, y)| \le P m + \sum_{j \ge 0} 3P \frac{m}{2^{\lfloor j/2 \rfloor}} \le 13 P m.
+\end{equation}
+
+\emph{Upper bound.} Every coordinate satisfies $|A_{i,c}|, |F_{i,c}| \le s_i$ by Lemma~\ref{lem:balance}. Applying \eqref{eq:rest} with $m = s_k$ bounds $|\mathrm{rest}_{k+1}(x, y) - \mathrm{rest}_{k+1}(y, x)| \le 26 P s_k \le 26 P\, d(x, y)$. If $\mathrm{near}_i \ne 0$ for some $i \le k$, let $i_0$ be least with $d(x, y) \ge \delta s_{i_0}$; then $|\mathrm{near}_{i_0 + j}| \le 2P s_{i_0} / 2^j$, so $|\sum_{i=0}^{k} \mathrm{near}_i| \le 4P s_{i_0} \le (4P/\delta)\, d(x, y)$. Combining with Lemma~\ref{lem:tree}(c) and $|f(x) - f(y)| \le d(x, y)$ gives
+\[
+  |\Phi(x) - \Phi(y)| \le \bigl(G + \tfrac{4P}{\delta} + 26P\bigr) d(x, y) \le \bigl(1 + G + \tfrac{4P}{\delta} + 26P\bigr) d(x, y).
+\]
+
+\emph{Lower bound.} Suppose $|f(x) - f(y)| < \eta\, d(x, y)$. Then $|f(x) - f(y)| < (e/2)(2s_k) = e s_k$. Pick net points $c, z \in S_k$ with $d(x, c), d(y, z) < e s_k$. Since $e \le 1/16$, we have $s_k/2 \le d(c, z) < 3s_k$, $|f(c) - f(z)| < 3e s_k$, and $x, y \in U_k(c)$. Choose the coordinate $\Phi$ with color pair $u = (g_k(c), g_k(z))$ and residue $r = k \bmod (2\ell + 1)$.
+
+At level $k$, Lemma~\ref{lem:local}(a) gives $|p_{k,c}(x) - p_{k,c}(y)| = 1$, while every other $c' \in \mathrm{live}_k(x, y)$ satisfies $d(c, c') \le (1 + K)s_k \le (2K + 2)s_k$, so $g_k(c') \ne g_k(c)$ and $p_{k,c'} \equiv 0$. As $d(x, y) \ge s_k > \delta s_k$, we obtain $|\mathrm{near}_k| = s_k$. For $i < k$, either $k - i \ge \ell$, giving $d(x, y) < 2s_k \le 2s_i / 2^\ell < \delta s_i$ and $\mathrm{near}_i = 0$, or $0 < k - i < \ell < 2\ell + 1$, so $i \not\equiv k \pmod{2\ell + 1}$ and all level-$i$ events vanish. Thus $|\sum_{i=0}^{k} \mathrm{near}_i| = s_k$.
+
+For $i > k$, thinning eliminates all events at levels $k < j \le k + 2\ell$, so every node jump $a(j, y)$ with $j \ge i$ has $|a(j, y)| \le s_{k + 2\ell}$. Lemma~\ref{lem:balance} yields $|w(i, c')| \le s_{k + 2\ell}$ for all $i > k$, while also $|A_{i, c'}|, |F_{i, c'}| \le s_i$. At level $i = k + 1 + j$ both terms are therefore bounded by $\min(s_{k + 2\ell}, s_{k + 1 + j}) \le s_{k + \ell + \lfloor j/2 \rfloor} = (s_k / 2^\ell) / 2^{\lfloor j/2 \rfloor}$. Applying \eqref{eq:rest} with $m = s_k / 2^\ell$ and $2^\ell \ge 104P$ gives
+\[
+  |\mathrm{rest}_{k+1}(x, y) - \mathrm{rest}_{k+1}(y, x)| \le 26 P \frac{s_k}{2^\ell} \le \frac{s_k}{4}.
+\]
+Meanwhile, Lemma~\ref{lem:tree}(c) and $|f(x) - f(y)| < \frac{d(x, y)}{8(G+1)} < \frac{s_k}{4(G+1)}$ bound the charged sum by $s_k/4$. By \eqref{eq:diff}, $|\Phi(x) - \Phi(y)| \ge s_k - s_k/4 - s_k/4 = s_k/2 \ge \frac{1}{4} d(x, y)$.
+
+\emph{Global Euclidean embedding.} If $Q > 1$ (by Lemma~\ref{lem:dimension}), or if $Q = 1$ with $|X| \le 1$, then $X$ is a subsingleton and the zero map into $\R^1$ gives a bi-Lipschitz embedding with $N = 1$ and $L = 1$. Otherwise, combining Proposition~\ref{prop:chains} ($0 < Q < 1$) and the $Q = 1$ profile bound above ($|X| \ge 2$, taking $p_F = 0$ on samples with $|F| \le 1$) via Lemma~\ref{lem:compactness} yields $n \in \N$, $a, b > 0$, and $g : X \to \R^n$ with $a\, d(x, y) \le \|g(x) - g(y)\|_\infty \le b\, d(x, y)$ for all $x, y \in X$. If $n = 0$, then $X$ is a subsingleton and padding with one zero coordinate gives $N = 1$ and $L = 1$. For $n \ge 1$, the elementary inequality $\|u - v\|_\infty \le \|u - v\|_2 \le \sqrt{n}\,\|u - v\|_\infty$ on $\R^n$ gives
+\[
+  a\, d(x, y) \le \|g(x) - g(y)\|_2 \le b\sqrt{n}\, d(x, y) \qquad (x, y \in X),
+\]
+so setting $N = n$ and $L = \max(a^{-1}, b\sqrt{n}, 1) \ge 1$ finishes the proof.
+\end{proof}
+
+\section{Formal verification}\label{sec:verification}
+
+The supremum-norm embedding theorem is formalized in Lean~4.34.0 against Mathlib as the declaration \texttt{LineCase.heinonen\_semmes\_line} of type \texttt{LineCase.Claim.\{u\}} in \texttt{Endpoint.lean}, with definitions in \texttt{Reduction.lean}. For any metric space \texttt{X : Type u} with \texttt{[MeasurableSpace X]}, \texttt{[BorelSpace X]}, a measure \texttt{\(\mu\) : Measure X}, \texttt{q : \(\R\)}, and \texttt{f : X \(\to\) \(\R\)}:
+\begin{itemize}
+  \item \texttt{Regular f} asserts the existence of $C \ge 1$ and $M \in \N$ such that $f$ is $C$-Lipschitz and every open ball preimage $f^{-1}(B(t, r))$ ($r > 0$) is covered by at most $M$ open balls of radius $Cr$.
+  \item \texttt{Growth \(\mu\) q} asserts the existence of $A \ge 1$ such that $\operatorname{ENNReal.ofReal}(r^q / A) \le \mu(B(x, r)) \le \operatorname{ENNReal.ofReal}(A r^q)$ for every $x \in X$ and every $r > 0$ with $\exists a, b \in X,\ r < d(a, b)$.
+  \item \texttt{Embeds X} asserts the existence of $n \in \N$, $a, b > 0$, and $g : X \to (\operatorname{Fin} n \to \R)$ with $a\, d(x, y) \le \operatorname{dist}(g(x), g(y)) \le b\, d(x, y)$ for all $x, y \in X$, using Mathlib's $\ell^\infty$ product metric.
+  \item \texttt{Claim} states $\forall X, \mu, q, f,\ 0 < q \to \texttt{Growth}\,\mu\,q \to \texttt{Regular}\,f \to \texttt{Embeds}\,X$.
+\end{itemize}
+Both Lean's kernel and an independent export checker (\texttt{lean4export} and \texttt{nanoda\_bin}) verify the theorem \texttt{LineCase.heinonen\_semmes\_line} using only Lean's three standard axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Appendix~\ref{app:modules} lists the Lean modules and uniform parameter table; the \href{https://github.com/6/clank-lab/tree/heinonen-semmes-line-v1/results/heinonen-semmes-line}{verification bundle} includes replay instructions and the Mathlib pin in \texttt{lean/README.md}.
+
+Two pieces stay outside Lean and are carried out on paper above:
+\begin{enumerate}
+  \item \emph{Norm conversion.} Passing from the $\ell^\infty$ metric on $\operatorname{Fin} n \to \R$ in \texttt{Embeds X} to the Euclidean norm on $\R^N$ multiplies the upper constant by $\sqrt{n}$ for $n \ge 1$ (padding $n = 0$ with one zero coordinate for subsingletons) and, with $N = \max(n, 1)$, takes $L = \max(a^{-1}, b\sqrt{N}, 1)$.
+  \item \emph{Source correspondence.} The match of \texttt{Growth} and \texttt{Regular} to the definitions of \cite{hs1997}, \cite{ds1997} and \cite{dpt2025} is the one given in the Introduction (no converse is claimed).
+\end{enumerate}
+
+\begin{appendices}
+\section{Lean module structure and parameter table}\label{app:modules}
+
+Table~\ref{tab:modules} maps the formal modules of the Lean development to the sections of this paper, with \texttt{Accounting.lean} supplying the geometric-series lemma \texttt{geo\_bound} used by \texttt{Tree.lean}. Table~\ref{tab:params} lists the uniform parameter choices in \texttt{Endpoint.lean} and \texttt{Selection.lean} for $Q = 1$ after normalizing $f$ to be $1$-Lipschitz.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.61\textwidth}@{}}
+\hline
+Module & Role in the proof \\
+\hline
+\texttt{Reduction.lean} & Definitions (\texttt{Regular}, \texttt{Growth}, \texttt{Embeds}, \texttt{Claim}), Lemma~\ref{lem:compactness}, trichotomy \\
+\texttt{Dimension.lean} & Projected mass bound and $Q > 1$ obstruction (Lemma~\ref{lem:dimension}) \\
+\texttt{Chains.lean} & Chain diameter, packing, and embeddings for $0 < Q < 1$ (Proposition~\ref{prop:chains}) \\
+\texttt{Default.lean} & Normalization of $f$, slab mass \eqref{eq:slabmass}, default profiles (Lemma~\ref{lem:local}(b)) \\
+\texttt{Geometry.lean} & Slab components, wide regions, diameter and packing bounds (Lemma~\ref{lem:geometry}) \\
+\texttt{Local.lean} & Marks, remote and empty transitions, marked-pair events (Lemma~\ref{lem:local}(a)) \\
+\texttt{Nets.lean}, \texttt{Scaffold.lean} & Dyadic scales, maximal separated nets, parent maps, frame construction \\
+\texttt{Frame.lean}, \texttt{Pair.lean} & Frame and event interfaces, radius coloring, color-pair separation \\
+\texttt{Signs.lean} & Simultaneous greedy subtree sign balancing (Lemma~\ref{lem:balance}) \\
+\texttt{Annuli.lean}, \texttt{Accounting.lean} & Annular overlap bound modulo $J + 1$ and geometric-series bound \texttt{geo\_bound} \\
+\texttt{Tree.lean}, \texttt{Assembly.lean} & Coherence, telescoping cut identity, and tree bounds (Lemma~\ref{lem:tree}) \\
+\texttt{Selection.lean}, \texttt{Endpoint.lean} & Residue thinning, uniform profile assembly, and \texttt{heinonen\_semmes\_line} \\
+\hline
+\end{tabular}
+\caption{Lean modules verifying \texttt{LineCase.heinonen\_semmes\_line}.}\label{tab:modules}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+\hline
+Role & Choice in \texttt{Endpoint.lean} and \texttt{Selection.lean} \\
+\hline
+Wide-region diameter constant & $K = M(64C + 4) + 4 \ge 4$ \\
+Slab, mark, and net scales & $0 < b < \min(1, \frac{1}{2K})$, $0 < \delta < \min(\frac{b}{32}, \frac{b}{64AW})$, $0 < e < \frac{\delta}{20}$ \\
+Packing, charge, and period & $P$ at $(2K+2, e)$, $B = 2A/\delta$, $\delta \cdot 2^J > 3K + 4$, $G = P(J+1)BW$ \\
+Thinning and gap threshold & $2^\ell > \max(2/\delta, 104P)$, $\eta = \min(e/2, \frac{1}{8(G+1)})$ \\
+Profile dimension and bounds & $n_{\mathrm{prof}} = (P+1)^2(2\ell+1)$, lower $\frac{1}{4}$, upper $1 + G + \frac{4P}{\delta} + 26P$ \\
+\hline
+\end{tabular}
+\caption{Uniform parameter choices preceding any finite sample for $Q = 1$.}\label{tab:params}
+\end{table}
+\end{appendices}
+
+\begin{thebibliography}{11}
+
+\bibitem{ck2013}
+J.~Cheeger and B.~Kleiner,
+\emph{Realization of metric spaces as inverse limits, and bilipschitz embedding in $L_1$},
+Geom.\ Funct.\ Anal.\ \textbf{23} (2013), 96--133.
+\href{https://doi.org/10.1007/s00039-012-0201-8}{doi:10.1007/s00039-012-0201-8}.
+
+\bibitem{david2021}
+G.~C. David,
+\emph{On the Lipschitz dimension of Cheeger--Kleiner},
+Fund.\ Math.\ \textbf{253} (2021), 317--358.
+\href{https://doi.org/10.4064/fm776-8-2020}{doi:10.4064/fm776-8-2020}.
+
+\bibitem{deb2020}
+G.~C. David and S.~Eriksson-Bique,
+\emph{Regular mappings and non-existence of bi-Lipschitz embeddings for slit carpets},
+Adv.\ Math.\ \textbf{364} (2020), 107047.
+\href{https://doi.org/10.1016/j.aim.2020.107047}{doi:10.1016/j.aim.2020.107047}.
+
+\bibitem{dpt2025}
+G.~C. David, P.~Pankka, and J.~T. Tyson,
+\emph{The Heinonen--Semmes problems after thirty years},
+\href{https://arxiv.org/abs/2510.19179}{arXiv:2510.19179} (2025).
+
+\bibitem{ds1997}
+G.~David and S.~Semmes,
+\emph{Fractured Fractals and Broken Dreams: Self-Similar Geometry through Metric and Measure},
+Oxford Lecture Series in Mathematics and its Applications, vol.~7,
+Oxford University Press, New York, 1997.
+
+\bibitem{ebj2026}
+S.~Eriksson-Bique and N.~Joutsenlahti,
+\emph{Quantitative non-embeddability theorems and metric embeddings of slit carpets},
+\href{https://arxiv.org/abs/2605.27026}{arXiv:2605.27026} (2026).
+
+\bibitem{hs1997}
+J.~Heinonen and S.~Semmes,
+\emph{Thirty-three yes or no questions about mappings, measures, and metrics},
+Conform.\ Geom.\ Dyn.\ \textbf{1} (1997), 1--12.
+\href{https://doi.org/10.1090/S1088-4173-97-00012-X}{doi:10.1090/S1088-4173-97-00012-X}.
+
+\bibitem{hvz2024}
+J.~Honeycutt, V.~Vellis, and S.~Zimmerman,
+\emph{Bi-Lipschitz arcs in metric spaces with controlled geometry},
+Rev.\ Mat.\ Iberoam.\ \textbf{40} (2024), 1887--1916.
+\href{https://doi.org/10.4171/RMI/1484}{doi:10.4171/RMI/1484}.
+
+\bibitem{laakso2000}
+T.~J. Laakso,
+\emph{Ahlfors $Q$-regular spaces with arbitrary $Q > 1$ admitting weak Poincar\'e inequality},
+Geom.\ Funct.\ Anal.\ \textbf{10} (2000), 111--123.
+\href{https://doi.org/10.1007/s000390050003}{doi:10.1007/s000390050003}.
+
+\bibitem{lml1994}
+J.~Luukkainen and H.~Movahedi-Lankarani,
+\emph{Minimal bi-Lipschitz embedding dimension of ultrametric spaces},
+Fund.\ Math.\ \textbf{144} (1994), 181--193.
+\href{https://doi.org/10.4064/fm-144-2-181-193}{doi:10.4064/fm-144-2-181-193}.
+
+\bibitem{merenkov2010}
+S.~Merenkov,
+\emph{A Sierpi\'nski carpet with the co-Hopfian property},
+Invent.\ Math.\ \textbf{180} (2010), 361--388.
+\href{https://doi.org/10.1007/s00222-010-0231-5}{doi:10.1007/s00222-010-0231-5}.
+
+\end{thebibliography}
+
+\end{document}

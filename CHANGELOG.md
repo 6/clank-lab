@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## gieseking-random-permutations v1 (December 17, 2026)
+
+- We answer in the negative a question recorded as open by van Handel (2025, §6.1). For uniform permutation representations of the Gieseking group, fixed norm and trace gaps against the regular representation appear on the complement of the constants with probability tending to 1, also for uniform transitive actions along degrees divisible by 10. Both strong and weak convergence fail.
+- Lean checks only one conditional step, from three encoded bounds to an integer-vector form of the norm gap. The paper proves the bounds and the passage to operator norms. The sparse graph also bounds the Bernoulli shift cost of the Gieseking group strictly below 1.09.
+
 ## matrix-width v1 (December 17, 2026)
 
 - Proves that on $n\times n$ complex matrices ($n\ge 2$), every matrix in the span of a noncommutative polynomial's values is a sum of at most four individually scaled values (2 at $n=2$, 4 when $n\ge 8$ admits a 2-central polynomial, 3 otherwise), giving sharp uniform bound 4 attained at ten via Kanel-Belov–Malev–Rowen.

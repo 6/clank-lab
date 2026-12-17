@@ -20,6 +20,7 @@ Zenodo records.
 
 - Determines all conductors of degree-two functions in the extended Selberg class.
 - Proves that every such conductor is at least one, answering a question of Kaczorowski, Perelli and Radziejewski.
+- Zenodo: [10.5281/zenodo.25327282](https://doi.org/10.5281/zenodo.25327282)
 
 ## heinonen-semmes-line v1 (December 17, 2026)
 

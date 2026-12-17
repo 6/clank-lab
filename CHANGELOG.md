@@ -45,6 +45,7 @@ Zenodo records.
 - Disproves Stump's universal Fuss–Catalan dimension and specialization conjectures (Conjectures 2 and 3) via $G_4$ at $m = 1$ (exact dimension $6$ against $5$, breaking palindromy with excess $q^2$) and real $H_3$ at $m = 2$ (lower bound $\ge 145$ against $143$, shifted excess at least $q^{28} + q^{32}$).
 - Conditionally refutes Stump's kernel-freeness Conjecture 5 for $H_3$ at $m = 2$, forcing at least two trivial kernel copies in difference degrees $\pm 2$, assuming the bigraded $H_3$-equivariant surjection and exact $(a-b)$-graded trivial image character stated in Stump's Theorems 9 and 10.
 - Includes the paper and exact-arithmetic standard-library Python scripts verifying the finite numerical bounds and icosahedral transvectant nonvanishing checks; the algebraic bridges are proved in writing.
+- Zenodo: [10.5281/zenodo.25328740](https://doi.org/10.5281/zenodo.25328740)
 
 ## potts-transition v2 (December 16, 2026)
 

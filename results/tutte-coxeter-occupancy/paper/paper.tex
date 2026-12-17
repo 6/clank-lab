@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Maximizing the hard-core occupancy fraction of cubic graphs of girth at least seven up to activity one},
+  pdfauthor={Peter Graham}]{hyperref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\ind}[1]{\mathbf{1}_{#1}}
+
+\title{Maximizing the hard-core occupancy fraction of cubic graphs of girth at least seven up to activity one}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every nonempty finite simple cubic graph $G$ on $n$ vertices of girth at least $7$ and every activity $\lambda \in (0,1]$, we prove that the hard-core occupancy fraction satisfies $\alpha_G(\lambda) \le \alpha_{H_{3,8}}(\lambda)$, where $H_{3,8}$ is the $30$-vertex Tutte--Coxeter graph.
+Integrating gives $Z_G(\lambda)^{1/n} \le Z_{H_{3,8}}(\lambda)^{1/30}$ and $i(G)^{1/n} \le 476187^{1/30}$, settling the $(3,8)$ case of Perarnau and Perkins's Conjecture~1 and the $(0,1]$ restriction of their Conjecture~3 proposed by Cambie and Jooken after refuting it for $\lambda > 17$.
+Building on Hughes's depth-three side-type transport, $5{,}195$-view reduction, and Lean-verified approximate bound, we sum over exterior independent sets and repay the remaining deficit through an exterior erasure and contact-insertion argument paired with an exact three-piece polynomial dual.
+Verification consists of Lean-checked assembly plus Python-certified inequalities: Lean derives Theorem~1 from a graph-side interface (\texttt{Geometry K}) that is not built in Lean; Python certifies the finite view inequalities and catalog completeness; and the graph-side geometry, which enters Lean as a hypothesis, and the integration to Corollary~2 are proved by hand.
+
+This work has not yet been reviewed by experts.
+The proofs, computations, code, Lean formalization, and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 05C35, 05C69, 05C31, 82B20. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Local linear programming over bounded-radius neighborhoods proves sharp hard-core occupancy bounds for several classes of regular graphs, yet Hughes's depth-three certificates for cubic graphs of girth at least $7$---requiring a nonnegative slack per exterior set---leave a positive residual above the Tutte--Coxeter free energy.
+We close this gap on $(0,1]$ without passing to depth four: requiring nonnegativity only after summing over exterior sets lets us compare distinct exterior configurations via arm-by-arm erasure and single- and double-contact deficit repayment.
+
+Let $G = (V,E)$ be a finite simple graph on $n = |V| \ge 1$ vertices with independent-set family $\mathcal{I}(G)$.
+For activity $\lambda > 0$, the independence polynomial is $Z_G(\lambda) = \sum_{I \in \mathcal{I}(G)} \lambda^{|I|}$, the expected occupancy numerator is $M_G(\lambda) = \lambda Z'_G(\lambda) = \sum_{I \in \mathcal{I}(G)} |I|\lambda^{|I|}$, the hard-core occupancy fraction is $\alpha_G(\lambda) = M_G(\lambda)/(n Z_G(\lambda))$, and $i(G) = Z_G(1)$ is the number of independent sets.
+Let $T = H_{3,8}$ be the Tutte--Coxeter graph, defined as the bipartite incidence graph of the $15$ pairs of a $6$-element set and its $15$ partitions into three disjoint pairs.
+It is a $30$-vertex cubic graph of girth $8$ with $i(T) = 476{,}187$.
+
+\begin{theorem}\label{thm:main}
+For every nonempty finite simple cubic graph $G$ of girth at least $7$ and every $\lambda \in (0,1]$,
+\[
+\alpha_G(\lambda) \le \alpha_{H_{3,8}}(\lambda),
+\]
+with equality when $G = H_{3,8}$.
+\end{theorem}
+
+\begin{corollary}\label{cor:count}
+For every nonempty finite simple cubic graph $G$ on $n$ vertices of girth at least $7$ and every $\lambda \in (0,1]$,
+\[
+Z_G(\lambda)^{1/n} \le Z_{H_{3,8}}(\lambda)^{1/30}.
+\]
+In particular, $i(G)^{1/n} \le i(H_{3,8})^{1/30} = 476187^{1/30}$.
+\end{corollary}
+
+Davies, Jenssen, Perkins, and Roberts~\cite{DJPR17} introduced the occupancy-fraction linear programming method and proved $\alpha_G(\lambda) \le \alpha_{K_{d,d}}(\lambda)$ for all $d$-regular graphs and $\lambda > 0$; see Davies, Jenssen, and Perkins~\cite[Theorem~7 and Section~6]{DJP21} for a coefficient-wise strengthening of the Heawood bound for large $n$.
+Perarnau and Perkins~\cite[Conjectures~1 and~3]{PP18} developed the local occupancy method for cubic graphs of prescribed girth, proved the sharp Heawood bound for girth at least $5$, conjectured that Moore graphs are extremal for $i(G)^{1/n}$ (Conjecture~1), and conjectured $\alpha_G(\lambda) \le \alpha_{H_{3,8}}(\lambda)$ for all cubic graphs of girth at least $7$ and $\lambda > 0$ (Conjecture~3).
+Cambie and Jooken~\cite[Theorem~3.1 and Section~5]{CJ26} refuted Conjecture~3 for $\lambda > 17$ via a $38$-vertex cubic graph of girth at least $7$, and proposed proving $\alpha_G(\lambda) \le \alpha_{H_{3,8}}(\lambda)$ on $(0,1]$ to settle Conjecture~1 for $H_{3,8}$.
+Theorem~\ref{thm:main} establishes this $(0,1]$ restriction, and Corollary~\ref{cor:count} settles the $(d,g) = (3,8)$ case of Conjecture~1.
+Nasser~\cite{Nasser26} has argued that the universal even-girth form of Conjecture~1 fails for degree-$10$ Moore graphs of girth $6$; this does not affect the $(3,8)$ case.
+Our calculation gives no upper bound for $\lambda > 1$.
+
+In AI-assisted work, Hughes~\cite[Lemma~6 and Section~3.2]{Hughes26} used the depth-three oriented-edge side-type transport, the unnormalized per-exterior-set local inequality, and the reduction to $5{,}195$ symmetry orbits of girth-$7$ views $(F,E)$, proving with integer Bernstein certificates and a Lean~4 formalization that
+\[
+\frac{1}{n}\log i(G) \le \frac{1}{30}\log 476187 + 0.000008586237239455637230
+\]
+for cubic graphs of girth at least $7$, leaving the exact Tutte--Coxeter bound open.
+Building on Hughes's side-type transport and view reduction, what is new here is summing over exterior sets and repaying the $(L,\varnothing)$ deficit by erasure and contact insertion, paired with an exact three-piece polynomial dual.
+Verification consists of Lean-checked assembly plus Python-certified inequalities: Lean derives Theorem~\ref{thm:main} from a graph-side interface (\texttt{Geometry K}) that is not built in Lean; Python certifies the finite view inequalities and catalog completeness; and the graph-side geometry, which enters Lean as a hypothesis, and the integration to Corollary~\ref{cor:count} are proved by hand (Section~\ref{sec:verify}).
+
+\paragraph{Proof overview.}
+Theorem~\ref{thm:main} reduces to $\Delta(\lambda) = n Z_G(\lambda) M_T(\lambda) - 30 Z_T(\lambda) M_G(\lambda) \ge 0$.
+At girth at least $7$, every radius-$3$ ball $B_3(v)$ is a $22$-vertex rooted tree plus cross-arm leaf chords, and an antisymmetric edge transport $\phi(v,u;I)$ depending on the two depth-$2$ binary trees facing away from $vu$ lies inside $B_3(v) \cap B_3(u)$.
+As in Hughes's reduction, summing $\lambda^{|J|}$ inside $B_3(v)$ for each exterior independent set $S \in \mathcal{I}(G - B_3(v))$ yields a local polynomial $H(F,E)$ whose $\lambda^{|S|}$-weighted sum cancels $\phi$ to give a positive multiple of $\Delta(\lambda)$ (Section~\ref{sec:local}).
+Because no conditional partition function divides $\lambda^{|S|}$, adding an arm-level penalty $g(N_{11} - D N_{22})$ can only decrease each root sum by an exterior erasure bound.
+The slack $R(F,E)$ is certified nonnegative on all $5{,}194$ view orbits except $(L,\varnothing)$, where $H = 0$ and $R = -3gD$.
+Chorded balls avoid $(L,\varnothing)$, saturated chordless balls have $H = 0$ identically, and unsaturated chordless balls have single or double contacts whose disjoint insertion images repay $-3gD$ (Section~\ref{sec:exterior}).
+Section~\ref{sec:catalog} establishes completeness of the $5{,}195$-orbit catalog and $64$ saturated completions.
+
+\section{Local decomposition and polynomial certificates}\label{sec:local}
+
+Throughout the proof we write $x = \lambda \in (0,1]$.
+In $T = H_{3,8}$, each of the $15$ pairs of a $6$-element set belongs to the $3$ matchings of its $4$-element complement, and each of the $15$ partitions contains $3$ pairs, so $T$ is a bipartite $3$-regular graph on $30$ vertices.
+Two distinct pairs belong together to at most one partition (excluding $4$-cycles), and the three pairs on a $6$-cycle would be pairwise disjoint, hence form one partition, which would have to be all three partitions of the cycle (excluding $6$-cycles).
+Being bipartite, $T$ has girth at least $8$ (in fact $8$), so $T$ is admissible and attains equality.
+Summing over all $2^{15}$ subsets of pairs with a factor $1+x$ for each untouched partition gives
+\begin{align*}
+Z_T(x) &= 1 + 30x + 390x^2 + 2890x^3 + 13515x^4 + 41736x^5 + 86610x^6 + 120690x^7 \\
+&\quad + 111225x^8 + 66090x^9 + 24948x^{10} + 6420x^{11} + 1370x^{12} + 240x^{13} + 30x^{14} + 2x^{15},
+\end{align*}
+agreeing with Cambie and Jooken, with $Z_T(1) = 476{,}187$.
+Since $Z_G(x)$ and $Z_T(x)$ have constant term $1$ and nonnegative coefficients, both are positive on $(0,1]$, so $\alpha_G(x) \le \alpha_T(x)$ is equivalent to
+\begin{equation}\label{eq:delta}
+\Delta(x) := n Z_G(x) M_T(x) - 30 Z_T(x) M_G(x) \ge 0, \qquad 0 < x \le 1.
+\end{equation}
+
+We cover $(0,1]$ by three pieces with endpoints $0, 11, 12, 132$ in units of $1/132$, namely $(0, 11/132]$, $[11/132, 12/132]$, and $[12/132, 1]$.
+Each piece specifies $18$ integer polynomials: $A(x)$, fifteen entries $\phi_{r,s}(x)$ ($r < s$ in $\{0,1,2,5,6,10\}$), $g(x)$, and $B(x)$, satisfying
+\begin{equation}\label{eq:norm}
+30 Z_T(x) A(x) = B(x) M_T(x), \qquad B(x) > 0 \text{ (for } x > 0\text{)}, \qquad g(x) \ge 0.
+\end{equation}
+
+Fix a nonempty finite simple cubic graph $G$ of girth at least $7$ and a root $v \in V(G)$.
+The induced ball $B_3(v)$ to distance $3$ has the $22$ vertices of a regular rooted tree $T_3$: root $v$, three children, six grandchildren (parents of leaves), and twelve leaves $L(v)$.
+Any repeated vertex or extra edge incident to an inner vertex (distance at most $2$ from $v$) would close a cycle of length at most $6$.
+Only chords between leaves of distinct depth-$1$ branches (\emph{arms}) can occur, since two leaves in one arm have tree distance at most $4$.
+
+Following Hughes's depth-$3$ oriented-edge side-type transport, consider for an oriented edge $vu$ and an independent set $I \in \mathcal{I}(G)$ the two depth-$2$ binary trees facing away from $vu$ (rooted at $v$ away from $u$, and at $u$ away from $v$).
+By girth at least $7$, both are disjoint induced trees contained in $B_3(v) \cap B_3(u)$.
+On either side, require the initial vertex and its two children in that binary tree to be unoccupied in $I$; if either side fails, set $\phi(v,u;I) = 0$.
+Otherwise let $0 \le i \le j \le 2$ be the sorted counts of occupied grandchildren under those two children, and encode that side by $4i+j \in \{0,1,2,5,6,10\}$. This encoding indexes the same six sorted pairs and $15$ ordered pairs as Hughes's $\{0,\ldots,5\}$ coding, although our side statistic (occupied grandchildren, with the vacancy condition) differs from his count of unblocked depth-$2$ children.
+With codes $c_v$ and $c_u$ on the $v$-side and $u$-side, set $\phi(v,u;I) = 0$ if $c_v = c_u$, $\phi_{c_v,c_u}(x)$ if $c_v < c_u$, and $-\phi_{c_u,c_v}(x)$ if $c_v > c_u$.
+Then $\phi(v,u;I) = -\phi(u,v;I)$ for every oriented edge $vu$ and every $I$, even when leaf chords are present, and $\phi(v,u;I)$ depends only on $I \cap B_3(v)$.
+
+Fix an exterior independent set $S \in \mathcal{I}(G - B_3(v))$.
+Let $F = F(v,S) \subseteq L(v)$ be the \emph{free mask} of leaves with no neighbor in $S$, and let $E = E(v,S)$ be the set of leaf chords of $G[B_3(v)]$ induced on $F$.
+Write $\mathcal{J}(F,E)$ for the independent sets $J$ in the remaining ball (all $10$ inner vertices and $F$, with the tree edges and chords $E$), and define
+\begin{equation}\label{eq:H}
+H(F,E) = \sum_{J \in \mathcal{J}(F,E)} x^{|J|} \left(3A - 3B\,\ind{v \in J} + \sum_{u \sim v} \phi(v,u;J)\right).
+\end{equation}
+The following identity is the equality form of Hughes's mass-transport lemma (his Lemma~6).
+
+\begin{lemma}[Unnormalized transport identity]\label{lem:transport}
+Under~\eqref{eq:norm},
+\[
+\sum_{v \in V(G)} \sum_{S \in \mathcal{I}(G - B_3(v))} x^{|S|} H\bigl(F(v,S), E(v,S)\bigr)
+= 3\bigl(n A Z_G - B M_G\bigr)
+= \frac{B}{10 Z_T}\,\Delta.
+\]
+\end{lemma}
+
+\begin{proof}
+For each root $v$, every $I \in \mathcal{I}(G)$ decomposes uniquely as $I = S \sqcup J$ with $S = I \setminus B_3(v) \in \mathcal{I}(G - B_3(v))$ and $J = I \cap B_3(v) \in \mathcal{J}(F(v,S), E(v,S))$, with $|I| = |S| + |J|$.
+Thus the left-hand side equals
+\[
+\sum_{v \in V(G)} \sum_{I \in \mathcal{I}(G)} x^{|I|} \left(3A - 3B\,\ind{v \in I} + \sum_{u \sim v} \phi(v,u;I)\right).
+\]
+For each $I$, the transport terms cancel in opposite pairs $\phi(v,u;I) + \phi(u,v;I) = 0$.
+Summing $3A - 3B\,\ind{v \in I}$ over $v$ gives $3(n A Z_G - B M_G)$, which equals $B\Delta/(10 Z_T)$ by~\eqref{eq:norm}.
+\end{proof}
+
+Instead of requiring $H(F,E) \ge 0$ separately for each exterior set $S$, we keep the sum over $S \in \mathcal{I}(G - B_3(v))$ intact and use the fact that no conditional partition function divides $x^{|S|}$ in Lemma~\ref{lem:transport}.
+Classify each arm of $T_3$ by the sorted pair $(k_1,k_2)$ ($0 \le k_1 \le k_2 \le 2$) of counts of free leaves in $F$ under its two parents.
+Let $N_{11}(F)$ and $N_{22}(F)$ be the numbers of arms of types $(1,1)$ and $(2,2)$, set $D = 4(2x+x^2)^2$, and define the corrected local slack
+\begin{equation}\label{eq:R}
+R(F,E) = H(F,E) + g N_{11}(F) - g D N_{22}(F).
+\end{equation}
+Call a chordless root $v$ \emph{saturated} if all $24$ external incidences from $L(v)$ go to multiplicity-$3$ contacts (Section~\ref{sec:exterior}).
+Let $R_1$ and $R_2$ denote $R(F,\varnothing)$ on the chordless views with one unavailable leaf and with two unavailable leaves in distinct arms, respectively.
+On each of the three pieces $[l,r]/132$, the finite verification (Section~\ref{sec:verify}) certifies~\eqref{eq:norm} together with:
+\begin{enumerate}
+\item[(P1)] For every admissible view $(F,E) \ne (L,\varnothing)$, $R(F,E) \ge 0$.
+\item[(P2)] For every free mask $F$ of a saturated chordless root, $H(F,\varnothing) = 0$; in particular, $H(L,\varnothing) = 0$ and $R(L,\varnothing) = -3gD$.
+\item[(P3)] For $(a,b) \in \{(3,0), (1,1), (0,2)\}$, $a x R_1 + b x(1+x) R_2 - 3gD(1+x)^2 \ge 0$.
+\end{enumerate}
+
+Each polynomial inequality $P(x) \ge 0$ of degree at most $d$ on $[l,r]/132$ is certified in exact integer arithmetic by verifying the sufficient condition $b_k \ge 0$ for all $k$ in
+\begin{equation}\label{eq:homog}
+Q(t) = \bigl(132(1+t)\bigr)^d P\!\left(\frac{l + rt}{132(1+t)}\right) = \sum_{k=0}^d b_k t^k.
+\end{equation}
+As $t$ runs over $[0,\infty)$, $(l+rt)/(132(1+t))$ sweeps $[l/132, r/132)$, with $t = 0$ giving $l/132$ and $b_d = 132^d P(r/132)$ giving $r/132$.
+For $B$, testing $b_k \ge 0$ for all $k$, with $b_d > 0$ (and $b_0 > 0$ when $l > 0$), proves $B(x) > 0$ throughout $(0,1]$ without rounding or discretization.
+
+\section{Exterior erasure and deficit repayment}\label{sec:exterior}
+
+A vertex in $V(G) \setminus B_3(v)$ adjacent to at least one leaf in $L(v)$ is a \emph{contact} of $B_3(v)$, and its number of neighbors in $L(v)$ is its \emph{multiplicity} ($1$, $2$, or $3$).
+By girth at least $7$, no contact can meet two leaves of the same arm (their tree distance is at most $4$, which would give a cycle of length at most $6$).
+
+\begin{lemma}[Arm-by-arm exterior erasure]\label{lem:erasure}
+Fix $v \in V(G)$ and $x \in (0,1]$ with $g(x) \ge 0$. Then
+\[
+\sum_{S \in \mathcal{I}(G - B_3(v))} x^{|S|} \bigl(g N_{11}(F(v,S)) - g D N_{22}(F(v,S))\bigr) \le 0,
+\]
+and consequently $\sum_{S} x^{|S|} H(F(v,S), E(v,S)) \ge \sum_{S} x^{|S|} R(F(v,S), E(v,S))$.
+\end{lemma}
+
+\begin{proof}
+Fix one arm of $B_3(v)$, and let $\mathcal{S}_{11}, \mathcal{S}_{22} \subseteq \mathcal{I}(G - B_3(v))$ be the configurations giving arm types $(1,1)$ and $(2,2)$ in this arm.
+For each $S \in \mathcal{S}_{11}$, let $\Psi(S)$ delete from $S$ all occupied contacts of this arm; then $\Psi(S) \in \mathcal{S}_{22}$ is independent, while the other arms may change arbitrarily.
+
+Fix an image $S' \in \mathcal{S}_{22}$.
+For any preimage $S \in \Psi^{-1}(S')$, there are $4$ choices for which leaf under each of the arm's two parents was blocked.
+For each blocked leaf, the deleted set is a nonempty subset of its at most $2$ exterior contacts.
+Because no contact meets two leaves of the same arm, these two deleted subsets are disjoint and together with $S'$ reconstruct $S$.
+Ignoring incompatibilities among added vertices only increases the weight sum, giving weight at most $2x + x^2$ per blocked leaf and hence
+\[
+\sum_{S \in \Psi^{-1}(S')} x^{|S|} \le 4(2x + x^2)^2 x^{|S'|} = D x^{|S'|}.
+\]
+Summing over $S' \in \mathcal{S}_{22}$, then over the three arms, and multiplying by $g \ge 0$ proves the first inequality; the second follows from~\eqref{eq:R}.
+\end{proof}
+
+\begin{lemma}[Rootwise nonnegativity]\label{lem:root}
+Under~\eqref{eq:norm} and \textnormal{(P1)--(P3)}, every root $v \in V(G)$ satisfies
+\[
+\sum_{S \in \mathcal{I}(G - B_3(v))} x^{|S|} H\bigl(F(v,S), E(v,S)\bigr) \ge 0.
+\]
+\end{lemma}
+
+\begin{proof}
+We consider three cases for $G[B_3(v)]$.
+
+\emph{Case 1: $G[B_3(v)]$ has at least one leaf chord.}
+For $F(v,S) = L(v)$, every leaf chord survives in $E(v,S)$, so $(L,\varnothing)$ never occurs.
+Hence $R(F(v,S), E(v,S)) \ge 0$ for every $S$ by (P1), and Lemma~\ref{lem:erasure} gives the result.
+
+\emph{Case 2: $G[B_3(v)]$ is chordless and $v$ is saturated.}
+The $24$ external incidences from $L(v)$ go to $8$ contacts of multiplicity $3$.
+Each triple meets one leaf per arm and exhausts its contact's degree $3$, so any exterior independent set $S$ blocks the union of a subset of these $8$ triples.
+By (P2), $H(F(v,S), \varnothing) = 0$ term by term, so the sum is $0$ with no correction applied.
+
+\emph{Case 3: $G[B_3(v)]$ is chordless and $v$ is unsaturated.}
+With $a_0$ single, $b_0$ double, and $c_0$ triple contacts, $a_0 + 2b_0 = 24 - 3c_0$ is positive and divisible by $3$.
+Hence we can choose a subset of $a$ single and $b$ double contacts, all distinct, with $(a,b) \in \{(3,0), (1,1), (0,2)\}$ (taking $(3,0)$ if $b_0 = 0$, $(1,1)$ if $b_0 = 1$, and $(0,2)$ if $b_0 \ge 2$).
+
+Let $\mathcal{S}_0$ be the set of $S \in \mathcal{I}(G - B_3(v))$ occupying no contact (equivalently, $F(v,S) = L(v)$), and set $W = \sum_{S \in \mathcal{S}_0} x^{|S|}$.
+For each chosen contact $y$ of multiplicity $k \in \{1,2\}$ and each $S \in \mathcal{S}_0$, set $\Phi_y(S) = (S \setminus N_G(y)) \cup \{y\}$.
+Each image lies in $\mathcal{E}_y = \{S' \in \mathcal{I}(G - B_3(v)) : S' \text{ occupies } y \text{ and no other contact}\}$; these sets $\mathcal{E}_y$ are pairwise disjoint and disjoint from $\mathcal{S}_0$.
+For any $S' \in \mathcal{E}_y$, any preimage $S \in \Phi_y^{-1}(S')$ differs from $S' \setminus \{y\}$ only on the at most $3 - k$ exterior neighbors of $y$ (even if two contacts are adjacent), so
+\[
+\sum_{S \in \Phi_y^{-1}(S')} x^{|S|} \le \frac{(1+x)^{3-k}}{x}\, x^{|S'|},
+\qquad\text{whence}\qquad
+\sum_{S' \in \mathcal{E}_y} x^{|S'|} \ge \frac{x}{(1+x)^{3-k}}\, W.
+\]
+A single contact ($k = 1$) gives corrected slack $R_1 \ge 0$; a double contact ($k = 2$) blocks leaves in distinct arms and gives corrected slack $R_2 \ge 0$.
+All remaining terms have $R \ge 0$ by (P1), while $\mathcal{S}_0$ contributes $-3gD W$ by (P2).
+By (P3),
+\[
+\sum_{S \in \mathcal{I}(G - B_3(v))} x^{|S|} R\bigl(F(v,S), \varnothing\bigr)
+\ge W\left(a\frac{x R_1}{(1+x)^2} + b\frac{x R_2}{1+x} - 3gD\right) \ge 0,
+\]
+and Lemma~\ref{lem:erasure} finishes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:count}]
+For any $x \in (0,1]$, select a piece containing $x$.
+Summing Lemma~\ref{lem:root} over all $v \in V(G)$ and applying Lemma~\ref{lem:transport} gives $\frac{B(x)}{10 Z_T(x)} \Delta(x) \ge 0$.
+Since $B(x) > 0$ and $Z_T(x) > 0$, we obtain $\Delta(x) \ge 0$, proving Theorem~\ref{thm:main}.
+For Corollary~\ref{cor:count}, $\frac{d}{dx}\bigl(\frac{1}{n}\log Z_G(x)\bigr) = \frac{\alpha_G(x)}{x}$ has finite limit $1$ as $x \to 0^+$ and $\log Z_G(0) = \log Z_T(0) = 0$.
+Integrating $\frac{\alpha_G(x)}{x} \le \frac{\alpha_T(x)}{x}$ from $0$ to $\lambda \in (0,1]$ yields $Z_G(\lambda)^{1/n} \le Z_T(\lambda)^{1/30}$, and setting $\lambda = 1$ gives $i(G)^{1/n} \le 476187^{1/30}$.
+\end{proof}
+
+\section{Catalog completeness and saturated completions}\label{sec:catalog}
+
+Number the leaves of $T_3$ as $L = \{0,\ldots,11\}$ so that leaf $i$ has parent $\lfloor i/2 \rfloor$ and arm $\lfloor i/4 \rfloor$.
+An \emph{admissible view} is a pair $(F,E)$ with $F \subseteq L$ and $E$ a set of unordered pairs of distinct vertices in $F$ such that $T_3 \cup E$ (retaining $L \setminus F$ fixed vacant) has leaf chord degree at most $2$ and girth at least $7$.
+Every actual pair $(F(v,S), E(v,S))$ is admissible: deleting chords touching blocked leaves never shortens distances or increases chord degrees, and a fixed vacancy imposes no spin constraint on its neighbors.
+
+Let $P = \operatorname{Aut}(T_3)$ be the induced permutation group on $L$, permuting the $3$ arms ($6$ ways), swapping parents within each arm ($2^3$ ways), and swapping leaves at each parent ($2^6$ ways), so $|P| = 6 \cdot 2^3 \cdot 2^6 = 3{,}072$.
+Because root occupancy, $N_{11}$, $N_{22}$, weights, and sorted grandchild codes are $P$-invariant, $H(F,E)$ and $R(F,E)$ descend to $P$-orbits of $(F,E)$.
+For masks alone, the sorted arm profiles give $\binom{6+3-1}{3} = 56$ orbits.
+
+\begin{lemma}[Orbit completeness by augmentation]\label{lem:augment}
+Let $\Gamma \le P$ be either $P$ or the stabilizer $P_F$ of a mask $F \subseteq L$.
+Starting from $E = \varnothing$ and retaining one representative per new $\Gamma$-orbit, if from each retained chord set $E$ we test every eligible chord $ij$ (with endpoints in $L$, or in $F$ when $\Gamma = P_F$) having spare chord degree at both ends and distance at least $6$ in $T_3 \cup E$, then every legal chord set is reached up to $\Gamma$-equivalence.
+\end{lemma}
+
+\begin{proof}
+Adding $ij$ preserves girth at least $7$ if and only if the current distance between $i$ and $j$ is at least $6$, because every new cycle consists of $ij$ and an existing path.
+Both eligibility tests are $\Gamma$-invariant, and termination follows from total chord degree at most $24$.
+We induct on $|E|$, the base $E = \varnothing$ being immediate.
+For any legal $E$ of size $m+1$, deleting any $e \in E$ leaves a legal set of size $m$, carried by some $\gamma \in \Gamma$ to a retained set $\gamma(E \setminus \{e\})$.
+Because every eligible chord is tried there without label restriction, $\gamma(e)$ is tested, reaching the $\Gamma$-orbit of $E$.
+\end{proof}
+
+Two independent enumerations implement Lemma~\ref{lem:augment} in opposite orders (chords first via $602$ chord orbits, and masks first via $56$ mask orbits) and verify exact bijection across all $5{,}195$ simultaneous orbits ($56$ chordless and $5{,}139$ chorded); two independent enumerations also find all $64$ labeled girth-$7$ saturated completions of $T_3$ by $8$ triple contacts, yielding $13$ free-mask orbits on which $H = 0$ (details in Appendix~\ref{app:details}).
+No uniqueness theorem for $(3,8)$-cages is required.
+
+\section{Verification and reproducibility}\label{sec:verify}
+
+The verification status is Lean-checked assembly plus Python-certified inequalities; Theorem~\ref{thm:main} is not an unconditional Lean proof: Lean derives the cleared inequality $\Delta(x) \ge 0$ (without equality) conditionally on the graph-side interface \texttt{Geometry K}; Python certifies the finite view inequalities and catalog completeness; the bridge from an arbitrary graph to \texttt{Geometry K} and the integration to Corollary~\ref{cor:count} are proved on paper.
+All checkers, certificates, and Lean modules accompany the release.
+
+\paragraph{Python-certified inequalities.}
+Two independent Python standard-library checkers (\texttt{check.py} and \texttt{audit.py}, with assertions enabled and exact integer arithmetic) certify \texttt{dual.json} on $[0,11]/132$, $[11,12]/132$, and $[12,132]/132$ via opposite enumeration orders, independent $H(F,E)$ evaluations (Appendix~\ref{app:details}), and separate implementations of~\eqref{eq:homog} (Taylor shift with binomial homogenization versus homogeneous Horner evaluation).
+Both certify~\eqref{eq:norm}, (P1) on $5{,}194$ views ($50$, $41$, $54$ identically zero ordinary slacks by piece), (P2) on $64$ saturated completions ($13$ mask types), and all nine (P3) payments; across the suite, three negative corruption tests confirm rejection of a perturbed transport constant (both checkers) and an omitted orbit (\texttt{audit.py}).
+An orbit--stabilizer check (\texttt{enum.c}, \texttt{orbits.py}) counts all $1{,}395{,}041$ labeled legal chord sets by depth-first search (breadth-first distance checks) and $11{,}171{,}072$ labeled views by summing powers of two over free non-endpoints, then forms all $5{,}195$ orbits, checks legality and distinctness, and matches the orbit-size sum.
+An end-to-end control (\texttt{e2e.py}) evaluates $\phi$ directly on the $24$-vertex McGee $(3,7)$-cage ($34{,}305$ independent sets) and $H_{3,8}$ ($476{,}187$ independent sets) at $40$ exact rational points per piece, confirming exact transport cancellation, nonnegative per-root sums on McGee, and zero per-root sums on $H_{3,8}$.
+A splice probe (\texttt{splice.py}) confirms reversal at $\lambda = 17$ and none on $[0,1]$ for Cambie and Jooken's $38$-vertex graph, and zero reversals on $(0,1]$ across $1$-cut and $2$-cut $60$-vertex splices of $T$.
+The standard suite takes about one minute of single-core CPU time (plus about one and a half minutes for the optional orbit--stabilizer and end-to-end controls).
+
+\paragraph{Lean-checked assembly.}
+The Lean~4 modules (checked in Lean~4.34.0 using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) prove outright:
+\begin{itemize}
+\item \texttt{Cage.tutteCoxeter} and \texttt{Cage.distribution} (\texttt{Cage.lean}, \texttt{Distribution.lean}): the explicit $30$-vertex graph satisfies \texttt{Graph 30} and its independent-set size distribution equals \texttt{tc} (via $988$ deletion steps emitted by \texttt{cage.py});
+\item \texttt{Cage.Interval.sign} and \texttt{strict\_sign} (\texttt{Signs.lean}): soundness of~\eqref{eq:homog} over any ordered field $K$;
+\item \texttt{Cage.Interval.z\_positive} (\texttt{Polynomial.lean}) and \texttt{Cage.Interval.scalar\_tests} (\texttt{Polynomial.lean}, \texttt{Tables.lean}): $Z_T(x) > 0$ on $x > 0$, the three pieces cover $(0,1]$, and on the active piece $30 Z_T A = B M_T$, $B > 0$, $g \ge 0$, $R_1 \ge 0$, $R_2 \ge 0$, and the payment inequalities of (P3) hold (for scalar polynomials $R_1, R_2$ emitted by \texttt{intervals.py});
+\item \texttt{Cage.Transport.transport} (\texttt{Transport.lean}): antisymmetric edge-transport cancellation and the scaling identity;
+\item \texttt{Cage.erasureBound}, \texttt{Cage.singleBound}, and \texttt{Cage.doubleBound} (\texttt{Fibre.lean}): weighted fiber inequalities from abstract \texttt{Coding} structures.
+\end{itemize}
+From these, \texttt{Cage.main\_of\_inputs} (\texttt{Main.lean}) and \texttt{Cage.main\_of\_geometry} (\texttt{Assembly.lean}) prove \texttt{Cage.Claim K} ($\Delta(x) \ge 0$ for all $n > 0$, $G : \texttt{Graph } n$, and $0 < x \le 1$) \emph{conditionally} on an instance of \texttt{Geometry K} (or \texttt{Inputs K}).
+
+No instance of \texttt{Geometry K} is built in Lean.
+The remaining steps outside Lean fall into two groups:
+\begin{itemize}
+\item \emph{Certified in Python only:} (i) nonnegativity of $R(F,E)$ on the $5{,}194$ non-exceptional views, the $13$ saturated equalities $H = 0$, and associating the scalar polynomials $R_1, R_2$ in \texttt{Tables.lean} with their views; and (ii) finite verification of the $5{,}195$-orbit catalog and $64$ saturated completions (confirming the enumeration argument of Section~\ref{sec:catalog}).
+\item \emph{Proved on paper only:} (iii) the graph-side bridge constructing \texttt{Geometry K} from an arbitrary \texttt{Graph n} (supplying \texttt{rows}, \texttt{localData}, and \texttt{expansion}: the tree embedding of $B_3(v)$, regrouping global independent sets into rows, \texttt{matchesView} matching local slacks to certified polynomials, and concrete \texttt{Coding} injections for erasure and contact insertion; proved in Sections~\ref{sec:local}--\ref{sec:catalog} and only spot-checked end to end on two graphs by \texttt{e2e.py}); and (iv) the integration step from Theorem~\ref{thm:main} to Corollary~\ref{cor:count} (proved in Section~\ref{sec:exterior}).
+\end{itemize}
+
+\begin{appendices}
+\section{Enumeration details and dual polynomial bases}\label{app:details}
+
+\paragraph{Opposite-order view enumerations.}
+In \texttt{check.py} (chords first), Lemma~\ref{lem:augment} runs with $\Gamma = P$ on the $48$ cross-arm leaf pairs, using the minimum edge bitset over $P$ as orbit key and updating leaf distances upon adding $ij$ via
+\[
+d'(a,b) = \min\bigl\{d(a,b),\, d(a,i)+1+d(j,b),\, d(a,j)+1+d(i,b)\bigr\},
+\]
+which holds because every shortest path is simple (using $ij$ at most once) and each candidate is realized by a walk.
+This produces $602$ chord orbits; for each retained $E$, enumerating subsets of the non-endpoints (adding all endpoints of $E$ to obtain $F$) modulo the stabilizer $P_E = \{p \in P : pE = E\}$ gives $5{,}195$ orbits ($56$ chordless and $5{,}139$ chorded).
+In \texttt{audit.py} (masks first), reducing all $2^{12}$ masks modulo $P$ yields $56$ representatives $F$, and Lemma~\ref{lem:augment} runs with $\Gamma = P_F$ via direct breadth-first reachability in the $22$-vertex graph $T_3 \cup E$, again yielding $5{,}195$ orbits.
+Mapping both catalogs to a common canonical form (minimizing the representative mask and sorted edge image over the coset of permutations sending $F$ to its mask representative) verifies an exact bijection.
+
+\paragraph{Saturated completions.}
+Label the arms $A, B, C$.
+In \texttt{check.py}, the two triples through each $A$-leaf must use distinct $B$-parents and distinct $C$-parents (else a $4$- or $6$-cycle), and for each $B$- or $C$-parent, siblings in $A$ must use distinct leaves in that parent.
+This leaves $16^3$ choices for the sibling bijections and four $B$-to-$C$ parent pairings; rejecting pairs of triples sharing a leaf and a parent elsewhere and rejecting three pairwise intersecting triples (a common leaf to all three is impossible by degree) leaves $64$ labeled completions.
+In \texttt{audit.py}, direct backtracking on $T_3$ repeatedly takes the first unfinished leaf $i$ and installs triples $\{i,j,k\}$ ($i < j < k$) whose three pairwise distances are at least $5$ (necessary and sufficient to avoid cycles of length at most $6$).
+When two triples are needed at $i$, they are inserted in lexicographic order; if an earlier filled leaf already supplied the first triple at $i$, that triple is automatically lexicographically smaller, so no extension is lost.
+This likewise yields $64$ labeled completions and $13$ free-mask orbits across all $2^8$ subsets of triples.
+
+\paragraph{Independent evaluation of $H(F,E)$.}
+For each occupied leaf mask (modulo $P$), \texttt{check.py} exhausts all $2^{10} = 1{,}024$ inner spin assignments directly.
+Independently, \texttt{audit.py} evaluates closed-form branch generating functions: if $b_i$ parents in arm $i$ have both leaves unoccupied, the root-occupied inner mass is $x(1+x)^{\sum b_i}$ and the root-unoccupied mass is $\prod_i((1+x)^{b_i} + x)$, while transport terms sum over parent choices in the other two arms; each leaf chord $ij \in E$ is resolved recursively by inclusion-exclusion (deleting $i$, plus deleting $j$, minus deleting both).
+
+\paragraph{Reconstructing the dual polynomials.}
+Although the checkers test \texttt{dual.json} directly without any optimizer or rank claim, the three pieces can be reproduced from Table~\ref{tab:bases}.
+Number leaves $0,\ldots,11$ in tree order and cross-arm pairs from $0$ lexicographically; each view is a decimal free mask and list of pair indices.
+Imposing $H = 0$ on the $13$ saturated mask types together with the four additional tight conditions yields a homogeneous $17 \times 18$ system over $\mathbb{Q}(x)$ in $(A, \phi_{r,s}, g, B)$; clearing denominators, canceling the common polynomial factor, and choosing the sign with $B > 0$ recovers \texttt{dual.json}.
+
+\begin{table}[ht]
+\centering
+\caption{Tight rows determining the three polynomial pieces in units of $1/132$.}
+\label{tab:bases}
+\begin{tabular}{ll}
+\toprule
+Piece endpoints ($1/132$) & Additional tight conditions ($R = 0$ unless noted) \\
+\midrule
+$0$ to $11$ & $7\ []$,\quad $1365\ []$,\quad $279\ [0,12]$,\quad $1495\ [0,4,18,40]$ \\
+$11$ to $12$ & $1365\ []$,\quad $893\ [0]$,\quad $1297\ [0]$,\quad payment $(1,1)$ tight \\
+$12$ to $132$ & $5\ []$,\quad $1365\ []$,\quad $285\ [0,4]$,\quad $829\ [0,4,37]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{appendices}
+
+\begin{thebibliography}{9}
+
+\bibitem{CJ26}
+S.~Cambie and J.~Jooken,
+Counterexamples to conjectures on the occupancy fraction of graphs,
+\emph{Mathematics of Computation} \textbf{95} (2026), no.~360, 2091--2102 (published online June 17, 2025).
+\href{https://doi.org/10.1090/mcom/4121}{doi:10.1090/mcom/4121};
+\href{https://arxiv.org/abs/2311.05542}{arXiv:2311.05542}.
+
+\bibitem{DJP21}
+E.~Davies, M.~Jenssen, and W.~Perkins,
+A proof of the Upper Matching Conjecture for large graphs,
+\emph{Journal of Combinatorial Theory, Series~B} \textbf{151} (2021), 393--416.
+\href{https://doi.org/10.1016/j.jctb.2021.07.005}{doi:10.1016/j.jctb.2021.07.005};
+\href{https://arxiv.org/abs/2004.06695}{arXiv:2004.06695}.
+
+\bibitem{DJPR17}
+E.~Davies, M.~Jenssen, W.~Perkins, and B.~Roberts,
+Independent sets, matchings, and occupancy fractions,
+\emph{Journal of the London Mathematical Society} \textbf{96} (2017), 47--66.
+\href{https://doi.org/10.1112/jlms.12056}{doi:10.1112/jlms.12056};
+\href{https://arxiv.org/abs/1508.04675}{arXiv:1508.04675}.
+
+\bibitem{Hughes26}
+T.~B.~Hughes,
+Independent-Set Free-Energy Bounds for Cubic Graphs of Girth at Least 7 and 8,
+Zenodo, v3 (December 14, 2026).
+\href{https://doi.org/10.5281/zenodo.25185471}{doi:10.5281/zenodo.25185471}.
+
+\bibitem{Nasser26}
+J.~Nasser,
+Two Moore graphs with different numbers of independent sets,
+Zenodo (December 10, 2026).
+\href{https://doi.org/10.5281/zenodo.25050808}{doi:10.5281/zenodo.25050808}.
+
+\bibitem{PP18}
+G.~Perarnau and W.~Perkins,
+Counting independent sets in cubic graphs of given girth,
+\emph{Journal of Combinatorial Theory, Series~B} \textbf{133} (2018), 211--242.
+\href{https://doi.org/10.1016/j.jctb.2018.04.009}{doi:10.1016/j.jctb.2018.04.009};
+\href{https://arxiv.org/abs/1611.01474}{arXiv:1611.01474}.
+
+\end{thebibliography}
+
+\end{document}

@@ -8,6 +8,8 @@ Written proof; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25326959](https://doi.org/10.5281/zenodo.25326959)
+
 ## Abstract
 
 For every integer $k\ge 2$, every $\gamma>0$ and every $L\ge 1$, we construct a smooth embedded copy $S$ of $\mathbb{R}^k$ in $\mathbb{R}^{k+1}$ equal to the flat hyperplane $`\mathbb{R}^k\times\{0\}`$ outside a compact set. For every $z\in S$ and every $r>0$, the unit normal has mean oscillation at most $\gamma$ on $S\cap B(z,r)$, and its average $m$ there satisfies $|(y-z)\cdot m|\le\gamma r$ for every $y$ in that patch. Each example admits a bi-Lipschitz parametrization for ambient Euclidean chord distance, but there is no $L$-bi-Lipschitz bijection from $S$ onto $\mathbb{R}^k$, so no bound depending only on $k$ and $\gamma$ is possible. This answers the uniform formulation of Heinonen and Semmes's Question 7 in the negative in every dimension $k\ge 2$, in line with Semmes's negative conjecture. We use finitely many sparse Kuiper-type corrugations whose added area is negligible compared with the surface area in balls at earlier local graph scales. Adapting Bishop's planar detour argument, we show that a common bi-Lipschitz bound would force, at late stages, paths in the parameter domain shorter than a fixed lower bound on the distance between their endpoints.
@@ -38,6 +40,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Smooth chord-arc surfaces with small constant need not admit uniform bi-Lipschitz parametrizations}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/chord-arc-bilipschitz-v1/results/chord-arc-bilipschitz}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/chord-arc-bilipschitz-v1/results/chord-arc-bilipschitz}},
+  doi          = {10.5281/zenodo.25326959}
 }
 ```

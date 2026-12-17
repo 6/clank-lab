@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that on $n\times n$ complex matrices ($n\ge 2$), every matrix in the span of a noncommutative polynomial's values is a sum of at most four individually scaled values (2 at $n=2$, 4 when $n\ge 8$ admits a 2-central polynomial, 3 otherwise), giving sharp uniform bound 4 attained at ten via Kanel-Belov–Malev–Rowen.
 - Answers Brešar–Šemrl Questions 4.4 and 4.6 as posed for all sizes, determines the Waring constant for $8\nmid n$, and reduces multiples of eight to the open question of 2-central polynomials at powers of two ($2^a$, $a\ge 3$). Includes the written proof, Lean 4 checks (lower bounds, conditional assembly), and one $n=6$ rational check.
+- Zenodo: [10.5281/zenodo.25328486](https://doi.org/10.5281/zenodo.25328486)
 
 ## chord-arc-bilipschitz v1 (December 17, 2026)
 

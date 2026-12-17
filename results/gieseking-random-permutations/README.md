@@ -8,6 +8,8 @@ Written proof, with one conditional step of the norm-gap proof checked in Lean; 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25329625](https://doi.org/10.5281/zenodo.25329625)
+
 ## Abstract
 
 We show that uniform random permutation representations of the Gieseking hyperbolic 3-manifold group $G = \langle a, b \mid a^2 b^2 = ba \rangle$ fail to converge strongly, and even weakly, to the left regular representation, answering in the negative a question recorded as open by van Handel. Fixed group-algebra elements exhibit a strict spectral-norm gap and a positive normalized-trace gap on the complement of the constants with probability tending to 1, and both gaps persist for uniform transitive actions along degrees divisible by 10. Following the counting principle of Dykema, Kerr, and Pichot, we compare an explicit ten-block voltage lower bound on $`|\mathrm{Hom}(G, S_n)|`$ against an upper bound on approximately free actions derived from a sparse connected factor-of-i.i.d. graph on $G$, built from a Gaussian field on hyperbolic 3-space. This graph bounds the Bernoulli shift cost of $G$ strictly below 1.09. Lean checks only one conditional step, from three encoded bounds to an integer-vector form of the strong-convergence norm gap. The paper proves the bounds, the passage between integer-vector and operator-norm statements, the weak-convergence and transitive statements, and the Bernoulli cost remark.
@@ -40,6 +42,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Gieseking's 3-manifold group: uniform random permutation representations do not converge to the regular representation}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/gieseking-random-permutations-v1/results/gieseking-random-permutations}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/gieseking-random-permutations-v1/results/gieseking-random-permutations}},
+  doi          = {10.5281/zenodo.25329625}
 }
 ```

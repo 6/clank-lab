@@ -8,6 +8,7 @@ Zenodo records.
 
 - We answer in the negative a question recorded as open by van Handel (2025, §6.1). For uniform permutation representations of the Gieseking group, fixed norm and trace gaps against the regular representation appear on the complement of the constants with probability tending to 1, also for uniform transitive actions along degrees divisible by 10. Both strong and weak convergence fail.
 - Lean checks only one conditional step, from three encoded bounds to an integer-vector form of the norm gap. The paper proves the bounds and the passage to operator norms. The sparse graph also bounds the Bernoulli shift cost of the Gieseking group strictly below 1.09.
+- Zenodo: [10.5281/zenodo.25329625](https://doi.org/10.5281/zenodo.25329625)
 
 ## matrix-width v1 (December 17, 2026)
 

@@ -1,0 +1,44 @@
+name: Check gieseking-random-permutations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/gieseking-random-permutations/**'
+      - '.github/workflows/gieseking-random-permutations.yml'
+  pull_request:
+    paths:
+      - 'results/gieseking-random-permutations/**'
+      - '.github/workflows/gieseking-random-permutations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gieseking-random-permutations-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lean:
+    name: Check gieseking-random-permutations
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/gieseking-random-permutations/lean
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+      - name: Install Lean with elan
+        run: |
+          curl --fail --location --retry 3 \
+            "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz" \
+            --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build conditional reduction
+        run: lake build

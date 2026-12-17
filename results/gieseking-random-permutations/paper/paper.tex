@@ -1,0 +1,361 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Gieseking's 3-manifold group: uniform random permutation representations do not converge to the regular representation}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\theoremstyle{plain}
+
+\newcommand{\Hthree}{\mathbb{H}^3}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\fix}{\operatorname{fix}}
+\newcommand{\Isom}{\operatorname{Isom}}
+\newcommand{\cost}{\operatorname{cost}}
+
+\title{Gieseking's 3-manifold group: uniform random permutation representations do not converge to the regular representation}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We show that uniform random permutation representations of the Gieseking hyperbolic $3$-manifold group $G=\langle a,b\mid a^2b^2=ba\rangle$ fail to converge strongly, and even weakly, to the left regular representation, answering in the negative a question recorded as open by van Handel. Fixed group-algebra elements exhibit a strict spectral-norm gap and a positive normalized-trace gap on the complement of the constants with probability tending to~$1$, and both gaps persist for uniform transitive actions along degrees divisible by~$10$. Following the counting principle of Dykema, Kerr, and Pichot, we compare an explicit ten-block voltage lower bound on $|\Hom(G,S_n)|$ against an upper bound on approximately free actions derived from a sparse connected factor-of-i.i.d. graph on $G$, built from a Gaussian field on hyperbolic $3$-space. This graph bounds the Bernoulli shift cost of $G$ strictly below $1.09$. Lean checks only one conditional step, from three encoded bounds to an integer-vector form of the strong-convergence norm gap. The paper proves the bounds, the passage between integer-vector and operator-norm statements, the weak-convergence and transitive statements, and the Bernoulli cost remark.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 22E40, 20F65, 37A20, 46L54, 60B20. \textit{arXiv subject:} math.GR.
+
+\section{Introduction}\label{sec:intro}
+
+For the Gieseking group $G=\langle a,b\mid a^2b^2=ba\rangle$, there exist a fixed finite nonempty $W\subset G\setminus\{e\}$ and an integer $q\ge1$ such that for uniform $\rho\in\Hom(G,S_n)$ and large~$n$, with probability at least $1-n^{-0.003n}$, some $\rho(w)$ with $w\in W$ fixes at least $n/q$ points. A ten-block cover gives at least $n^{(1.1-o(1))n}$ actions. Those without such stabilizers compress below $n^{1.095n}$ using a sparse factor-of-i.i.d.\ graph on $G$ built from a Morse graph on $\Hthree$. The stabilizers force trace and norm gaps, even for uniform transitive actions along $10\mid n$. The estimate involves astronomical scales. For $10\mid n$, Stirling's leading terms put the crossover between $((n/10)!)^{11}$ and $n^{1.098n}$ near $\log n=550(1+\log 10)\approx1816$.
+
+Let $S_n$ be the symmetric group on $[n]=\{1,\dots,n\}$. Each $\rho\in\Hom(G,S_n)$ (equivalently, permutation matrices $U_1^n,U_2^n$ with $(U_1^n)^2(U_2^n)^2=U_2^n U_1^n$) gives a unitary representation $\pi_\rho\colon\C[G]\to B(\ell^2([n]))$ by $(\pi_\rho(g)v)(i)=v(\rho(g)^{-1}(i))$. Write $\pi_\rho^0$ for its restriction to $\ell^2_0([n])=\{v\in\ell^2([n]):\sum_{i=1}^n v(i)=0\}$ with normalized trace $\tr_0(T)=\frac{1}{n-1}\Tr_{\ell^2_0([n])}(T)$, and $\lambda\colon\C[G]\to B(\ell^2(G))$ for the left regular representation with operator norm $\|\cdot\|$ and canonical trace $\tau_G(\sum c_g g)=c_e$.
+
+In~\cite[\S6.1]{vH}, van Handel recalls that $G$ (there $\Gamma=\langle g_1,g_2\mid g_1^2g_2^2=g_2g_1\rangle$) is the fundamental group of the Gieseking manifold (gluing a regular ideal tetrahedron~\cite[\S V.2]{Mag}) and records the following open question.
+\begin{quote}
+Whether sampling uniformly from the set of permutation matrices $U_1^N,U_2^N$ with $(U_1^N)^2\allowbreak(U_2^N)^2=U_2^N U_1^N$ yields a strongly convergent model is not known.
+\end{quote}
+Convergence is to $\lambda$ on $\ell^2_0([n])$, without transitivity conditioning~\cite[Theorem~1.4 and \S5.5.3]{vH}. For closed orientable hyperbolic surface groups the analogous uniform model converges strongly~\cite{MPvH}.
+
+\begin{theorem}\label{thm:main}
+For $n\ge 2$, let $\rho_n$ be uniform on $\Hom(G,S_n)$.
+\begin{enumerate}
+\item There exist a fixed finite sum $P\in\C[G]$ of elements of $G$, repetitions allowed, and constants $0<u<v$ such that $\|\lambda(P)\|\le u$ while $\lim_{n\to\infty}\Prob(\|\pi_{\rho_n}^0(P)\|\ge v)=1$.
+\item There exist a fixed finite nonempty $W\subset G\setminus\{e\}$ and $c>0$ such that $Q=\sum_{w\in W} w$ satisfies $\tau_G(Q)=0$ while $\lim_{n\to\infty}\Prob(\tr_0(\pi_{\rho_n}^0(Q))\ge c)=1$.
+\item Along $10\mid n$, both~(1) and~(2) hold with the same $P,Q,u,v,c$ for $\rho_n$ uniform on the transitive homomorphisms in $\Hom(G,S_n)$.
+\end{enumerate}
+\end{theorem}
+
+Parts~(1) and~(2) rule out strong and weak convergence in probability, respectively. By~(3), along $10\mid n$ the failure persists after conditioning on transitivity. We leave other transitive degrees open.
+
+\paragraph{Prior work and cost.}
+Section~\ref{sec:count} implements Dykema, Kerr, and Pichot's principle bounding sofic dimension by cost: $s(\mathcal{R})\le\cost(\mathcal{R})$ for finitely generated ergodic p.m.p.\ equivalence relations~\cite[Proposition~4.5]{DKP11}, and $s(G,X)=s(G)$ for finite-base Bernoulli actions~\cite[Theorem~5.5]{DKP14}. We prove the count directly for genuine actions on $[n]$ with general i.i.d.\ marks.
+
+Gaboriau's normal-subgroup criteria~\cite{Gab} give no shortcut to Section~\ref{sec:graph}. Putting $t=a$, $x=ab$, $x_i=t^i x t^{-i}$ turns $a^2b^2=ba$ into $x_1 x_0=x_{-1}$, so $t$-conjugation sends $(x_0,x_1)$ to $(x_1,x_0 x_1^{-1})$, an invertible Nielsen move, yielding $G\cong F_2\rtimes\Z$. Fixed price~$1$ would give Bernoulli cost~$1$ and sofic dimension $\le 1$ via Dykema--Kerr--Pichot. However, Gaboriau~\cite[VI.24(2) and VI.26(a)]{Gab} bounds group cost by the fixed price of an infinite normal subgroup and needs fixed price~$1$ there to deduce fixed price~$1$, whereas the fiber $F_2$ has fixed price~$2$~\cite[VI.9]{Gab}. Index-$d$ cyclic covers are $3$-generated and give infimal group cost~$1$~\cite[VI.19(i)]{Gab}, which does not bound Bernoulli cost.
+
+Quantitatively, Section~\ref{sec:graph} bounds the Bernoulli shift cost of $G$ strictly below $1.09$ for base $[0,1]$ and any nontrivial finite base (Remark~\ref{rem:bernoulli}, Appendix~\ref{app:bernoulli}). This leaves open equality to~$1$ and fixed price for hyperbolic $3$-manifold groups (see Fr\k{a}czyk~\cite{Fra}, Poulin and Wr\'obel~\cite[Remark~3.6]{PW}, and Ab\'ert and Mellick~\cite{AM} on Poisson cost).
+
+\section{Lower count via a ten-block voltage cover}\label{sec:voltage}
+
+Here and in Section~\ref{sec:count} we count right $G$-actions on $[n]$; $\rho(g)(i)=i\cdot g^{-1}$ bijects them with $\Hom(G,S_n)$, preserving $\fix(\rho(g))=|\{i\in[n]:\rho(g)(i)=i\}|$, transitivity, and the uniform law.
+
+\begin{lemma}\label{lem:voltage}
+For $n\ge 10$ and $m=\lfloor n/10\rfloor$, $|\Hom(G,S_n)|\ge (m!)^{11}$. When $10\mid n$, at least $(m!)^{11}/m$ homomorphisms in $\Hom(G,S_n)$ are transitive. Both counts exceed $n^{1.098n}$ eventually (along $10\mid n$ in the transitive case).
+\end{lemma}
+
+\begin{proof}
+Partition $\{1,\dots,10m\}$ into ten blocks $B_0,\dots,B_9$ of size $m$, fix one bijection $\phi_0\colon B_0\to[m]$, and choose arbitrary bijections $\phi_j\colon B_j\to[m]$ ($1\le j\le 9$) and $X,Y\in S_m$ acting on the right on $[m]$. Put $x=X^{-1}$, $y=Y^{-1}$, with $k\cdot(UV)=(k\cdot U)\cdot V$. Define right actions of $a,b$ on $\bigcup_{j=0}^9 B_j$ by transferring $(j,k)=\phi_j^{-1}(k)$ via Table~\ref{tab:voltage}, fixing the remaining $n-10m$ points.
+
+\begin{table}[htbp]
+\centering
+\caption{Ten-block voltage assignment for a right action of $G=\langle a,b\mid a^2b^2=ba\rangle$ (dashes denote the identity on $[m]$; the final column gives the common reduced label of $a^2b^2$ and $ba$).}\label{tab:voltage}
+\begin{tabular}{rrrrll}
+\toprule
+Start & $a$-dest. & $a$-label & $b$-dest. & $b$-label & $a^2b^2=ba$ label \\
+\midrule
+$0$ & $1$ & -- & $2$ & -- & -- \\
+$1$ & $0$ & -- & $4$ & -- & $X$ \\
+$2$ & $6$ & -- & $6$ & -- & $Y$ \\
+$3$ & $2$ & $xy$ & $0$ & -- & -- \\
+$4$ & $8$ & $X$ & $8$ & $X$ & $y$ \\
+$5$ & $4$ & $x$ & $1$ & -- & -- \\
+$6$ & $9$ & $Y$ & $5$ & $YX$ & $Y$ \\
+$7$ & $3$ & -- & $9$ & -- & -- \\
+$8$ & $7$ & $xy$ & $3$ & -- & $xy$ \\
+$9$ & $5$ & -- & $7$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both destination columns permute $\{0,\dots,9\}$, and tracing $a^2b^2$ and $ba$ from blocks $0,\dots,9$ yields the same destination ($6,8,9,1,7,0,4,5,2,3$) and reduced label (last column), so every $(\phi_1,\dots,\phi_9,X,Y)$ defines a right $G$-action. The identity edges ($0\xrightarrow{a}1$, $0\xrightarrow{b}2$, $1\xrightarrow{b}4$, $2\xrightarrow{a}6$, $3\xrightarrow{b}0$, $5\xrightarrow{b}1$, $7\xrightarrow{a}3$, $8\xrightarrow{b}3$, $9\xrightarrow{a}5$) span all ten blocks. Given the permutations and $\phi_0$, these edges uniquely recover $\phi_1,\dots,\phi_9$, and then $4\xrightarrow{a}8$ and $6\xrightarrow{a}9$ recover $X,Y$, yielding $(m!)^{11}$ distinct actions.
+
+When $n=10m$, restricting $X$ to the $(m-1)!$ $m$-cycles leaves $(m!)^{11}/m$ actions. Identity edges connect all blocks at fixed internal coordinate, and traversing $4\xrightarrow{a}8$ then returning along identity edges applies $X$ inside block~$4$; iterating reaches every point, giving transitivity. Stirling's formula gives $(m!)^{11}=\exp(1.1n\log n-O(n))$, exceeding $n^{1.098n}$ eventually (and after dividing by $m$).
+\end{proof}
+
+\section{A sparse factor-of-i.i.d.\ connected graph on the lattice}\label{sec:graph}
+
+The group $G$ acts freely and discretely by isometries on $\Hthree$ (sectional curvature $-1$) with a Borel fundamental domain $D_0$, a regular ideal tetrahedron of volume $\mathrm{vol}(D_0)=3\Lambda(\pi/3)<1.02$~\cite[\S V.2]{Mag}, \cite{Mil}.
+
+\begin{proposition}\label{prop:graph}
+There exist a probability space $(\Omega,\nu)$ and a measurable, left-$G$-equivariant map from $(\Omega^G,\nu^{\otimes G})$ to connected directed graphs on $G$ in which every vertex $h$ owns at most two outgoing edges $h\to hg$ and the expected number owned by $e$ is strictly less than $1.09$.
+\end{proposition}
+
+\subsection{A smooth finite-range Gaussian field and critical-point intensity}\label{sec:field}
+
+Fix a nonzero $\psi\in C_c^\infty(1,2)$. For $R\ge 1$, set $k_R(r)=c_R\psi(r/R)/\sinh r$, normalized to unit $L^2(\Hthree)$ norm: $\int_{\Hthree} k_R(d(x,o))^2\,d\mathrm{vol}(x)=1$. Transport a countable orthonormal basis of $L^2(D_0)$ to each $hD_0$ ($h\in G$) with independent standard normal coefficients, forming an i.i.d.\ white-noise input on $G$. Convolving with $k_R$ yields a centered $\Isom(\Hthree)$-invariant Gaussian field $f$ independent at distance $>4R$. Derivatives of $k_R(d(x,\cdot))$ are locally bounded in $L^2(\Hthree)$ and depend smoothly on $x$, so the series converges in mean square in every local Sobolev norm by Parseval, giving a $C^\infty$ version of $f$ by Sobolev embedding.
+
+With $\Delta=\operatorname{div}\nabla$, $(\Delta+1)(h(r)/\sinh r)=h''(r)/\sinh r$ and volume element $4\pi\sinh^2 r\,dr$ give $\E|(\Delta+1)f|^2=O(R^{-4})$. Putting $s=\E|\nabla f|^2$ and $t=\E(\Delta f)^2$, stationarity of $\E f^2=1$ gives $s=-\E(f\Delta f)$, so $s,t\to 1$ as $R\to\infty$. By the Bochner identity ($\mathrm{Ric}=-2$) and $\Isom(\Hthree)$-invariance ($\E\operatorname{div}((\Delta f)\nabla f)=0$), the Hessian $H=\nabla^2 f$ satisfies $\E\|H\|_F^2=t+2s$. Reflection and $O(3)$-invariance make $\nabla f\sim\mathcal{N}(0,(s/3)I)$, $\Delta f$, and the traceless part $H_0=H-\frac{1}{3}(\Delta f)I$ mutually independent, with
+\[
+ H \stackrel{d}{=} \sqrt{\frac{2t/3+2s}{5}}\,W + \frac{\sqrt{t}}{3}\,ZI,
+\]
+where $W$ is standard Gaussian in the $5$-dimensional space of traceless symmetric $3\times 3$ matrices (Frobenius metric) and $Z\sim\mathcal{N}(0,1)$ is independent.
+
+\begin{lemma}\label{lem:intensity}
+Almost surely every critical point of $f$ is nondegenerate. Moreover, there exists $R\ge 1$ such that the expected counts in $D_0$ of all critical points and of index-$2$ critical points (two negative Hessian eigenvalues) are below $0.18$ and $0.09$, respectively.
+\end{lemma}
+
+The proof (Sard nondegeneracy, Kac--Rice via Fatou, and a spherical Cauchy--Schwarz bound from $\E D^2=37/75$) is in Appendix~\ref{app:intensity}; fix such an $R\ge 1$.
+
+\subsection{Measurable local Morse charts and ascending vector field}\label{sec:morse}
+
+By countability of $G$, restrict to one $G$-invariant conull event on which $f\in C^\infty(\Hthree)$ has only nondegenerate (hence isolated) critical points. Equip $C^\infty(\Hthree)$ with uniform convergence of each derivative on compact sets in a countable atlas; restrictions and derivative evaluations, including at a varying point, are Borel.
+
+Enumerate critical points measurably without repetition via a countable basis $\{Q_m\}_{m\ge 1}$ of closed rational coordinate boxes. By compactness, $Q_m$ contains a zero iff $\min_{Q_m}|\nabla f|=0$, and two distinct zeros iff for some $j\ge 1$ the compact set $\{(x,y)\in Q_m^2:d(x,y)\ge 1/j\}$ is nonempty with $\min(|\nabla f(x)|+|\nabla f(y)|)=0$; both are Borel. Given a unique zero $p_m\in Q_m$, $f\mapsto p_m$ is Borel since $\{p_m\in K\}=\{\min_K|\nabla f|=0\}$ for closed $K\subset Q_m$. Keeping first occurrences gives a duplicate-free enumeration; for each cell $hD_0$, use the $h$-translated enumeration in its coordinates and retain zeros in $hD_0$.
+
+Independently of the white noise, attach independent Haar-uniform frames in $O(3)$ to the zeros conditionally on $f$: give each $h\in G$ an extra i.i.d.\ Haar sequence in $O(3)$, transport a fixed Borel reference frame on $D_0$ to $hD_0$, and multiply it at the $i$th listed zero of $hD_0$ by site $h$'s $i$th Haar element. For any finite family of disjoint Borel regions, conditionally on $f$ the marked configurations are products of independent Haar frame laws at precisely the zeros in each region, even if indices within an unbounded cell $hD_0$ depend on $f$ outside those regions. Hence the marked field is $\Isom(\Hthree)$-invariant in law and independent at distance $>4R$.
+
+At each zero $p$, use geodesic normal coordinates $z\in\R^3$ in its random frame, setting $F(z)=f(\exp_p z)$ and $C(z)=\int_0^1(1-t)D^2 F(tz)\,dt$, so $F(z)-F(0)=z^T C(z)z$. Construct a measurable linear change $z=Lw$ making $A(w)=L^T C(Lw)L$ satisfy $A(0)=J$ (diagonal with $+1$ then $-1$ entries): order the nonzero eigenvalues of $C(0)$, apply Gram--Schmidt to projected frame vectors in each eigenspace (skipping zero residuals), and rescale by $|\lambda|^{-1/2}$. Where $\|JA(w)-I\|<1/2$, define
+\[
+ U(w)=(JA(w))^{1/2}w
+\]
+by the binomial series about~$I$. Because $JA(w)$ is $J$-self-adjoint, so is $(JA(w))^{1/2}$, whence $U(w)^T J U(w)=w^T A(w)w$ and $DU(0)=I$.
+
+Choose the first dyadic $r\in\{1,1/2,1/4,\dots\}$ with $\|L\|r<1/10$, no other zero within $4\|L\|r$ of $p$, and $\|JA-I\|,\|DU-I\|<1/2$ on $\overline{B}_r(0)$ (existing by isolation and continuity). These checks use only the marked field in $B_1(p)$ and are Borel via compact-annulus zero tests and countable-dense suprema on the rescaled unit ball. On $\overline{B}_r(0)$, $U-I$ is $(1/2)$-Lipschitz, so $U$ is injective and $U(\overline{B}_r(0))\supset B_{r/2}(0)$ by contraction mapping, giving a measurable inverse $U^{-1}$. Separation keeps charts disjoint ($d(p_1,p_2)>4\|L_1\|r_1>\|L_1\|r_1+\|L_2\|r_2$ when $\|L_1\|r_1\ge\|L_2\|r_2$).
+
+In $U=(u,v)$ coordinates ($f=f(p)+|u|^2-|v|^2$), set $V=(u,-v)$ on $B_{r/8}(0)$, interpolated with $\nabla f$ by a fixed smooth radial cutoff supported in $B_{r/4}(0)$, and $V=\nabla f$ outside all charts. Both strictly increase $f$ off~$p$, so $df(V)>0$ off zeros. On any region $E$, $V|_E$ depends measurably only on the marked field within distance~$2$ of $E$, making $V$ $G$-equivariant, $\Isom(\Hthree)$-invariant in law, and independent at distance $>4R+4$.
+
+\subsection{Non-escape of ascending curves, measurable flow limits, and connectivity}\label{sec:connect}
+
+Because $\Hthree$ is noncompact, finite-range percolation barriers replace boundary-error Morse counts.
+
+\begin{lemma}\label{lem:nonescape}
+Almost surely, no ascending trajectory of $V$---even continued through critical points by concatenating successive nonconstant ascending trajectories (joining a forward limit at a zero to a trajectory with that backward limit)---is unbounded in $\Hthree$. Hence every forward trajectory converges to a critical point, and no infinite chain of nonconstant connections between zeros exists.
+\end{lemma}
+
+\begin{proof}
+Fix a deterministic separated $1$-net $\mathcal{N}\subset\Hthree$ with covering radius~$1$, joining centers at distance $\le 4$; bounded degree gives at most $\kappa^k$ simple $k$-vertex paths from each center. Put continuous $h=df(V)/|V|$ off zeros ($0$ at zeros; $0\le h\le|\nabla f|$) and radial barrier
+\[
+ b(c)=\int_1^2 \min_{d(x,c)=r} h(x)\,dr\qquad(c\in\mathcal{N}),
+\]
+calling $B(c,2)$ \emph{bad} if $\sup_{B(c,2)}f>T$ or $b(c)<\varepsilon$.
+
+By arclength parametrization and $1$-Lipschitzness of $d(\cdot,c)$, any ascending arc (or finite concatenation through zeros) from $B(c,1)$ to outside $B(c,2)$ gains at least $b(c)$ in $f$. Almost surely $b(c)>0$ since $\overline{B(c,2)}$ has finitely many zeros; $\Isom(\Hthree)$-invariance makes $\Prob(\text{bad})$ uniform and arbitrarily small for large $T$ and small $\varepsilon>0$. Finite dependence of $(f,V)$ gives $C\ge 1$ so every simple $k$-vertex path in $\mathcal{N}$ has $\ge k/C$ centers with independent bad events. Choosing $\kappa\,\Prob(\text{bad})^{1/C}<1$, a union bound and countability of $\mathcal{N}$ exclude infinite connected bad sets a.s.
+
+An unbounded ascending curve (or concatenation) either has unbounded $f$ (a tail $>T$ meets only bad unit balls) or bounded $f$ (a tail has remaining gain $<\varepsilon$, so every visited unit ball exits its radius-$2$ ball via finitely many joins, forcing $b<\varepsilon$). Both yield an infinite connected bad set, a null event. Thus every forward trajectory stays compact, exists for all positive time, and has a connected $\omega$-limit with $f$ constant (isolated zeros), converging to one zero. An infinite chain of nonconstant connections would stay bounded while $f$ strictly increases along distinct zeros, impossible.
+\end{proof}
+
+Build a directed graph $\mathcal{G}_{\mathrm{crit}}$ on the zeros: at each $p$, take one start per component of $\{v=0,\,|u|=\eta\}$ ($\eta=r/16$) inside $B_{r/8}(0)$---the positive first $u$-axis when $\dim u\ge 1$, plus its negative when $\dim u=1$---and add an edge owned by $p$ to each start's forward $V$-limit. Counting multiplicities, maxima own $0$ edges, index-$2$ points own $2$, and index-$0,1$ points own $1$.
+
+These choices are measurable and left-$G$-equivariant: starts come from measurable $U^{-1}$, and $V$ is measurable in $C^\infty$ (dense-set evaluations on compacts and locally finite cutoffs). For each integer $k\ge 1$, the time-$k$ flow is continuous in initial point and field in the local $C^1$ topology along the compact segment, so the limit along integer times is measurable and equality with a listed zero is Borel. Frames move with cells, giving equivariance. (Only $V$ needed finite dependence.)
+
+\begin{lemma}\label{lem:connected}
+Almost surely, $\mathcal{G}_{\mathrm{crit}}$ is connected.
+\end{lemma}
+
+\begin{proof}
+Color each $x\in\Hthree$ by the component of $\mathcal{G}_{\mathrm{crit}}$ containing its forward $V$-limit. The color is constant on trajectories; if it is locally constant near the limit zero $p$ of $x$, continuity of the time-$k$ flow for large~$k$ makes it locally constant near~$x$, so failure propagates to~$p$. Maxima cannot fail. At a failing non-maximum $p$, $\{v=0,\,|u|=\eta\}$ must contain a failure: otherwise each component has $p$'s color (via outgoing edges), hence so does an open neighborhood $\mathcal{U}$ of the sphere, and by the linear flow $(u,-v)$ points near $p$ either converge to $p$ or exit $\{|u|=\eta\}$ in $\mathcal{U}$, contradicting failure at $p$. Following a failing sphere point forward yields a failing zero of strictly higher $f$-value; iteration contradicts Lemma~\ref{lem:nonescape}. Connectedness of $\Hthree$ makes the color constant.
+\end{proof}
+
+\subsection{Equivariant injection into the group and proof of Proposition~\ref{prop:graph}}\label{sec:inject}
+
+\begin{proof}[Proof of Proposition~\ref{prop:graph}]
+Order each cell $hD_0$'s finite critical-point list measurably via its transported enumeration, and fix an enumeration of $\N\times G$. Along $(i,g)\in\N\times G$, simultaneously for all $h\in G$, match the $i$th unmatched point of $hD_0$ to the unused vertex $hg$ when possible; bijectivity of $h\mapsto hg$ avoids conflicts. If $hD_0$ retained an unmatched point and $hg$ remained unused, step $(1,g)$ would have used $hg$. By mass transport and Lemma~\ref{lem:intensity}, $\Prob(e\text{ occupied})$ equals expected matched points in $D_0$, which is $<0.18<1$. By ergodicity of i.i.d.\ marks, unused vertices exist a.s., so all critical points are matched injectively into $G$ (zeros exist a.s.\ by Lemma~\ref{lem:nonescape}).
+
+Occupied vertices inherit and own their critical point's outgoing edges in $\mathcal{G}_{\mathrm{crit}}$; each unused $h\in G$ connects to the first occupied vertex in its translated enumeration $hg_1,hg_2,\dots$, owning that edge (deduplicating displacements). Lemma~\ref{lem:connected} gives connectivity. Writing $N_j$ for index-$j$ zeros in $D_0$, mass transport bounds the expected number owned at $e$ by
+\[
+ \bigl(1-\E(N_0+N_1+N_2+N_3)\bigr)+\E N_0+\E N_1+2\E N_2 = 1-\E N_3+\E N_2 < 1.09.\qedhere
+\]
+\end{proof}
+
+\begin{remark}[Quantitative Bernoulli cost bound]\label{rem:bernoulli}
+Proposition~\ref{prop:graph} yields $\cost(G\curvearrowright([0,1]^G,\mathrm{Leb}^{\otimes G}))<1.09$. Code each site's marks into one uniform variable in $[0,1]$ via binary-digit splitting; the left shift $(T_g\omega)(h)=\omega(g^{-1}h)$ is essentially free. Identifying $h\in G$ with $T_{h^{-1}}\omega$, restrict $T_{g^{-1}}$ to the event $A_g$ that $e$ owns an edge to $g$; equivariance identifies $h\to hg$ with $T_{g^{-1}}|_{A_g}$ at $T_{h^{-1}}\omega$. Connectivity generates the orbit relation on an invariant conull set, with total domain measure $\sum_g\Prob(A_g)<1.09$. Appendix~\ref{app:bernoulli} transfers $<1.09$ to any nontrivial finite base; equality to~$1$ and fixed price remain open.
+\end{remark}
+
+\section{Counting approximately free actions}\label{sec:count}
+
+Following Dykema, Kerr, and Pichot, we count approximately free actions. For finite $W\subset G\setminus\{e\}$, real $q\ge1$ and $n\ge1$, let
+\[
+ \mathcal{F}(W,q,n)=\bigl\{\rho\in\Hom(G,S_n):\fix(\rho(w))<n/q\text{ for all }w\in W\bigr\}.
+\]
+
+\begin{proposition}\label{prop:upper}
+There exist a finite nonempty $W\subset G\setminus\{e\}$ and an integer $q\ge 1$ such that $|\mathcal{F}(W,q,n)|\le n^{1.095n}$ for all sufficiently large $n$.
+\end{proposition}
+
+
+\begin{proof}
+Work with right actions on $[n]$ (Section~\ref{sec:voltage}). Let $L(\omega,h)$ be the list of at most two displacements owned by $h$ in Proposition~\ref{prop:graph}, so $\E|L(\omega,e)|<1.09$, and set $\delta=1/4000$. By a.s.\ connectivity, for each $s\in\{a,b\}$ there is a finite menu $\mathcal{M}_s$ of finite signed displacement paths (forward step $(g,+1)$ uses $g\in L(\omega,h)$; reverse step $(g,-1)$ uses $g\in L(\omega,hg^{-1})$) with signed product $s$ such that both menus succeed from $e$ with probability $>1-\delta$.
+
+Approximate $L(\omega,e)$ by a finite-range, finite-alphabet measurable rule $\tilde{L}(\omega,e)$ depending on $\omega|_F$ ($F\subset G$ finite) with list length $\le 2$ (truncate the countable list space, approximate each event by a finite cylinder, and resolve overlaps in order), translated equivariantly. Let $S\subset G$ hold $e$ and all sites whose lists $\mathcal{M}_a\cup\mathcal{M}_b$ inspect (including reverse-step owners). Making $\Prob(\tilde{L}(\omega,e)\ne L(\omega,e))$ small enough gives $\E|\tilde{L}(\omega,e)|<1.09+\delta$ and simultaneous menu success $>1-2\delta$ by a union bound over $S$.
+
+Put $K=SF\cup\{e\}$, collect in $W\subset G\setminus\{e\}$ all $xy^{-1}$ for distinct $x,y\in K$ (adding one nonidentity element if $|K|=1$), and pick an integer $q\ge 1$ with $|K|^2/q<\delta$. For any right action in $\mathcal{F}(W,q,n)$, at most $|W|(n/q)\le |K|^2 n/q<\delta n$ roots $i\in[n]$ fail to have injective $x\mapsto i\cdot x$ on $K$. Put i.i.d.\ marks $\omega_1,\dots,\omega_n\sim\nu$ on $[n]$ and evaluate $\tilde{L}$ at each $i$. At $K$-injective roots, the marks on $i\cdot K$ have law $\nu^{\otimes K}$, giving expected list length $<1.09+\delta$ and menu-failure probability $<2\delta$; at non-$K$-injective roots, list length is $\le 2$ and at most two generator images fail.
+
+Record at each $i\in[n]$ the label list of $\tilde{L}$ with destinations $i\cdot g\in[n]$, and for each $s\in\{a,b\}$ either a realized path index in $\mathcal{M}_s$ or an exception flag with $i\cdot s\in[n]$. The expected total destination count divided by $n$ is at most
+\[
+ (1.09+\delta)+2\delta+2(2\delta+\delta) = 1.09+9\delta = 1.09225,
+\]
+so some mark realization attains total destination count $M\le 1.09225n$. Decoding uniquely recovers the action: forward steps read $j\cdot g$ directly, while a reverse step $(g,-1)$ from $j$ locates the unique $j'\in[n]$ whose list has label $g$ with destination $j$ (unique by bijectivity of $g$, and present as the path is realized). Non-destination data take $\le C^n$ values ($C$ independent of $n$) and destinations $\le n^M\le n^{1.09225n}$, giving $|\mathcal{F}(W,q,n)|\le C^n n^{1.09225n}\le n^{1.095n}$ eventually, without transitivity.
+\end{proof}
+
+\section{Norm and trace obstructions}\label{sec:pingpong}
+
+\begin{lemma}\label{lem:pingpong}
+Let $W\subset G\setminus\{e\}$ be finite and nonempty, and $q\ge 1$.
+\begin{enumerate}
+\item For $Q=\sum_{w\in W} w$, $\tau_G(Q)=0$, while every $\rho\in\Hom(G,S_n)\setminus\mathcal{F}(W,q,n)$ satisfies $\tr_0(\pi_\rho^0(Q))\ge 1/(2q)$ for all $n\ge\max(2,2q|W|)$.
+\item There exist a finite sum $P\in\C[G]$ of elements of $G$, repetitions allowed, and $0<u<v$ such that $\|\lambda(P)\|\le u$, while every $\rho\in\Hom(G,S_n)\setminus\mathcal{F}(W,q,n)$ satisfies $\|\pi_\rho^0(P)\|\ge v$ for all $n\ge\max(2,2q)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $\rho\in\Hom(G,S_n)\setminus\mathcal{F}(W,q,n)$, so some $w_0\in W$ has $\fix(\rho(w_0))\ge n/q$. Because $\Tr_{\ell^2_0([n])}(\pi_\rho^0(g))=\fix(\rho(g))-1$ and every fixed-point count is nonnegative, $\tau_G(Q)=0$ and
+\[
+ \tr_0(\pi_\rho^0(Q)) = \frac{1}{n-1}\sum_{w\in W}\bigl(\fix(\rho(w))-1\bigr) \ge \frac{n/q-|W|}{n-1} \ge \frac{1}{2q}
+\]
+for $n\ge\max(2,2q|W|)$, proving~(1).
+
+For~(2), pick $k>16q^2|W|$. For each $w\in W$, $w^2$ is a nontrivial orientation-preserving isometry of $\Hthree$, hence parabolic or loxodromic with $1$ or $2$ fixed points $E_w\subset\partial\Hthree$. Since $G$ is a nonelementary lattice, every boundary point has an infinite-index stabilizer. By B.~H.\ Neumann's coset covering lemma~\cite{Neu}, $G$ is not a finite union of cosets of infinite-index subgroups, so we inductively choose $g_1,\dots,g_k\in G$ with pairwise disjoint $g_j E_w$. Take pairwise disjoint open neighborhoods $U_1,\dots,U_k\subset\partial\Hthree$ of $g_1 E_w,\dots,g_k E_w$ and $z_0\in\partial\Hthree\setminus\bigcup_j U_j$. For large enough $m_w\ge 1$, $h_{w,j}=g_j w^{2m_w} g_j^{-1}$ sends $\partial\Hthree\setminus U_j$ into $U_j$ under all nonzero powers, so Klein ping-pong at $z_0$ shows $h_{w,1},\dots,h_{w,k}$ freely generate $F_k\le G$.
+
+Put $A_w=\sum_{j=1}^k h_{w,j}$. We show $\|\lambda(A_w)\|\le 2\sqrt{k}$. Decompose $\ell^2(G)$ orthogonally into right cosets of $F_k$, on each of which $\lambda(F_k)$ acts as $\lambda_{F_k}$. For $\xi\in\ell^2(F_k)$, split $\xi=\xi_j^-+\xi_j^+$ where $\xi_j^-$ is supported on reduced words starting with $h_{w,j}^{-1}$. Disjoint supports of $\xi_j^-$ give $\|\sum_j\lambda_{F_k}(h_{w,j})\xi_j^-\|\le\sum_j\|\xi_j^-\|\le\sqrt{k}\,\|\xi\|$ by Cauchy--Schwarz, while orthogonality of $\lambda_{F_k}(h_{w,j})\xi_j^+$ by first letter gives $\|\sum_j\lambda_{F_k}(h_{w,j})\xi_j^+\|^2=\sum_j\|\xi_j^+\|^2\le k\|\xi\|^2$. Thus $\|\lambda(A_w)\|\le 2\sqrt{k}$.
+
+Set $P=\sum_{w\in W} A_w^* A_w=\sum_{w\in W}\sum_{i,j=1}^k h_{w,i}^{-1} h_{w,j}$, a sum of $k^2|W|$ elements (repetitions allowed). Then $\|\lambda(P)\|\le 4k|W|$. On $\rho\notin\mathcal{F}(W,q,n)$, each $h_{w_0,j}$ fixes at least $\fix(\rho(w_0))\ge n/q$ points, so $\Tr_{\ell^2_0([n])}(\pi_\rho^0(A_{w_0}))\ge k(n/q-1)$ and $\|\pi_\rho^0(A_{w_0})\|\ge k(n/q-1)/(n-1)\ge k/(2q)$ for $n\ge\max(2,2q)$. Positivity gives $\|\pi_\rho^0(P)\|\ge\|\pi_\rho^0(A_{w_0})\|^2\ge k^2/(4q^2)$. Putting $u=4k|W|<k^2/(4q^2)=v$ proves~(2).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $W,q$ from Proposition~\ref{prop:upper} and $Q,P,u,v$ from Lemma~\ref{lem:pingpong} with $c=1/(2q)$. Lemma~\ref{lem:voltage} and Proposition~\ref{prop:upper} give $\Prob(\rho_n\in\mathcal{F}(W,q,n))\le n^{1.095n}/n^{1.098n}=n^{-0.003n}\to 0$, and Lemma~\ref{lem:pingpong} gives~(1) and~(2) on the complement. Because Proposition~\ref{prop:upper} requires no transitivity, along $10\mid n$ Lemma~\ref{lem:voltage} likewise gives $|\mathcal{F}(W,q,n)\cap\Hom_{\mathrm{tr}}(G,S_n)|/|\Hom_{\mathrm{tr}}(G,S_n)|\le n^{-0.003n}\to 0$, proving~(3).
+\end{proof}
+
+\section{Formal verification and scope}\label{sec:lean}
+
+In the \href{https://github.com/6/clank-lab/tree/gieseking-random-permutations-v1/results/gieseking-random-permutations}{versioned release}, \texttt{lean/Reduction.lean} builds via \texttt{lake build} in \texttt{lean/} (Lean~4.34.0, \texttt{Std} only; axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and verifies only
+\[
+ \texttt{Gieseking.main\_of\_inputs} : \texttt{Inputs} \to \texttt{Claim}.
+\]
+Here \texttt{Same} presents $G$, \texttt{Model n} encodes $\Hom(G,S_n)$ via right folds on $\{a,b,A,B\}$, \texttt{Full L} gives an exhaustive duplicate-free list, \texttt{Poly} lists words with repeats (nonnegative integer coefficients in $\C[G]$), \texttt{Bounded p d lo} bounds $\|\lambda(p)v\|_2^2\le(\mathrm{lo}/d)\|v\|_2^2$ on finitely supported integer vectors, and \texttt{Outlier p d hi x} gives nonzero sum-zero integer $v$ with $\|\pi_x(p)v\|_2^2\ge(\mathrm{hi}/d)\|v\|_2^2$. The fields \texttt{voltage}, \texttt{morseEncoding}, and \texttt{pingPong} encode the eventual total count of Lemma~\ref{lem:voltage}, Proposition~\ref{prop:upper}, and (via the bridge below) Lemma~\ref{lem:pingpong}(2). Duplicate tests are redundant. For empty test lists the outlier implication is vacuous. For each integer $m\ge1$, \texttt{Claim} eventually bounds the non-outlier fraction by $1/m$.
+
+For the forward passage choose $u^2\le\mathrm{lo}/d<\mathrm{hi}/d<v^2$. Splitting real and imaginary parts, rational approximation in the sum-zero subspace and scaling give integer witnesses by strict slack. In the reverse passage, homogeneity and density extend integer bounds to real vectors, hence complex vectors by splitting. Integer witnesses already give the finite-dimensional lower bound. Lean proves no field of \texttt{Inputs}, nor Theorem~\ref{thm:main}(2)--(3), Remark~\ref{rem:bernoulli}, or this bridge. All are proved on paper.
+
+\begin{appendices}
+
+\section{Proof of Lemma~\ref{lem:intensity}}\label{app:intensity}
+
+For almost sure nondegeneracy of all critical points of $f$, fix any $x\in\Hthree$. Since the gradient covariance $(s/3)I$ is nonsingular, three orthonormal white-noise coordinates can be chosen whose deterministic gradients span $T_y\Hthree$ throughout a neighborhood $U$ of $x$. Condition on all other noise coordinates. Critical points in $U$ are preimages of the remaining three Gaussian coefficients under the smooth map solving $\nabla f=0$ for those coefficients; a singular Hessian makes that triple a critical value of the map, a null event by Sard's theorem. Covering $\Hthree$ by countably many such charts yields almost sure nondegeneracy everywhere.
+
+Next we establish the Kac--Rice upper bound $(3/(2\pi s))^{3/2}\E|\det H|$ on expected critical points per unit volume. For any nonnegative $\varphi\in C_c(\Hthree)$, integrate $\varphi$ against the absolute determinant of the orthonormal-frame Jacobian of $\nabla f$ multiplied by the normalized indicator of an $\varepsilon$-ball around $0$ in $\R^3$, using a chart and partition of unity. At each nondegenerate critical point $p$, the inverse function theorem gives $\varphi(p)$ as $\varepsilon\to 0$, and Fatou's lemma yields the upper bound on expectations. Conditionally on $|\nabla f|<\varepsilon$, the frame Jacobian equals $H$ plus a frame term linear in $\nabla f$, so its expected absolute determinant tends locally uniformly to $\E|\det H|$. Measure approximation extends the bound to the Borel cell $D_0$ of volume $\mathrm{vol}(D_0)<1.02$. By sign symmetry ($f\stackrel{d}{=}-f$), index-$2$ critical points have expected count at most half the total.
+
+In the limit $R\to\infty$ ($s,t\to 1$), set $A=\sqrt{8/15}\,W$ and $r=\|A\|_F$. The eigenvalues of the traceless symmetric $3\times 3$ matrix $A$ are $\lambda_j=r\sqrt{2/3}\cos(\theta+2j\pi/3)$ ($j=0,1,2$), so $\sum_{i<j}\lambda_i\lambda_j=-r^2/2$ and $\det A=r^3\cos(3\theta)/(3\sqrt{6})$, giving
+\[
+ D = \det(A+ZI/3) = \det A - \frac{Zr^2}{6} + \frac{Z^3}{27}.
+\]
+Diagonalizing a real traceless symmetric matrix contributes the Vandermonde factor $\prod_{i<j}|\lambda_i-\lambda_j|$ (infinitesimal rotations produce off-diagonal coordinates multiplied by eigenvalue differences, orthogonal to the diagonal plane; repeated eigenvalues form a null set), so conditionally on $r$ the angular density is proportional to $|\sin(3\theta)|$. Hence $\E[\cos^2(3\theta)\mid r]=1/3$ and $\E[(\det A)^2\mid r]=r^6/162$. Since $r^2\sim(8/15)\chi_5^2$ is independent of $Z\sim\mathcal{N}(0,1)$ and $\det A$ changes sign under $A\mapsto -A$, the cross-terms involving $\det A$ vanish and
+\[
+ \E D^2 = \frac{315(8/15)^3}{162} + \frac{35(8/15)^2}{36} - \frac{5(8/15)}{27} + \frac{15}{729} = \frac{37}{75}.
+\]
+Because $D$ is homogeneous cubic in six independent standard normal coordinates, let $L\sim\chi_6$ be their Euclidean norm and apply Cauchy--Schwarz only on $S^5$, keeping $L$ separate:
+\[
+ (\E|D|)^2 \le \frac{(\E L^3)^2}{\E L^6}\,\E D^2 = \frac{(105/16)^2\cdot 2\pi}{480}\cdot\frac{37}{75}.
+\]
+Using $\mathrm{vol}(D_0)<1.02$ and $\pi>3.14$, the limiting upper bound for the expected index-$2$ count in $D_0$ is
+\[
+ \frac{1.02}{2}\left(\frac{3}{2\pi}\right)^{3/2}\sqrt{\frac{(105/16)^2\cdot 2\pi}{480}\cdot\frac{37}{75}} < 0.089,
+\]
+and the limiting bound for the expected total per cell is below $0.178$. By continuity of Gaussian moments as $s,t\to 1$, choosing $R\ge 1$ large enough makes the bounds strictly less than $0.09$ and $0.18$.
+
+\section{Transfer of the Bernoulli cost bound to finite bases}\label{app:bernoulli}
+
+We verify Remark~\ref{rem:bernoulli} for any nontrivial finite probability space $(Y,\eta)$. Fix $\varepsilon>0$ so that the expected owned edge count in Proposition~\ref{prop:graph} is below $1.09-7\varepsilon$. Coding the marks $\Omega$ into $[0,1]$, apply the finite path menus $\mathcal{M}_a,\mathcal{M}_b$ and finite-range approximation $\tilde{L}$ of Section~\ref{sec:count} so that $\tilde{L}(\omega,e)$ depends on finitely many coordinates $F\subset G$, takes values in a finite set of displacement lists of length $\le 2$, satisfies $\E|\tilde{L}(\omega,e)|<1.09-6\varepsilon$, and simultaneously realizes paths in $\mathcal{M}_a$ and $\mathcal{M}_b$ from $e$ with probability $>1-\varepsilon/2$. Approximating the finitely many output events of $\tilde{L}(\omega,e)$ by dyadic cylinders in $[0,1]^F$ yields a rule on a finite-alphabet i.i.d.\ process $(A,\mu_A)^G$ with expected list length $<1.09-5\varepsilon$ and simultaneous menu success $>1-\varepsilon$ on $K=SF\cup\{e\}$.
+
+For any $r\ge 1$, choose $t_1,\dots,t_r\in G$ inductively so that $Kt_1,\dots,Kt_r$ are pairwise disjoint (avoiding the finite set $\bigcup_{i<j}K^{-1}Kt_i$ at step~$j$). At $h\in G$, read the block $(\omega(ht_1),\dots,\omega(ht_r))\in Y^r$; these blocks are independent over $h\in K$. Since $(Y,\eta)$ is nontrivial, the largest atom of $\eta^{\otimes r}$ tends to~$0$ as $r\to\infty$, so grouping atoms gives $\Phi\colon Y^r\to A$ whose pushforward approximates $\mu_A$ in total variation arbitrarily closely. For large $r$, the joint law of $(\Phi(\omega(ht_1),\dots,\omega(ht_r)))_{h\in K}$ is close enough to $\mu_A^{\otimes K}$ that applying $\tilde{L}$ equivariantly to these simulated labels gives expected owned list length $<1.09-4\varepsilon$ at $e$ and menu-failure probability $<2\varepsilon$ for each generator.
+
+Whenever generator $s\in\{a,b\}$ fails its menu at $h$, add the directed edge $h\to hs$ owned by $h$. The resulting equivariant graph connects all generator neighbors and hence is connected almost surely, with expected owned count at $e$ below $(1.09-4\varepsilon)+2\cdot 2\varepsilon=1.09$. Because $G$ is torsion-free and $(Y,\eta)$ is nontrivial, any nonidentity $g\in G$ has infinite order and fixes a null set, so the shift is essentially free. Restricting the shifts $T_{g^{-1}}$ to the events that $e$ owns an edge to $g$ generates the orbit equivalence relation with total domain measure $<1.09$.
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+
+\bibitem{AM}
+M. Ab\'ert and S. Mellick,
+\emph{Point processes, cost, and the growth of rank in locally compact groups},
+Israel J. Math. \textbf{251} (2022), 48--155.
+
+\bibitem{DKP11}
+K. Dykema, D. Kerr, and M. Pichot,
+\emph{Orbit equivalence and sofic approximation},
+preprint, arXiv:1102.2556v2 (2011).
+
+\bibitem{DKP14}
+K. Dykema, D. Kerr, and M. Pichot,
+\emph{Sofic dimension for discrete measured groupoids},
+Trans. Amer. Math. Soc. \textbf{366} (2014), 707--748. Numbering as in arXiv:1111.2842v2.
+
+\bibitem{Fra}
+M. Fr\k{a}czyk,
+\emph{Infinitesimal containment and sparse factors of iid},
+preprint, arXiv:2512.09301 (2025).
+
+\bibitem{Gab}
+D. Gaboriau,
+\emph{Co\^ut des relations d'\'equivalence et des groupes},
+Invent. Math. \textbf{139} (2000), 41--98.
+
+\bibitem{MPvH}
+M. Magee, D. Puder, and R. van Handel,
+\emph{Strong convergence of uniformly random permutation representations of surface groups},
+preprint, arXiv:2504.08988 (2025).
+
+\bibitem{Mag}
+W. Magnus,
+\emph{Noneuclidean Tesselations and Their Groups},
+Pure and Applied Mathematics, vol.~61, Academic Press, New York, 1974.
+
+\bibitem{Mil}
+J. Milnor,
+\emph{Hyperbolic geometry: the first 150 years},
+Bull. Amer. Math. Soc. (N.S.) \textbf{6} (1982), 9--24.
+
+\bibitem{Neu}
+B. H. Neumann,
+\emph{Groups covered by finitely many cosets},
+Publ. Math. Debrecen \textbf{3} (1954), 227--242.
+
+\bibitem{PW}
+A. Poulin and K. Wr\'obel,
+\emph{Cost of one-relator groups},
+preprint, arXiv:2606.23506 (2026).
+
+\bibitem{vH}
+R. van Handel,
+\emph{The strong convergence phenomenon},
+preprint, arXiv:2507.00346 (2025).
+
+\end{thebibliography}
+
+\end{document}

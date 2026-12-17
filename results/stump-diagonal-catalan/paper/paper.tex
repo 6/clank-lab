@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\emergencystretch=1em
+
+\hypersetup{
+  pdftitle={Stump's conjecture on determinantal diagonal coinvariants fails for G4 and H3},
+  pdfauthor={Peter Graham},
+  pdfsubject={Counterexamples to Stump's Fuss-Catalan conjecture for diagonal coinvariants},
+  pdfkeywords={diagonal coinvariants, complex reflection groups, Fuss-Catalan numbers, G4, H3, rational Cherednik algebra}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\DR}{\mathrm{DR}}
+\newcommand{\Cat}{\mathrm{Cat}}
+\newcommand{\gr}{\operatorname{gr}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Stump's conjecture on determinantal diagonal coinvariants fails for $G_4$ and $H_3$}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We disprove Christian Stump's universal Fu\ss--Catalan dimension and specialization conjectures for the determinantal component $M^{(m)}(W) = e_\varepsilon \DR^{(m)}(W)$ of the generalized diagonal coinvariants of well-generated complex reflection groups, via both a non-real rank-two group at $m = 1$ and a real rank-three group at $m = 2$. For the exceptional complex reflection group $G_4$ at $m = 1$, we determine the exact dimension $\dim M^{(1)}(G_4) = 6 > 5 = \Cat^{(1)}(G_4)$ and exact bigraded Hilbert series $t^4 + q^2 t^2 + q^2 t^4 + q^3 t + q^5 t + q^8$, whose $q^4$-shifted specialization equals $[10]_q [12]_q / ([4]_q [6]_q) + q^2$, breaking palindromy and sharpening Stephen Griffeth's lower bound of~$5$. For the real icosahedral group $H_3$ at $m = 2$, we exhibit an explicit $145$-dimensional $\SL_2(\C)$-submodule of $M^{(2)}(H_3)$ against $\Cat^{(2)}(H_3) = 143$; this submodule's $q^{30}$-shifted specialization has exact symmetric excess $q^{28} + q^{32}$ over the predicted $q$-Fu\ss--Catalan polynomial (so the full module $M^{(2)}(H_3)$ exceeds it by at least $q^{28} + q^{32}$), while $q,t$-symmetry gives Laurent symmetry about $q^{30}$ and pure-invariant support with the attained endpoints gives polynomial palindromy on $[0, 60]$, leaving $G_4$ as the only failure of palindromy here. The full bigraded character of $M^{(2)}(H_3)$ remains unknown. Assuming for $H_3$ at $m = 2$ the bigraded $H_3$-equivariant (hence $(a-b)$-graded) surjection $\DR^{(2)}(H_3) \otimes \varepsilon \twoheadrightarrow \gr(L^{(2)})$ and exact $(a-b)$-graded trivial image character stated in Stump's Theorems~9 and~10, this forces at least two copies of the trivial representation, in difference degrees $\pm 2$, into the kernel, refuting Stump's kernel-freeness conjecture at $m = 2$ while leaving Mark Haiman's type $A$ theorems and real $m = 1$ conjectures untouched. The finite numerical bounds for both groups (via character orthogonality, direct ideal ranks, orbit-sum ranks, and certified evaluation ranks) are verified by two separate exact-arithmetic algorithms each, while one program checks the nonvanishing of the nine named icosahedral transvectants modulo the denominator space; the algebraic bridges are proved in writing.
+
+This work has not yet been reviewed by experts. The proofs, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+
+\medskip
+\noindent\textit{MSC 2020:} 20F55, 05E10, 13A50, 05A15. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+The universal prediction that the determinantal component $M^{(m)}(W) = e_\varepsilon \DR^{(m)}(W)$ of the generalized diagonal coinvariants of every well-generated complex reflection group $W$ has dimension $\Cat^{(m)}(W)$ for all $m \ge 1$ fails. Two explicit counterexamples refute this universal statement already for non-real groups at $m = 1$ and for real groups at $m = 2$: at $m = 1$, the smallest exceptional (primitive, rank~$\ge 2$) complex reflection group $G_4$ has six surviving determinantal bidegrees instead of $\Cat^{(1)}(G_4) = 5$, with bidegree $(2,4)$ contributing an extra $q^2$ term that breaks the palindromy of the $q^4$-shifted specialization; and at $m = 2$, the real icosahedral group $H_3$ admits nine explicit $\SL_2(\C)$-highest-weight transvectants generating a $145$-dimensional $\SL_2(\C)$-submodule against $\Cat^{(2)}(H_3) = 143$---whose $q^{30}$-shifted specialization has exact symmetric excess $q^{28} + q^{32}$, so the full module $M^{(2)}(H_3)$ exceeds the predicted $q$-Fu\ss--Catalan polynomial by at least $q^{28} + q^{32}$---and, under the explicit rational Cherednik surjection and character hypotheses of Theorem~\ref{thm:main}(c), forcing a graded trivial kernel defect.
+
+Let $W \subset \GL(V)$ be an irreducible finite complex reflection group of rank $\ell = \dim_\C V$. By the Shephard--Todd--Chevalley theorem~\cite{ShephardTodd,Chevalley}, $\Sym(V^*)^W$ is a polynomial ring generated by homogeneous invariants of uniquely determined degrees $d_1 \le \cdots \le d_\ell$. Call $W$ \emph{well-generated} if it is generated by $\ell$ reflections; then $h = d_\ell$ is its Coxeter number, $N = \sum_{i=1}^\ell (d_i - 1)$ is its number of reflections, $N^* = \sum_{i=1}^\ell (d_i^* + 1)$ is its number of reflecting hyperplanes (with codegrees $d_i^* = h - d_{\ell+1-i}$), and for $m \ge 1$ the $W$-Fu\ss--Catalan number is $\Cat^{(m)}(W) := \prod_{i=1}^\ell (d_i + mh)/d_i$. Bessis~\cite{Bessis} and Bessis and Reiner~\cite{BessisReiner} studied $\Cat^{(m)}(W)$ and its $q$-analogue $\prod_{i=1}^\ell [d_i + mh]_q / [d_i]_q$ (where $[n]_q = 1 + q + \cdots + q^{n-1}$) via noncrossing partitions for well-generated groups.
+
+For $W = \mathfrak{S}_n$, Haiman~\cite{Haiman1994,Haiman2002} proved via $\operatorname{Hilb}^n(\C^2)$ that the alternating component of $\DR^{(1)}(\mathfrak{S}_n)$ has dimension $\Cat^{(1)}(\mathfrak{S}_n)$; for other real reflection groups at $m = 1$, Haiman posed a conjecture on the quotient by the largest ideal avoiding the sign component and proved that, conditional on Conjecture~7.2.5, it identifies that quotient with Gordon's Cherednik quotient~\cite[Conjecture~7.2.5 and Proposition~7.2.6]{HaimanCDM}. Gordon~\cite{Gordon2003} constructed an $(h+1)^\ell$-dimensional graded $W$-stable quotient of $\DR^{(1)}(W)$ for Weyl groups from a simple rational Cherednik module, and Gordon and Griffeth~\cite{GordonGriffeth} constructed $q,t$-Catalan polynomials for all complex reflection groups via rational Cherednik algebras.
+
+Let $W$ act diagonally on $S := \Sym(V^* \oplus V) = \C[\mathbf{x}, \mathbf{y}]$, with $\mathbf{x}$ transforming by ${}^t g^{-1}$ and $\mathbf{y}$ by $g$. Write $\varepsilon = \det$ on $V$, $e = \frac{1}{|W|}\sum_{g \in W} g$, $e_\varepsilon = \frac{1}{|W|}\sum_{g \in W} \det(g)^{-1} g$, $B = S^W$, $B_+$ for its positive-degree ideal, $\mathcal{I} = S B_+$, $D = e_\varepsilon S$, and $\mathcal{A} = S D$. For $m \ge 1$, Stump~\cite[Section~3.1, Definitions~1--3, Conjectures~2, 3, and~5, and Theorems~9 and~10]{Stump2010} defined
+\[
+  \DR^{(m)}(W) := \bigl(\mathcal{A}^{m-1} / \mathcal{A}^{m-1}\mathcal{I}\bigr) \otimes \varepsilon^{\otimes(1-m)}, \qquad
+  M^{(m)}(W) := e_\varepsilon \DR^{(m)}(W),
+\]
+and $\Cat^{(m)}(W; q, t) := \sum_{a,b \ge 0} \dim M^{(m)}(W)_{a,b}\, q^a t^b$. (Conjectures~2, 3, and~5 and Theorems~9 and~10 in the published paper correspond to Conjectures~3.4, 3.9, and~4.7 and Theorems~4.3 and~4.5 in the preprint.) Stump proved the dihedral and cyclic cases and conjectured for every well-generated group $W$ and $m \ge 1$:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \emph{Conjecture~2} (preprint~3.4;~\cite[Conjecture~3.10]{Stump2008}): $\dim M^{(m)}(W) = \Cat^{(m)}(W)$.
+  \item \emph{Conjecture~3} (preprint~3.9; one shift in~\cite[Conjecture~3.11]{Stump2008}): $q^{mN^*} \Cat^{(m)}(W; q, q^{-1}) = q^{mN} \Cat^{(m)}(W; q^{-1}, q) = \prod_{i=1}^\ell [d_i + mh]_q / [d_i]_q$. (Stump prints the shifts swapped, as $q^{mN}\Cat^{(m)}(W; q, q^{-1}) = q^{mN^*}\Cat^{(m)}(W; q^{-1}, q)$, identical for real $W$ since $N = N^*$; our shifts match Stump's Section~3.1 and Table~4 for $G(3,1,2)$, and $G_4$ violates both readings.)
+  \item \emph{Conjecture~5} (preprint~4.7, Stump's kernel formulation extending Haiman's $m = 1$ Conjecture~7.2.5 and Proposition~7.2.6): for real $W$, the kernel of Stump's surjection $\DR^{(m)}(W) \otimes \varepsilon \twoheadrightarrow \gr(L^{(m)})$ (Theorem~10) contains no copy of the trivial representation.
+\end{itemize}
+At $m = 1$, Griffeth~\cite[\S1E]{Griffeth2023} obtained a $(g+1)^\ell$-dimensional Cherednik quotient ($g = 2N/\ell$) giving $\dim M^{(1)}(W) \ge \Cat^{(1)}(W)$ for $G(r,1,n)$ and for primitive complex reflection groups containing reflections of order greater than~$2$ (including $G_4$, giving $\ge 5$), noting this as evidence for Stump's conjecture. Stump's published appendix~\cite{Stump2010} tabulates computations for several classical and imprimitive groups (and an earlier extended abstract~\cite[Remark~3.9]{Stump2008} notes computer checks including $H_3$ without specifying the range of~$m$), while neither records $G_4$ at $m = 1$ or $H_3$ at $m = 2$. Recent work on real diagonal coinvariants at $m = 1$ (see~\cite{Lentfer2025} for general context) still leaves the real $m = 1$ multiplicity open; Table~4, note~\textup{[h$\dagger$]} of~\cite{JiangLentfer2026} lists the type~$B_n$ case as conjectural, established only as a lower bound.
+
+\begin{theorem}\label{thm:main}
+Let $M^{(m)}(W) = e_\varepsilon \DR^{(m)}(W)$ and $\Cat^{(m)}(W; q, t)$ be as defined above.
+\begin{enumerate}
+  \item[\textup{(a)}] For the exceptional well-generated complex reflection group $G_4$ at $m = 1$ \textup{(}order $24$, degrees $4, 6$, $h = 6$, $N = 8$, $N^* = 4$, $\Cat^{(1)}(G_4) = 5$\textup{)},
+  \[
+    \dim M^{(1)}(G_4) = 6, \qquad \Cat^{(1)}(G_4; q, t) = t^4 + q^2 t^2 + q^2 t^4 + q^3 t + q^5 t + q^8,
+  \]
+  and the shifted specializations satisfy
+  \[
+    q^4 \Cat^{(1)}(G_4; q, q^{-1}) = \frac{[10]_q [12]_q}{[4]_q [6]_q} + q^2, \qquad
+    q^8 \Cat^{(1)}(G_4; q^{-1}, q) = \frac{[10]_q [12]_q}{[4]_q [6]_q} + q^{10}.
+  \]
+  Since $\dim M^{(1)}(G_4) = 6 \neq 5 = \Cat^{(1)}(G_4)$ and $q^4 \Cat^{(1)}(G_4; q, q^{-1})$ is neither equal to $[10]_q [12]_q / ([4]_q [6]_q)$ nor palindromic, this refutes Stump's Conjectures~2 and~3 at $m = 1$.
+
+  \item[\textup{(b)}] For the real icosahedral reflection group $H_3$ at $m = 2$ \textup{(}order $120$, degrees $2, 6, 10$, $h = 10$, $N = N^* = 15$, $\Cat^{(2)}(H_3) = 143$\textup{)}, $M^{(2)}(H_3)$ contains an explicit $145$-dimensional $\SL_2(\C)$-submodule \textup{(}for the natural $\GL_2(\C)$-action mixing the two variable sets $\mathbf{x}$ and $\mathbf{y}$, which commutes with the real orthogonal group $H_3$ and preserves $B_+$; Section~\ref{sec:h3}\textup{)}, so $\dim M^{(2)}(H_3) \ge 145 > 143$ and, coefficientwise in~$q$,
+  \[
+    q^{30} \Cat^{(2)}(H_3; q, q^{-1}) \ge \frac{[22]_q [26]_q [30]_q}{[2]_q [6]_q [10]_q} + q^{28} + q^{32}.
+  \]
+  In particular, Stump's Conjectures~2 and~3 fail for the real group $H_3$ at $m = 2$, so they fail even when restricted to finite real reflection groups.
+
+  \item[\textup{(c)}] Assume for $W = H_3$ and $m = 2$ the bigraded $H_3$-equivariant \textup{(}hence $(a-b)$-graded\textup{)} surjection $\DR^{(2)}(H_3) \otimes \varepsilon \twoheadrightarrow \gr(L^{(2)})$ stated in Stump's Theorem~10 and the exact $(a-b)$-graded trivial image Hilbert series $q^{-30}[22]_q [26]_q [30]_q / ([2]_q [6]_q [10]_q)$ of Stump's Theorem~9 and Section~4.2.1 \textup{(}filtration and preserved series\textup{)}. Then the kernel of this surjection contains at least two copies of the trivial representation, at least one in each difference degree $a - b = \pm 2$, refuting Stump's Conjecture~5 at $m = 2$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main} is exact for $G_4$ at $m = 1$ and gives a lower bound only for $H_3$ at $m = 2$. These examples leave Haiman's type $A$ theorems, Haiman's real $m = 1$ Conjecture~7.2.5, and the crystallographic Weyl-group cases of Stump's conjectures untouched.
+
+\paragraph{Proof overview.}
+Section~\ref{sec:reduction} uses Reynolds averaging to identify $M^{(1)}(W) \cong D / B_+ D$ for any complex reflection group and $M^{(2)}(W) \cong (D^2 / B_+ D^2) \otimes \varepsilon$ for any real reflection group. For $G_4$ (Section~\ref{sec:g4}), character inner products over $\Z[\zeta]$ ($\zeta = e^{2\pi i/3}$) show that six bidegrees in $\{0,\dots,8\}^2$ have $\dim D_{a,b} = 1$ with no positive-invariant factor multiples, giving $\dim M^{(1)}(G_4) \ge 6$; the pure coinvariant Hilbert series $[4]_q [6]_q [4]_t [6]_t$ cuts off all higher bidegrees, and two separate exact algorithms (direct ideal ranks over $\Q(\zeta)$ and evaluated orbit-sum products in $B_+ D$ over $\Z[\zeta]$) rule out any further classes. For $H_3$ (Section~\ref{sec:h3}), central inversion splits rotation invariants by total-degree parity into $B$ and $D$; two separate exact evaluation-rank algorithms over $\Z[\varphi]$ and $\Z$ at nine bidegrees combine with $\SL_2(\C)$ unimodality to force $\dim M^{(2)}(H_3) \ge 145$ (Proposition~\ref{prop:h3}(a)), while the icosahedral axis algorithm additionally certifies that nine explicit transvectants of pairwise distinct highest weights remain nonzero modulo $B_+ D^2$, generating an explicit $145$-dimensional direct sum of simple $\SL_2(\C)$-modules (Proposition~\ref{prop:h3}(b)). This yields part~(b), and---under the explicit rational Cherednik surjection and character hypotheses of Theorem~\ref{thm:main}(c)---also part~(c). Parts~(a) and~(b) use no rational Cherednik algebra theory. Section~\ref{sec:verify} describes the exact-arithmetic checkers verifying the finite computations.
+
+\section{Reynolds reduction of the determinantal component}\label{sec:reduction}
+
+We derive the quotient descriptions of $M^{(1)}(W)$ and $M^{(2)}(W)$ directly from Stump's Definition~1, without auxiliary ideal-generation assumptions.
+
+\begin{lemma}\label{lem:reynolds}
+Let $W \subset \GL(V)$ be a finite complex reflection group acting diagonally on $S = \Sym(V^* \oplus V)$, with $B = S^W$, $B_+ = \bigoplus_{a+b>0} B_{a,b}$, $\mathcal{I} = S B_+$, $D = e_\varepsilon S$, and $\mathcal{A} = S D$.
+\begin{enumerate}
+  \item[\textup{(a)}] As bigraded $W$-modules, $M^{(1)}(W) = e_\varepsilon(S/\mathcal{I}) \cong D / B_+ D$.
+  \item[\textup{(b)}] If $W$ is a finite real reflection group \textup{(}so $\varepsilon = \varepsilon^{-1}$ and $\varepsilon^{\otimes 2}$ is trivial\textup{)}, then
+  \[
+    M^{(2)}(W) = e_\varepsilon\bigl((\mathcal{A} / \mathcal{A}\mathcal{I}) \otimes \varepsilon\bigr) \cong (D^2 / B_+ D^2) \otimes \varepsilon,
+  \]
+  where $D^2 = \operatorname{span}_\C\{\alpha\beta : \alpha,\beta \in D\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In characteristic zero, $e$ and $e_\varepsilon$ are exact $B$-linear idempotent projectors preserving bidegree.
+
+For~(a), exactness yields $e_\varepsilon(S/\mathcal{I}) \cong D / e_\varepsilon(S B_+)$. For any sum $\sum_k p_k f_k \in S B_+$ with $p_k \in S$ and $f_k \in B_+$, $B$-linearity gives $e_\varepsilon(\sum_k p_k f_k) = \sum_k e_\varepsilon(p_k) f_k \in B_+ D$, and conversely $B_+ D \subseteq e_\varepsilon(\mathcal{I})$.
+
+For~(b), since $\varepsilon^{\otimes 2}$ is trivial, $e_\varepsilon((\mathcal{A}/\mathcal{A}\mathcal{I}) \otimes \varepsilon) = (\mathcal{A}/\mathcal{A}\mathcal{I})^W \otimes \varepsilon \cong (\mathcal{A}^W / (\mathcal{A}\mathcal{I})^W) \otimes \varepsilon$. Every element of $\mathcal{A} = S D$ is a sum $\sum_k p_k \alpha_k$ ($p_k \in S$, $\alpha_k \in D$). Since $g(\alpha_k) = \varepsilon(g)^{-1}\alpha_k$,
+\[
+  e(p_k \alpha_k) = \frac{1}{|W|}\sum_{g \in W} g(p_k)\varepsilon(g)^{-1}\alpha_k = e_\varepsilon(p_k)\alpha_k \in D^2,
+\]
+so $\mathcal{A}^W = D^2$. Since $\mathcal{A}\mathcal{I} = B_+ \mathcal{A}$, $B$-linearity of $e$ gives $(\mathcal{A}\mathcal{I})^W = B_+ e(\mathcal{A}) = B_+ D^2$.
+\end{proof}
+
+\section{The exact determinantal module for \texorpdfstring{$G_4$}{G4} at \texorpdfstring{$m = 1$}{m = 1}}\label{sec:g4}
+
+Let $\zeta = e^{2\pi i/3}$ ($\zeta^2 + \zeta + 1 = 0$), and let $W \subset \GL_2(\C)$ be generated by
+\begin{equation}\label{eq:g4-gens}
+  S = \begin{pmatrix} \zeta & 1 \\ 0 & 1 \end{pmatrix}, \qquad
+  T = \begin{pmatrix} 1 & 0 \\ -\zeta & \zeta \end{pmatrix}.
+\end{equation}
+Each generator has trace $1 + \zeta$ and determinant $\zeta$, hence spectrum $\{1, \zeta\}$ and order~$3$, so $S$ and $T$ are complex reflections. Exact closure under right multiplication over $\Z[\zeta]$ gives a finite group of order~$24$ satisfying $S T S = T S T$ and $\det(ST - TS) \neq 0$. Because $W$ is finite, it is completely reducible; a reducible rank-two group would be diagonalizable and hence abelian, contradicting $ST \neq TS$. Thus $W$ is an irreducible rank-two complex reflection group generated by two reflections, hence well-generated.
+
+For $g \in W$, expanding $\det(1 - t g)^{-1}$ shows that $c_k(g) = \tr_{\Sym^k(V)}(g)$ satisfies $c_0(g) = 1$, $c_1(g) = \tr(g)$, and $c_k(g) = \tr(g) c_{k-1}(g) - \det(g) c_{k-2}(g)$ ($k \ge 2$). Since eigenvalues of finite-order matrices are roots of unity, $\Sym^a(V^*)$ has character $\overline{c_a(g)}$, and the bidegree-$(a,b)$ dimensions $B(a,b) := \dim B_{a,b}$ and $D(a,b) := \dim D_{a,b}$ are
+\begin{equation}\label{eq:g4-chars}
+  B(a,b) = \frac{1}{|W|}\sum_{g \in W} \overline{c_a(g)}\, c_b(g), \qquad
+  D(a,b) = \frac{1}{|W|}\sum_{g \in W} \overline{\det(g)}\,\overline{c_a(g)}\, c_b(g).
+\end{equation}
+Evaluating~\eqref{eq:g4-chars} over $\Z[\zeta]$ gives $(B(a,0))_{a=0}^6 = (1, 0, 0, 0, 1, 0, 1)$. By the Shephard--Todd--Chevalley theorem, $\Sym(V^*)^W$ has two polynomial generators; the first positive term forces $d_1 = 4$, and since $4 \nmid 6$, the next forces $d_2 = 6$. Thus $h = 6$, $N = 8$, $N^* = 4$, and $\Cat^{(1)}(G_4) = (10 \cdot 12)/(4 \cdot 6) = 5$. Appendix~\ref{app:details} checks that the order-three reflections identify $W$ uniquely as $G_4$, though the argument uses only the explicit well-generated group~$W$.
+
+\begin{proposition}\label{prop:g4}
+Let $\mathcal{W} = \{(0,4), (2,2), (2,4), (3,1), (5,1), (8,0)\}$. For $W = G_4$,
+\[
+  \dim M^{(1)}(G_4)_{a,b} =
+  \begin{cases}
+    1 & \text{if } (a,b) \in \mathcal{W}, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+We establish the lower bound, the bidegree cutoff, and the matching upper bound separately.
+
+\emph{Lower bound.} By Lemma~\ref{lem:reynolds}(a), $M^{(1)}(G_4)_{a,b} \cong D_{a,b} / (B_+ D)_{a,b}$, where $(B_+ D)_{a,b}$ is spanned by products $B_{i,j} D_{a-i,b-j}$ ($i + j > 0$). Evaluating~\eqref{eq:g4-chars} over $\Z[\zeta]$ shows that every $(a,b) \in \mathcal{W}$ (Table~\ref{tab:g4}) satisfies
+\[
+  D(a,b) = 1, \qquad B(i,j)\, D(a-i, b-j) = 0 \quad (0 \le i \le a,\ 0 \le j \le b,\ i+j > 0).
+\]
+Hence $(B_+ D)_{a,b} = 0$ and $\dim M^{(1)}(G_4)_{a,b} = 1$ for every $(a,b) \in \mathcal{W}$.
+
+\emph{Bidegree cutoff.} Since $\Sym(V^*)^W$ and $\Sym(V)^W$ are each polynomial rings with generators of degrees $4$ and~$6$, the four pure fundamental invariants form a homogeneous regular sequence in $S$. The quotient of $S$ by these four invariants has bigraded Hilbert series $[4]_q [6]_q [4]_t [6]_t$, supported in $\{0,\dots,8\}^2$. Because this quotient surjects onto $\DR^{(1)}(G_4)$, $M^{(1)}(G_4)_{a,b} = 0$ whenever $a \ge 9$ or $b \ge 9$. (As a separate check, our direct checker also verifies $\dim \mathcal{I}_{9,0} = \dim \mathcal{I}_{0,9} = 10$.)
+
+\emph{Upper bound on $\{0,\dots,8\}^2$.} We confirm $\dim M^{(1)}(G_4)_{a,b} \le \mathbf{1}_{(a,b)\in\mathcal{W}}$ across all $81$ bidegrees by two separate exact algorithms:
+\begin{enumerate}
+  \item \emph{Direct ideal ranks over $\Q(\zeta)$.} In each bidegree $(a,b) \in \{0,\dots,8\}^2$, we compute exact bases of $B_{u,v}$ and $D_{a,b}$ from $(g - \lambda I) v = 0$ ($g \in \{S, T\}$, $\lambda \in \{1, \zeta\}$), span $\mathcal{I}_{a,b}$ by multiplying every basis element of $B_{u,v}$ ($u+v > 0$) by complementary monomials, and compute $\dim(\mathcal{I}_{a,b} + D_{a,b}) - \dim(\mathcal{I}_{a,b})$ by exact row reduction over $\Q(\zeta)$. The result is $1$ on $\mathcal{W}$ and $0$ on the other $75$ bidegrees.
+  \item \emph{Evaluated orbit-sum products in $B_+ D$ over $\Z[\zeta]$.} For fixed integer linear forms $\ell_x \in V^*$ and $\ell_y \in V$, the orbit sums $\sum_{g\in W} (g \cdot \ell_x)^i (g \cdot \ell_y)^j$ lie in $B_{i,j}$ and $\sum_{g\in W} \det(g)^{-1} (g \cdot \ell_x)^{a-i} (g \cdot \ell_y)^{b-j}$ lie in $D_{a-i,b-j}$, so their products for $i + j > 0$ lie in $(B_+ D)_{a,b}$. Evaluating a finite set of such products at $12$ fixed points in $\Z[\zeta]^4$ gives a linear image of rank at most $\dim (B_+ D)_{a,b}$. Exact fraction-free elimination over $\Z[\zeta]$ achieves rank at least $D(a,b) - \mathbf{1}_{(a,b)\in\mathcal{W}}$ in all $81$ bidegrees, forcing $\dim(D_{a,b}/(B_+ D)_{a,b}) \le \mathbf{1}_{(a,b)\in\mathcal{W}}$ with no genericity hypothesis.
+\end{enumerate}
+Combining the bounds completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(a)}]
+By Proposition~\ref{prop:g4}, $\dim M^{(1)}(G_4) = 6$ and $\Cat^{(1)}(G_4; q, t) = t^4 + q^2 t^2 + q^2 t^4 + q^3 t + q^5 t + q^8$. Setting $t = q^{-1}$ and multiplying by $q^{N^*} = q^4$ yields
+\[
+  q^4 \Cat^{(1)}(G_4; q, q^{-1}) = 1 + q^2 + q^4 + q^6 + q^8 + q^{12},
+\]
+whereas Stump's predicted $q$-Catalan polynomial is
+\[
+  \frac{[10]_q [12]_q}{[4]_q [6]_q} = (1 + q^2 + q^4 + q^6 + q^8)(1 - q^2 + q^4) = 1 + q^4 + q^6 + q^8 + q^{12}.
+\]
+Thus $q^4 \Cat^{(1)}(G_4; q, q^{-1}) = [10]_q [12]_q / ([4]_q [6]_q) + q^2$, with $q^2$ contributed by bidegree $(2,4)$. Replacing $(q,t)$ by $(q^{-1}, q)$ and multiplying by $q^N = q^8$ gives $q^8 \Cat^{(1)}(G_4; q^{-1}, q) = [10]_q [12]_q / ([4]_q [6]_q) + q^{10}$, refuting both equalities of Stump's Conjecture~3.
+\end{proof}
+
+\section{The real obstruction and graded kernel defect for \texorpdfstring{$H_3$}{H3} at \texorpdfstring{$m = 2$}{m = 2}}\label{sec:h3}
+
+Let $\varphi = (1 + \sqrt{5})/2$ ($\varphi^2 = \varphi + 1$). In Euclidean $\R^3$, consider the three length-$2$ reflection normals
+\begin{equation}\label{eq:h3-roots}
+  r_1 = (2, 0, 0), \qquad r_2 = (0, 2, 0), \qquad r_3 = (-\varphi, -1, \varphi - 1),
+\end{equation}
+with reflections $s_k(v) = v - \frac{1}{2}\langle v, r_k\rangle r_k$. Their normalized inner products are $0$, $-\varphi/2 = -\cos(\pi/5)$, and $-1/2 = -\cos(\pi/3)$, giving the Coxeter diagram of $H_3$. Because $r_1, r_2, r_3$ span $\R^3$ and the diagram is connected, any orthogonal $W$-invariant splitting is trivial, so the representation is irreducible. Exact closure of $\{2 s_k\}$ over $\Z[\varphi]$ gives a group $W = H_3$ of order~$120$ containing $-I$ ($\det(-I) = -1$) and a rotation subgroup $\mathrm{rot} = W \cap \SO(3) \cong A_5$ of order~$60$.
+
+Each $g \in \mathrm{rot}$ with trace $t$ has characteristic polynomial $X^3 - t X^2 + t X - 1$, so its symmetric-power characters $c_n(t) = \tr_{\Sym^n(\C^3)}(g)$ satisfy $c_0 = 1$, $c_n = 0$ ($n < 0$), and $c_n(t) = t(c_{n-1}(t) - c_{n-2}(t)) + c_{n-3}(t)$ ($n \ge 1$). Since $W = \mathrm{rot} \times \{\pm I\}$, central inversion acts on $\C[\mathbf{x}, \mathbf{y}]_{a,b}$ by $(-1)^{a+b}$, so every $\mathrm{rot}$-invariant bihomogeneous polynomial of total degree $d = a + b$ lies in $B_{a,b}$ when $d$ is even and in $D_{a,b}$ when $d$ is odd, with dimension
+\begin{equation}\label{eq:h3-dim}
+  \dim \C[\mathbf{x}, \mathbf{y}]^{\mathrm{rot}}_{a,b} = \frac{1}{60} \sum_{g \in \mathrm{rot}} c_a(\tr g)\, c_b(\tr g).
+\end{equation}
+Evaluating~\eqref{eq:h3-dim} over $\Z[\varphi]$ gives $(\dim B_{2k, 0})_{k=0}^5 = (1, 1, 1, 2, 2, 3)$, forcing basic degrees $2, 6, 10$ by the Shephard--Todd--Chevalley theorem. Thus $h = 10$, $N = N^* = 15$, and $\Cat^{(2)}(H_3) = (22 \cdot 26 \cdot 30) / (2 \cdot 6 \cdot 10) = 143$.
+
+Because $H_3$ is real orthogonal, it acts identically on $\mathbf{x}$ and $\mathbf{y}$. The natural $\GL_2(\C)$-action mixing $\mathbf{x}$ and $\mathbf{y}$ commutes with $H_3$ and preserves total degree $d$, $B$, $D$, $D^2$, and $B_+ D^2$. Its Lie algebra $\mathfrak{sl}_2(\C)$ acts by $E = \sum_{m=1}^3 x_m \partial_{y_m}$, $F = \sum_{m=1}^3 y_m \partial_{x_m}$, and $H = [E, F]$, with $H$-weight $a - b = d - 2b$ on bidegree $(a,b)$.
+
+\begin{proposition}\label{prop:h3}
+Let $M^{(2)}(H_3) \cong (D^2 / B_+ D^2) \otimes \varepsilon$ by Lemma~\ref{lem:reynolds}\textup{(b)}, equipped with the commuting $\SL_2(\C)$-action defined above.
+\begin{enumerate}
+  \item[\textup{(a)}] Across the nine bidegrees in Table~\ref{tab:h3-weights}, the weight multiplicities of $D^2 / B_+ D^2$ satisfy the lower bounds listed there, forcing $\dim M^{(2)}(H_3) \ge 145$ by $\SL_2(\C)$ representation theory.
+  \item[\textup{(b)}] Nine explicit $\SL_2(\C)$-highest-weight transvectants $H(i,j,k) \in D^2$ of pairwise distinct weights $n \in \{2, 6, 10, 12, 14, 18, 20, 24, 30\}$ \textup{(}Table~\ref{tab:h3-strings}\textup{)} each remain nonzero modulo $B_+ D^2$, generating an explicit $145$-dimensional direct sum $\bigoplus V_n \subseteq D^2 / B_+ D^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We establish~(a) by two separate exact-arithmetic algorithms, and~(b) by the second algorithm together with the algebraic highest-weight calculation below.
+
+\emph{Method 1: Certified Reynolds evaluation ranks over $\Z[\varphi]$.} Evaluating polynomials at $M$ fixed point pairs gives a linear map $\mathrm{ev} : \C[\mathbf{x}, \mathbf{y}]_{a,b} \to \C^M$. This induces a surjection $(D^2)_{a,b} / (B_+ D^2)_{a,b} \twoheadrightarrow \mathrm{ev}((D^2)_{a,b}) / \mathrm{ev}((B_+ D^2)_{a,b})$, whence
+\begin{equation}\label{eq:eval-lb}
+  \dim (D^2 / B_+ D^2)_{a,b} \ge \dim \mathrm{ev}((D^2)_{a,b}) - \dim \mathrm{ev}((B_+ D^2)_{a,b}).
+\end{equation}
+For~\eqref{eq:eval-lb} to be a valid lower bound, $\mathrm{ev}((B_+ D^2)_{a,b})$ must be spanned by a \emph{complete} basis of every needed factor space $B_{i,j}$ ($i + j$ even) and $D_{u,v}$ ($u + v$ odd). In each needed bidegree $(u,v)$, we sample $\mathrm{rot}$-orbit sums of products of powers of linear forms and retain evaluations that increase exact rank over $\Q(\varphi)$ at $M = 24$ integer point pairs, stopping only upon reaching the exact trace dimension~\eqref{eq:h3-dim}. Independent evaluations certify independent polynomials, so the retained sums form a complete basis of $\C[\mathbf{x}, \mathbf{y}]^{\mathrm{rot}}_{u,v}$, making $\mathrm{ev}((B_+ D^2)_{a,b})$ exact without assuming injectivity in the target bidegree $(a,b)$.
+
+In total degree $d$, $(D^2 / B_+ D^2)_d$ is a finite-dimensional $\SL_2(\C)$-module, so its weight multiplicities $m_d(b) = \dim (D^2 / B_+ D^2)_{d-b, b}$ are symmetric ($m_d(d-b) = m_d(b)$) and nondecreasing for $0 \le b \le d/2$. Thus lower bounds $0 = h_0 \le h_1 \le \cdots \le h_r$ at $0 \le b_1 < \cdots < b_r \le d/2$ force $\dim (D^2 / B_+ D^2)_d \ge \sum_{s=1}^r (h_s - h_{s-1})(d - 2b_s + 1)$. Fraction-free elimination over $\Z[\varphi]$ on the nine bidegrees of Table~\ref{tab:h3-weights} gives lower bounds $21, 28, 40, 25, 31$ in degrees $14, 18, 22, 26, 30$, summing to $145$.
+
+\emph{Method 2: Icosahedral axis products and explicit transvectants over $\Z$.} Realize $H_3$ as the symmetries of a regular icosahedron with $6$ vertex axes (cyclic permutations of $(0, \pm 1, \pm \varphi)$), $10$ face axes ($(\pm 1, \pm 1, \pm 1)$ and cyclic permutations of $(0, \pm \varphi, \pm \varphi^{-1})$), and $15$ edge/mirror axes (coordinate axes and cyclic permutations of $(\pm 1, \pm \varphi^{-1}, \pm \varphi)$); up to signs and a cyclic permutation,~\eqref{eq:h3-roots} are edge axes. Let $F_6, F_{10}, F_{15}$ be the products of linear forms dual to these three axis sets, and $Q(\mathbf{x}) = \|\mathbf{x}\|^2$. Each product transforms under $\mathrm{rot} \cong A_5$ by a sign character, hence is $\mathrm{rot}$-invariant since $A_5$ is simple; thus $Q, F_6, F_{10} \in B$ and $F_{15} \in D$.
+
+Under $g \in \mathrm{O}(3)$, the cross product $\mathbf{z} = \mathbf{x} \times \mathbf{y} \in \C[\mathbf{x}, \mathbf{y}]_{1,1}^3$ transforms as $(g\mathbf{x}) \times (g\mathbf{y}) = \det(g)\, g(\mathbf{x} \times \mathbf{y})$, so for $F \in \{F_6, F_{10}\}$ the directional derivative $\nabla F(\mathbf{x} + t\mathbf{y}) \cdot \mathbf{z}$ transforms by $\det(g)$ under $H_3$; moreover $E(\mathbf{z}) = F(\mathbf{z}) = 0$. Form the three polarized families in $D[t]$,
+\[
+  P_5(t) = \nabla F_6(\mathbf{x} + t\mathbf{y}) \cdot \mathbf{z}, \qquad
+  P_9(t) = \nabla F_{10}(\mathbf{x} + t\mathbf{y}) \cdot \mathbf{z}, \qquad
+  P_{15}(t) = F_{15}(\mathbf{x} + t\mathbf{y}),
+\]
+and set $U(i, s) := [t^s] P_i(t) / \binom{i}{s} \in D$ ($i \in \{5, 9, 15\}$). Since $E(\mathbf{z}) = 0$, polarization gives $E U(i, s) = s U(i, s - 1)$ (with $U(i, -1) = 0$). For each triple $(i, j, k)$ in Table~\ref{tab:h3-strings}, define the $k$-th transvectant
+\begin{equation}\label{eq:transvectant}
+  H(i, j, k) := \sum_{s=0}^k (-1)^s \binom{k}{s} U(i, s)\, U(j, k - s) \in D^2.
+\end{equation}
+Applying $E$ and reindexing the first sum by $r = s - 1$ matches $(-1)^{r+1}\binom{k}{r+1}(r+1)$ against $(-1)^r \binom{k}{r}(k-r)$ identically, so $E H(i, j, k) = 0$. Writing $\delta_5 = \delta_9 = 1$ and $\delta_{15} = 0$ for the $(1,1)$ shift of $\mathbf{z}$, $H(i,j,k)$ has bidegree $(i + j - k + \delta_i + \delta_j,\; k + \delta_i + \delta_j)$, total degree $i + j + 2(\delta_i + \delta_j)$, and $H$-weight $n = i + j - 2k$.
+
+Under the coordinate change $(a, b, c) \mapsto (a, b + \sqrt{5} c, b - \sqrt{5} c)$, the metric becomes $\operatorname{diag}(1, 2, 10)$, the cross product is proportional to $\operatorname{diag}(10, 5, 1)(\mathbf{x} \times \mathbf{y})$, and every polarized component and transvectant $H(i,j,k)$ becomes a single $\Q(\sqrt{5})$-scalar multiple of a rational polynomial (Appendix~\ref{app:details}). Dropping that scalar allows exact integer elimination at $M = 20$ integer point pairs. Certifying every factor basis against the separate Clebsch--Gordan dimension (from the harmonic Molien series $(1 + t^{15})/((1 - t^6)(1 - t^{10}))$), exact integer elimination reproduces all nine rank triples of Table~\ref{tab:h3-weights} and verifies for each $H(i,j,k)$ that its evaluation increases $\operatorname{rank}\mathrm{ev}((B_+ D^2)_{a,b})$ by~$1$.
+
+Thus each $H(i,j,k)$ is a nonzero highest-weight vector of weight $n = i + j - 2k$ in $D^2 / B_+ D^2$. Since $E F^r H = r(n - r + 1) F^{r-1} H$, $\{F^r H(i,j,k) : 0 \le r \le n\}$ spans a simple $\SL_2(\C)$-module $V_n$ of dimension $n + 1$. Because the nine weights $n \in \{2, 6, 10, 12, 14, 18, 20, 24, 30\}$ are pairwise distinct, semisimplicity makes $\bigoplus V_n \subseteq D^2 / B_+ D^2$ a direct sum of dimension $3 + 7 + 11 + 13 + 15 + 19 + 21 + 25 + 31 = 145$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(b)} and~\textup{(c)}]
+For~(b), the submodule $\bigoplus V_n \subseteq D^2 / B_+ D^2$ has dimension $145 > 143 = \Cat^{(2)}(H_3)$. Setting $t = q^{-1}$ and multiplying by $q^{2N^*} = q^{30}$, each summand $V_n$ contributes $\sum_{r=0}^n q^{30+n-2r}$, giving $P(q) := \sum_n \sum_{r=0}^n q^{30+n-2r}$ over the nine weights of Proposition~\ref{prop:h3}(b). Exact polynomial arithmetic verifies
+\[
+  [2]_q [6]_q [10]_q \bigl(P(q) - q^{28} - q^{32}\bigr) = [22]_q [26]_q [30]_q,
+\]
+so $P(q) = [22]_q [26]_q [30]_q / ([2]_q [6]_q [10]_q) + q^{28} + q^{32}$. Since $\Cat^{(2)}(H_3; q, t)$ dominates the bigraded Hilbert series of $\bigoplus V_n$ coefficientwise, part~(b) follows. Note that for real $W = H_3$, swapping $\mathbf{x} \leftrightarrow \mathbf{y}$ gives $q,t$-symmetry of $\Cat^{(2)}(H_3; q, t)$ and hence Laurent symmetry of $q^{30}\Cat^{(2)}(H_3; q, q^{-1})$ about $q^{30}$; by the pure fundamental invariants of degrees $2, 6, 10$, $D / B_+ D$ is supported in $[0, 15]^2$ and multiplication maps $(D / B_+ D)^{\otimes 2}$ surjectively onto $D^2 / B_+ D^2$, so all $q$-exponents lie in $[0, 60]$ with both endpoints attained by $V_{30}$, giving polynomial palindromy on $[0, 60]$. Thus, of the two examples here, palindromy fails only for $G_4$. The certified $145$-dimensional submodule has exact symmetric shifted excess $q^{28} + q^{32}$, so the full module $M^{(2)}(H_3)$ exceeds the $q$-Fu\ss--Catalan polynomial by at least $q^{28} + q^{32}$, refuting equality in Conjecture~3. The full bigraded character of $M^{(2)}(H_3)$ remains unknown.
+
+For~(c), the published statement of Stump's Theorem~10 explicitly gives a natural surjection of bigraded $W$-modules $\DR^{(m)}(W) \otimes \varepsilon \twoheadrightarrow \gr(L^{(m)})$ (hence $W$-equivariant and $(a-b)$-graded) for every real reflection group $W$ (including $H_3$), while the identification inside its published proof may require justification; we therefore assume precisely this bigraded $H_3$-equivariant surjection $\pi : \DR^{(2)}(H_3) \otimes \varepsilon \twoheadrightarrow \gr(L^{(2)})$ and the $(a-b)$-graded image character of Stump's Theorem~9 and Section~4.2.1 (filtration and preserved series). Applying the exact functor $e = (-)^{H_3}$ yields an $(a-b)$-graded surjection
+\[
+  e(\pi) : M^{(2)}(H_3) \otimes \varepsilon \cong e\bigl(\DR^{(2)}(H_3) \otimes \varepsilon\bigr) \twoheadrightarrow e\gr(L^{(2)}).
+\]
+By hypothesis (Stump's Theorem~9 and Section~4.2.1, citing Berest--Etingof--Ginzburg~\cite{BEG2003} for finite Coxeter groups, Theorems~1.4(i) and~1.10(iii), at $r = mh+1$, that is, at Cherednik parameter $c = r/h = m + 1/h$), $e\gr(L^{(2)})$ has $(a-b)$-graded Hilbert series $q^{-30}[22]_q [26]_q [30]_q / ([2]_q [6]_q [10]_q)$ (dimension~$143$). By part~(b), the $(a-b)$-graded Hilbert series of $M^{(2)}(H_3) \otimes \varepsilon$ exceeds this coefficientwise by at least $q^{-2} + q^2$. Hence $e(\ker \pi) = \ker e(\pi)$ has dimension at least~$2$, with at least one trivial copy in each difference degree $a - b = \pm 2$, refuting Stump's Conjecture~5 at $m = 2$.
+\end{proof}
+
+\begin{remark}\label{rem:tensor}
+The published statement of Theorem~10 of~\cite{Stump2010} explicitly gives a natural surjection of bigraded $W$-modules from $\DR^{(2)}(W) \otimes \varepsilon$ onto $\gr(L^{(2)})$ (hence $W$-equivariant and $(a-b)$-graded), whereas the published proof constructs such a surjection from the tensor product $(S \otimes \varepsilon) \otimes_{eS} e_\varepsilon S \otimes_{eS} \C$ onto $\gr(L^{(2)})$ and identifies that source with $\DR^{(2)}(W) \otimes \varepsilon$. Even without that source identification, multiplication in $S$ maps the $H_3$-invariant subspace $D \otimes_B D \otimes_B \C$ of the tensor-product source $(a-b)$-graded-surjectively onto $D^2 / B_+ D^2$; thus, assuming only the bigraded $H_3$-equivariant surjection from that tensor-product source onto $\gr(L^{(2)})$ and the exact $(a-b)$-graded character of $e\gr(L^{(2)})$, Proposition~\ref{prop:h3} implies a trivial kernel defect of dimension at least~$2$ (at least one copy in each difference degree $a - b = \pm 2$) for the surjection from the tensor-product source alone. That weaker conclusion says nothing about Conjecture~5, which concerns the surjection from $\DR^{(2)}(H_3) \otimes \varepsilon$ in Theorem~\ref{thm:main}(c). Parts~(a) and~(b) of Theorem~\ref{thm:main} do not rely on Theorems~9 or~10.
+\end{remark}
+
+\section{Computational verification}\label{sec:verify}
+
+The finite computations are verified by five standalone Python~3 standard-library scripts and two ASCII certificates (\texttt{witness.txt} and \texttt{weights.txt}), run by \texttt{verify.sh}. All arithmetic is exact, with no floating-point approximations and no genericity assumptions:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \texttt{trace.py} ($G_4$, Method~2): verifies order~$24$ over $\Z[\zeta]$, reflection spectrum, irreducibility, degrees $4, 6$, character lower bound on \texttt{witness.txt}, and evaluated orbit-sum upper bounds across all $81$ bidegrees in $\{0,\dots,8\}^2$, including a self-test confirming that the elimination routine rejects duplicate and scalar-multiple columns.
+  \item \texttt{check\_g4\_diagonal.py} ($G_4$, Method~1): separately verifies order~$24$, braid relation, irreducibility, direct ideal-rank increments $\dim(\mathcal{I}_{a,b} + D_{a,b}) - \dim(\mathcal{I}_{a,b})$ over $\Q(\zeta)$ on all $81$ bidegrees, and full rank~$10$ at $(9,0)$ and $(0,9)$.
+  \item \texttt{hcheck.py} ($H_3$, Method~1): verifies order~$120$ and rotation order~$60$ over $\Z[\varphi]$, degrees $2, 6, 10$, exact trace dimensions, certified orbit-sum bases, and fraction-free evaluation ranks reproducing \texttt{weights.txt} and the lower bound $145 > 143$.
+  \item \texttt{axis.py} ($H_3$, Method~2): separately constructs the $6$ vertex, $10$ face, and $15$ mirror axes in rationalized coordinates, certifies factor bases via the Clebsch--Gordan formula, reproduces all nine numerical rank triples of \texttt{weights.txt}, and (solely in this script) verifies over~$\Z$ that each of the nine named transvectants $H(i,j,k)$ increases the rank of $\mathrm{ev}((B_+ D^2)_{a,b})$ by~$1$, proving $H(i,j,k) \notin B_+ D^2$.
+  \item \texttt{specialization.py}: checks the cleared-denominator $q$-polynomial identities for $G_4$ (excess $q^2$) and $H_3$ (excess $q^{28} + q^{32}$).
+\end{itemize}
+In addition, \texttt{verify.sh} runs negative tampering tests confirming that both $G_4$ checkers reject replacing $(0,4)$ with $(0,2)$ and that both $H_3$ checks reject inflating the $(20,2)$ rank difference from~$2$ to~$3$. The full suite runs in about seven seconds on one CPU core. The algebraic bridges (Lemma~\ref{lem:reynolds}, the regular-sequence cutoff, $\SL_2(\C)$ semisimplicity and $E H(i,j,k) = 0$, and the conditional deduction of Theorem~\ref{thm:main}(c)) are proved in writing and are not formally checked in a proof assistant.
+
+\begin{appendices}
+
+\section{Certificates and data tables}\label{app:certs}
+
+Table~\ref{tab:g4} records the six witness bidegrees of \texttt{witness.txt} for $G_4$ at $m = 1$; in each listed bidegree, $D(a,b) = 1$ and $B(i,j)D(a-i,b-j) = 0$ for all $i + j > 0$. Table~\ref{tab:h3-weights} records the nine tested bidegrees of \texttt{weights.txt} for $H_3$ at $m = 2$, agreed upon by both \texttt{hcheck.py} and \texttt{axis.py}, and Table~\ref{tab:h3-strings} lists the nine highest-weight transvectants $H(i,j,k)$ of Proposition~\ref{prop:h3}(b).
+
+\begin{table}[ht]
+\centering
+\caption{The six surviving bidegrees of $M^{(1)}(G_4)$, their $q, t$-monomials, and their shifted specializations.}
+\label{tab:g4}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Bidegree $(a,b)$ & $D(a,b)$ & Monomial $q^a t^b$ & $q^4 \cdot q^{a-b}$ & $q^8 \cdot q^{b-a}$ \\
+\midrule
+$(0,4)$ & $1$ & $t^4$ & $1$ & $q^{12}$ \\
+$(2,4)$ & $1$ & $q^2 t^4$ & $q^2$ & $q^{10}$ \\
+$(2,2)$ & $1$ & $q^2 t^2$ & $q^4$ & $q^8$ \\
+$(3,1)$ & $1$ & $q^3 t$ & $q^6$ & $q^6$ \\
+$(5,1)$ & $1$ & $q^5 t$ & $q^8$ & $q^4$ \\
+$(8,0)$ & $1$ & $q^8$ & $q^{12}$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{The nine evaluated bidegrees of $D^2 / B_+ D^2$ for $H_3$ at $m = 2$ and the resulting $\SL_2(\C)$ dimension lower bounds.}
+\label{tab:h3-weights}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$d$ & $(a,b)$ & $\operatorname{rk}\mathrm{ev}(B_+ D^2)$ & $\operatorname{rk}\mathrm{ev}(B_+ D^2 + D^2)$ & Bound $h$ & Contribution \\
+\midrule
+$14$ & $(12,2)$ & $0$ & $1$ & $1$ & $11$ \\
+$14$ & $(10,4)$ & $0$ & $2$ & $2$ & $7$ \\
+$14$ & $(8,6)$ & $0$ & $3$ & $3$ & $3$ \\
+$18$ & $(16,2)$ & $1$ & $2$ & $1$ & $15$ \\
+$18$ & $(15,3)$ & $2$ & $4$ & $2$ & $13$ \\
+$22$ & $(21,1)$ & $0$ & $1$ & $1$ & $21$ \\
+$22$ & $(20,2)$ & $3$ & $5$ & $2$ & $19$ \\
+$26$ & $(25,1)$ & $1$ & $2$ & $1$ & $25$ \\
+$30$ & $(30,0)$ & $0$ & $1$ & $1$ & $31$ \\
+\midrule
+\multicolumn{5}{r}{Total lower bound (versus $\Cat^{(2)}(H_3) = 143$):} & $145$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{The nine explicit $\SL_2(\C)$-highest-weight transvectants $H(i,j,k) \in D^2$ for $H_3$ at $m = 2$.}
+\label{tab:h3-strings}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$(i, j)$ & $k$ & Total degree $d$ & Bidegree $(a,b)$ & Highest weight $n$ & String length $n + 1$ \\
+\midrule
+$(5, 5)$ & $0$ & $14$ & $(12,2)$ & $10$ & $11$ \\
+$(5, 5)$ & $2$ & $14$ & $(10,4)$ & $6$ & $7$ \\
+$(5, 5)$ & $4$ & $14$ & $(8,6)$ & $2$ & $3$ \\
+$(5, 9)$ & $0$ & $18$ & $(16,2)$ & $14$ & $15$ \\
+$(5, 9)$ & $1$ & $18$ & $(15,3)$ & $12$ & $13$ \\
+$(5, 15)$ & $0$ & $22$ & $(21,1)$ & $20$ & $21$ \\
+$(5, 15)$ & $1$ & $22$ & $(20,2)$ & $18$ & $19$ \\
+$(9, 15)$ & $0$ & $26$ & $(25,1)$ & $24$ & $25$ \\
+$(15, 15)$ & $0$ & $30$ & $(30,0)$ & $30$ & $31$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Identification of \texorpdfstring{$G_4$}{G4} and rationalization of \texorpdfstring{$H_3$}{H3}}\label{app:details}
+
+\paragraph{Distinguishing $G_4$ from $G(6,3,2)$.}
+In the Shephard--Todd classification~\cite{ShephardTodd} (see also the list of irreducible well-generated groups in Bessis~\cite[Table~1]{Bessis}), only two irreducible rank-two complex reflection groups have order~$24$ and degrees $(4,6)$: the exceptional primitive group $G_4$ and the imprimitive group $G(6,3,2)$. In a rank-two imprimitive group $G(e,p,2)$, every reflection of order greater than~$2$ is diagonal and therefore preserves both coordinate lines. Consequently, any subgroup generated by two order-three reflections in $G(6,3,2)$ is abelian and reducible. Since the generators $S, T$ of~\eqref{eq:g4-gens} have order~$3$ and do not commute, $W$ is primitive and hence isomorphic to~$G_4$.
+
+\paragraph{Coordinate rationalization for $H_3$.}
+Let $\sigma$ denote the nontrivial automorphism of $\Q(\sqrt{5})/\Q$, sending $\sqrt{5} \mapsto -\sqrt{5}$ and $\varphi \mapsto -\varphi^{-1}$. Under the coordinate transformation
+\[
+  \Psi(a, b, c) = (a,\; b + \sqrt{5} c,\; b - \sqrt{5} c),
+\]
+applying $\sigma$ to the image coordinates swaps the second and third entries. On the three sets of icosahedral axes in Section~\ref{sec:h3}, applying $\sigma$ to the entries of each axis vector and swapping its second and third coordinates permutes each axis set projectively (up to nonzero scalars): for example, $(0, 1, \varphi)$ maps to $(0, -\varphi^{-1}, 1) = -\varphi^{-1}(0, 1, -\varphi)$. Consequently, for each of $F_6$, $F_{10}$, and $F_{15}$, the pullback along $\Psi$ is fixed by $\sigma$ up to a single scalar in $\Q(\sqrt{5})^\times$, so all its coefficients in the $(a,b,c)$-variables lie in a one-dimensional $\Q$-subspace of $\Q(\sqrt{5})$. Moreover,
+\[
+  \|\Psi(a,b,c)\|^2 = a^2 + 2b^2 + 10c^2, \qquad
+  \Psi(u) \times \Psi(v) = -\frac{1}{\sqrt{5}}\,\Psi\bigl(10(u \times v)_1,\; 5(u \times v)_2,\; (u \times v)_3\bigr),
+\]
+so the directional derivatives $P_5, P_9$ and transvectants $H(i,j,k)$ share the same single-scalar proportionality property. In \texttt{axis.py}, proportionality across all $20$ evaluation points is asserted explicitly before dropping the scalar and reducing over~$\Z$.
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+
+\bibitem{BEG2003}
+Y.~Berest, P.~Etingof, and V.~Ginzburg, \emph{Finite-dimensional representations of rational Cherednik algebras}, Int. Math. Res. Not. \textbf{2003} (2003), no.~19, 1053--1088.
+
+\bibitem{Bessis}
+D.~Bessis, \emph{Finite complex reflection arrangements are $K(\pi,1)$}, Ann. of Math. (2) \textbf{181} (2015), no.~3, 809--904.
+
+\bibitem{BessisReiner}
+D.~Bessis and V.~Reiner, \emph{Cyclic sieving of noncrossing partitions for complex reflection groups}, Ann. Comb. \textbf{15} (2011), no.~2, 197--222.
+
+\bibitem{Chevalley}
+C.~Chevalley, \emph{Invariants of finite groups generated by reflections}, Amer. J. Math. \textbf{77} (1955), no.~4, 778--782.
+
+\bibitem{Gordon2003}
+I.~Gordon, \emph{On the quotient ring by diagonal invariants}, Invent. Math. \textbf{153} (2003), no.~3, 503--518.
+
+\bibitem{GordonGriffeth}
+I.~G. Gordon and S.~Griffeth, \emph{Catalan numbers for complex reflection groups}, Amer. J. Math. \textbf{134} (2012), no.~6, 1491--1502.
+
+\bibitem{Griffeth2023}
+S.~Griffeth, \emph{The diagonal coinvariant ring of a complex reflection group}, Algebra Number Theory \textbf{17} (2023), no.~11, 2033--2053.
+
+\bibitem{Haiman1994}
+M.~D. Haiman, \emph{Conjectures on the quotient ring by diagonal invariants}, J. Algebraic Combin. \textbf{3} (1994), no.~1, 17--76.
+
+\bibitem{Haiman2002}
+M.~Haiman, \emph{Vanishing theorems and character formulas for the Hilbert scheme of points in the plane}, Invent. Math. \textbf{149} (2002), no.~2, 371--407.
+
+\bibitem{HaimanCDM}
+M.~Haiman, \emph{Combinatorics, symmetric functions, and Hilbert schemes}, in \emph{Current Developments in Mathematics, 2002}, International Press, Somerville, MA, 2003, pp.~39--111.
+
+\bibitem{JiangLentfer2026}
+Y.~Jiang and J.~Lentfer, \emph{Type $B$ fermionic coinvariant rings}, preprint, arXiv:2608.02881, 2026.
+
+\bibitem{Lentfer2025}
+J.~Lentfer, \emph{Universal series for dihedral group coinvariant rings}, preprint, arXiv:2509.15054, 2025.
+
+\bibitem{ShephardTodd}
+G.~C. Shephard and J.~A. Todd, \emph{Finite unitary reflection groups}, Canadian J. Math. \textbf{6} (1954), 274--304.
+
+\bibitem{Stump2008}
+C.~Stump, \emph{$q,t$-Fuss--Catalan numbers for complex reflection groups}, preprint, arXiv:0806.2936, 2008.
+
+\bibitem{Stump2010}
+C.~Stump, \emph{$q,t$-Fu\ss--Catalan numbers for finite reflection groups}, J. Algebraic Combin. \textbf{32} (2010), no.~1, 67--97.
+
+\end{thebibliography}
+
+\end{document}

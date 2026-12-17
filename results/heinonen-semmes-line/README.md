@@ -8,6 +8,8 @@ Written proof, with the supremum-norm theorem checked in Lean; not yet reviewed 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25322754](https://doi.org/10.5281/zenodo.25322754)
+
 ## Abstract
 
 Every Ahlfors $Q$-regular metric space ($Q > 0$) admitting a David–Semmes regular map into the real line embeds bi-Lipschitzly into some Euclidean space $\mathbb{R}^N$. This settles affirmatively the case of maps into the real line ($d = 1$) of Question 8 of Juha Heinonen and Stephen Semmes, complementing the negative answer for target dimensions $d \ge 2$ by Guy C. David and Sylvester Eriksson-Bique. The cases $Q \ne 1$ follow from short arguments (classical under the usual convention that metric balls have finite measure); the main case is $Q = 1$, where remote-ball mass transitions and balanced subtree jumps give, on every finite sample, a number of coordinates bounded independently of the sample, and compactness gives a global embedding. The theorem with the supremum norm in place of the Euclidean norm is formalized in Lean; the norm conversion and the match to the Heinonen–Semmes and David–Semmes definitions are on paper.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Ahlfors regular spaces with regular maps to the real line admit bi-Lipschitz embeddings into Euclidean space}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/heinonen-semmes-line-v1/results/heinonen-semmes-line}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/heinonen-semmes-line-v1/results/heinonen-semmes-line}},
+  doi          = {10.5281/zenodo.25322754}
 }
 ```

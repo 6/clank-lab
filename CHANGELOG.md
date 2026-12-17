@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the real-line case of Heinonen and Semmes's Question 8 for every positive growth exponent.
 - Includes a Lean proof of the supremum-norm theorem; the comparison with Euclidean distance and the match to the Heinonen–Semmes and David–Semmes definitions are proved in the paper.
+- Zenodo: [10.5281/zenodo.25322754](https://doi.org/10.5281/zenodo.25322754)
 
 ## tutte-coxeter-occupancy v1 (December 17, 2026)
 

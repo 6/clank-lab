@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25322442](https://doi.org/10.5281/zenodo.25322442)
+
 ## Abstract
 
 For every nonempty finite simple cubic graph G on n vertices of girth at least 7 and every activity λ in (0, 1], we prove that the hard-core occupancy fraction satisfies α_G(λ) ≤ α_{H_{3,8}}(λ), where H_{3,8} is the 30-vertex Tutte–Coxeter graph. Integrating gives Z_G(λ)^{1/n} ≤ Z_{H_{3,8}}(λ)^{1/30} and i(G)^{1/n} ≤ 476187^{1/30}, settling the (3, 8) case of Perarnau and Perkins's Conjecture 1 and the (0, 1] restriction of their Conjecture 3 proposed by Cambie and Jooken after refuting it for λ > 17. Building on Hughes's depth-three side-type transport, 5,195-view reduction, and Lean-verified approximate bound, we sum over exterior independent sets and repay the remaining deficit through an exterior erasure and contact-insertion argument paired with an exact three-piece polynomial dual. Verification consists of Lean-checked assembly plus Python-certified inequalities: Lean derives Theorem 1 from a graph-side interface (Geometry K) that is not built in Lean; Python certifies the finite view inequalities and catalog completeness; and the graph-side geometry, which enters Lean as a hypothesis, and the integration to Corollary 2 are proved by hand.
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Maximizing the hard-core occupancy fraction of cubic graphs of girth at least seven up to activity one}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/tutte-coxeter-occupancy-v1/results/tutte-coxeter-occupancy}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/tutte-coxeter-occupancy-v1/results/tutte-coxeter-occupancy}},
+  doi          = {10.5281/zenodo.25322442}
 }
 ```

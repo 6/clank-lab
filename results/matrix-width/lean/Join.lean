@@ -1,4 +1,3 @@
-/- Discharge residualSpectrum via moments. -/
 import Residual
 import Square
 import Mathlib.Analysis.Complex.Basic
@@ -29,8 +28,8 @@ private lemma scalar_eq (c : K) :
   ext i j
   simp [scalar, Width.diag, Matrix.one_apply]
 
-private lemma balanced {D : Mat K n} {k : ℕ} (hk : 2 ≤ k) (bl : Blocks D k)
-    {c : K} (h : prod D D = scalar c) : tr D = 0 ∧ k = 2 := by
+lemma balanced {D : Mat K n} {k : ℕ} (hk : 2 ≤ k) (bl : Blocks D k)
+    {c : K} (h : prod D D = scalar c) : tr D = 0 ∧ k = 2 ∧ c ≠ 0 := by
   obtain ⟨d,v,b,hd,_,inj,cnt,P,Q,pq,qp,rfl⟩ := bl
   let U := Matrix.of P
   let V := Matrix.of Q
@@ -87,31 +86,42 @@ private lemma balanced {D : Mat K n} {k : ℕ} (hk : 2 ≤ k) (bl : Blocks D k)
       funext a
       by_cases b0 : b a = i <;> simp [b0]
     rw [first,cnt i,sign,smul_neg,add_neg_cancel]
-  · by_contra bad
-    rcases two ⟨2,by omega⟩ with r|r <;> simp [i,j] at r
+  · refine ⟨?_, fun hc => ?_⟩
+    · by_contra bad
+      rcases two ⟨2,by omega⟩ with r|r <;> simp [i,j] at r
+
+    · have vi := (vsq i).trans hc
+      have vj := (vsq j).trans hc
+      exact ij (inj _ _ ((sq_eq_zero_iff.mp vi).trans (sq_eq_zero_iff.mp vj).symm))
 
 private lemma singlespan {p : Poly K} {A : Mat K n} (h : InImage p A) : Span p A := by
   refine ⟨1,fun _ => A,fun _ => 1,fun _ => h, ?_⟩
   intro i j
   simp [sum_eq_finset]
 
-private lemma gc {g : Poly K} (gen : Generic K n) (nc : Noncentral n g)
+lemma gc {g : Poly K} (gen : Generic K n) (nc : Noncentral n g)
     (sq : ∀ A : Mat K n, InImage g A → ∃ c, prod A A = scalar c) :
     (∀ A : Mat K n, InImage g A → tr A = 0) ∧ ∃ d, n = 2*d := by
   obtain ⟨D,k,u,hk,_,bl,_,ht⟩ := gen g nc
   obtain ⟨_,e⟩ := sq D u
-  obtain ⟨z,rfl⟩ := balanced hk bl e
+  obtain ⟨z,rfl,_⟩ := balanced hk bl e
   obtain ⟨d,_,_,_,hd,_⟩ := bl
   exact ⟨fun _ a => ht _ (singlespan a) z, d, hd⟩
 
-private def shift (g : Poly K) := Poly.add (.const 1) g
+/-- The nonidentity clause of Binary follows already from Generic. -/
+lemma square_witness {g : Poly K} (gen : Generic K n) (nc : Noncentral n g) :
+    ∃ A : Mat K n, InImage g A ∧ prod A A ≠ scalar 0 := by
+  obtain ⟨D,k,u,hk,_,bl,_⟩ := gen g nc
+  exact ⟨D,u,fun e => (balanced hk bl e).2.2 rfl⟩
 
-private lemma shift_formula (g : Poly K) (x : Subst K n) :
+def shift (g : Poly K) := Poly.add (.const 1) g
+
+lemma shift_formula (g : Poly K) (x : Subst K n) :
     Matrix.of (eval x (shift g)) = 1 + Matrix.of (eval x g) := by
   change Matrix.of (scalar 1) + Matrix.of (eval x g) = _
   rw [scalar_eq, one_smul]
 
-private lemma shift_nc {g : Poly K} (nc : Noncentral n g) : Noncentral n (shift g) := by
+lemma shift_nc {g : Poly K} (nc : Noncentral n g) : Noncentral n (shift g) := by
   obtain ⟨_,⟨x,rfl⟩,bad⟩ := nc
   refine ⟨_,⟨x,rfl⟩,?_⟩
   rintro ⟨c,e⟩
@@ -126,17 +136,20 @@ private def Shifted (A : M K n) := ∃ c : K, ∃ X : M K n, Term X ∧ A = c �
 
 private lemma scale {g : Poly K} (z : ∀ A : Mat K n, InImage g A → tr A = 0)
     (sq : ∀ A : Mat K n, InImage g A → ∃ c, prod A A = scalar c)
-    {A : Mat K n} (hA : InImage (shift g) A) (c : K) : Shifted (c • Matrix.of A) := by
-  obtain ⟨x,rfl⟩ := hA
+    {p : Poly K} (hp : ∀ x : Subst K n, ∃ (a : K) (y : Subst K n),
+      Matrix.of (eval x p) = a • (1 : M K n) + Matrix.of (eval y g))
+    {A : Mat K n} (hA : InImage p A) (c : K) : Shifted (c • Matrix.of A) := by
+  obtain ⟨w,rfl⟩ := hA
+  obtain ⟨s,x,hx⟩ := hp w
   have h : InImage g (eval x g) := ⟨x,rfl⟩
   have a := z _ h
   obtain ⟨b,eq⟩ := sq _ h
   have t := congrArg Matrix.of eq
   rw [mul_eq,scalar_eq] at t
-  refine ⟨c,c • Matrix.of (eval x g),⟨?_,c * (c*b),?_⟩,?_⟩
+  refine ⟨c*s,c • Matrix.of (eval x g),⟨?_,c * (c*b),?_⟩,?_⟩
   · rw [trace_smul,← tr_eq,a,smul_zero]
   · rw [Matrix.smul_mul,Matrix.mul_smul,t,smul_smul,smul_smul,mul_assoc]
-  · rw [shift_formula,smul_add]
+  · rw [hx,smul_add,smul_smul]
 
 private lemma pad {p : Poly K} {T : M K n} (h : Can p T 3)
     (all : ∀ A : Mat K n, InImage p A → ∀ c : K, Shifted (c • Matrix.of A)) :
@@ -171,17 +184,36 @@ private lemma extract {T : M K n} (hn : 0 < n) (ht : trace T = 0)
     Fintype.card_fin,smul_eq_mul] at ht
   rw [(mul_eq_zero.mp ht).resolve_right (Nat.cast_ne_zero.mpr hn.ne'), zero_smul,zero_add]
 
-theorem residual (gen : Generic K n) (orb : Orbit K n) (hn : 8 ≤ n) (bin : Binary K n) :
-    ∃ (p : Poly K) (T : Mat K n), (∀ A : Mat K n, Span p A) ∧ tr T = 0 ∧
-      (Can p T 3 → ∃ m : K → Nat, Counts m n) := by
-  obtain ⟨g,nc,sq,_⟩ := bin
-  have z := (gc gen nc sq).1
+/-- The obstruction applies also to a variable scalar summand or none. -/
+theorem shifted_obstruction {g p : Poly K} (hn : 8 ≤ n)
+    (z : ∀ A : Mat K n, InImage g A → tr A = 0)
+    (sq : ∀ A : Mat K n, InImage g A → ∃ c, prod A A = scalar c)
+    (hp : ∀ x : Subst K n, ∃ (a : K) (y : Subst K n),
+      Matrix.of (eval x p) = a • (1 : M K n) + Matrix.of (eval y g)) :
+    ∃ T : Mat K n, tr T = 0 ∧ ¬ Can p T 3 := by
   let i : Fin n := ⟨0,by omega⟩
   let E : M K n := single i i 1
   let T : M K n := 1 - (n:K) • E
   have te : trace E = 1 := trace_single_eq_same i 1
   have ht : trace T = 0 := by simp [T,trace_sub,trace_smul,te]
-  refine ⟨shift g,T,?_,(tr_eq _).trans ht,?_⟩
+  refine ⟨T,(tr_eq _).trans ht,?_⟩
+  · intro can
+    obtain ⟨X,Y,Z,⟨tx,a,xx⟩,⟨ty,b,yy⟩,⟨tz,c,zz⟩,e⟩ :=
+      extract (by omega) ht (pad can (fun _ => scale z sq hp))
+    exfalso
+    apply Residual.noThree (E := E) (z := X i i) (by omega) xx tx yy ty zz tz _ te _ _ e
+    · simp [E,single_mul_single_same]
+    · simp [E,single_mul_mul_single,smul_single]
+    · simp [E,trace_single_mul]
+
+theorem residual (gen : Generic K n) (orb : Orbit K n) (hn : 8 ≤ n) (bin : Binary K n) :
+    ∃ (p : Poly K) (T : Mat K n), (∀ A : Mat K n, Span p A) ∧ tr T = 0 ∧
+      (Can p T 3 → ∃ m : K → Nat, Counts m n) := by
+  obtain ⟨g,nc,sq,_⟩ := bin
+  have z := (gc gen nc sq).1
+  obtain ⟨T,ht,bad⟩ := shifted_obstruction (p := shift g) hn z sq
+    (fun x => ⟨1,x,by rw [shift_formula,one_smul]⟩)
+  refine ⟨shift g,T,?_,ht,fun can => (bad can).elim⟩
   · intro A
     obtain ⟨D,k,hd,hk,_,bl,_⟩ := gen _ (shift_nc nc)
     have t : tr D ≠ 0 := by
@@ -191,14 +223,6 @@ theorem residual (gen : Generic K n) (orb : Orbit K n) (hn : 8 ≤ n) (bin : Bin
       exact Nat.cast_ne_zero.mpr (by omega)
     obtain ⟨B,c,hb,e⟩ := orb D A k hk bl (fun f => (t f).elim)
     exact ⟨_,B,c,fun i => conjugate _ D _ hd (hb i),e⟩
-  · intro can
-    obtain ⟨X,Y,Z,⟨tx,a,xx⟩,⟨ty,b,yy⟩,⟨tz,c,zz⟩,e⟩ :=
-      extract (by omega) ht (pad can (fun _ => scale z sq))
-    exfalso
-    apply Residual.noThree (E := E) (z := X i i) (by omega) xx tx yy ty zz tz _ te _ _ e
-    · simp [E,single_mul_single_same]
-    · simp [E,single_mul_mul_single,smul_single]
-    · simp [E,trace_single_mul]
 
 omit [CharZero K] in
 theorem even_of_binary (gen : Generic K n) (bin : Binary K n) : ∃ d, n = 2*d := by

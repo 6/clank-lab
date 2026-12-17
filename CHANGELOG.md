@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## matrix-width v2 (December 17, 2026)
+
+- Adds the Lean proof that four scaled values always suffice and that some cases at size ten require four. The proof uses five named theorems by others.
+- Updates the abstract and paper to describe the five hypotheses and what Lean checks. The full classification by size and the reduction to powers of two still rely on written arguments.
+
 ## gieseking-random-permutations v1 (December 17, 2026)
 
 - We answer in the negative a question recorded as open by van Handel (2025, §6.1). For uniform permutation representations of the Gieseking group, fixed norm and trace gaps against the regular representation appear on the complement of the constants with probability tending to 1, also for uniform transitive actions along degrees divisible by 10. Both strong and weak convergence fail.

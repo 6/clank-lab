@@ -1,5 +1,3 @@
-/- Conditional dependency check, Lean 4.34.0 core.
-   K is intended to be ℂ. No instance of Inputs is supplied. -/
 namespace Width
 
 abbrev Mat (K : Type) (n : Nat) := Fin n → Fin n → K

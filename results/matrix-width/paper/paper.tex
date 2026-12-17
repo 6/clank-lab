@@ -29,10 +29,12 @@
 \maketitle
 
 \begin{abstract}
-For $n \ge 2$, let $W(M_n(\mathbb{C}))$ be the least $h$ such that for every free associative polynomial $f$ over $\mathbb{C}$, every element of $\Span f(M_n(\mathbb{C}))$ is a linear combination of at most $h$ values of $f$.
-We prove $W(M_2(\mathbb{C})) = 2$, $W(M_n(\mathbb{C})) = 4$ when $n \ge 8$ and $M_n(\mathbb{C})$ admits a $2$-central (noncentral square-central) polynomial (condition $P(n)$), and $W(M_n(\mathbb{C})) = 3$ otherwise; since $P(10)$ holds (Kanel-Belov--Malev--Rowen), $\sup_{n \ge 2} W(M_n(\mathbb{C})) = 4$.
-This answers Bre\v{s}ar--\v{S}emrl Question~4.4 negatively (counterexample at $n = 10$) and Question~4.6 (four suffice for all $n \ge 2$; three suffice exactly when $n < 8$ or $P(n)$ fails, failing at $n = 10$), and reduces Bre\v{s}ar--Mart\'{\i}nez's problem to $P(2^a)$ ($a \ge 3$) via $P(2^a m) \iff P(2^a)$ for odd~$m$, building on Kanel-Belov--Malev--Rowen, Crawley-Boevey, and \v{S}penko.
-The main proof is written. Lean~4 checks the $n = 2$ and $n \ge 7$ lower-bound lemmas unconditionally and the $n \ge 3$ lower bound from a cited trace-polynomial input (\v{S}penko). It derives the classification, the uniform width, and the $n \ge 8$ obstruction from stated written and cited inputs, while Python checks the six-dimensional decomposition over $\mathbb{Q}$.
+For $n\ge2$, the Waring constant $W(M_n(\mathbb{C}))$ is the least $h$ such that for every noncommutative polynomial $f$ over $\mathbb{C}$, each matrix in the linear span of its values is a sum of $h$ scaled values of $f$.
+Four suffice, and a $2$-central polynomial of Kanel-Belov, Malev, and Rowen requires four at $n=10$.
+Bre\v{s}ar and \v{S}emrl asked whether three terms suffice for trace-zero matrices and whether four or three suffice for the whole algebra, and we show that three can fail in both settings.
+We use Crawley-Boevey's criterion to add conjugates, \v{S}penko's trace identities to force three terms and traces of odd powers to force four.
+For Bre\v{s}ar and Mart\'{\i}nez's problem we obtain $2$ for $n=2$, $4$ when $n\ge8$ admits a $2$-central polynomial, and $3$ otherwise, and reduce existence of $2$-central polynomials in even sizes to powers of two.
+The sharp uniform bound and its attainment at size ten are checked in Lean, given five published theorems.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization, computations and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 \end{abstract}
@@ -41,20 +43,29 @@ This work has not yet been reviewed by experts. The proofs, Lean formalization, 
 
 \section{Introduction}
 
-For any free associative polynomial $f$ on $M_n(\mathbb{C})$, at most four scaled values represent every element of $\Span_{\mathbb{C}} f(M_n(\mathbb{C}))$ for all $n \ge 2$; for $n \ge 8$, the exact width is governed by whether $M_n(\mathbb{C})$ admits a $2$-central (noncentral square-central) polynomial (condition $P(n)$), with width $2$ at $n = 2$ and $3$ for $3 \le n \le 7$.
-Whether $P(n)$ holds depends only on the $2$-part of $n$ (Theorem~\ref{thm:odd}): with Kanel-Belov, Malev, and Rowen~\cite{KBMR} for $n = 2q, 4q$ ($q$ odd), this determines the width for $8 \nmid n$ and reduces each $n = 2^a m$ ($a \ge 3$, $m$ odd) to the single question $P(2^a)$.
+Let $A=M_n(\mathbb{C})$, $n\ge2$. For $s\ge1$ and $f\in\mathbb{C}\langle X_1,\dots,X_s\rangle$, write $f(A)$ for its image on $A^s$.
+The \emph{Waring constant} $W(A)$ is the least $h$ such that for every such $f$ and $T\in\Span f(A)$, $T=\sum_{i=1}^h c_i f(x_i)$ with $c_i\in\mathbb C$ and independently chosen $x_i\in A^s$.
+Bre\v{s}ar and Mart\'{\i}nez~\cite[Definition~4.1, \S 4.1]{BM} ask for $W(A)$.
+We prove $W(A)\le4$, with equality at $n=10$.
 
-Formally, for $n \ge 2$, let $W(M_n(\mathbb{C}))$ (or $W(n)$) be the least $h \ge 0$ such that for every $f \in \mathbb{C}\langle X_1, \dots, X_s \rangle$, every $T \in \Span_{\mathbb{C}} f(M_n(\mathbb{C}))$ is a linear combination of at most $h$ values of $f$ with fresh inputs per term (zero padding equates ``at most $h$'' and ``$h$'').
-In Bre\v{s}ar and Mart\'{\i}nez~\cite[Definition~4.1, \S 4.1]{BM}, $W(M_n(\mathbb{C}))$ is the \emph{Waring constant} $W_{M_n}$, and they note that ``Computing $W_{M_n}$ remains an open problem'' (here $f$ has no degree cap and may depend on~$n$).
+A polynomial is an \emph{identity} of $A$ if it vanishes on $A$, and \emph{central} if scalar-valued but not an identity. It is \emph{$2$-central} if it takes a nonscalar value and its square is central.
+If $f$ takes a nonscalar value, $\Span f(A)$ is either the trace-zero space or $A$ by Bre\v{s}ar and Klep~\cite{BK}.
+Bre\v{s}ar~\cite{B20} proved $W(A)\le9$.
+Bre\v{s}ar and \v{S}emrl~\cite[Theorem~1.1, Question~4.4]{BS1} represented every trace-zero matrix as a sum of two differences of values of such an $f$ and asked whether three scaled values suffice.
+For $n>2$, two scaled values can fail for a $2$-central polynomial~\cite[Theorem~1.2]{BS1} (see also~\cite[Theorem~4.4]{BM}).
+A polynomial is cyclically equivalent to an identity if it differs from a polynomial identity by a sum of commutators, so its values have trace zero.
+For $f$ neither central nor cyclically equivalent to an identity, Bre\v{s}ar and \v{S}emrl represented every matrix by five scaled values and asked whether four or three suffice~\cite[Corollary~4.5, Question~4.6]{BS1}.
+Together these results give $W(A)\le5$.
 
-For nonidentity, noncentral $f$, Bre\v{s}ar and Klep~\cite{BK} showed $\Span_{\mathbb{C}} f(M_n(\mathbb{C})) \in \{\mathfrak{sl}_n(\mathbb{C}), M_n(\mathbb{C})\}$, and Bre\v{s}ar~\cite{B20} proved $W_{M_n} \le 9$.
-Bre\v{s}ar and \v{S}emrl~\cite[Theorems~1.1 and~1.2, Corollary~4.5, Questions~4.4 and~4.6]{BS1} showed that, for nonidentity noncentral $f$, every trace-zero matrix is a sum of two matrices in $f(M_n(\mathbb{C})) - f(M_n(\mathbb{C}))$ (four $\pm 1$-scaled values), whereas any $2$-central polynomial at $n > 2$ obstructs linear combinations of two values (also~\cite[Theorem~4.4]{BM}, which is conditional on such a polynomial existing; Kanel-Belov, Malev, and Rowen~\cite{KBMR} constructed them for $n = 2q$ and $n = 4q$, $q$ odd), and asked (Question~4.4) whether linear combinations of three values suffice for trace-zero matrices; for $f$ neither central nor cyclically equivalent to an identity, every matrix in $M_n(\mathbb{C})$ is a linear combination of five values of $f$, and they asked (Question~4.6) whether five can be replaced by four or three; together with the trace-zero result, this gives $W_{M_n} \le 5$.
-Under $n \ge \deg(f) - 1$, they proved a three-term trace-zero theorem~\cite[Theorem~3.1]{BS2}, and Bre\v{s}ar and Vol\v{c}i\v{c}~\cite{BV} proved $\mathfrak{sl}_n(\mathbb{C}) \subseteq f(M_n(\mathbb{C})) - f(M_n(\mathbb{C}))$ and individual width $W_{f,M_n(\mathbb{C})} \le 3$ for fixed nonconstant $f$ and large $n$, explaining why width-four witnesses depend on $n$.
-Here we determine $\sup_{n \ge 2} W(M_n(\mathbb{C})) = 4$, answer both questions of~\cite{BS1} as posed for all $n$ (negatively at $n = 10$ for Question~4.4; for Question~4.6, four terms always suffice and three do not), determine $W(M_n(\mathbb{C}))$ for $8 \nmid n$, and reduce $n = 2^a m$ ($a \ge 3$, $m$ odd) to $P(2^a)$, building on~\cite{KBMR}, Crawley-Boevey~\cite{CB1,CB2}, and \v{S}penko~\cite[Proposition~2.1]{Spenko}.
+In $W(A)$, the degree of $f$ is unrestricted and $f$ may depend on $n$.
+For nonconstant $f$, Bre\v{s}ar and \v{S}emrl obtained three terms for trace-zero matrices when $n\ge\deg f-1$~\cite[Theorem~3.1]{BS2}.
+For fixed nonconstant $f$ and large $n$, Bre\v{s}ar and Vol\v{c}i\v{c}~\cite{BV} proved $\mathfrak{sl}_n(\mathbb{C})\subseteq f(A)-f(A)$ and a three-term bound on $\Span f(A)$.
 
 \subsection{Main results}
 
-Formally, $P(n)$ holds if some $g \in \mathbb{C}\langle X_1, \dots, X_s\rangle$ is $2$-central for $M_n(\mathbb{C})$ (as in~\cite{KBMR,BS1}: nonscalar on $M_n(\mathbb{C})$, with every value squaring to a scalar); any witness attains a nonzero square, is traceless, and satisfies $g(0) = 0$ (Lemma~\ref{lem:generic}; equal multiplicities in~\cite[Remark~3.9]{B20}).
+Write $P(n)$ if some noncommutative polynomial $g$ over $\mathbb{C}$ takes a nonscalar value on $A$ while $g^2$ takes only scalar values.
+Then $g^2$ is a nonidentity by Lemma~\ref{lem:generic}, so $g$ is $2$-central.
+Kanel-Belov, Malev, and Rowen~\cite{KBMR} proved $P(2q)$ and $P(4q)$ for odd $q\ge1$.
 
 \begin{theorem}\label{thm:main}
 For every integer $n \ge 2$:
@@ -65,43 +76,47 @@ For every integer $n \ge 2$:
 \end{enumerate}
 \end{theorem}
 
+It is known that $P(n)$ forces $n$ even~\cite{KBMR} (see also~\cite[Remark~3.3]{BS1}). Lemma~\ref{lem:generic} gives a proof.
 \begin{theorem}\label{thm:odd}
-If $P(n)$ holds, then $n$ is even (\cite{KBMR}, \cite[Remark~3.3]{BS1}; reproved in Lemma~\ref{lem:generic}).
 For every integer $a \ge 1$ and every odd integer $m \ge 1$,
 \[
   P(2^a m) \iff P(2^a).
 \]
-Hence, with Theorem~\ref{thm:main} and~\cite{KBMR} (journal Proposition~2, as cited in~\cite{BS1}; \texttt{arXiv:1310.1598v1}, Proposition~1) for $P(2q), P(4q)$ ($q$ odd), $W(M_2(\mathbb{C})) = 2$; $W(M_n(\mathbb{C})) = 3$ for odd $n \ge 3$ and $n \in \{4, 6\}$; $W(M_n(\mathbb{C})) = 4$ for $n \ge 10$ with $n \equiv 2, 4, 6 \pmod 8$; and for $n = 2^a m$ ($a \ge 3$, $m$ odd), $W(M_n(\mathbb{C}))$ is $4$ or $3$ as $P(2^a)$ holds or fails.
+Thus $W(M_2(\mathbb{C}))=2$, $W(M_n(\mathbb{C}))=3$ for odd $n\ge3$ and for $n=4,6$, and $W(M_n(\mathbb{C}))=4$ for $n\ge10$ with $n\equiv2,4,6\pmod 8$.
+For $a\ge3$ and $m$ odd, $W(M_{2^a m}(\mathbb{C}))$ is four if $P(2^a)$ holds and three otherwise.
 \end{theorem}
 
 \begin{corollary}\label{cor:bs}
-Since $P(10)$ holds~\cite{KBMR} (journal Proposition~2; \texttt{arXiv:1310.1598v1}, Proposition~1):
+Over $\mathbb{C}$ we obtain the following answers.
 \begin{enumerate}
 \item[\textup{(i)}] The sharp uniform bound is $\sup_{n \ge 2} W(M_n(\mathbb{C})) = 4$, attained at $n = 10$.
-\item[\textup{(ii)}] Question~4.4 of~\cite{BS1} has a negative answer at $n = 10$ (via any $g$ witnessing $P(10)$ and the traceless target $I - 10 E_{11}$).
-\item[\textup{(iii)}] In Question~4.6 of~\cite{BS1}, four terms suffice for every $n \ge 2$ (answer Yes); three terms suffice exactly when $n < 8$ or $P(n)$ fails, and fail at $n = 10$ (answer No).
-At $n = 10$ (or any $n \ge 8$ with $P(n)$), both $1 + g$ and the zero-constant-term polynomial $h + g$ (with $h$ a nonidentity multilinear central polynomial in fresh variables) defeat three terms.
+\item[\textup{(ii)}] Question~4.4 of~\cite{BS1} has a negative answer. For any $g$ witnessing $P(10)$, the trace-zero matrix $I-10E_{11}$ is not a linear combination of three values of $g$.
+\item[\textup{(iii)}] For polynomials neither central nor cyclically equivalent to an identity (Question~4.6 of~\cite{BS1}), four scaled values suffice for every $n\ge2$. Three suffice exactly when $n<8$ or $P(n)$ fails.
+In particular, at $n=10$ and more generally whenever $n\ge8$ and $g$ witnesses $P(n)$, neither $1+g$ nor $h+g$ can represent $I-nE_{11}$ by three scaled values, where $h$ is a multilinear central polynomial of positive degree in variables disjoint from those of $g$.
 \end{enumerate}
 \end{corollary}
 
 \begin{remark}
-Every lower-bound witness ($x^2$ in Lemma~\ref{lem:lb2}, $f$ in Lemma~\ref{lem:lb3}, $h + g$ in Corollary~\ref{cor:bs}(iii)) has zero constant term, so Theorem~\ref{thm:main} holds for constant-free polynomials.
+The examples $x^2$, $f$ of Lemma~\ref{lem:lb3} and $h+g$ show that Theorem~\ref{thm:main} remains valid for polynomials with zero constant term.
 \end{remark}
 
 \begin{openquestion}
 Does $P(2^a)$ hold for any $a \ge 3$ (starting at $n = 8$)?
-Equivalently (\cite{KBMR}; Lemma~\ref{lem:div}), does every central division algebra of degree $2^a$ over $F \supseteq \mathbb{C}$ contain a quadratic extension?
+Equivalently (\cite{KBMR}; Lemma~\ref{lem:div}), does every central division algebra of degree $2^a$ over any field $F \supseteq \mathbb{C}$ contain a quadratic extension?
 \end{openquestion}
 
-Lean~4 checks the lower-bound lemmas (that for $n \ge 3$ from a cited input) and the conditional assembly; Python checks over $\mathbb{Q}$ the explicit decomposition used for $n = 6$ (Section~\ref{sec:verif}).
 
 \section{Proof overview}
 
-For upper bounds, central $f$ needs one term and similarity gives full orbits (Lemma~\ref{lem:lin}); noncentral $f$ yields a diagonalizable value $D$ with $k \ge 2$ equal-multiplicity eigenvalues ($k = 2 \implies P(n)$) matching the span's trace via the generic division algebra (Lemma~\ref{lem:generic}).
-Crawley-Boevey's quiver criterion~\cite{CB1,CB2} and Fillmore's diagonal prescription~\cite{Fillmore} give $3$ ($k \ge 3$) or $4$ ($k = 2$) scaled conjugates of $D$ (Lemma~\ref{lem:orbit}), lowered for $k = 2$, $n \in \{2, 4, 6\}$ by trace absorption and balanced-involution splittings (Lemma~\ref{lem:small}, Appendix~\ref{app:small}).
+For $f$ taking a nonscalar value, generic matrices (with independent indeterminate entries) yield a diagonalizable value with $k\ge2$ distinct eigenvalues of equal multiplicity.
+For nonscalar targets, Crawley-Boevey's criterion~\cite{CB1,CB2} will give $h$ scaled conjugates whenever $h(1-1/k)\ge2$. Thus three work for $k\ge3$ and four for $k=2$. Fillmore's theorem~\cite{Fillmore} handles scalar targets.
+When $k=2$, subtracting the mean eigenvalue and clearing denominators gives $P(n)$. Decomposing the traceless part into scaled traceless involutions and adjusting scalar parts gives at most two terms at $n=2$ and three at $n=4,6$ (Appendix~\ref{app:small}).
 
-For lower bounds, $x^2$ forces two terms at $n = 2$ (Lemma~\ref{lem:lb2},~\cite[\S 4.1]{BM}), \v{S}penko's trace polynomials~\cite[Proposition~2.1]{Spenko} force three for $n \ge 3$ (Lemma~\ref{lem:lb3}), and a four-variable moment recurrence extends~\cite[Theorem~1.2]{BS1} to bar $I - n E_{11}$ for $n \ge 7$ (Lemma~\ref{lem:lb4}).
-Via quadratic subfields (Lemma~\ref{lem:div}), primary decomposition (extending~\cite{KBMR}) gives $P(2^a) \implies P(2^a m)$ and an iterated skew Laurent division algebra gives the converse (Theorem~\ref{thm:odd}).
+For $n\ge3$, \v{S}penko's trace identities give a polynomial with $I$ in the span of its values but no two scaled values summing to $I$ (Lemma~\ref{lem:lb3}).
+To show four are necessary when $n\ge8$ and $P(n)$ holds, suppose $I-nE_{11}=X+Y+Z$ for scaled values of a $2$-central polynomial.
+All odd powers of $Y+Z$ have trace zero. For $I-nE_{11}-X$, vanishing of the traces of its third and fifth powers forces the trace of its seventh power to be nonzero when $n\ge7$.
+
+Finally, we translate $P(n)$ into existence of quadratic subfields. Primary decomposition adds odd factors to $n$, and a skew Laurent series construction removes them.
 
 \section{Upper bounds}
 
@@ -116,27 +131,28 @@ If all values are scalar, either all vanish or one nonzero value spans the scala
 Simultaneous conjugation of inputs conjugates the value by induction over constants, variables, addition, and multiplication.
 \end{proof}
 
+As in~\cite[Theorem~4.1]{BS1} and~\cite{KBMR}, evaluate $f$ on $s\ge2$ generic matrices (adjoining a dummy variable if necessary) whose entries are independent commuting indeterminates over $\mathbb{C}$.
+They generate a $\mathbb{C}$-algebra $R\subset M_n(L)$, where $L$ is the field of rational functions in those entries.
+Since $Z(R)\subset L\cdot I$ (see below) is a domain, put $K=\Frac(Z(R))$. The \emph{generic minimal polynomial} is that of this value $F\in R$ over $K$.
 \begin{lemma}\label{lem:generic}
 Let $n \ge 2$ and let $f$ be a free associative polynomial over $\mathbb{C}$ taking a nonscalar value on $M_n(\mathbb{C})$.
 \begin{enumerate}
-\item[\textup{(i)}] There exist $D \in f(M_n(\mathbb{C}))$ and integers $k \ge 2$, $d \ge 1$ with $kd = n$ such that $D$ is diagonalizable with $k$ distinct eigenvalues of multiplicity $d$, and $\tr D = 0$ implies $\tr T = 0$ for every $T \in \Span f(M_n(\mathbb{C}))$.
-\item[\textup{(ii)}] If $k = 2$ (the degree of the generic minimal polynomial), then $P(n)$ holds with a witness attaining a nonzero square.
+\item[\textup{(i)}] Let $k$ be the degree of the generic minimal polynomial of $f$ over $K$. Then $k\ge2$, and there exist $D\in f(M_n(\mathbb{C}))$ and an integer $d\ge1$ with $kd = n$ such that $D$ is diagonalizable with $k$ distinct eigenvalues of multiplicity $d$, and $\tr D = 0$ implies $\tr T = 0$ for every $T \in \Span f(M_n(\mathbb{C}))$.
+\item[\textup{(ii)}] If $k = 2$, then $P(n)$ holds with a witness attaining a nonzero square.
 \item[\textup{(iii)}] Conversely, any $g$ witnessing $P(n)$ attains a nonzero square, forces $n$ even, has only trace-zero values, and satisfies $g(0) = 0$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Take $s \ge 2$ generic $n \times n$ matrices (adding an unused variable if needed).
-As in~\cite[Theorem~4.1]{BS1} and~\cite{KBMR}, let $L$ be the rational function field in the entries, $R \subset M_n(L)$ the generic matrix algebra, and $K = \Frac(Z(R))$.
-Its central localization $\Delta = R \otimes_{Z(R)} K$ is a central division algebra of degree $n$ over $K$ by Amitsur's theorem~\cite{Amitsur} (see also~\cite{Rowen}).
+The central localization $\Delta = R \otimes_{Z(R)} K$ is a central division algebra of degree $n$ over $K$ by Amitsur's theorem~\cite{Amitsur} (see~\cite[\S 1.4.1]{KBMRY}).
 Specializing two generators to a diagonal matrix with distinct entries and the all-ones matrix produces all diagonal projectors by interpolation and hence all $n^2$ matrix units by sandwiching, so $L \cdot R = M_n(L)$.
 Thus $Z(R) \subset L \cdot I$, $K \hookrightarrow L$, and $\Delta \otimes_K L \xrightarrow{\sim} M_n(L)$ by simplicity and dimension.
 
-The generic value $F \in R$ is noncentral, so its minimal polynomial $m \in K[t]$ is irreducible of degree $k \ge 2$ and separable.
-Its reduced characteristic polynomial $\chi \in K[t]$ satisfies $m(F) = 0$ in $M_n(L)$, so every root of $\chi$ is a root of $m$, forcing $\chi = m^d$ with $kd = n$.
+As $F$ has a nonscalar specialization, it is noncentral. Thus its minimal polynomial $m \in K[t]$ is irreducible of degree $k \ge 2$ and separable.
+Its reduced characteristic polynomial $\chi\in K[t]$ is the characteristic polynomial of $F$ in $M_n(L)$. Since $m(F)=0$ in $M_n(L)$, every root of $\chi$ is a root of $m$, forcing $\chi = m^d$ with $kd = n$.
 Choose a nonzero common denominator $z \in Z(R)$ for the coefficients of $m$; its powers clear denominators in $m(F) = 0$, $\chi = m^d$, and the discriminant of $m$.
 Avoiding the zeros of $z$, the discriminant numerator, and (when $\tr F \ne 0$) $\tr F$ gives a nonempty Zariski-open subset of $M_n(\mathbb{C})^s$.
-Any specialization $D$ there is diagonalizable with $k$ distinct eigenvalues of multiplicity $d$, and $\tr D = 0$ forces $\tr F \equiv 0$, proving~(i).
+Any specialization $D$ there is diagonalizable with $k$ distinct eigenvalues of multiplicity $d$, and $\tr D = 0$ forces $\tr F \equiv 0$, proving~(i) (compare~\cite[Remark~3.9]{B20} for the $2$-central case).
 
 If $k = 2$, write $m(t) = (t - u)^2 - \beta^2$ with $u = (\tr F)/n \in K$ and $\beta^2 \in K^\times$ a nonsquare.
 Writing $u = z_1 / z_0$ with $z_0, z_1 \in Z(R)$, $z_0 \ne 0$, the nonscalar element $z_0 F - z_1 I \in R$ is represented by a free polynomial $g$ whose square $z_0^2 \beta^2 I$ is nonzero and lies in $R \cap K = Z(R)$, proving~(ii).
@@ -156,31 +172,36 @@ Choose $c_1, \dots, c_h \in \mathbb{C}^\times$ with $(\sum_{i=1}^h c_i)\tr D = \
 Put $A_i = c_i D$ for $1 \le i \le h$.
 
 \emph{Nonscalar $T$.}
-Set $A_{h+1} = -T$, so $\sum_{i=1}^{h+1} \tr A_i = 0$, and apply~\cite[Theorem~1]{CB2}.
-For each $A_i$, order the linear factors $t - \xi_{i,j}$ ($1 \le j \le w_i$) of its minimal polynomial and form the ranks $r_{i,0} = n$, $r_{i,j} = \operatorname{rank} \prod_{\ell=1}^j (A_i - \xi_{i,\ell} I)$, ending at $r_{i,w_i} = 0$.
-For each eigenvalue, successive drops count Jordan blocks of length at least $1, 2, \dots$; merging these lists across eigenvalues in nonincreasing order (keeping internal order) gives positive nonincreasing drops, all equal to $d$ for $i \le h$.
-Form the star quiver with center entry $\alpha_0 = n$ and $h + 1$ legs carrying $r_{i,1}, \dots, r_{i,w_i - 1}$.
+Set $A_{h+1} = -T$, so $\sum_{i=1}^{h+1} \tr A_i = 0$.
+Order the factors of each minimal polynomial $\prod_{j=1}^{w_i}(t-\xi_{i,j})$, allowing repetitions. Set $r_{i,0} = n$, $r_{i,j} = \operatorname{rank} \prod_{\ell=1}^j (A_i - \xi_{i,\ell} I)$, ending at $r_{i,w_i} = 0$.
+The drops $r_{i,j-1}-r_{i,j}$ for successive occurrences of each eigenvalue count Jordan blocks of length at least $1,2,\dots$ respectively. Merge these lists in nonincreasing order, preserving internal order. All drops are positive and for $i\le h$ equal $d$.
+On the star quiver with $h+1$ legs take the dimension vector $\alpha$ with central entry $\alpha_0=n$ and entries $\alpha_{i,j}=r_{i,j}$ for $1\le j<w_i$ on leg $i$.
 Every leg is nonempty (since $k \ge 2$ and $T$ is nonscalar), so support is full and connected.
 At each leg vertex, twice the entry is at most the sum of neighbors (with a terminal zero) by drop monotonicity.
 At the center, the sum of neighbors is $h(n - d) + r_{h+1,1} > 2n$ since $r_{h+1,1} > 0$ and $h(1 - 1/k) \ge 2$.
-Thus $\alpha$ lies in the fundamental region with strict inequality at the center.
+The Cartan matrix $C$ has diagonal $2$, entries $-1$ on edges and zeros elsewhere. Thus $C\alpha\le0$, strictly at the center, placing $\alpha$ in the fundamental region by connectedness.
 
-Apply~\cite[Theorem~8.1]{CB1} at parameter zero over $\mathbb{C}$ (specialized to star quivers in~\cite[\S 5]{CB2}; no reflection at a nonzero-parameter vertex occurs).
-Case~I requires equality at the center for an affine null vector; case~II requires adjacent entries equal to $1$, excluded by strict decrease along every edge; in case~III an affine subquiver carrying a multiple of its null vector is joined by one edge at an extending vertex of mark $1$.
-Any affine subquiver of a star must contain the center and at least three of its neighbors (otherwise it is a path).
-Twice the center's affine mark equals the sum of its adjacent positive marks, so the center mark exceeds $1$; hence the extending vertex lies elsewhere, forcing all neighbors of the center inside the affine subquiver and giving equality at the center, impossible.
-Thus $\alpha \in \Sigma_0$.
+Put $p(\beta)=1-\tfrac12\beta^T C\beta$.
+Write $\Sigma_\lambda$ for the positive roots $\beta$ orthogonal to $\lambda$ such that $p(\beta)>\sum_t p(\beta^{(t)})$ for every decomposition of $\beta$ into at least two positive roots $\beta^{(t)}$ orthogonal to $\lambda$.
+For $\lambda_0=-\sum_i\xi_{i,1}$ and $\lambda_{i,j}=\xi_{i,j}-\xi_{i,j+1}$, Crawley-Boevey~\cite[Theorem~1]{CB2} gives an irreducible tuple in the prescribed classes summing to zero exactly when $\alpha\in\Sigma_\lambda$.
 
-Set $\lambda_0 = -\sum_{i=1}^{h+1} \xi_{i,1}$ and $\lambda_{i,j} = \xi_{i,j} - \xi_{i,j+1}$.
-Telescoping by drops gives $\lambda \cdot \alpha = -\sum_{i=1}^{h+1} \tr A_i = 0$.
-With $p(\beta) = 1 - \frac{1}{2}\beta^T C \beta$ ($C$ the graph Cartan matrix), the strict inequality $p(\alpha) > \sum p(\beta^{(t)})$ over all nontrivial positive-root decompositions at zero holds a fortiori over those pairing to zero with $\lambda$, so $\alpha \in \Sigma_\lambda$.
-Then~\cite[Theorem~1]{CB2} yields a sum-zero tuple in the prescribed classes; conjugating the last term to $-T$ and dividing the first $h$ by $c_i$ solves the problem.
+At parameter zero, a vector in the fundamental region with full support can fail to belong to $\Sigma_0$ only in the three cases of~\cite[Theorem~8.1]{CB1}.
+In Case~I, $\alpha$ is a multiple of an affine null vector, the primitive positive vector for which twice each entry equals the sum of its neighbors. This contradicts strict inequality at the center.
+Case~II requires adjacent entries both equal to one, impossible since entries decrease strictly along each leg.
+In Case~III an affine subquiver carrying a multiple of its null vector is joined to the rest by one edge at an extending vertex, where the null vector has entry (mark) one.
+Such a subquiver contains the center and at least three of its neighbors, since otherwise it is a path.
+Twice the central mark is therefore at least three, so the mark is at least two. The joining edge cannot meet the center. All neighbors of the center thus lie inside the subquiver, forcing equality at the center.
+
+Thus $\alpha\in\Sigma_0$. Telescoping gives $\lambda\cdot\alpha=-\sum_i\tr A_i=0$.
+The strict inequality at zero applies to every positive-root decomposition, in particular to those orthogonal to $\lambda$. Hence $\alpha\in\Sigma_\lambda$.
+Conjugate the resulting tuple so its last term is $-T$. The other terms now sum to $T$ and are similar to $c_iD$.
 
 \emph{Scalar $T$.}
 Write $T = \tau I_n$ and reorder $D$ as $d$ copies of a $k \times k$ diagonal matrix $L$ with distinct entries.
 In one copy, $M = \tau I_k - (\sum_{i=1}^{h-2} c_i) L$ is nonscalar with trace $(c_{h-1} + c_h)\tr L$.
-By Fillmore's prescribed-diagonal theorem~\cite{Fillmore}, any nonscalar $k \times k$ matrix $A$ is similar to one with any prescribed diagonal $(a_1, \dots, a_k)$ summing to $\tr A$: choose $v$ outside the eigenvectors of $A$, set $w = A v - a_1 v$, and extend $(v, w)$ to a basis; if $k \ge 3$ and the trailing block is scalar, add $v$ to the third basis vector (leaving the first column fixed and creating a $(2,3)$ entry $1$), and induct on the trailing block ($k = 1$ is fixed by trace).
-Apply this to $M$ with diagonal $(c_{h-1} + c_h) L$, split the conjugate into upper and lower triangular parts with diagonals $c_{h-1} L$ and $c_h L$ (both diagonalizable by distinctness), undo the basis change, and take the direct sum of $d$ copies.
+Fillmore's theorem~\cite{Fillmore} gives a conjugate of $M$ with diagonal $(c_{h-1}+c_h)L$.
+Split it into upper and lower triangular matrices with diagonals $c_{h-1}L$ and $c_hL$. Each has distinct eigenvalues and hence is diagonalizable.
+Undo the conjugation and take $d$ copies.
 \end{proof}
 
 \begin{lemma}\label{lem:small}
@@ -197,7 +218,8 @@ $W(M_2(\mathbb{C})) \ge 2$.
 \end{lemma}
 
 \begin{proof}
-As in~\cite[\S 4.1]{BM} (ruling out $W_{M_n} = 1$ via a maximal-nilindex nilpotent), for $f(x) = x^2$, $E_{12} = (E_{11} + E_{12})^2 - E_{11}^2 \in \Span f(M_2(\mathbb{C}))$.
+Use the square polynomial $f(x)=x^2$ as in~\cite[\S 4.1]{BM}.
+Then $E_{12}=(E_{11}+E_{12})^2-E_{11}^2\in\Span f(M_2(\mathbb{C}))$.
 Any square root of a nonzero multiple of $E_{12}$ is nilpotent and therefore has square zero in dimension two.
 \end{proof}
 
@@ -206,9 +228,12 @@ For every $n \ge 3$, $W(M_n(\mathbb{C})) \ge 3$.
 \end{lemma}
 
 \begin{proof}
-By the Razmyslov--Formanek trace identity~\cite{Formanek,Razmyslov} (see~\cite{Rowen}, restated in~\cite[Proposition~2.1]{Spenko}), a multilinear central nonidentity $s$ in auxiliary variables and a first trace polynomial yield operations with values $s = c I$ and $t(U) = c \tr(U) I$ (keeping the auxiliary variables fixed), attaining $c = 1$ independently of a fresh variable $Y$.
+By the Razmyslov--Formanek trace identity~\cite{Formanek,Razmyslov} in the form of~\cite[Proposition~2.1]{Spenko}, there are a multilinear central polynomial $s$ in auxiliary variables and a polynomial $t(U)$ in $U$ and the same variables such that whenever $s=cI$, we have $t(U)=c\tr(U)I$.
+Scale one auxiliary variable to attain $c=1$ and take $Y$ distinct from all auxiliary variables.
 Set $Z = s Y - \frac{1}{n} t(Y)$, $Q = t(Z^2)$, $R = t(Z^3)$, and $f = s^3 Q(Q Z + R)$.
-Every value of $f$ equals $G(c Z)$, where $G(A) = q(A)^2 A + q(A) r(A) I$ with $q(A) = \tr(A^2)$ and $r(A) = \tr(A^3)$; conversely $c = 1$ and $Y = A$ realizes $G(A)$ for every traceless $A$.
+Write $A=Y-\frac1n\tr(Y)I$, $q(A)=\tr(A^2)$, $r(A)=\tr(A^3)$ and $G(A)=q(A)^2 A+q(A)r(A)I$.
+Then $Z=cA$, $Q=c^3q(A)I$ and $R=c^4r(A)I$, so $f$ evaluates to $G(c^2A)=c^{10}G(A)$.
+Conversely, $c=1$ and $Y=A$ realize $G(A)$ for every traceless $A$.
 
 The three cyclic permutations in the first three coordinates of $\diag(1, 1, -2, 0, \dots, 0)$ sum to zero and have $q = 6$, $r = -6$, so their $G$-values sum to $-108 I$ and $I \in \Span f(M_n(\mathbb{C}))$.
 Any scaled value $\alpha G(A) = H + b I$ ($\tr H = 0$) satisfies $\tr(H^3) = b \tr(H^2)$, with $\tr(H^2) = 0 \implies b = 0$.
@@ -225,9 +250,9 @@ Expanding $S^2$ shows that $S^2$ commutes with $Y$ and $Z$.
 For $U_j = (S^2)^j$, $\tr(U_0 Y) = \tr(U_0 Z) = 0$, and cyclicity gives $\tr(U_{j+1} Y) = (c + d)\tr(U_j Y) + 2c\tr(U_j Z)$ (and symmetrically for $Z$).
 Induction yields $\tr(U_j Y) = \tr(U_j Z) = 0$, hence $\tr(S^{2j+1}) = 0$ for all $j \ge 0$.
 
-Put $R = I - X - n E = S$ and $z = X_{11}$, so $E X E = z E$.
-For $U = R^j$, record $(t_j, x_j, e_j, w_j) = (\tr U, \tr(U X), \tr(E U), \tr(E X U))$, starting at $(n, 0, 1, z)$.
-Using $U R$ in the first two coordinates and $R U$ in the last two gives
+Since $S = I - X - n E$, put $z = X_{11}$, so $E X E = z E$.
+For $U = S^j$, record $(t_j, x_j, e_j, w_j) = (\tr U, \tr(U X), \tr(E U), \tr(E X U))$, starting at $(n, 0, 1, z)$.
+Using $U S$ in the first two coordinates and $S U$ in the last two gives
 \[
   (t_{j+1}, x_{j+1}, e_{j+1}, w_{j+1})
   = (t_j - x_j - n e_j,\; x_j - b t_j - n w_j,\; e_j - w_j - n e_j,\; w_j - b e_j - n z e_j).
@@ -243,7 +268,7 @@ impossible for $n \ge 7$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-For the upper bounds, apply Lemma~\ref{lem:lin} if $f$ is central, else Lemma~\ref{lem:generic}(i) to get $D$ with $k \ge 2$ equal blocks.
+Apply Lemma~\ref{lem:lin} if every value of $f$ is scalar. Otherwise Lemma~\ref{lem:generic}(i) gives $D$ with $k\ge2$ distinct eigenvalues of equal multiplicity.
 If $k \ge 3$, Lemmas~\ref{lem:lin} and~\ref{lem:orbit} give $3$ terms.
 If $k = 2$ and $n < 8$ (so $n \in \{2, 4, 6\}$), Lemma~\ref{lem:small} gives $2$ terms at $n = 2$ and $3$ at $n = 4, 6$.
 If $k = 2$ and $n \ge 8$, Lemma~\ref{lem:generic}(ii) forces $P(n)$ and Lemmas~\ref{lem:lin} and~\ref{lem:orbit} give $4$ terms.
@@ -255,58 +280,59 @@ In any representation of $T$ by at most three scaled values of $f$, taking trace
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:bs}]
-By~\cite{KBMR} (Proposition~2 of the journal version, as cited in~\cite{BS1}; Proposition~1 of \texttt{arXiv:1310.1598v1}), $P(n)$ holds for $n = 2q$ and $n = 4q$ ($q$ odd), in particular for $n = 10$; Theorem~\ref{thm:main} then gives~(i).
-For~(ii), if $g$ witnesses $P(10)$ (or $P(n)$ for $n \ge 8$), then $g$ is nonidentity and noncentral, every scaled value is traceless with scalar square by Lemma~\ref{lem:generic}(iii), and Lemma~\ref{lem:lb4} bars $I - n E_{11}$ from three terms.
-For~(iii), any $f$ neither central nor cyclically equivalent to an identity satisfies $\Span f(M_n(\mathbb{C})) = M_n(\mathbb{C})$ by~\cite[Corollary~4.5]{BS1}, so Theorem~\ref{thm:main} gives four terms for every $n \ge 2$ and three when $n < 8$ or $P(n)$ fails.
-For ``three'', $1 + g$ is noncentral and has trace-$n$ values (hence is not cyclically equivalent to an identity, as commutators are traceless), yet fails at $I - n E_{11}$.
-If constants are disallowed, choose a nonidentity multilinear central polynomial $h$ of positive degree in fresh variables (e.g., $s$ in~\cite[Proposition~2.1]{Spenko}); then $h + g$ has zero constant term (since $g(0) = 0$), attains $I + g(M_n(\mathbb{C}))$ by scaling one variable of $h$, is neither central nor cyclically equivalent to an identity, and suffers the same three-term obstruction at $I - n E_{11}$ after trace cancellation.
+Part~(i) follows from $P(10)$~\cite{KBMR} and Theorem~\ref{thm:main}.
+For~(ii), scaled values of $g$ are traceless with scalar square by Lemma~\ref{lem:generic}(iii), so Lemma~\ref{lem:lb4} applies.
+For~(iii), the polynomials in Question~4.6 have full span~\cite[Corollary~4.5]{BS1}, so Theorem~\ref{thm:main} gives the upper bounds.
+Conversely, $1+g$ takes nonscalar values of trace $n$, as does $h+g$ since scaling one variable lets $h$ attain $I$ independently of $g$ (take $h=s$ from~\cite[Proposition~2.1]{Spenko}).
+Thus both qualify, and taking traces cancels the scalar summands in either case, leaving the obstruction of Lemma~\ref{lem:lb4}.
 \end{proof}
 
 \section{Odd-factor reduction}
 
-Noted in~\cite{KBMR}; proved here for completeness.
+Kanel-Belov, Malev, and Rowen~\cite{KBMR} noted the following characterization of $P(n)$. We include a proof.
 
 \begin{lemma}\label{lem:div}
 For $n \ge 2$, $P(n)$ holds over $\mathbb{C}$ if and only if every central division algebra of degree $n$ over any field $F \supseteq \mathbb{C}$ contains a quadratic extension of $F$.
 \end{lemma}
 
 \begin{proof}
-If $g$ witnesses $P(n)$, then $[g^2, y] = 0$ holds on $M_n(\mathbb{C})$ while $[g, y] = 0$ fails ($y$ fresh).
-Over an infinite field, vanishing of a polynomial map equals vanishing of its coordinate polynomials in a basis, so scalar extension to a splitting field preserves and reflects both identities between $M_n(\mathbb{C})$ and any degree-$n$ central division algebra $D$ over $F \supseteq \mathbb{C}$.
-Thus $D$ contains $x \notin F$ with $x^2 \in F$, giving a quadratic subfield $F(x)$.
+For $g$ witnessing $P(n)$ and a variable $y$ absent from $g$, $[g^2,y]$ is an identity and $[g,y]$ is not.
+Both facts transfer to any such division algebra $D$ by passage to a common splitting field. Indeed, over infinite fields identities amount to vanishing of coordinate polynomials.
+Hence some $x\in D\setminus F$ satisfies $x^2\in F$ and generates a quadratic subfield.
 
-Conversely, apply the condition to the generic division algebra $\Delta$ over $K \supseteq \mathbb{C}$ from Lemma~\ref{lem:generic}.
-A nonzero element $x$ of field trace zero in a quadratic subfield satisfies $x \notin K$ and $x^2 \in K$.
-Choosing $z \in Z(R) \setminus \{0\}$ with $z x \in R$ gives a noncentral $z x \in R$ with $(z x)^2 \in R \cap K = Z(R)$ nonzero, whose representing polynomial witnesses $P(n)$.
+Conversely, recall the generic division algebra $\Delta=R\otimes_{Z(R)}K$ of degree $n$ over $K$ from Lemma~\ref{lem:generic}. In a quadratic subfield over $K$, take a nonzero element $x$ of field trace zero. Then $x\notin K$ and $x^2\in K$.
+Clear denominators with $0\ne z\in Z(R)$ so $zx\in R$. Since $(zx)^2\in R\cap K=Z(R)$, a polynomial representing $zx$ witnesses $P(n)$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:odd}]
-$P(n)$ forces $n$ even by Lemma~\ref{lem:generic}(iii) (cf.~\cite{KBMR,BS1}).
-Let $r = 2^a$ ($a \ge 1$) and $m \ge 1$ be odd.
+If $P(n)$ holds, then $n$ is even by Lemma~\ref{lem:generic}(iii).
+Put $r=2^a$ with $a\ge1$ and take $m\ge1$ odd.
 If $P(r)$ holds, primary decomposition writes any central division algebra of degree $rm$ over $F \supseteq \mathbb{C}$ as $D_1 \otimes_F D_2$ of coprime degrees $r, m$; $D_1$ supplies a quadratic subfield, giving $P(rm)$ by Lemma~\ref{lem:div} (as used for $r = 2, 4$ in~\cite{KBMR}).
 
 Conversely, assume $P(rm)$ and let $D$ be a central division algebra of degree $r$ over $F \supseteq \mathbb{C}$.
-For $m > 1$, fix a primitive $m$-th root of unity $\zeta \in \mathbb{C}$ and form
+For $m > 1$, fix a primitive $m$-th root of unity $\zeta \in \mathbb{C}$ and form the iterated skew Laurent series ring
 \[
   E = D((u))((v; \sigma)), \qquad \sigma|_D = \mathrm{id}, \quad \sigma(u) = \zeta u, \quad v u = \zeta u v.
 \]
-Inverses exist by factoring out the leading term and applying the geometric series in $u$ and then in $v$, so $E$ is a division ring.
+Inverses exist by factoring out the lowest-order term and applying the geometric series in $u$ and then in $v$, so $E$ is a division ring.
 Commuting with $u, v$ forces exponents to be multiples of $m$, and commuting with $D$ forces coefficients into $F$; hence $Z = Z(E) = F((u^m))((v^m))$.
 Grouping exponents modulo $m$ shows that an $F$-basis of $D$ times $\{u^p v^q : 0 \le p, q < m\}$ is a $Z$-basis of $E$, so $E$ has degree $rm$ and $E \cong (D \otimes_F Z) \otimes_Z A_m$, where $A_m$ is the degree-$m$ symbol algebra generated by $u, v$.
 
 By Lemma~\ref{lem:div}, choose $X \in E \setminus Z$ with $X^2 \in Z$.
 Then $Z(X)/Z$ is quadratic and $X$ has field trace zero.
-In a left $Z(X)$-basis of $E$, left multiplication by $X$ has $Z$-trace zero; after splitting it equals $rm \Trd_{E/Z}(X)$, so $\Trd_{E/Z}(X) = 0$.
+Let $\Trd_{E/Z}$ denote the reduced trace, the matrix trace after splitting $E$.
+In a left $Z(X)$-basis of $E$, left multiplication by $X$ has $Z$-trace zero.
+After splitting, the same trace is $rm\Trd_{E/Z}(X)$, so $\Trd_{E/Z}(X)=0$.
 Write $X = \sum_{0 \le p, q < m} X_{p,q} u^p v^q$ with $X_{p,q} \in D \otimes_F Z$.
 Conjugation by $v$ scales the $(p, q)$ summand by $\zeta^p$ and conjugation by $u$ scales it by $\zeta^{-q}$, so invariance of reduced trace kills all terms with $(p, q) \ne (0, 0)$.
 Under $E \cong (D \otimes_F Z) \otimes_Z A_m$, this yields $0 = \Trd_{E/Z}(X) = m \Trd_{(D \otimes_F Z)/Z}(X_{0,0})$, so $\Trd_{D/F}$ vanishes on every coefficient of $X_{0,0}$.
 
-Order monomials lexicographically by $v$-exponent, then $u$-exponent, and let $b u^i v^j$ ($b \in D^\times$) be the leading term of $X$.
-The leading term of $X^2$ is $\zeta^{ij} b^2 u^{2i} v^{2j} \ne 0$.
+Order monomials lexicographically by $v$-exponent, then $u$-exponent, and let $b u^i v^j$ ($b \in D^\times$) be the lowest-order term of $X$.
+The lowest-order term of $X^2$ is $\zeta^{ij} b^2 u^{2i} v^{2j} \ne 0$.
 Centrality of $X^2$ and oddness of $m$ force $m \mid i$ and $m \mid j$, so $\zeta^{ij} = 1$, $b^2 \in F$, and $b u^i v^j$ lies in $X_{0,0}$, giving $\Trd_{D/F}(b) = 0$.
 Since $b \ne 0$ and scalars have reduced trace $r$ times their value, $b \notin F$; hence $F(b)$ is quadratic in $D$, proving $P(r)$.
 
-Explicit values of $W(n)$ follow from Theorem~\ref{thm:main} and~\cite{KBMR} for $n = 2q, 4q$ ($q$ odd).
+Explicit values of $W(M_n(\mathbb{C}))$ follow from Theorem~\ref{thm:main} and~\cite{KBMR} for $n = 2q, 4q$ ($q$ odd).
 \end{proof}
 
 \begin{remark}
@@ -315,33 +341,49 @@ For even $m$, the skew extension $E$ already contains the quadratic subfield $Z(
 
 \section{Formal verification and reproducibility}\label{sec:verif}
 
-Six Lean~4 modules in namespace \texttt{Width} and \texttt{Challenge.lean} (the default target, restating the headline theorems for matrices of type Mathlib \texttt{Matrix (Fin n) (Fin n) }$\mathbb{C}$, with polynomials as the project's \texttt{Poly} syntax trees evaluated by \texttt{Width.eval}; \texttt{Generic}, \texttt{Orbit}, \texttt{Small}, \texttt{TraceOps} remain project definitions) formalize core lower bounds and conditional assembly with \texttt{\#guard\_msgs} axiom checks (Appendix~\ref{app:lean}).
-Lean proofs are checked by Lean's kernel in \texttt{lake build}; no external re-checker was run.
+Corollary~\ref{cor:bs}(i) over $\mathbb{C}$ is checked in Lean, given these five published theorems.
+\begin{enumerate}
+\item Kanel-Belov, Malev, and Rowen~\cite{KBMR}, Proposition~1 in \texttt{arXiv:1310.1598v1}, Definitions~1--2. For $q=5$ we get homogeneous $2$-central $g$ at $n=10$ with $g^2$ a nonidentity.
+\item \v{S}penko~\cite[Proposition~2.1]{Spenko}, trace identities used by \texttt{Width.GenericModel.generic} in \texttt{GenericBound.lean} to put the characteristic polynomial in $K[t]$ (Lemma~\ref{lem:generic}).
+\item Amitsur's theorem~\cite[\S 1.4.1]{KBMRY} on generic matrices. Proposition~1.31 there describes central fractions.
+\item Crawley-Boevey~\cite[Theorem~8.1]{CB1}, exceptions for full support and zero parameter in the fundamental region.
+\item Crawley-Boevey~\cite[Theorem~1]{CB2}, a sufficient condition for a zero sum in prescribed conjugacy classes.
+\end{enumerate}
+Lean checks the deduction from these hypotheses (\texttt{Inputs}). Comparison with the sources is external.
+For $M$ in Lemma~\ref{lem:orbit}, \texttt{ScalarDirect.diag\_prescribe} proves Fillmore's theorem for diagonal matrices with distinct entries by two shear conjugations (Appendix~\ref{app:lean}).
 
-\begin{itemize}
-\item \emph{Unconditional in Lean:} \texttt{scalarLine}, \texttt{conjugate} (Lemma~\ref{lem:lin}), \texttt{square\_nilpotent} (Lemma~\ref{lem:lb2}), \texttt{Residual.noThree} (Lemma~\ref{lem:lb4}), \texttt{impossible\_counts} ($n \ge 8$).
-\item \emph{Conditional in Lean:} \texttt{Moments.traceGraph} (Lemma~\ref{lem:lb3}, \texttt{TraceOps}) and \texttt{main\_of\_inputs} (\texttt{Inputs}).
-Headline results: \texttt{classification} and \texttt{Challenge.sizes} give Theorem~\ref{thm:main} (\texttt{Generic}, \texttt{Orbit}, \texttt{Small}, \texttt{TraceOps}); \texttt{uniform\_direct} and \texttt{Challenge.sharp} give $\sup = 4$ in Corollary~\ref{cor:bs}(i) (\texttt{Generic}, \texttt{Orbit} for all $n \ge 2$, \texttt{Binary}\slash\texttt{test} at~$10$), while attainment at~$10$ combines that upper bound with \texttt{Challenge.obstruction} (no single Lean theorem states $W(M_{10}(\mathbb{C})) = 4$); and \texttt{residual} with \texttt{Challenge.obstruction} (via \texttt{impossible\_counts}) give the existence part of Corollary~\ref{cor:bs}(iii) (its witness is $1 + g$ in the written proof; \texttt{Generic}, \texttt{Orbit}, \texttt{Binary}\slash\texttt{test} at $n \ge 8$).
-\item \emph{Cited inputs:} \texttt{TraceOps} (\v{S}penko~\cite[Proposition~2.1]{Spenko}, restating~\cite{Formanek,Razmyslov}); \texttt{Binary}~$\mathbb{C}$~$10$ (\texttt{test 10}) from~\cite{KBMR} (journal Proposition~2; \texttt{arXiv:1310.1598v1}, Proposition~1), nonzero square via Lemma~\ref{lem:generic}(iii); and inputs inside our proofs of \texttt{Generic} (Amitsur~\cite{Amitsur}) and \texttt{Orbit} (Crawley-Boevey~\cite[Theorem~8.1]{CB1}, \cite[Theorem~1, \S 5]{CB2}; Fillmore~\cite{Fillmore}).
-\item \emph{Written proofs outside Lean:} \texttt{Generic} (Lemma~\ref{lem:generic}), Lemma~\ref{lem:generic}(iii) (reading \texttt{Binary}\slash\texttt{test} as $P(n)$), \texttt{Orbit} (Lemma~\ref{lem:orbit}), \texttt{Small} (Lemmas~\ref{lem:generic}--\ref{lem:small}, as \texttt{Small} assumes only a two-block $D$), Corollary~\ref{cor:bs}(ii) ($g$), the $h + g$ case of Corollary~\ref{cor:bs}(iii), the constant-free form of Theorem~\ref{thm:main} (Remark), and Lemma~\ref{lem:div}\slash Theorem~\ref{thm:odd}.
-\item \emph{Rational check:} \texttt{check\_six.py} verifies over $\mathbb{Q}$ Appendix~\ref{app:small}'s three traceless involutions summing to $\diag(1, -5, 1, 1, 1, 1)$.
-\end{itemize}
-Sources and replay instructions accompany the release.
+Given \texttt{I : Inputs}, the conclusion of \texttt{Challenge.Published.sharp} is
+\[
+  (\forall n,\ 2\le n\to\mathtt{bound}\ n\ 4)\ \land\
+  \neg(\forall n,\ 2\le n\to\mathtt{bound}\ n\ 3)\ \land\
+  \mathtt{exactWidth}\ 10\ 4.
+\]
+For $p$ in \texttt{Poly} over $\mathbb C$, \texttt{represent p T h} means $T$ is a sum of $h$ scaled values of $p$ at independent inputs.
+\texttt{bound n h} says that for every $p$, every finite linear combination of its values in $M_n(\mathbb{C})$ is a linear combination of $h$ values. For $h>0$, \texttt{exactWidth n h} adds failure at $h-1$.
+\texttt{free} covers \texttt{FreeAlgebra} and \texttt{restricted} covers polynomials with zero constant term.
+For all three, \texttt{\#guard\_msgs} checks the axiom list (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+Open version 2 of the record at \href{https://doi.org/10.5281/zenodo.25328485}{\texttt{10.5281/zenodo.25328485}} and extract \texttt{matrix-width-v2.zip}. \texttt{10.5281/zenodo.25328486} identifies version 1. Run \texttt{lake build} (Lean~4.34.0) in the directory of
+\par\noindent
+\texttt{matrix-width-v2/results/matrix-width/lean/Sharp.lean}.
+\par The written proofs for small sizes and odd-factor descent are separate from this Lean proof.
 
 \begin{appendices}
-\section{Small binary cases}\label{app:small}
+\section{Small sizes with \texorpdfstring{$k=2$}{k = 2}}\label{app:small}
 
 We prove Lemma~\ref{lem:small}.
 A \emph{balanced involution} in $M_n(\mathbb{C})$ (for even $n$) is a traceless matrix squaring to $I_n$, equivalently a conjugate of $\diag(I_{n/2}, -I_{n/2})$.
 
-\subsection*{Trace absorption}
+\subsection*{Adjusting the scalar part}
 In the notation of Lemma~\ref{lem:generic}, the two generic eigenvalues of $F$ are $u \pm \beta$ with $u \in K$ and $\beta^2 \in K^\times$ a nonsquare.
-For any $a \in \mathbb{C}^\times$ and any balanced involution $J$, specializing on the Zariski-open good set, conjugating (Lemma~\ref{lem:lin}), and scaling by $a/\beta$ yields $a J + (a u/\beta) I$.
+For any $a \in \mathbb{C}^\times$ and any balanced involution $J$, specializing on the Zariski-open set in the proof of Lemma~\ref{lem:generic}, conjugating (Lemma~\ref{lem:lin}), and scaling by $a/\beta$ yields $a J + (a u/\beta) I$.
 If $u \equiv 0$, every target in $\Span f(M_n(\mathbb{C}))$ is traceless.
 Otherwise $u^2/\beta^2$ is a nonconstant rational function of the generic entries, since a nonzero constant $c = u^2/\beta^2$ would make $\beta^2 = (u/\sqrt{c})^2$ a square in $K$.
-Along an affine line through two good points with distinct values of $u^2/\beta^2$, the excluded set is finite and $u^2/\beta^2$ is a nonconstant rational map on $\mathbb{P}^1(\mathbb{C})$, hence surjective; removing bad points and infinity omits only finitely many values.
+Choose two points of this open set where $u^2/\beta^2$ takes distinct values.
+On the line through them the function extends to a nonconstant rational map of $\mathbb{P}^1(\mathbb{C})$ onto itself.
+Omitting infinity and the finitely many points outside the open set therefore removes at most finitely many values.
 Swapping the two equal-dimensional eigenspaces conjugates $u I + \beta J$ to $u I - \beta J$, and scaling by $-a/\beta$ produces $a J - (a u/\beta) I$.
-Hence for each fixed nonzero centered term $a J$, the scalar part covers a cofinite subset of $\mathbb{C}$.
+Since $u^2/\beta^2$ covers a cofinite subset of $\mathbb{C}$ and both signs $\pm au/\beta$ occur, the scalar part covers a cofinite subset of $\mathbb{C}$ for each fixed nonzero traceless part $aJ$.
 Since any two cofinite subsets of $\mathbb{C}$ sum to $\mathbb{C}$, any decomposition of $B = T - (\tr T / n) I$ into $r \in \{2, 3\}$ nonzero multiples of balanced involutions lifts to a sum of $r$ scaled values of $f$ giving $T$.
 
 \subsection*{Dimension two}
@@ -353,15 +395,18 @@ In upper triangular Jordan form, alternate $\pm 1$ down each Jordan chain to for
 The terminating binomial series $L = \sqrt{I - B^2/4}$ commutes with $B$ and $J$, so $B/2 \pm J L$ are balanced involutions summing to $B$ (by anticommutation and upper triangularity).
 
 \subsection*{Pairing the Jordan basis for non-nilpotent $B$ ($n \in \{4, 6\}$)}
-In upper triangular Jordan form, group the basis into $m = n/2$ pairs respecting order within each chain, making $B$ upper block triangular with $2 \times 2$ diagonal blocks $B_1, \dots, B_m$, at most one scalar.
-An adjacent chain pair or a pair with distinct eigenvalues is nonscalar.
+Except for the diagonal case of multiplicity five treated below, start in upper triangular Jordan form and group the basis into $m = n/2$ pairs respecting order within each chain, making $B$ upper block triangular with $2 \times 2$ diagonal blocks $B_1, \dots, B_m$, at most one scalar.
+Two consecutive vectors of one Jordan chain give a nonscalar block. So does a \emph{mixed pair}, a pair of basis vectors with distinct eigenvalues.
 \begin{itemize}
-\item For $n = 4$: take one adjacent chain pair if present; otherwise $B$ is diagonal and nonzero (traceless), so take a mixed pair.
-\item For $n = 6$: take two disjoint adjacent chain pairs from starts of chains if available.
+\item In dimension four take two consecutive vectors from a chain if possible. Otherwise $B$ is diagonal and nonscalar, so take a mixed pair.
+\item In dimension six take two disjoint pairs of consecutive vectors from the beginnings of chains if possible.
 Otherwise the Jordan partition is $(3,1,1,1)$, $(2,1,1,1,1)$, or $(1^6)$.
-For $(3,1,1,1)$, pair the first two chain vectors; the third remains among the other four, which cannot all share one eigenvalue (else $B$ is nilpotent), giving a second mixed pair.
-For $(2,1,1,1,1)$, if two singles have distinct eigenvalues, take the $2$-chain as one pair, those two singles as a second pair, and the remaining two singles as the third; if all four singles share one eigenvalue differing from the chain eigenvalue, split the chain in order across two pairs with singles; if all six agree, $B$ is nilpotent.
-For $(1^6)$ ($B$ diagonal), multiplicity $6$ gives $B = 0$; largest multiplicity at most $4$ pairs two copies of a most common eigenvalue with two outsiders (or pairs arbitrarily if all six differ); multiplicity $5$ is the exceptional case below.
+For $(3,1,1,1)$, pair the first two chain vectors. The remaining four cannot share one eigenvalue (else $B$ is nilpotent). A mixed pair gives a second nonscalar block.
+For $(2,1,1,1,1)$, if two $1\times1$ Jordan blocks have distinct eigenvalues, pair their vectors and keep the length-two chain together.
+Otherwise the four $1\times1$ blocks have a common eigenvalue, necessarily different from that of the chain since $B$ is traceless and not nilpotent. Pair each chain vector in order with a vector from one of those blocks.
+For diagonal $B$, multiplicity six would give $B=0$.
+If the largest multiplicity is between two and four, pair two vectors for a most frequent eigenvalue with two vectors for other eigenvalues.
+If all eigenvalues differ, pair arbitrarily. Multiplicity five is treated separately below.
 \end{itemize}
 
 \subsection*{Block construction}
@@ -371,12 +416,14 @@ Solve $u_i - u_{\pi(i)} = s_i$ around each cycle (one free additive offset per c
 Because a nonsingleton cycle has length at most $3$ with nonzero entries summing to zero, no proper nonempty consecutive sum vanishes, so the $u_i$ in each cycle are distinct.
 
 We build $X = \diag(X_1, \dots, X_m)$ with $\tr X_i = 0$, $X_i^2 = a^2 I_2$ ($a \in \mathbb{C}^\times$), and $B_i - X_i$ having eigenvalues $u_i, -u_{\pi(i)}$.
-If a scalar block $\lambda I_2$ occurs, put it first in its cycle and set $X_1 = \diag(a, -a)$, fixing $u_1 = a$ if $\lambda = 0$ or $u_1 = \lambda + a$, $u_2 = a - \lambda$ (and $u_3 = a - \lambda - s_2$ if needed) if $\lambda \ne 0$.
-Every variable in this cycle has slope $1$ in $a$; avoid finitely many $a \ne 0$ to preclude zeros and opposite coincidences, then choose remaining cycle offsets successively to avoid zeros, opposites, and equalities up to sign with earlier cycles.
+If a scalar block $\lambda I_2$ occurs, label its cycle $(i_1,\dots,i_\ell)$ starting at this block and set $X_{i_1} = \diag(a, -a)$, fixing $u_{i_1} = a$ if $\lambda = 0$ or $u_{i_1} = \lambda + a$, $u_{i_2} = a - \lambda$ (and $u_{i_3} = a - \lambda - s_{i_2}$ if needed) if $\lambda \ne 0$.
+Each $u_i$ in this cycle has the form $a+c_i$ for distinct constants $c_i$.
+Excluding finitely many $a\ne0$ makes these numbers nonzero and distinct up to sign.
+Choose the offsets in the other cycles successively, avoiding the finitely many choices that give a zero or an equality up to sign within or between cycles.
 Without a scalar block, take any $a \ne 0$ and choose offsets similarly.
 
 For each nonscalar $B_i$, pick a local basis whose second vector is not an eigenvector of $B_i$ (so the $(1,2)$ entry is nonzero) and take $X_i$ lower triangular with diagonal $(a, -a)$.
-Then $\det(B_i - X_i) = \det B_i - a^2 + \tr(B_i X_i)$ ranges over $\mathbb{C}$ with the $(2,1)$ entry of $X_i$, so we set it to $-u_i u_{\pi(i)}$ and undo the basis change.
+Then $\det(B_i - X_i) = \det B_i - a^2 + \tr(B_i X_i)$ ranges over $\mathbb{C}$ with the $(2,1)$ entry of $X_i$, so we choose that entry to make $\det(B_i-X_i)= -u_i u_{\pi(i)}$ and undo the basis change.
 Now $X/a$ is a balanced involution, and by block triangularity the spectrum of $B - X$ is $\{u_1, -u_1, \dots, u_m, -u_m\}$, all distinct.
 Thus $B - X$ is diagonalizable and similar to $\bigoplus_{i=1}^m \diag(u_i, -u_i)$.
 Splitting each block as
@@ -393,13 +440,17 @@ Set $X = \diag(X_1, 1, -1, 1, -1)$ with $X_1 = \bigl(\begin{smallmatrix} 5/3 & 1
 Then $R = B - X$ has one length-$2$ Jordan block at $-2$ and two-dimensional eigenspaces at $2$ and $0$.
 With $R e = -2 e$, $R f = -2 f + e$, and a basis $g, h$ at $2$, define $N$ by $N f = 2 g$, $N g = 2 e$, $N e = N h = 0$, and $N = \diag(2, -2)$ at $0$.
 Then $\tr N = 0$, $R N = -N R$, and $N^2 = 4 I - R^2$, so $(R \pm N)/2$ are balanced involutions summing to $R$.
-The script \texttt{check\_six.py} checks $X$ and $(R \pm N)/2$ directly over $\mathbb{Q}$ in the standard basis.
+Run \texttt{python3 checks/check\_six.py} from the parent of \texttt{lean} to check $X$ and $(R \pm N)/2$ over $\mathbb Q$ in the standard basis.
 
+\clearpage
 \section{Lean module and declaration summary}\label{app:lean}
 
-The Lean~4 formalization uses the core definitions in \texttt{Top.lean}: \texttt{Poly K} (free associative polynomials in finitely many variables with constants in $K$), \texttt{Span p T} and \texttt{Can p T h} (linear span and representation by at most $h$ scaled values), \texttt{Upper K n h} and \texttt{Exact K n h} ($W(M_n(K)) \le h$ and $W(M_n(K)) = h$), \texttt{Binary K n} ($P(n)$ with an explicit nonzero-square clause, automatic over $\mathbb{C}$ by Lemma~\ref{lem:generic}(iii)), and \texttt{Claim K n} (Theorem~\ref{thm:main}).
-\texttt{Join.lean} defines \texttt{Width.Uniform h} ($\forall n \ge 2,\, W(M_n(\mathbb{C})) \le h$).
-\texttt{Challenge.lean} (in namespace \texttt{Challenge}) restates the headline theorems for matrices of type Mathlib \texttt{Matrix (Fin n) (Fin n) }$\mathbb{C}$ (rewriting \texttt{Upper}, \texttt{Exact}, and \texttt{Binary} as \texttt{bound}, \texttt{exactWidth}, and \texttt{test} via \texttt{bound\_iff} and \texttt{test\_iff}), with polynomials as the project's \texttt{Poly} syntax trees evaluated by \texttt{Width.eval}; the hypotheses \texttt{Generic}, \texttt{Orbit}, \texttt{Small}, \texttt{TraceOps} remain project definitions, and \texttt{\#guard\_msgs} checks that \texttt{Challenge.sizes}, \texttt{Challenge.sharp}, and \texttt{Challenge.obstruction} use only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The entry point \texttt{Challenge.Published.sharp} (Lean~4.34.0) is in version 2 of the record at \href{https://doi.org/10.5281/zenodo.25328485}{\texttt{10.5281/zenodo.25328485}}, in \texttt{matrix-width-v2.zip} at\par\noindent
+\texttt{matrix-width-v2/results/matrix-width/lean/Sharp.lean}.
+See Section~\ref{sec:verif} for commands and axiom checks.
+
+The homogeneous $2$-central polynomial $g$ at $n=10$ from~\cite{KBMR} has zero constant term. The full-span example $1+g$ is inhomogeneous with constant term one.
+The formal condition \texttt{Binary} adds to $P(n)$ the nonzero-square clause of Lemma~\ref{lem:generic}(iii).
 
 \begin{center}
 \small
@@ -413,10 +464,21 @@ Module & Key declarations & Role and hypotheses \\
 \texttt{Trace.lean} & \texttt{Moments.traceGraph} & Lemma~\ref{lem:lb3} (char $0$, conditional on \texttt{TraceOps}). \\
 \texttt{Residual.lean} & \texttt{Residual.noThree} & Lemma~\ref{lem:lb4} (char $0$, $n \ge 7$, unconditional). \\
 \texttt{Join.lean} & \texttt{Uniform}, \texttt{residual}, \texttt{even\_of\_binary}, \texttt{classification}, \texttt{uniform\_four}, \texttt{uniform\_direct} & Defines \texttt{Uniform}; discharges $1 + g$ obstruction (\texttt{residual}); \texttt{classification} assumes \texttt{Generic}, \texttt{Orbit}, \texttt{Small}, \texttt{TraceOps}; \texttt{uniform\_direct} assumes \texttt{Generic}, \texttt{Orbit}, \texttt{Binary}~$\mathbb{C}$~$10$. \\
-\texttt{Challenge.lean} & \texttt{bound}, \texttt{exactWidth}, \texttt{test}, \texttt{sizes}, \texttt{sharp}, \texttt{obstruction} & Namespace \texttt{Challenge} (Mathlib \texttt{Matrix}, project \texttt{Poly}/\texttt{eval} and hypotheses): \texttt{sizes} $\leftrightarrow$ Theorem~\ref{thm:main} (\texttt{Generic}, \texttt{Orbit}, \texttt{Small}, \texttt{TraceOps}); \texttt{sharp} proves $\sup = 4$ in Corollary~\ref{cor:bs}(i) (\texttt{Generic}, \texttt{Orbit} for all $n \ge 2$, \texttt{test 10}), with attainment at $n = 10$ combining that upper bound with \texttt{obstruction} at $n = 10$ (no single Lean theorem states $W(M_{10}(\mathbb{C})) = 4$); \texttt{obstruction} combines \texttt{residual} with \texttt{impossible\_counts} for the existence part of Corollary~\ref{cor:bs}(iii) (witness $1 + g$ in the written proof; \texttt{Generic}, \texttt{Orbit}, \texttt{test n}, $n \ge 8$). \\
+\texttt{Challenge.lean} & \texttt{bound}, \texttt{exactWidth}, \texttt{test}, \texttt{sizes}, \texttt{sharp}, \texttt{obstruction} & Restatement on Mathlib matrices. The classification in \texttt{sizes} assumes \texttt{Generic}, \texttt{Orbit}, \texttt{Small} and \texttt{TraceOps}. \\
+\texttt{Sharp.lean} & \texttt{generic}, \texttt{orbit}, \texttt{sharp}, \texttt{free}, \texttt{restricted} & In \texttt{Challenge.Published}, \texttt{sharp} gives Corollary~\ref{cor:bs}(i), including attainment, from the five hypotheses in Section~\ref{sec:verif}. \\
 \hline
 \end{tabular}
 \end{center}
+In the order of Section~\ref{sec:verif}, the five hypotheses appear in \texttt{PowerCentral.lean} ($2$-central polynomial), \texttt{Spenko.lean} (trace identities), \texttt{Indeterminates.lean} (Amitsur) and \texttt{Crawley.lean} (both quiver theorems).
+\texttt{GenericBound.lean} and \texttt{OrbitBound.lean} supply the generic and orbit lemmas.
+\texttt{FreeEval.lean} and \texttt{ConstantFree.lean} support the free algebra and zero constant term variants.
+
+\subsection*{The diagonal step in Lemma~\ref{lem:orbit}}
+In \texttt{ScalarDirect.lean}, let $U=\diag(u_i)$ have distinct entries and prescribe $a_i$ with $\sum a_i=\tr U$.
+Fix $z$ and set $N_{iz}=1$, $H_{zi}=(a_i-u_i)/(u_i-u_z)$ for $i\ne z$, all other entries zero.
+Both matrices square to zero. In $V=(I-N)U(I+N)$, entry $(i,z)$ is $u_i-u_z$ for $i\ne z$.
+Thus $(I-H)V(I+H)$ has diagonal entries $a_i$ for $i\ne z$, and trace gives $a_z$.
+
 \end{appendices}
 
 \begin{thebibliography}{99}
@@ -499,16 +561,18 @@ J. Pure Appl. Algebra \textbf{220} (2016), no.~6, 2164--2176,
 \href{https://doi.org/10.1016/j.jpaa.2015.11.001}{\nolinkurl{doi:10.1016/j.jpaa.2015.11.001}},
 \href{https://arxiv.org/abs/1310.1598}{\texttt{arXiv:1310.1598}}.
 
+\bibitem{KBMRY}
+A.~Kanel-Belov, S.~Malev, L.~Rowen, and R.~Yavich,
+\emph{Evaluations of noncommutative polynomials on algebras: methods and problems, and the L'vov--Kaplansky conjecture},
+SIGMA \textbf{16} (2020), 071, 61 pp.,
+\href{https://doi.org/10.3842/SIGMA.2020.071}{\nolinkurl{doi:10.3842/SIGMA.2020.071}},
+\href{https://arxiv.org/abs/1909.07785}{\texttt{arXiv:1909.07785}}.
+
 \bibitem{Razmyslov}
 Yu.~P. Razmyslov,
 \emph{On a problem of Kaplansky},
 Math. USSR-Izv. \textbf{7} (1973), no.~3, 479--496,
 \href{https://doi.org/10.1070/IM1973v007n03ABEH001952}{\nolinkurl{doi:10.1070/IM1973v007n03ABEH001952}}.
-
-\bibitem{Rowen}
-L.~H. Rowen,
-\emph{Polynomial Identities in Ring Theory},
-Pure and Applied Mathematics, vol.~84, Academic Press, New York, 1980.
 
 \bibitem{Spenko}
 \v{S}.~\v{S}penko,

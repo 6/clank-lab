@@ -1,4 +1,3 @@
-/- Trace obstruction for the Width definitions. -/
 import Linear
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Ring

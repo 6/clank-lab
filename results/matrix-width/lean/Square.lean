@@ -1,4 +1,3 @@
-/- The nilpotent field of Width.Inputs over an arbitrary field. -/
 import Top
 import Mathlib.Algebra.Field.Basic
 import Mathlib.Tactic.Ring

@@ -21,7 +21,7 @@ from build import AI_CREDIT, DOI_BASE, PDF_LINK_LABEL, displayed_versions, fetch
 from figures import FIGURES, FIGURE_FILE, verify_figure
 from maths import has_math, split_math
 from releases import paper_release_links
-from summaries import paper_summaries
+from summaries import concurrent_work, paper_summaries, summary_parts
 
 MAX_PDF = 5_000_000
 BASE_URL = "https://clanklab.org/"
@@ -292,6 +292,7 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     require(len({p["concept_doi"] for p in papers}) == len(papers), "Duplicate concept DOI")
     release_links = paper_release_links(checkout, slugs)
     summaries = paper_summaries(checkout, slugs)
+    concurrent = concurrent_work(checkout)
     expected_pages = {"index.html"} | {f"papers/{slug}/index.html" for slug in slugs}
     expected_pdfs = {f"papers/{slug}/{slug}.pdf" for slug in slugs}
     expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml"}
@@ -350,7 +351,10 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
             require(page.meta[name] == values, f"Incorrect {name} in {label}")
         require(len(page.headings) == 1 and normal(page.headings[0]) == normal(title), "Incorrect visible title in " + label)
         check_versions(page, versions, label)
-        credits += check_paper_content(page, summaries[slug], record["metadata"]["description"], label)
+        credit = concurrent.get(slug)
+        summary, note = summary_parts(summaries[slug], credit)
+        expected_summary = summary + " " + note if note else summary
+        credits += check_paper_content(page, expected_summary, record["metadata"]["description"], label)
         doi_url = DOI_BASE + paper["concept_doi"]
         concept_targets.append((doi_url, versions[-1]["record_id"]))
         if page.images or page.captions:
@@ -370,7 +374,9 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         expected_links = ["../../", slug + ".pdf", doi_url]
         if slug in release_links:
             expected_links.append(release_links[slug])
-        require(page.links == expected_links, "Incorrect navigation, DOI, PDF, or release link in " + label)
+        if credit:
+            expected_links.append(credit["url"])
+        require(page.links == expected_links, "Incorrect paper links in " + label)
         parsed = urlsplit(page.meta["citation_pdf_url"][0])
         require(parsed.scheme == base.scheme and parsed.netloc == base.netloc
                 and parsed.path.rsplit("/", 1)[0] == urlsplit(page_url).path.rstrip("/")

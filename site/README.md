@@ -29,3 +29,17 @@ including TeX.
 The checker rejects raw math in visible text, HTML in citation metadata,
 and unexpected scripts, stylesheets or other assets. See
 `vendor/katex/README.md` for the dependency and license.
+
+## Concurrent work
+
+The optional `site/concurrent_work.json` maps each credited paper slug to
+one HTTPS `url`, a link `label` and a single-line `timeline`. Supply plain
+text. The build escapes all three fields and the checker expects the exact
+link on that paper alone. To show the note before the renderer is deployed,
+append a space, the label, a space and the timeline to the plain summary.
+The renderer replaces that exact suffix with the linked note.
+
+Build the site before and after adding the credits with the same records,
+PDFs and release tags. Run `python3 site/test_concurrent_work.py before after`
+on those output directories to check that only credited paper pages changed
+and that every other file is byte-identical.

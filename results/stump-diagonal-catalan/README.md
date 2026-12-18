@@ -10,7 +10,7 @@ Written proof, with Reynolds reductions and G4 theorem checked in Lean; not yet 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25328740](https://doi.org/10.5281/zenodo.25328740)
+Archived on Zenodo: [doi:10.5281/zenodo.25378248](https://doi.org/10.5281/zenodo.25378248)
 
 ## Abstract
 
@@ -59,6 +59,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Stump's conjecture on determinantal diagonal coinvariants fails for G4 and H3}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/stump-diagonal-catalan-v2/results/stump-diagonal-catalan}},
-  doi          = {10.5281/zenodo.25328740}
+  doi          = {10.5281/zenodo.25378248}
 }
 ```

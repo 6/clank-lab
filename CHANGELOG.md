@@ -8,6 +8,7 @@ Zenodo records.
 
 - Ships a self-contained Lean 4 formalization checking Lemma 2 (Reynolds reductions), Proposition 3 (exact $G_4$ bidegree multiplicities and degree-9 cutoff), and Theorem 1(a) (exact dimension 6, Hilbert series, specializations, and non-palindromy) using only standard axioms.
 - States the Shephard–Todd identification of $G_4$ as Proposition 5, credits Oblomkov's asymptotic type $B$ theorem, fixes a sign slip in the proof of Lemma 2(b), and streamlines the exposition and verification instructions.
+- Zenodo: [10.5281/zenodo.25378248](https://doi.org/10.5281/zenodo.25378248)
 
 ## matrix-width v2 (December 17, 2026)
 

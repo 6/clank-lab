@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## stump-diagonal-catalan v2 (December 18, 2026)
+
+- Ships a self-contained Lean 4 formalization checking Lemma 2 (Reynolds reductions), Proposition 3 (exact $G_4$ bidegree multiplicities and degree-9 cutoff), and Theorem 1(a) (exact dimension 6, Hilbert series, specializations, and non-palindromy) using only standard axioms.
+- States the Shephard–Todd identification of $G_4$ as Proposition 5, credits Oblomkov's asymptotic type $B$ theorem, fixes a sign slip in the proof of Lemma 2(b), and streamlines the exposition and verification instructions.
+
 ## matrix-width v2 (December 17, 2026)
 
 - Adds the Lean proof that four scaled values always suffice and that some cases at size ten require four. The proof uses five named theorems by others.

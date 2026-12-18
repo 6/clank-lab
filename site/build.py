@@ -23,7 +23,7 @@ from urllib.request import Request, urlopen
 from figures import FIGURES, FIGURE_FILE, read_figure
 from maths import render_html
 from releases import paper_release_links
-from summaries import paper_summaries
+from summaries import concurrent_work, paper_summaries, summary_parts
 
 API = "https://zenodo.org/api/records"
 DOI_BASE = "https://doi.org/"
@@ -214,6 +214,14 @@ def displayed_versions(record, versions):
         day = date.fromisoformat(item["metadata"]["publication_date"]).isoformat()
         display.append(dict(number=version_relation(item)["index"] + 1, date=day, doi=doi, record_id=item["id"]))
     return display
+
+
+def summary_html(summary, credit):
+    if not credit:
+        return html.escape(summary)
+    plain, _ = summary_parts(summary, credit)
+    url, label, timeline = (html.escape(credit[key]) for key in ("url", "label", "timeline"))
+    return f'{html.escape(plain)} <br><br><a href="{url}">{label}</a> {timeline}'
 
 
 def version_date(day):
@@ -413,6 +421,7 @@ def build(checkout, output, base_url, manifest):
     sources = match_results(checkout, papers, identities, previous)
     release_links = paper_release_links(checkout, (paper["slug"] for paper in papers))
     summaries = paper_summaries(checkout, (paper["slug"] for paper in papers))
+    concurrent = concurrent_work(checkout)
     papers.sort(key=lambda p: (p["first_version_date"], p["slug"]), reverse=True)
     output.mkdir(parents=True, exist_ok=True)
     listing, locations, warnings = [], [base_url], []
@@ -448,7 +457,7 @@ def build(checkout, output, base_url, manifest):
                 f'{published}{updated}<p class="links">{pdf_link}</p><p class="links">{doi_link}{code_link}</p>'
                 '<section class="paper-summary" aria-labelledby="paper-summary-heading">'
                 '<h2 id="paper-summary-heading">In short</h2>'
-                f'<p class="summary-text">{html.escape(summaries[slug])}</p></section>'
+                f'<p class="summary-text">{summary_html(summaries[slug], concurrent.get(slug))}</p></section>'
                 '<section aria-labelledby="paper-abstract-heading">'
                 '<h2 id="paper-abstract-heading">Abstract</h2>'
                 f'<div class="abstract-text">{abstract}</div></section>{figure}')

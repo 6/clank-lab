@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves Morris's conjecture that the critical density of the Poisson sandpile on $\mathbb{Z}^d$, divided by $d$, tends to 1.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25545333](https://doi.org/10.5281/zenodo.25545333)
 
 ## strongly-clean-embedding v1 (December 22, 2026)
 

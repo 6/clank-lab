@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25544645](https://doi.org/10.5281/zenodo.25544645)
+
 FULL: Every step of our own is proved in Lean and replayed by the Lean kernel. The supporting lemmas' wording, and remarks in the text that rest only on them, were not separately compared. No independent AI reader checked the wording of Theorem 1, the wording of Corollary 3, the wording of Corollary 4 or the list of claims; the owner accepted this.
 
 ## Abstract
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Embedding algebras in strongly clean rings}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/strongly-clean-embedding-v1/results/strongly-clean-embedding}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/strongly-clean-embedding-v1/results/strongly-clean-embedding}},
+  doi          = {10.5281/zenodo.25544645}
 }
 ```

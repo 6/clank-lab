@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## strongly-clean-embedding v1 (December 22, 2026)
+
+- Embeds every associative unital algebra over a field in a strongly clean algebra over the same field, answering Bergman's question affirmatively.
+- Gives a strongly clean ring that is not directly finite and does not have stable range one, answering two questions of Nicholson negatively.
+- The theorem and both corollaries are checked in Lean. This work has not yet been reviewed by experts.
+
 ## stump-diagonal-catalan v2 (December 18, 2026)
 
 - Ships a self-contained Lean 4 formalization checking Lemma 2 (Reynolds reductions), Proposition 3 (exact $G_4$ bidegree multiplicities and degree-9 cutoff), and Theorem 1(a) (exact dimension 6, Hilbert series, specializations, and non-palindromy) using only standard axioms.

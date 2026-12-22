@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25545333](https://doi.org/10.5281/zenodo.25545333)
+
 FULL: Every step of our own is proved in Lean and replayed by the Lean kernel. No independent AI reader checked the wording of Theorem 1 or the list of claims; the owner accepted this.
 
 Every AI reader of this paper was a model from Anthropic, the company whose model also wrote the paper's text, so no read was independent.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{The critical density of the Poisson sandpile in high dimension}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/poisson-sandpile-v1/results/poisson-sandpile}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/poisson-sandpile-v1/results/poisson-sandpile}},
+  doi          = {10.5281/zenodo.25545333}
 }
 ```

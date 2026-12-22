@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={The critical density of the Poisson sandpile in high dimension}
+}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{1D50}{\ensuremath{{}^{m}}}
+\DeclareUnicodeCharacter{2124}{\ensuremath{\mathbb{Z}}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2202}{\ensuremath{\partial}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{1DA0}{\ensuremath{{}^{f}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{1D4DD}{\ensuremath{\mathcal{N}}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{The critical density of the Poisson sandpile in high dimension}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Start the abelian sandpile on $\Z^d$ from independent Poisson heights: a site holding at least $2d$ grains topples, sending one grain to each neighbor. Let the critical density $\lambda_c(d)$ be the infimum of the means at which almost surely every site topples infinitely often. We prove that $\lambda_c(d)/d\to1$ as $d\to\infty$, as Robert Morris conjectured. For every fixed $0<\varepsilon<1/4$ and all sufficiently large $d$, almost surely every site topples infinitely often at mean $(1+\varepsilon)d$. Anne Fey, Ronald Meester and Frank Redig gave the bounds $d\le\lambda_c(d)\le2d-1$. The full theorem is checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization and the text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 60K35, 82C20. \textit{arXiv subject:} math.PR.
+
+\section{Introduction}
+
+We prove that the critical density of the Poisson sandpile on $\Z^d$, defined next, is asymptotic to $d$ as $d\to\infty$.
+
+Place independent Poisson numbers of grains with mean $\lambda$ on the sites of $\Z^d$. At each time step, every site holding at least $2d$ grains \emph{topples}, sending one grain to each of its $2d$ nearest neighbors; all such sites act simultaneously. Let the \emph{critical density} $\lambda_c(d)$ be the infimum of the means $\lambda\ge0$ for which, almost surely, every site topples infinitely often.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item[\textup{(a)}] For every fixed $0<\varepsilon<1/4$ and all sufficiently large $d$, depending on $\varepsilon$, at mean $\lambda=(1+\varepsilon)d$ almost surely every site topples infinitely often.
+\item[\textup{(b)}] $\lambda_c(d)/d\to1$ as $d\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+Part (b) is Conjecture~4.5 of Morris \cite{morris2017}. The problem of finding $\lambda_c(d)$ goes back to Dickman, Mu\~noz, Vespignani and Zapperi \cite{dmvz2000,vdmz2000}. Fey, Meester and Redig \cite[Theorems~2.8 and~3.1]{fmr2009} gave the bounds $d\le\lambda_c(d)\le2d-1$ and asked whether the upper one is strict (their Section~5, question~2). Their introduction credits both bounds to Fey-den Boer and Redig \cite{fr2005}, whose Theorem~3.1 is the upper one. Part (b) says that the lower bound is asymptotically sharp. Hough, Jerison and Levine \cite[Theorem~1]{hjl2017} proved that the upper bound is strict for $d=2$. Two unverified AI-generated manuscripts of December 2026 state that, for all $d\ge2$, $\lambda_c(d)<2d-1$ \cite[Theorem~1]{gap2026} and $\lambda_c(d)\ge d+1/(4(e^{4d}+1))$ \cite[Corollary~2]{low2026}. Neither manuscript states the limit.
+
+Morris was led to Conjecture~4.5 by a companion conjecture on polluted bootstrap percolation, and explains the connection in \cite[Section~4.2]{morris2017}. In bootstrap percolation a site becomes active once enough of its neighbors are active; in the polluted version some sites are removed at random.
+
+The main difficulty in proving (a) is to make every site topple again and again despite the regions of low height. We let sites in and near these regions start toppling later, by a delay chosen scale by scale. It is then enough to show that a growth process, in which each site is activated at most once, reaches every site.
+
+\section{Idea of the proof}
+
+This section is an outline. The complete proof is in Lean; Section~\ref{sec:lean} says where to find it.
+
+\emph{Delay.} Let $A$ be the initial heights, and let $h\colon\Z^d\to\{0,1,2,\dots\}$. We let each site $x$ wait $h(x)$ rounds: in round $t=1,2,\dots$ we ask each $x$ with $h(x)<t$ to topple once. Write $\Delta h(x)=\sum_{y\sim x}(h(y)-h(x))$. Activate sites successively, activating $x$ as soon as $A(x)-\Delta h(x)$ plus the number of its active neighbors is at least $2d$. This is bootstrap percolation with a threshold that depends on the site. (Bou-Rabee \cite[Section~7.3]{br2021} couples bootstrap percolation with toppling in which each site topples at most once, to study exploding sandpiles, and notes that such a coupling had been observed by Fey, Levine and Peres \cite{flp2010}.) For (a) we build $h$ so that almost surely every site is eventually activated, and in each round we ask the sites in the order of activation. By induction every request is eventually met: the earlier ones leave $x$ with at least $A(x)-\Delta h(x)$ grains plus one for each neighbor activated before it, so at least $2d$, unless $x$ has already toppled often enough. So every site topples infinitely often. For $h=0$ this is the known fact that a sandpile in which every site topples at least once never stabilizes \cite[Lemma~2.2]{flp2010}, \cite[Theorem~2.8]{fmr2009}. Compare also the least action principle \cite[Lemma~2.3]{flp2010}.
+
+\emph{Scales.} Let $s$ be a small fixed fraction of $d$, rounded down, and let $r=d-s$. The fraction depends on $\varepsilon$ and is chosen so that $d+2s$ is below the mean $(1+\varepsilon)d$. Divide $\Z^d$ into blocks at growing scales: the blocks of scale $0$ are the sites, and each block of scale $j+1$ is a cube of blocks of scale $j$. A \emph{direction} is one of the $d$ coordinate directions, so a block has two neighbors in each direction. The aim is that, apart from corrections due to repairs, a site needs only $r$ active neighbors, a block of scale $j$ needs active neighbors in only $r-j$ directions, and a block of scale $r$ needs none. The gain of one direction per scale will come from \emph{seeds}, blocks that become active without help. Blocks where this gain can fail will be called \emph{bad}, and we repair them by increasing $h$. We now define these terms.
+
+\emph{Bad blocks.} Couple independent marks to the heights so that, almost surely, every site of height below $d+2s$ is marked \emph{low} and, for each $j<r$, every site marked \emph{high at scale $j$} has height at least $4d$. Let $h$ be a starting delay, $2$ on low sites and $0$ elsewhere, plus repair functions. The starting delay adds $-4d$ to $\Delta h$ at a low site and $+2$ at each neighbor. Since each low neighbor costs a site $2$, the starting delay by itself gives $A-\Delta h\ge d+2s-s=2d-r$, except perhaps at sites with more than $s/2$ low neighbors, called \emph{deficient}.
+
+Choosing $r-j-1$ directions and fixing the corresponding coordinates cuts out a \emph{slice} of a block of scale $j+1$: the blocks of scale $j$ in it whose positions have those values. A seed in the slice is one of these blocks whose sites are all marked high at scale $j$, such that neither it nor a neighboring block in a chosen direction lies in a box set aside at scale $j$. These boxes surround the repairs made at that scale, and they are filled last. A slice has at least $s+1$ free directions, and the side lengths are chosen so large that with high probability at least one of its many blocks is a seed. A block of scale $j+1$ is bad if it contains a deficient site (when $j=0$) or an unrepaired bad block of scale $j$, or if $j<r$ and at least one of its slices, over all choices of directions and values, has no seed.
+
+\emph{Repairs.} In each of two passes per scale, nearby unrepaired bad blocks are grouped into maximal clusters of bounded size. A cluster is repaired if its bounding box is far from that of every other maximal cluster. To repair it, we add to $h$ a function that lowers $\Delta h$ on the cluster by a large enough multiple of $d$ that its sites become active without help, raises $\Delta h$ by at most $1$ anywhere, and vanishes outside an enlarged bounding box. For each $i$ take a sum of tent functions of the coordinate $x_i$ with distinct endpoints; the repair function is the minimum of these $d$ sums. Bad blocks become rare as the scale grows, so that almost surely, at every site, the repair functions of all sufficiently large scales vanish, and $h$ is finite.
+
+Each pass has its own family of coordinate hyperplanes reserved for it, and raises $\Delta h$ only at sites on them. We make up this loss of at most $1$ by asking for active neighbors on both sides of the hyperplane. The families are disjoint, so the losses of different passes at a site come from different directions.
+
+\emph{Activation.} Around each repaired cluster of blocks of scale $j<r$, set aside the enlarged bounding box. Call a block active if all its sites outside the boxes set aside at smaller scales are active. Fix $p\ge j$, and consider a block of scale $j\le r$ outside every box set aside at scales $j,\dots,p-1$. By induction on $j$, it becomes active once two conditions hold: it has an active neighboring block in at least $r-j$ directions, and it has two in each direction where it meets a hyperplane reserved for repairs at scale $p$ or larger. Almost surely every bad block, or a larger block containing it, is eventually repaired, and then its sites need no active neighbors; nor do the sites of a seed. Suppose a block of scale $j+1$ that is not bad has active neighbors in only $r-j-1$ directions, so that its blocks of scale $j$ are one direction short. Then the slices with these directions chosen are filled in turn, each from its own seed. At scale $r$ active neighbors are needed only at hyperplanes reserved for scale $r$ or larger, and all blocks of that scale become active.
+
+The boxes set aside are filled last, from the largest scale down. In a suitable order, each block in them has an active neighbor, outside the boxes or filled earlier, in all but at most one direction, and two in each direction where it meets a hyperplane reserved for repairs at larger scales. So at least $d-1\ge r+2$ directions are available, and the same induction applies with $r+2$ directions required at every scale; the two extra directions make up for the losses from the two passes at the scale of the box.
+
+\emph{Part \textup{(b)}.} The upper half follows from (a). For the lower half, let $\lambda$ be a mean at which almost surely every site topples infinitely often. A mass-transport argument that follows the last grain to cross each edge, as in \cite[Lemma~4.3]{fmr2009}, gives $\lambda\ge d$, which is the known lower bound.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib from the definitions above, with no cited theorem assumed. The Lean files (Lean 4.34.0, Mathlib commit \texttt{5ed2965256}) are available at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/poisson-sandpile-v1/results/poisson-sandpile}\end{center}
+and the README there explains how to build them. Running \texttt{lake build} in \texttt{lean/} checks both statements and the axioms they use.
+
+In \texttt{Grains.lean}, \texttt{balls A t x} is the height of site $x$ at time $t$ from initial heights $A$, and \texttt{means d} is the set of $\lambda\ge0$ for which, under the product of Poisson laws of mean $\lambda$ over $\Z^d$, almost surely every $x$ satisfies $2d\le\texttt{balls A t x}$ for infinitely many $t$. Part (a) is
+\begin{verbatim}
+theorem sustained_grains {ε : ℝ≥0} (he : 0 < ε) (lt : ε < 1/4) :
+    ∀ᶠ d : ℕ in atTop,
+      ∀ᵐ A ∂Measure.infinitePi (fun _ : Fin d → ℤ => poissonMeasure ((1+ε)*d)),
+        ∀ x, ∃ᶠ t in atTop, (2*d:ℤ) ≤ balls A t x
+\end{verbatim}
+\begin{samepage}
+Part (b) is
+\begin{verbatim}
+theorem limit :
+    (∀ᶠ d : ℕ in atTop, (means d).Nonempty) ∧
+    Tendsto (fun d : ℕ => sInf (means d) / d) atTop (𝓝 1)
+\end{verbatim}
+\end{samepage}
+Here \texttt{∀ᶠ d in atTop} means ``for all sufficiently large $d$'', \texttt{∀ᵐ A} means ``for almost every $A$'', \texttt{∃ᶠ t in atTop} means ``for infinitely many $t$'', and \texttt{sInf} is the infimum. The first clause of \texttt{limit} ensures that the infimum is taken over a nonempty set for all large $d$, and the second says that $\lambda_c(d)/d\to1$. The definitions follow Morris \cite[Definition~4.1 and Section~4.1]{morris2017}, with balls called grains. The proof uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{0pt}
+\bibitem{br2021} A. Bou-Rabee, A shape theorem for exploding sandpiles, \emph{Ann. Appl. Probab.} \textbf{34} (2024), no.~1A, 714--742, \href{https://doi.org/10.1214/23-AAP1976}{doi:10.1214/23-AAP1976}, \href{https://arxiv.org/abs/2102.04422}{arXiv:2102.04422}.
+\bibitem{dmvz2000} R. Dickman, M. A. Mu\~noz, A. Vespignani and S. Zapperi, Paths to self-organized criticality, \emph{Braz. J. Phys.} \textbf{30} (2000), 27--41, \href{https://doi.org/10.1590/S0103-97332000000100004}{doi:10.1590/S0103-97332000000100004}, \href{https://arxiv.org/abs/cond-mat/9910454}{arXiv:cond-mat/9910454}.
+\bibitem{flp2010} A. Fey, L. Levine and Y. Peres, Growth rates and explosions in sandpiles, \emph{J. Stat. Phys.} \textbf{138} (2010), 143--159, \href{https://doi.org/10.1007/s10955-009-9899-6}{doi:10.1007/s10955-009-9899-6}, \href{https://arxiv.org/abs/0901.3805}{arXiv:0901.3805}.
+\bibitem{fmr2009} A. Fey, R. Meester and F. Redig, Stabilizability and percolation in the infinite volume sandpile model, \emph{Ann. Probab.} \textbf{37} (2009), 654--675, \href{https://doi.org/10.1214/08-AOP415}{doi:10.1214/08-AOP415}, \href{https://arxiv.org/abs/0710.0939}{arXiv:0710.0939}.
+\bibitem{fr2005} A. Fey-den Boer and F. Redig, Organized versus self-organized criticality in the abelian sandpile model, \emph{Markov Process. Related Fields} \textbf{11} (2005), 425--442, \href{https://arxiv.org/abs/math-ph/0510060}{arXiv:math-ph/0510060}.
+\bibitem{hjl2017} R. D. Hough, D. C. Jerison and L. Levine, Sandpiles on the square lattice, \emph{Comm. Math. Phys.} \textbf{367} (2019), 33--87, \href{https://doi.org/10.1007/s00220-019-03408-5}{doi:10.1007/s00220-019-03408-5}, \href{https://arxiv.org/abs/1703.00827}{arXiv:1703.00827}.
+\bibitem{morris2017} R. Morris, Bootstrap percolation, and other automata, \emph{European J. Combin.} \textbf{66} (2017), 250--263, \href{https://doi.org/10.1016/j.ejc.2017.06.024}{doi:10.1016/j.ejc.2017.06.024}.
+\bibitem{low2026} Stabilization of i.i.d.\ sandpiles at mean $d$ on $\Z^d$, AI-generated text, unverified, printed author line ``Astra Levine 2 (Ahmed Bou-Rabee)'', December 16, 2026, repository ARW-Critical, \href{https://github.com/nitromannitol/ARW-Critical/blob/2b2d5042e8342f799657ebea5809eb9604d53af9/supplementary/abelian-sandpile/lower-gap.pdf}{online manuscript}.
+\bibitem{gap2026} A uniform density gap for i.i.d.\ abelian sandpiles, AI-generated text, unverified, printed author line ``Astra Levine 2 (Ahmed Bou-Rabee)'', December 15, 2026, repository ARW-Critical, \href{https://github.com/nitromannitol/ARW-Critical/blob/2b2d5042e8342f799657ebea5809eb9604d53af9/supplementary/abelian-sandpile/density-gap.pdf}{online manuscript}.
+\bibitem{vdmz2000} A. Vespignani, R. Dickman, M. A. Mu\~noz and S. Zapperi, Absorbing-state phase transitions in fixed-energy sandpiles, \emph{Phys. Rev. E} \textbf{62} (2000), 4564--4582, \href{https://doi.org/10.1103/PhysRevE.62.4564}{doi:10.1103/PhysRevE.62.4564}, \href{https://arxiv.org/abs/cond-mat/0003285}{arXiv:cond-mat/0003285}.
+\end{thebibliography}
+\end{document}

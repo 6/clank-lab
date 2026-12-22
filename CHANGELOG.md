@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## poisson-sandpile v1 (December 22, 2026)
+
+- Proves Morris's conjecture that the critical density of the Poisson sandpile on $\mathbb{Z}^d$, divided by $d$, tends to 1.
+- Includes the full proof in Lean.
+
 ## strongly-clean-embedding v1 (December 22, 2026)
 
 - Embeds every associative unital algebra over a field in a strongly clean algebra over the same field, answering Bergman's question affirmatively.

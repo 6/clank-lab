@@ -9,6 +9,7 @@ Zenodo records.
 - Embeds every associative unital algebra over a field in a strongly clean algebra over the same field, answering Bergman's question affirmatively.
 - Gives a strongly clean ring that is not directly finite and does not have stable range one, answering two questions of Nicholson negatively.
 - The theorem and both corollaries are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25544645](https://doi.org/10.5281/zenodo.25544645)
 
 ## stump-diagonal-catalan v2 (December 18, 2026)
 

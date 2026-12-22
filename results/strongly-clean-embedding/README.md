@@ -12,6 +12,8 @@ Archived on Zenodo: [doi:10.5281/zenodo.25544645](https://doi.org/10.5281/zenodo
 
 FULL: Every step of our own is proved in Lean and replayed by the Lean kernel. The supporting lemmas' wording, and remarks in the text that rest only on them, were not separately compared. No independent AI reader checked the wording of Theorem 1, the wording of Corollary 3, the wording of Corollary 4 or the list of claims; the owner accepted this.
 
+This means that every numbered statement in the paper is proved in Lean. The remarks about earlier work are not, and no proof uses them.
+
 ## Abstract
 
 Every associative unital algebra over a field embeds as a unital algebra in a strongly clean algebra over the same field. Bergman asked whether a prescribed element can be made strongly clean in an extension, and observed that a positive answer would give this embedding; we show that the answer is positive. The key step is that the transpose of every linear endomorphism is strongly clean on the full algebraic dual, and we give a direct proof. We claim no novelty for this step; see the work on pure-injective modules, which Burgess and Raphael used to embed every ring in a clean ring. As a consequence, there is a strongly clean ring that is not directly finite and does not have stable range one, which answers two questions of Nicholson negatively. The theorem and both corollaries are checked in Lean.

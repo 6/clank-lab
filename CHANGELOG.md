@@ -8,6 +8,7 @@ Zenodo records.
 
 - Constructs two commuting isometric embeddings of a bounded closed convex subset of a Banach space with no common approximate fixed point at any tolerance below 1/2. This answers negatively a question of Baillon recorded by Goebel and Kirk.
 - The theorem is proved in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25574144](https://doi.org/10.5281/zenodo.25574144)
 
 ## poisson-sandpile v1 (December 22, 2026)
 

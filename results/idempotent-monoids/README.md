@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25582995](https://doi.org/10.5281/zenodo.25582995)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements; some supporting lemmas' wording, and remarks in the text that rest only on them, were not separately compared.
 
 One step has a different proof in Lean. To show that two neighbors per vertex are not enough, the paper uses that a connected piece of such a graph is a path or a cycle, and Lean shifts along a maximal trail instead. The printed proof of that step is therefore not machine-checked. Neither is the proof by hand for the 14-vertex graph used in the construction, which Lean settles by checking all cases. The list is in [lean/README.md](lean/README.md).
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Finite idempotent monoids are endomorphism monoids of subcubic graphs}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/idempotent-monoids-v1/results/idempotent-monoids}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/idempotent-monoids-v1/results/idempotent-monoids}},
+  doi          = {10.5281/zenodo.25582995}
 }
 ```

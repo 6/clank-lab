@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that every finite monoid in which every element is idempotent is the endomorphism monoid of a finite simple graph of maximum degree 3, and that maximum degree 2 is not enough.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25582995](https://doi.org/10.5281/zenodo.25582995)
 
 ## twenty-vertex-pentagons v1 (December 23, 2026)
 

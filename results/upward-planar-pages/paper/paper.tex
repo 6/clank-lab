@@ -1,0 +1,486 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Upward planar digraphs have unbounded page number},
+  pdfauthor={Peter Graham}
+}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\title{Upward planar digraphs have unbounded page number}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that for every positive integer $p$ there is a finite upward planar
+digraph that has no book embedding with $p$ pages in which every arc points
+forward along the spine. This answers in the negative
+the question whether upward planar digraphs have bounded page number, which
+goes back to Nowakowski and Parker, who asked it for planar posets. The
+narrower question for planar posets, whose digraphs have no transitive arcs, is not
+settled here. The proof adapts an induction that Jungeblut, Merker and Ueckerdt used
+for acyclic digraphs of treewidth two. The new ingredient is a gadget that
+contains three copies of the digraph from the previous step. The theorem,
+including the existence of the upward planar drawings, is proved in the proof
+assistant Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean
+formalization, the figure and the text were produced by AI models from OpenAI
+and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C10, 05C20, 06A07, 68R10. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+A book embedding of a graph places its vertices on a line, the spine, and its
+edges on pages, which are half-planes bounded by the spine, so that no two edges
+on the same page cross. Yannakakis~\cite{yannakakis} proved that every planar
+graph has a book embedding with four pages. For an acyclic digraph one also
+requires that every arc points forward along the spine. Then no fixed number of
+pages is enough for all planar acyclic digraphs, by an example
+of Heath, Pemmaraju and Trenk~\cite[Section~5]{hpt}; see
+also~\cite[Section~1]{jmu25}. We show that this remains true for those that
+can be drawn without crossings and with every arc pointing upward.
+
+An \emph{upward planar} digraph is one that can be drawn in the plane without
+crossings so that every arc is a curve with strictly increasing
+$y$-coordinate that contains no vertices besides its ends. A \emph{$p$-page book embedding} of an acyclic digraph
+consists of a topological order $<$ of its vertices, that is, a linear order
+with $u<v$ for every arc $uv$, called the \emph{spine order}, and an assignment of its arcs to $p$ pages such that no two arcs $uv$ and $wz$
+with $u<w<v<z$ are on the same page. Two such arcs are said to \emph{cross}.
+The least possible $p$ is the \emph{page number}, also called stack number or
+book thickness. Our main result is the following.
+
+\begin{theorem}\label{thm:main}
+For every integer $p\ge 1$ there is a finite upward planar digraph that has no
+$p$-page book embedding.
+\end{theorem}
+
+The question whether upward planar digraphs have bounded page number is stated as
+open in~\cite[Open Problem~1.2]{jmu25} and~\cite[Open Problem~1]{noepup}.
+Nowakowski and Parker~\cite[Section~5, Problem~1]{np} asked it for planar posets,
+that is, for upward planar digraphs without transitive arcs~\cite{jmu23}. An arc
+$uv$ is transitive if there is another directed path from $u$ to $v$. The question
+for all upward planar digraphs is credited to them in~\cite{jmu25}, and to Heath and
+Pemmaraju~\cite{hp} and Heath, Pemmaraju and Trenk~\cite{hpt} in~\cite{ffr,noepup}.
+
+Planar acyclic digraphs that are not upward planar can have page number linear in
+the number of vertices, as the example above shows~\cite[Section~1]{jmu25}.
+The page number of a poset is that of its Hasse diagram, viewed as an acyclic
+digraph. Heath and Pemmaraju~\cite{hp97} showed that it can be linear in the number
+of elements even if the diagram is planar as an undirected graph, a condition that,
+unlike upward planarity, ignores the directions of the arcs.
+Upward planar $3$-trees have bounded page number by a theorem of Frati, Fulek and
+Ruiz-Vargas~\cite[Corollary~2]{ffr}, and so do outerplanar acyclic digraphs, as
+Heath, Pemmaraju and Trenk had conjectured~\cite[Conjecture~1]{hpt}, by a theorem
+of Jungeblut, Merker and Ueckerdt~\cite[Theorem~1.3]{jmu25}. For all
+upward planar digraphs on $n$ vertices, the same authors proved the upper bound
+$O((n\log n)^{2/3})$~\cite{jmu23}. The best lower bound given
+in~\cite{jmu23,noepup} is five pages.
+
+Theorem~\ref{thm:main} does not settle the question for planar posets, where
+transitive arcs are not allowed; see the end of Section~\ref{sec:construction}.
+That question is stated as open in~\cite{jmu23,jmu25}. Nor does the theorem settle
+whether upward planar $2$-trees have bounded page number, which is stated as open
+in~\cite[Open Problem~5.2]{jmu25}.
+
+Jungeblut, Merker and Ueckerdt~\cite[Theorem~1.4]{jmu25} showed that acyclic
+digraphs of treewidth two have unbounded page number. They say that the family
+they construct for this is not upward planar~\cite[Section~5]{jmu25}. Pairwise
+crossing arcs need different pages, and their induction enlarges a set of
+pairwise crossing arcs one arc at a time. At each step there are also many nested
+arcs, all of which cross every arc of the set. Between the ends of the outermost
+of them they find a further arc for the set and a new family of nested arcs that
+all cross this arc and the arcs already in the set. We follow this induction.
+What is new is the gadget of Section~\ref{sec:construction}, which contains three
+copies of the digraph from the previous step.
+
+\section{Sweeps}
+
+We build digraphs by moving a directed path from left to right across the
+drawing.
+
+\begin{definition}\label{def:sweep}
+A \emph{sweep} from a directed path $P$ to a directed path $P'$ is a sequence
+of directed paths $P=P_0,P_1,\dots,P_r=P'$ in which each $P_i$ arises from
+$P_{i-1}$ by replacing a subpath, from a vertex $c$ to a vertex $d\ne c$, by
+another directed path from $c$ to $d$ whose interior vertices do not occur in
+$P_0,\dots,P_{i-1}$. The \emph{digraph of the sweep} consists of all vertices
+and arcs of $P_0,\dots,P_r$.
+\end{definition}
+
+\begin{lemma}\label{lem:sweep}
+The digraph of a sweep is upward planar.
+\end{lemma}
+
+\begin{proof}
+Draw $P_0$ upward on a vertical line. Suppose that $P_0,\dots,P_{i-1}$ have
+been drawn so that $P_{i-1}$ is the graph $x=f(y)$ of a continuous function
+and nothing lies to the right of it. If the replaced subpath runs from
+height $s$ to height $t$, draw the new one on the curve
+$x=f(y)+(y-s)(t-y)$, $s\le y\le t$, with its interior vertices at distinct
+increasing heights strictly between $s$ and $t$. This curve meets the earlier
+drawing only in its endpoints, and $P_i$ again bounds the drawing on the
+right. Finally delete all but one of any parallel arcs.
+\end{proof}
+
+\section{The construction}\label{sec:construction}
+
+In outline, we construct digraphs $D_0,D_1,\dots$ one after the other, and each
+step adds a page to the lower bound. Every $D_k$ has a long directed path. In
+$D_{k+1}$ this path passes through the ends of many nested arcs, which come in
+pairs $A_iB_i$, $a_ib_i$, and between the two arcs of each pair we place a
+gadget. The gadget contains three copies of $D_k$ and the directed paths
+$A\to x\to B$, $d_\ell\to u\to x$ and $x\to v\to h_1$, shown in
+Figure~\ref{fig:gadget}. If there are enough gadgets, then in every $p$-page book
+embedding two of them have the same pages on these paths and have their vertices
+$x$ on the same side of the middle of the long path of $D_{k+1}$. This restricts the
+positions of the middle vertices $x$, $u$ and $v$, and four alternatives remain.
+In each of them, one of the two gadgets contains a copy of $D_k$ whose long path
+has its first half before the middle of the long path of $D_{k+1}$ and its second
+half after it. Moreover, an arc of that gadget crosses every arc of the copy that
+leads from the part of the spine between the ends of the first half to the part
+between the ends of the second. So this arc needs a further page.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,
+  every node/.style={font=\small},
+  thinarc/.style={line width=0.4pt},
+  key/.style={line width=1.1pt}]
+\newcommand{\up}[3][]{\draw[#1] (#2,0) arc[start angle=180,end angle=0,x radius={(#3-#2)/2},y radius={(#3-#2)*0.21}];}
+\newcommand{\dn}[3][]{\draw[#1] (#2,0) arc[start angle=180,end angle=360,x radius={(#3-#2)/2},y radius={(#3-#2)*0.21}];}
+% copies of D_k, shaded between outer and inner arc
+\fill[gray!28] (4,0) arc[start angle=180,end angle=0,x radius=5,y radius=2.1] -- (13,0)
+  arc[start angle=0,end angle=180,x radius=4,y radius=1.68] -- cycle;
+\fill[gray!28] (1,0) arc[start angle=180,end angle=360,x radius=3.5,y radius=1.47] -- (7,0)
+  arc[start angle=360,end angle=180,x radius=2.5,y radius=1.05] -- cycle;
+\fill[gray!28] (10,0) arc[start angle=180,end angle=360,x radius=3.5,y radius=1.47] -- (16,0)
+  arc[start angle=360,end angle=180,x radius=2.5,y radius=1.05] -- cycle;
+\up[thinarc]{4}{14}\up[thinarc]{5}{13}
+\dn[thinarc]{1}{8}\dn[thinarc]{2}{7}
+\dn[thinarc]{10}{17}\dn[thinarc]{11}{16}
+% arcs of the gadget
+\up[key]{3}{15}
+\up[thinarc]{0}{3}\up[thinarc]{15}{18}
+\up[key]{6}{9}\up[key]{9}{12}
+\dn[thinarc]{0}{18}
+\dn[key]{0}{9}\dn[key]{9}{18}
+\draw[key] (2,0) arc[start angle=180,end angle=360,x radius=2,y radius=0.68];
+\draw[key] (12,0) arc[start angle=180,end angle=360,x radius=2,y radius=0.68];
+\draw[thinarc] (0,0) -- (18,0);
+\foreach \i in {0,...,18} \fill (\i,0) circle (1.6pt);
+\node[left] at (0,0) {$A$};
+\node[right] at (18,0) {$B$};
+\node[below right,inner sep=2pt] at (3,0) {$a$};
+\node[below left,inner sep=2pt] at (15,0) {$b$};
+\foreach \i/\t in {1/{d_1},2/{d_\ell},7/{w_1},8/{w_\ell},10/{z_1},11/{z_\ell},16/{h_1},17/{h_\ell}} \node[above] at (\i,0) {$\t$};
+\foreach \i/\t in {4/{g_1},5/{g_\ell},13/{y_1},14/{y_\ell}} \node[below] at (\i,0) {$\t$};
+\node at (6.3,-0.3) {$u$};
+\node at (11.7,-0.3) {$v$};
+\node at (9,0.5) {$x$};
+\node at (9,1.88) {$D^2$};
+\node at (4.5,-1.26) {$D^1$};
+\node at (13.5,-1.26) {$D^3$};
+\end{tikzpicture}
+\caption{An upward planar drawing of the gadget, turned so that arcs point to
+the right. The horizontal line is the path~\eqref{eq:order}, and its two sides do
+not stand for pages. The shaded regions contain the copies of $D_k$. The thick arcs are $ab$ and the arcs of the paths $A\to x\to B$,
+$d_\ell\to u\to x$ and $x\to v\to h_1$.}
+\label{fig:gadget}
+\end{figure}
+
+Fix $p\ge1$ and put $m=3p^6+1$. We construct digraphs $D_0,D_1,\dots$, which
+depend on $p$. Here $D_k$ is the digraph of a sweep from a directed path with an even number $2\ell_k$
+of vertices, its \emph{long path}, to a single arc joining the ends of that
+path. We call the first $\ell_k$ vertices of the long path its \emph{lower
+half} and the last $\ell_k$ its \emph{upper half}.
+
+The digraph $D_0$ consists of the long path $A\to S\to H\to B$ and the arc
+$AB$. Suppose that $D_k$ has been constructed, and write $\ell=\ell_k$.
+
+\paragraph{The gadget.}
+We describe a sweep from a path $A\to a\to b\to B$ to the arc $AB$. It has four
+steps. After the second step the current path is
+\begin{equation}\label{eq:order}
+A,\;d_1,\dots,d_\ell,\;a,\;g_1,\dots,g_\ell,\;u,\;w_1,\dots,w_\ell,\;x,\;
+z_1,\dots,z_\ell,\;v,\;y_1,\dots,y_\ell,\;b,\;h_1,\dots,h_\ell,\;B,
+\end{equation}
+where all vertices other than $A,a,b,B$ are new. The gadget contains three
+disjoint copies $D^1,D^2,D^3$ of $D_k$, with long paths
+\[
+d_1,\dots,d_\ell,w_1,\dots,w_\ell;\qquad
+g_1,\dots,g_\ell,y_1,\dots,y_\ell;\qquad
+z_1,\dots,z_\ell,h_1,\dots,h_\ell .
+\]
+See Figure~\ref{fig:gadget}. When the long path of $D^1$ or $D^3$ is a subpath
+of the current path, we apply the sweep of that copy to this subpath and leave
+the rest of the path unchanged. For $D^2$ we use the \emph{reversed sweep}, which
+has the same paths in reverse order and leads from the arc $g_1y_\ell$ to the
+long path of $D^2$. It is a sweep, because by Definition~\ref{def:sweep} a vertex
+that leaves the path in the sweep of $D^2$ never returns, and it has the same
+digraph. When we start with a copy, its vertices that are not on the current path
+have not been used before, so the whole sequence is a sweep. The steps are as
+follows.
+\begin{enumerate}
+\item Replace the arc $ab$ by $a\to g_1\to y_\ell\to b$. Apply the reversed
+sweep of $D^2$ to the arc $g_1y_\ell$. Replace the arc $g_\ell y_1$ by
+$g_\ell\to u\to x\to v\to y_1$.
+\item Insert $d_1,\dots,d_\ell$ into the arc $Aa$, that is, replace the arc by the
+path $A,d_1,\dots,d_\ell,a$. Then insert $w_1,\dots,w_\ell$ into
+$ux$, then $z_1,\dots,z_\ell$ into $xv$, and $h_1,\dots,h_\ell$ into $bB$. The
+path is now~\eqref{eq:order}.
+\item Replace the subpath from $d_\ell$ to $u$ by the arc $d_\ell u$, and then
+$d_\ell\to u\to w_1$ by $d_\ell w_1$. Replace the subpath from $v$ to $h_1$ by
+the arc $vh_1$, and then $z_\ell\to v\to h_1$ by $z_\ell h_1$. The path is now
+$A,d_1,\dots,d_\ell,w_1,\dots,w_\ell,x,z_1,\dots,z_\ell,h_1,\dots,h_\ell,B$ and
+contains the long paths of $D^1$ and $D^3$.
+\item Apply the sweeps of $D^1$ and $D^3$. The path is now
+$A,d_1,w_\ell,x,z_1,h_\ell,B$. Replace the parts before and after $x$ by the
+arcs $Ax$ and $xB$, and finally $A\to x\to B$ by $AB$.
+\end{enumerate}
+
+\paragraph{The digraph $D_{k+1}$.}
+Take the directed path
+\begin{equation}\label{eq:long}
+A_1,a_1,A_2,a_2,\dots,A_m,a_m,\;A_{m+1},S,H,B_{m+1},\;b_m,B_m,\dots,b_2,B_2,b_1,B_1 .
+\end{equation}
+Replace $A_{m+1}\to S\to H\to B_{m+1}$ by the arc $A_{m+1}B_{m+1}$. Then, for $i=m,m-1,\dots,1$,
+replace the path of length three from $a_i$ to $b_i$ by the arc $a_ib_i$, and
+apply the gadget, with new vertices, to the subpath
+$A_i\to a_i\to b_i\to B_i$ of the current path. This leaves the arc $A_iB_i$, and after the step
+$i=1$ it leaves the arc $A_1B_1$. So $D_{k+1}$ is the digraph of a sweep
+from~\eqref{eq:long} to $A_1B_1$, and $\ell_{k+1}=2m+2$. The lower half of its
+long path ends with $S$, and the upper half begins with $H$. By
+Lemma~\ref{lem:sweep}, every $D_k$ is upward planar.
+
+Every $D_k$ contains a transitive arc, namely $AB$ in $D_0$ and $A_{m+1}B_{m+1}$ in
+$D_{k+1}$. So these digraphs do not answer the question for planar posets.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+For a spine order and vertices $P\le Q$, let $[P,Q]$ be the set of vertices
+$M$ with $P\le M\le Q$. We call $[P,Q]$ the \emph{span} of a path from $P$ to
+$Q$. Theorem~\ref{thm:main} follows from the case $k=p$ of the following
+statement: a $p$-page book embedding of $D_p$ would use at least $p+1$ pages, and
+$D_p$ is upward planar by Lemma~\ref{lem:sweep}.
+
+\begin{proposition}\label{prop:main}
+Let $k\ge0$, let $A,\dots,S$ be the lower half and $H,\dots,B$ the upper half
+of the long path of $D_k$. In every $p$-page book embedding of $D_k$, the arcs
+with tail in $[A,S]$ and head in $[H,B]$ occupy at least $k+1$ pages.
+\end{proposition}
+
+We use the following observation about pairs of paths.
+
+\begin{lemma}\label{lem:paths}
+Let $P\to M\to Q$ and $P'\to M'\to Q'$ be directed paths in a digraph with a
+book embedding, on six distinct vertices, with $P<P'$ and $Q'<Q$. If $PM$ and
+$P'M'$ are on the same page and $MQ$ and $M'Q'$ are on the same page, then
+$M<P'$ or $M>Q'$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $P'<M<Q'$. If $M<M'$, then $P<P'<M<M'$, so $PM$ and $P'M'$ cross.
+If $M'<M$, then $M'<M<Q'<Q$, so $M'Q'$ and $MQ$ cross. Either way two crossing
+arcs are on the same page.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:main}]
+We use induction on $k$. For $k=0$ the arc $AB$ suffices. Assume the statement
+for $k$ and consider a $p$-page book embedding of $D_{k+1}$, with the notation
+of~\eqref{eq:long}, so that the ends of the long path are $A_1$ and $B_1$. Denote
+the vertices of the $i$th gadget as in~\eqref{eq:order}, with $i$ as a further
+index where needed. The vertices named in~\eqref{eq:order} are distinct, also for
+different gadgets, so we can apply Lemma~\ref{lem:paths} to paths from two
+gadgets. The spine order respects the paths~\eqref{eq:long}
+and~\eqref{eq:order}.
+
+There are at most $p^6$ possibilities for the pages of the six arcs
+\[
+Ax,\quad xB,\quad d_\ell u,\quad ux,\quad xv,\quad vh_1
+\]
+of a gadget. Since $m>3p^6$, some four gadgets agree in all six pages. Let
+$i_1<i_2<i_3<i_4$ be their indices. For $i\in\{i_1,i_2,i_3\}$, apply
+Lemma~\ref{lem:paths} to the paths $A\to x\to B$ of the gadgets $i$ and $i_4$.
+It gives $x_i<A_{i_4}<S$ or $x_i>B_{i_4}>H$. Hence for two of the
+three indices the vertices $x_i$ lie on the same side of $S$ and $H$. We
+write the vertices of the gadget with the smaller of these two indices without
+a prime and those of the other with a prime. Then
+\begin{equation}\label{eq:nested}
+A<d_\ell<a<A'<d'_\ell<a'<S<H<b'<h'_1<B'<b<h_1<B .
+\end{equation}
+Lemma~\ref{lem:paths}, applied to $A\to x\to B$ and $A'\to x'\to B'$, gives
+$x<A'$ or $x>B'$.
+
+Since $x$ and $x'$ lie on the same side of $S$ and $H$, there are two cases, each
+with two alternatives. In each alternative we name a copy $D^j$ in the unprimed
+gadget and an arc $e$, and we check two things:
+\begin{itemize}
+\item the lower half of the long path of $D^j$ lies below $S$ and the upper half
+above $H$;
+\item the arc $e$ crosses every arc of $D^j$ with tail in the span of the lower
+half and head in the span of the upper half.
+\end{itemize}
+This suffices. The given embedding restricts to a $p$-page book embedding of
+$D^j$, so by the induction hypothesis the arcs in the second item occupy at least
+$k+1$ pages, and $e$ is on a further page. All these arcs, including $e$, have
+tail in $[A_1,S]$ and head in $[H,B_1]$, which proves the statement for $k+1$.
+Below, the tails and the heads are those of the arcs in the second item.
+
+\smallskip
+\emph{Case 1: $x<S$ and $x'<S$.} Then $x<A'<x'$. By~\eqref{eq:nested},
+$h'_1<h_1$, so Lemma~\ref{lem:paths} applies to $x\to v\to h_1$ and
+$x'\to v'\to h'_1$ and gives $v<x'$ or $v>h'_1$.
+\begin{itemize}
+\item If $v<x'$, take $D^3$ and $e=ab$. We have
+$a<z_1<z_\ell<v<x'<S$ and $H<b<h_1<h_\ell<B$. So the tails lie between $a$ and
+$b$ and the heads lie above $b$.
+\item If $v>h'_1$, take $D^2$ and $e=xB$. We have
+$a<g_1<g_\ell<x<S$ and $H<h'_1<v<y_1<y_\ell<b<B$. So the tails lie below $x$
+and the heads lie between $x$ and $B$.
+\end{itemize}
+
+\emph{Case 2: $x>H$ and $x'>H$.} Then $x>B'>x'$. By~\eqref{eq:nested},
+$d_\ell<d'_\ell$, so Lemma~\ref{lem:paths} applies to $d_\ell\to u\to x$ and
+$d'_\ell\to u'\to x'$ and gives $u<d'_\ell$ or $u>x'$.
+\begin{itemize}
+\item If $u<d'_\ell$, take $D^2$ and $e=Ax$. We have
+$A<g_1<g_\ell<u<d'_\ell<S$ and $H<x<y_1<y_\ell<B$. So the tails lie between
+$A$ and $x$ and the heads lie above $x$.
+\item If $u>x'$, take $D^1$ and $e=ab$. We have
+$A<d_1<d_\ell<a<S$ and $H<x'<u<w_1<w_\ell<b$. So the tails lie below $a$ and
+the heads lie between $a$ and $b$.\qedhere
+\end{itemize}
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with the library
+Mathlib~\cite{mathlib}. The formal theorem is as follows. The files abbreviate its
+statement as \texttt{Statement}.
+\begin{quote}\ttfamily\frenchspacing
+theorem UpwardBooks.upwardPlanar\_pages\_unbounded :\\
+\hspace*{1em}$\forall$ p : $\mathbb{N}$, $\exists$ (n : $\mathbb{N}$)
+(G : Digraph (Fin n)),\\
+\hspace*{2em}UpwardPlanar G $\wedge$ IsEmpty (UpwardBook G p)
+\end{quote}
+Here \texttt{G} is a digraph with vertex set $\{0,\dots,n-1\}$, given by its
+adjacency relation, so there are no parallel arcs. \texttt{UpwardPlanar G} says
+that \texttt{G} has a drawing of the following kind. The vertices are distinct
+points of $\mathbb{R}^2$. Every arc $uv$ is a continuous curve from the point of
+$u$ to the point of $v$ with strictly increasing second coordinate. A curve
+contains no point of a vertex other than its ends, and the curves of different
+arcs meet only in points of vertices. An element of \texttt{UpwardBook G p}
+consists of distinct natural numbers as positions of the vertices, increasing
+along every arc, and an assignment of the arcs to $p$ pages for which arcs $uv$
+and $wz$ with $u<w<v<z$ are on different pages. \texttt{IsEmpty} says that there
+is no such element. If \texttt{G} had a $p$-page
+book embedding as defined in the introduction, then numbering its vertices in the
+spine order would give such an element. For $p\ge1$ the formal statement therefore
+gives Theorem~\ref{thm:main}. The comparison of these definitions with those in the
+introduction, including the numbering just described, is not part of the Lean proof.
+Neither is the remark on transitive arcs at the end of Section~\ref{sec:construction}.
+
+Lemma~\ref{lem:sweep}, Proposition~\ref{prop:main} and Lemma~\ref{lem:paths}
+are also stated and proved in Lean, in the namespace \texttt{UpwardBooks}:
+\begin{center}
+\begin{tabular}{ll}
+Lemma~\ref{lem:sweep} & \texttt{sweepDigraph\_upwardPlanar}\\
+Proposition~\ref{prop:main} & \texttt{D\_pages}\\
+Lemma~\ref{lem:paths} & \texttt{paths\_of\_length\_two}
+\end{tabular}
+\end{center}
+In \texttt{Paper.lean} a sweep is a sequence of lists of vertices, and $D_k$ is defined
+by the steps of Section~\ref{sec:construction} in the same order. In a comment
+there, $A_{m+1}$ and $B_{m+1}$ are called $C$ and $D$. The Lean proof of
+Theorem~\ref{thm:main} uses an inductive description of the same construction, in
+\texttt{Disks.lean} and \texttt{Sweeps.lean}, which completes the left side of each
+gadget before the right. The theorems
+\texttt{D\_upwardPlanar} and \texttt{D\_no\_book} say that $D_p$ itself is
+upward planar and has no $p$-page book embedding. The four alternatives in
+Cases 1 and 2 of the proof of Proposition~\ref{prop:main} are in the theorem
+\texttt{Upward.force}. The proof of Theorem~\ref{thm:main} uses only Lean's
+standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The Lean
+files and instructions for checking them are at
+\begin{center}\small
+\url{https://github.com/6/clank-lab/tree/upward-planar-pages-v1/results/upward-planar-pages}
+\end{center}
+
+\begin{thebibliography}{10}
+\small\setlength{\itemsep}{0pt}
+
+\bibitem{ffr}
+F.~Frati, R.~Fulek, and A.~J. Ruiz-Vargas,
+\emph{On the page number of upward planar directed acyclic graphs},
+J. Graph Algorithms Appl. \textbf{17} (2013), no.~3, 221--244.
+\href{https://doi.org/10.7155/jgaa.00292}{doi:10.7155/jgaa.00292}.
+
+\bibitem{hp97}
+L.~S. Heath and S.~V. Pemmaraju,
+\emph{Stack and queue layouts of posets},
+SIAM J. Discrete Math. \textbf{10} (1997), no.~4, 599--625.
+\href{https://doi.org/10.1137/S0895480193252380}{doi:10.1137/S0895480193252380}.
+
+\bibitem{hp}
+L.~S. Heath and S.~V. Pemmaraju,
+\emph{Stack and queue layouts of directed acyclic graphs: Part~II},
+SIAM J. Comput. \textbf{28} (1999), no.~5, 1588--1626.
+\href{https://doi.org/10.1137/S0097539795291550}{doi:10.1137/S0097539795291550}.
+
+\bibitem{hpt}
+L.~S. Heath, S.~V. Pemmaraju, and A.~N. Trenk,
+\emph{Stack and queue layouts of directed acyclic graphs: Part~I},
+SIAM J. Comput. \textbf{28} (1999), no.~4, 1510--1539.
+\href{https://doi.org/10.1137/S0097539795280287}{doi:10.1137/S0097539795280287}.
+
+\bibitem{jmu23}
+P.~Jungeblut, L.~Merker, and T.~Ueckerdt,
+\emph{A sublinear bound on the page number of upward planar graphs},
+SIAM J. Discrete Math. \textbf{37} (2023), no.~4, 2312--2331.
+\href{https://doi.org/10.1137/22M1522450}{doi:10.1137/22M1522450}.
+
+\bibitem{jmu25}
+P.~Jungeblut, L.~Merker, and T.~Ueckerdt,
+\emph{Directed acyclic outerplanar graphs have constant stack number},
+TheoretiCS \textbf{4} (2025), article no.~25, 33~pp.
+\href{https://doi.org/10.46298/theoretics.25.25}{doi:10.46298/theoretics.25.25}.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+Proc. 9th ACM SIGPLAN International Conference on Certified Programs and Proofs
+(CPP 2020), ACM, 2020, pp.~367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{noepup}
+M.~N\"ollenburg and S.~Pupyrev,
+\emph{On families of planar DAGs with constant stack number},
+Graph Drawing and Network Visualization (GD 2023),
+Lecture Notes in Comput. Sci., vol.~14465, Springer, 2023, pp.~135--151.
+\href{https://doi.org/10.1007/978-3-031-49272-3_10}{doi:10.1007/978-3-031-49272-3\_10}.
+
+\bibitem{np}
+R.~Nowakowski and A.~Parker,
+\emph{Ordered sets, pagenumbers and planarity},
+Order \textbf{6} (1989), no.~3, 209--218.
+\href{https://doi.org/10.1007/BF00563521}{doi:10.1007/BF00563521}.
+
+\bibitem{yannakakis}
+M.~Yannakakis,
+\emph{Embedding planar graphs in four pages},
+J. Comput. System Sci. \textbf{38} (1989), no.~1, 36--67.
+\href{https://doi.org/10.1016/0022-0000(89)90032-9}{doi:10.1016/0022-0000(89)90032-9}.
+
+\end{thebibliography}
+\end{document}

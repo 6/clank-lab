@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## idempotent-monoids v1 (December 23, 2026)
+
+- Proves that every finite monoid in which every element is idempotent is the endomorphism monoid of a finite simple graph of maximum degree 3, and that maximum degree 2 is not enough.
+- Includes the full proof in Lean.
+
 ## twenty-vertex-pentagons v1 (December 23, 2026)
 
 - Proves the conjecture of Di Francesco and Guitter that the twenty-vertex model on the pentagon $P_{n,k}$ has as many configurations as the region $T_{n,k}$ has domino tilings, for all $n$ and $k$.

@@ -19,6 +19,7 @@ Zenodo records.
 - Disproves Hofbauer's conjecture that only rescaled zero-sum games have a stable, isolated, completely mixed equilibrium under best-response dynamics.
 - Gives an explicit 3×3 counterexample, a four-parameter family around it, and nearby games whose equilibrium is unstable.
 - Includes the complete proofs in Lean.
+- Zenodo: [10.5281/zenodo.25579724](https://doi.org/10.5281/zenodo.25579724)
 
 ## edge-ordered-ramsey v1 (December 23, 2026)
 

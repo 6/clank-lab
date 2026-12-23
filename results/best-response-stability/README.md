@@ -17,6 +17,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25579724](https://doi.org/10.5281/zenodo.25579724)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements.
 
 This means that the three theorems of the paper are proved in Lean. That solutions exist from every start, and what the paper says about earlier work, is cited.
@@ -60,6 +62,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Stability under best-response dynamics does not characterize zero-sum games}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/best-response-stability-v1/results/best-response-stability}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/best-response-stability-v1/results/best-response-stability}},
+  doi          = {10.5281/zenodo.25579724}
 }
 ```

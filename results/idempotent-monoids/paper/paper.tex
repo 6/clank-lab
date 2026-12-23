@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Finite idempotent monoids are endomorphism monoids of subcubic graphs}
+}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2243}{\ensuremath{\simeq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\End}{\operatorname{End}}
+
+\title{Finite idempotent monoids are endomorphism monoids of subcubic graphs}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every finite monoid in which every element is idempotent is the endomorphism monoid of a finite simple graph of maximum degree $3$. This answers the second part of a question of L\'aszl\'o Babai and Ale\v{s} Pultr, whether graphs of bounded degree suffice. Kolja Knauer and Gil Puig i Surroca had settled the commutative case. Degree $3$ cannot be lowered: a monoid of this kind with more than one element is never the endomorphism monoid of a finite simple graph of maximum degree at most $2$. The key step shows that when such a monoid acts on a set, every class of a minimal nontrivial congruence has at most two elements. The theorem is checked in Lean, with no cited result assumed.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization and the text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C25, 20M30. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+A monoid is \emph{idempotent} if $x^2=x$ for every element $x$. In 1980 Babai and Pultr \cite[Problem~1.4]{bp1980} asked whether some fixed bound on the vertex degrees suffices to represent every finite commutative idempotent monoid as the endomorphism monoid of a graph, and what happens for all finite idempotent monoids. We prove that maximum degree $3$ suffices for all of them (graphs of maximum degree at most $3$ are called \emph{subcubic}), and that maximum degree $2$ suffices for no such monoid with more than one element. All monoids and graphs below are finite, and graphs are simple and undirected. An endomorphism of a graph is a map from its vertex set to itself that sends edges to edges, and $\End(G)$ is the monoid of all endomorphisms of $G$ under composition.
+
+As recalled in \cite{kp2025}, Hedrl\'in and Pultr proved that every monoid is isomorphic to $\End(G)$ for some graph $G$. Babai and Pultr \cite{bp1980} proved that no class of graphs excluding a topological minor suffices for all monoids, so graphs of bounded degree do not suffice. For groups, degree $3$ suffices: Hell and Ne\v{s}et\v{r}il \cite[Theorem~4]{hn1973} proved that every finite group is the endomorphism monoid of a finite $3$-regular graph. Knauer and Puig i Surroca \cite[Theorem~5.30, Corollary~5.36 and Proposition~7.1]{kp2025} proved that maximum degree $3$ suffices for commutative idempotent monoids and maximum degree $2$ does not. They also proved that bounded degree suffices for rectangular bands with an identity adjoined, where a \emph{rectangular band} is a product $L\times R$ of two nonempty sets with multiplication $(l,r)(l',r')=(l,r')$. They left open the second part of the question of Babai and Pultr, which they state \cite[Section~7]{kp2025} as whether every idempotent monoid is the endomorphism monoid of a graph of bounded degree.
+
+\begin{theorem}\label{thm:main}
+Let $M$ be a finite idempotent monoid.
+\begin{enumerate}
+\item[\textup{(a)}] There is a finite simple graph $G$ of maximum degree $3$ such that $\End(G)\cong M$.
+\item[\textup{(b)}] If $M$ has more than one element, then no finite simple graph $G$ of maximum degree at most $2$ satisfies $\End(G)\cong M$.
+\end{enumerate}
+\end{theorem}
+
+For (a), the right multiplications $x\mapsto xs$ have to be encoded with few arcs at each vertex. We pass from one left congruence of $M$ to a larger one with none strictly between them, and by Lemma~\ref{lem:classes} each class of the larger one consists of at most two classes of the smaller. Related results are due to Kozhukhov (see the survey \cite[Theorem~5.1]{km2020}) for semilattices, that is, commutative idempotent semigroups, and to Kozhukhov and Haliullina \cite[Theorem~7]{kh2015} and Sedaghatjoo and Roueentan \cite[Lemma~3.2]{sr2019} for rectangular bands. We found no reference for the general case. The rest of the proof follows the plan of \cite[Lemmas~2.1, 3.1 and~4.1]{kp2025}: represent $M$ by a digraph with colored arcs, reduce the number of arcs at each vertex, and replace the arcs by copies of a rigid graph. We use different constructions for the last two steps.
+
+\section{Minimal congruences}
+
+Let a monoid $M$ act on a set $X$. A \emph{congruence} on $X$ is an equivalence relation $\theta$ such that $x\mathrel\theta y$ implies $mx\mathrel\theta my$ for all $m\in M$. It is \emph{nontrivial} if it is not equality.
+
+\begin{lemma}\label{lem:classes}
+Let a finite idempotent monoid $M$ act on a set $X$, and let $\theta$ be a minimal nontrivial congruence on $X$. Then every class of $\theta$ has at most two elements.
+\end{lemma}
+
+\begin{proof}
+We first show the following.
+\begin{equation}\label{eq:const}
+\begin{minipage}{0.86\textwidth}
+If $u\mathrel\theta v$, $u\ne v$, and $F$ is a map on $X$ with $F(ku)=F(kv)$ for all $k\in M$, then $F$ is constant on every class of $\theta$.
+\end{minipage}
+\end{equation}
+Indeed, the pairs $(x,y)$ with $x\mathrel\theta y$ and $F(mx)=F(my)$ for all $m\in M$ form a congruence. It is contained in $\theta$ and contains $(u,v)$, so it equals $\theta$. Now take $m=1$.
+
+Say that $m\in M$ \emph{separates} if $mx\ne my$ for some $x\mathrel\theta y$. The identity separates. Write $f\le e$ if $ef=fe=f$. This is a partial order on $M$, so we can choose $e$ minimal among the elements that separate. Choose $u\mathrel\theta v$ with $eu\ne ev$, and let $a=eu$ and $b=ev$. Then $a\mathrel\theta b$, $ea=a$ and $eb=b$. Since $eke\le e$ for every $k\in M$, minimality gives $eke=e$ whenever $eke$ separates.
+
+Suppose that $ka\ne kb$. The map $x\mapsto ex$ is not constant on the classes of $\theta$, so by \eqref{eq:const}, applied to $ka$ and $kb$, there is an $m$ with $emka\ne emkb$. Hence $emke$ separates and $emke=e$. Therefore $eke=(emke)ke=em(ke)^2=emke=e$.
+
+Suppose that $em$ separates. By \eqref{eq:const}, applied to $a$ and $b$ and the map $x\mapsto emx$, there is a $k$ with $emka\ne emkb$. Hence $emke=e$, and $eme=em(emke)=(em)^2ke=emke=e$.
+
+If both assumptions hold for $k$ and $m$, then
+\[
+emke=(eke)mk(eme)=e(kem)^2e=ekeme=(eke)(eme)=e .
+\]
+Now let $x$ lie in a class of $\theta$ with more than one element. By \eqref{eq:const}, applied to $a$ and $b$ and the indicator function of $\{x\}$, there is a $k$ with $ka\ne kb$ and $x\in\{ka,kb\}$. If $x=ka$, then $ex=eka=ekea=ea=a$ and, whenever $em$ separates, $emx=emkea=ea=a$. The case $x=kb$ is the same with $b$ in place of $a$. So $ex\in\{a,b\}$, and $emx=ex$ whenever $em$ separates.
+
+Finally, let $x\ne y$ lie in one class of $\theta$. By \eqref{eq:const}, applied to $x$ and $y$ and the map $z\mapsto ez$, there is an $m$ with $emx\ne emy$. Then $em$ separates, so $ex=emx\ne emy=ey$. Thus $x\mapsto ex$ is injective on each class with more than one element and takes only the values $a$ and $b$ there.
+\end{proof}
+
+\section{Colored digraphs}
+
+A \emph{colored digraph} is a set of vertices with a set of arcs for each color in a set of colors. An arc is an ordered pair of vertices. Loops are allowed, and a pair of vertices may be an arc of several colors. Arcs are counted separately for each color, and a loop counts both as an outgoing and as an incoming arc. An endomorphism of a colored digraph $D$ is a map from its vertex set to itself that sends every arc to an arc of the same color, and $\End(D)$ is the monoid of all endomorphisms of $D$ under composition.
+
+\begin{lemma}\label{lem:layers}
+Let $M$ be a finite idempotent monoid. There is a finite nonempty colored digraph $D$ with finitely many colors such that $\End(D)\cong M$ and every vertex has at most one outgoing arc and at most two incoming arcs of each color.
+\end{lemma}
+
+\begin{proof}
+A \emph{left congruence} is a congruence of the action of $M$ on itself by left multiplication. Write $[x]_R$ for the class of $x$ modulo $R$, and $\Delta$ for equality on $M$. The vertices of $D$ are the classes of all left congruences on $M$, where classes of different congruences are different vertices. For left congruences $R$ and $S$ write $R\lessdot S$ if $R\subsetneq S$ and no left congruence lies strictly between them. Each such pair is a color, with the arcs $[x]_R\to[x]_S$ for $x\in M$. Each $s\in M$ is also a color. Let $\ker s$ be the left congruence $\{(x,y):xs=ys\}$. The arcs of color $s$ are $[x]_{\ker s}\to[xs]_\Delta$ for $x\in M$.
+
+Each vertex has at most one outgoing arc of each color, and at most one incoming arc of color $s$. If $R\lessdot S$, then $S$ induces a minimal nontrivial congruence on the set $M/R$ of classes of $R$. By Lemma~\ref{lem:classes} each class of $S$ consists of at most two classes of $R$, so each vertex has at most two incoming arcs of this color.
+
+For $m\in M$ the map $\lambda_m\colon[x]_R\mapsto[mx]_R$ is an endomorphism of $D$, and $m\mapsto\lambda_m$ is an injective homomorphism of monoids. Conversely, let $f\in\End(D)$. The arcs of color $1$ are the loops $[x]_\Delta\to[x]_\Delta$, so there is a map $h\colon M\to M$ with $f([x]_\Delta)=[h(x)]_\Delta$. If $f([x]_R)=[h(x)]_R$ for all $x$ and $R\lessdot S$, then the arc $[x]_R\to[x]_S$ gives $f([x]_S)=[h(x)]_S$. Since $M$ is finite, every left congruence $S\ne\Delta$ has some $R\lessdot S$, so by induction from $\Delta$ we get $f([x]_R)=[h(x)]_R$ for all $x$ and $R$. The arc $[x]_{\ker s}\to[xs]_\Delta$ now gives $h(xs)=h(x)s$. For $x=1$ this is $h(s)=h(1)s$, so $f=\lambda_{h(1)}$.
+\end{proof}
+
+\begin{lemma}\label{lem:colors}
+Let $D$ be a finite colored digraph with finitely many colors in which every vertex has at most two outgoing arcs and at most two incoming arcs of each color. There is a finite digraph $E$ with two colors such that $\End(E)\cong\End(D)$ and every vertex of $E$ has at least one outgoing arc, at least one incoming arc and at most three arcs in total. If $D$ is nonempty, so is $E$.
+\end{lemma}
+
+\begin{proof}
+Adding colors with no arcs, we may take the colors to be $0,\dots,n-1$ with $n\ge2$. For each vertex $v$ of $D$ we take vertices $p_0(v),\dots,p_{2n-1}(v)$ of $E$. For each color $c$ we also take a vertex $s_c(v)$ if $v$ has an outgoing arc of color $c$, and a vertex $r_c(v)$ if $v$ has an incoming arc of color $c$. The arcs of the first color are $p_i(v)\to p_{i+1}(v)$ for $0\le i<2n-1$, and $s_c(u)\to r_c(v)$ for each arc $u\to v$ of color $c$. The arcs of the second color are
+\[
+p_{2n-1}(v)\to p_0(v),\qquad p_{2c}(v)\to s_c(v),\qquad r_c(v)\to p_{2c+1}(v),
+\]
+whenever these vertices exist. Each $p_i(v)$ has one incoming and one outgoing arc on the cycle $p_0(v),\dots,p_{2n-1}(v)$, and at most one more arc, to $s_c(v)$ if $i=2c$ and from $r_c(v)$ if $i=2c+1$. By the assumption on $D$, each $s_c(v)$ has one incoming and one or two outgoing arcs, and each $r_c(v)$ has one or two incoming and one outgoing arc.
+
+An endomorphism $f$ of $D$ gives the endomorphism of $E$ that applies $f$ to $v$ in each of $p_i(v)$, $s_c(v)$ and $r_c(v)$, and different $f$ give different maps. Conversely, let $g\in\End(E)$. No arc of the first color leaves a vertex $r_c(v)$. So the only walks with $2n-1\ge3$ arcs of the first color are the paths $p_0(v),\dots,p_{2n-1}(v)$, and there is a map $f$ with $g(p_i(v))=p_i(f(v))$ for all $i$ and $v$. The only arc of the second color leaving $p_{2c}(f(v))$ goes to $s_c(f(v))$, and the only one entering $p_{2c+1}(f(v))$ comes from $r_c(f(v))$. Hence $g(s_c(v))=s_c(f(v))$ and $g(r_c(v))=r_c(f(v))$. If $u\to v$ is an arc of color $c$ in $D$, then $s_c(f(u))\to r_c(f(v))$ is an arc of $E$, so $f(u)\to f(v)$ is an arc of color $c$. Thus $f\in\End(D)$.
+\end{proof}
+
+\section{Replacing the arcs}
+
+Let $H$ be the graph with vertices $0,\dots,13$, the edges of the cycle $0,1,\dots,13$ and the chords joining $0$ to $4$, $1$ to $6$, $2$ to $8$, $7$ to $11$ and $9$ to $13$. Its vertices of degree $2$ are $3$, $5$, $10$ and $12$, and the others have degree $3$. Let $Q$ be $H$ with one more vertex $q$ joined to $3$, $5$, $10$ and $12$ (Figure~\ref{fig:gadget}). The inclusion is the only homomorphism from $H$ to $Q$. This finite check is done in Lean (\texttt{gadget\_rigid}). A proof by hand, not checked in Lean, is in \texttt{lean/README.md}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=2.1,every node/.style={font=\footnotesize}]
+\foreach \i in {0,...,13} \coordinate (v\i) at ({90-360*\i/14}:1);
+\coordinate (q) at (0.02,-0.02);
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6,6/7,7/8,8/9,9/10,10/11,11/12,12/13,13/0,0/4,1/6,2/8,7/11,9/13} \draw[semithick] (v\i)--(v\j);
+\foreach \i in {3,5,10,12} \draw[dashed,shorten <=2.7pt] (q)--(v\i);
+\foreach \i in {0,...,13} \fill (v\i) circle (0.032);
+\draw (q) circle (0.045);
+\foreach \i/\j in {0/{$0$},2/{$2$},1/{$1$},3/{$3$},4/{$4$},5/{$5$},6/{$6$},10/{$10$},7/{$7$},11/{$11$},8/{$8$},12/{$12$},9/{$9$},13/{$13$}} \node at ({90-360*\i/14}:1.15) {\j};
+\node at (0.02,0.12) {$q$};
+\end{tikzpicture}
+\caption{The graph $H$ (solid edges) and the graph $Q$, which has the further vertex $q$ and the dashed edges.}\label{fig:gadget}
+\end{figure}
+
+\begin{lemma}\label{lem:replace}
+Let $E$ be a finite nonempty digraph with two colors in which every vertex has at least one outgoing arc, at least one incoming arc and at most three arcs in total. There is a finite simple graph $G$ of maximum degree $3$ with $\End(G)\cong\End(E)$.
+\end{lemma}
+
+\begin{proof}
+Replace each arc $\alpha$ of $E$ by a copy $H_\alpha$ of $H$. If $\alpha$ has the first color, join its tail to the vertex $3$ of $H_\alpha$ and its head to the vertex $10$. If it has the second color, join its tail to $5$ and its head to $12$. The resulting graph $G$ has maximum degree $3$. Each endomorphism of $E$ induces one of $G$, and different ones induce different ones.
+
+Conversely, let $\varphi\in\End(G)$. Mapping each copy of $H$ identically to $H$ and all vertices of $E$ to $q$ is a homomorphism from $G$ to $Q$. Compose it with the restriction of $\varphi$ to $H_\alpha$. The result is a homomorphism from $H$ to $Q$, so it is the inclusion. Hence $\varphi$ sends the vertex $i$ of $H_\alpha$ to the vertex $i$ of some copy, and this copy $H_\beta$ is the same for all $i$ because $H$ is connected.
+
+A vertex $v$ of $E$ is the tail of an arc and the head of an arc, so in $G$ it has a neighbor that is the vertex $3$ or $5$ of a copy and a neighbor that is the vertex $10$ or $12$ of a copy. The same holds for $\varphi(v)$. No vertex of $H$ has a neighbor in $\{3,5\}$ and a neighbor in $\{10,12\}$, so $\varphi(v)$ is a vertex of $E$. Let $\alpha$ be an arc from $u$ to $v$, and let $\varphi$ map $H_\alpha$ to $H_\beta$. The edges joining $H_\alpha$ to $u$ and $v$ show that $\beta$ has the color of $\alpha$, tail $\varphi(u)$ and head $\varphi(v)$. So $\varphi$ restricts to an endomorphism of $E$ and is induced by it.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(a)}]
+Apply Lemmas~\ref{lem:layers}, \ref{lem:colors} and~\ref{lem:replace} in turn.
+\end{proof}
+
+\section{Maximum degree two}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(b)}]
+If $\End(G)\cong M$ has more than one element, then $G$ has at least two vertices. We show that a graph $G$ with at least two vertices and maximum degree at most $2$ has an endomorphism that is not idempotent. If $G$ has no edge, exchange two vertices. Otherwise some component is a path $v_1,\dots,v_k$ with $k\ge2$ or a cycle. Fix all other vertices. On a path, map $v_i$ to $v_{i+1}$ for $i<k$ and $v_k$ to $v_{k-1}$. On a cycle, take a rotation by one step. This is an endomorphism $f$ with no fixed point in the component, so $f(f(v))\ne f(v)$ for every $v$ in it.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} and all the lemmas are proved in Lean~4 with Mathlib, with no cited theorem assumed. One step has a different proof there. For a graph with an edge, the proof of part (b) above uses that a component is a path or a cycle, and the Lean proof shifts along a maximal trail instead. The printed proof of that step is therefore not machine-checked. The Lean files are available at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/idempotent-monoids-v1/results/idempotent-monoids}\end{center}
+and \texttt{lean/README.md} says what differs and how to build them. In \texttt{Challenge.lean}, part (a) is
+\begin{verbatim}
+theorem idempotent_monoid_degree_three {M : Type*} [Monoid M] [Finite M]
+    (idem : ∀ x : M, x * x = x) :
+    ∃ (W : Type) (_ : Fintype W) (G : SimpleGraph W) (_ : DecidableRel G.Adj),
+      G.maxDegree = 3 ∧ Nonempty (M ≃* (G →g G))
+\end{verbatim}
+and part (b) is
+\begin{verbatim}
+theorem idempotent_monoid_not_degree_two {M : Type*} [Monoid M] [Nontrivial M]
+    (idem : ∀ x : M, x * x = x) {W : Type*} [Fintype W] (G : SimpleGraph W)
+    [DecidableRel G.Adj] (h : G.maxDegree ≤ 2) : IsEmpty (M ≃* (G →g G))
+\end{verbatim}
+Every term here is Mathlib's. A \texttt{SimpleGraph} is undirected and has no loops, \texttt{G →g G} is the monoid of graph homomorphisms from \texttt{G} to itself under composition, \texttt{≃*} is an isomorphism of monoids, and \texttt{Nontrivial M} says that \texttt{M} has more than one element. The proofs use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{bp1980} L. Babai and A. Pultr, Endomorphism monoids and topological subgraphs of graphs, \emph{J. Combin. Theory Ser. B} \textbf{28} (1980), 278--283, \href{https://doi.org/10.1016/0095-8956(80)90073-8}{doi:10.1016/0095-8956(80)90073-8}.
+\bibitem{hn1973} P. Hell and J. Ne\v{s}et\v{r}il, Groups and monoids of regular graphs (and of graphs with bounded degrees), \emph{Canad. J. Math.} \textbf{25} (1973), 239--251, \href{https://doi.org/10.4153/CJM-1973-024-8}{doi:10.4153/CJM-1973-024-8}.
+\bibitem{kp2025} K. Knauer and G. Puig i Surroca, On endomorphism universality of sparse graph classes, \emph{J. Graph Theory} \textbf{110} (2025), 223--244, \href{https://doi.org/10.1002/jgt.23262}{doi:10.1002/jgt.23262}, \href{https://arxiv.org/abs/2209.15453}{arXiv:2209.15453}.
+\bibitem{kh2015} I. B. Kozhukhov and A. R. Haliullina, A characterization of subdirectly irreducible acts, \emph{Prikl. Diskr. Mat.} (2015), no.~1(27), 5--16 (in Russian), \href{https://doi.org/10.17223/20710410/27/1}{doi:10.17223/20710410/27/1}.
+\bibitem{km2020} I. B. Kozhukhov and A. V. Mikhalev, Acts over semigroups, \emph{Fundam. Prikl. Mat.} \textbf{23} (2020), no.~3, 141--199 (in Russian); English transl., \emph{J. Math. Sci.} \textbf{269} (2023), 362--401, \href{https://doi.org/10.1007/s10958-023-06287-3}{doi:10.1007/s10958-023-06287-3}.
+\bibitem{sr2019} M. Sedaghatjoo and M. Roueentan, Right subdirectly irreducible completely $0$-simple semigroups and uniform acts over rectangular bands, 2019, \href{https://arxiv.org/abs/1901.03197}{arXiv:1901.03197}.
+\end{thebibliography}
+\end{document}

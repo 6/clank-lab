@@ -1,0 +1,148 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,needspace}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={The best randomized ratio for scheduling equal-length intervals online is below 2}
+}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{The best randomized ratio for scheduling equal-length intervals online is below 2}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Intervals of equal length and arbitrary weights are released online on one machine. The machine must start each at its release or lose it, and may abort a running interval, which then earns nothing. Stanley Fung, Chung Keung Poon and Feifeng Zheng gave a randomized algorithm that earns in expectation at least half of the optimal weight, and conjectured that the ratio 2 is best possible. We refute the conjecture for equal lengths with a randomized algorithm of competitive ratio at most $29258/15279<1.915$; the best ratio remains unknown. We also raise the lower bound $1+\ln2$ of Leah Epstein and Asaf Levin by $10^{-6}$, which only shows that it is not tight, and approximate the best ratio, with a known error, by explicit finite linear programs, which we have not solved. All these results are checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization and the text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+
+\medskip
+\noindent\textit{MSC 2020:} 68W27, 68W20, 90B35. \textit{arXiv subject:} math.OC.
+
+\section{Introduction}
+
+When intervals of equal length arrive online and only one can run at a time, a randomized algorithm can guarantee more than half of the optimal weight in expectation. An input is a finite list of jobs in order of release. Each job has a release time $r\ge0$ and a weight $w\ge0$, and takes one unit of time on a single machine. A job must start at time $r$ or never. The machine may abort the running job to start a new one, and only completed jobs earn their weight. Two jobs released at least one unit apart do not conflict. An online algorithm decides about each job knowing only the jobs released so far. A randomized algorithm has \emph{competitive ratio} at most $c$ if, on every input fixed in advance, the weight that it completes is in expectation at least $1/c$ times the largest total weight of jobs without conflicts. Let $R$ be the infimum of these $c$ over all randomized algorithms.
+
+Fung, Poon and Zheng \cite[Theorem~3.1]{fpz2014} proved $R\le2$ with one random bit, and that no random choice between two deterministic algorithms, even with unequal probabilities, does better \cite[Theorem~5.1]{fpz2014}; for equal lengths, the ratio 2 and a lower bound of 2 for random choices between two deterministic algorithms are already in \cite{fpz2009}. In 2012, for equal lengths and other classes of intervals, they wrote: ``We conjecture that the true competitive ratio is 2.'' Epstein and Levin \cite[Theorem~9]{el2010} proved $R\ge1+\ln2$.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item[\textup{(a)}] There is a randomized algorithm of competitive ratio at most $29258/15279$, which is less than $1.915$.
+\item[\textup{(b)}] Every randomized algorithm has competitive ratio at least $1+\ln2+10^{-6}$, even if only inputs with distinct release times are considered.
+\end{enumerate}
+\end{theorem}
+
+So the conjecture is false for equal lengths, and $1+\ln2+10^{-6}\le R\le29258/15279$. This settles whether 2 is optimal for equal lengths, but not what the optimal ratio is. The gain of $10^{-6}$ in (b) matters only because it shows that $1+\ln2$ is not tight.
+
+\begin{theorem}\label{thm:lp}
+\begin{enumerate}
+\item[\textup{(a)}] For $k\ge1$ let $s_k$ be the optimal value of the finite linear program defined in Section~\textup{\ref{sec:lp}}. Then
+\[
+s_k\le R\le s_k+\frac{8\cdot2^k}{(2^k-1)^2}.
+\]
+\item[\textup{(b)}] The value of $R$ stays the same if only inputs with distinct release times are considered.
+\end{enumerate}
+\end{theorem}
+
+So $s_k\to R$ as $k$ grows. The approach follows the competitive-ratio approximation schemes of L\"ubbecke, Maurer, Megow and Wiese \cite{lmmw2017}, who introduced them for other scheduling problems, with randomized algorithms among them. M\"omke \cite{moemke2013} gave one for the $k$-server problem in a fixed finite metric, with a linear program in the randomized case. Lund and Reingold \cite{lr1994} had used linear programs to bound the best randomized ratios of a variety of online problems. Our programs are of theoretical interest only, and we have not computed any $s_k$.
+
+The algorithm for Theorem~\ref{thm:main}(a) uses a threshold that depends on the largest weight of a time slot, which is known only when the slot ends. We fix only the probabilities with which each job is running, and show that an online algorithm can follow them as the largest weight grows.
+
+\section{Idea of the proofs}
+
+This section is an outline. The complete proofs are in Lean; Section~\ref{sec:lean} says where to find them.
+
+\subsection{The algorithm}
+
+Divide time into half-open unit slots, so that a schedule has at most one job released in each. For an optimal schedule let $B$ denote the largest weight released in a slot and $y\le B$ the weight of the scheduled job released there, or zero. The algorithm of Fung, Poon and Zheng picks the odd or the even slots at random and completes the heaviest job of each. It earns at least half the sum of all $B$, and this half exceeds half the optimum by half the sum of all $B-y$. We mix it with a second algorithm, meant for inputs where this excess is small.
+
+The second algorithm groups the slots into pairs and ignores one slot after each pair, with a random choice among the three ways to do this. Jobs of different pairs do not conflict. Consider a pair with largest weights $B$ and $C$, in which the schedule has weights $y$ and $x$. Let $p$ be uniform on $[0,1]$, and fix $a,l\in(0,1)$. At the end of the first slot the machine should run the \emph{first} job whose weight reaches $T=B(1-ap^2)$. In the second slot it gives this job up for a job of weight at least $pB/l$. When the first job is finished or given up, it takes each job heavier than all those released since then.
+
+The value of $B$ is not known during the first slot. But as the largest weight so far grows, the probability that a given earlier job is the first to reach the random level never increases. In the second slot, where $B$ is known, the probability that a given earlier job is running never increases either. So a randomized algorithm can follow these probabilities, by keeping the running job with a suitable probability whenever a new job arrives.
+
+If the first job is given up, then $p\le lC/B$, so this costs at most $lC$ in expectation. Suppose instead that the first job is kept and blocks the scheduled job of weight $x$. Then $p>lx/B$. The scheduled job of the first slot, if there is one, would have ended by then, so the running job was released after it. As the running job was the first to reach $T$, we have $y<T$. This gives $p<\sqrt{(B-y)/(aB)}$, and the expected loss is at most
+\[
+x\max\left(\sqrt{\frac{B-y}{aB}}-\frac{lx}{B},\,0\right)\le\frac{B-y}{4al}.
+\]
+So the pair earns at least $(1-a/3)B+x-lC-(B-y)/(4al)$ in expectation. Averaged over the three choices, a slot contributes at least $\frac13\bigl((1-a/3-l)B+y-(B-y)/(4al)\bigr)$. With $a=5/11$ and $l=5/33$, use the second algorithm with probability $4950/14629$ and the first one otherwise. The terms in $B-y$ then cancel, and $15279/29258$ of the optimum remains, which gives Theorem~\ref{thm:main}(a).
+
+\subsection{The lower bound}
+
+Suppose that an algorithm has ratio $c$, and multiply all its probabilities by $c$. Then at any time the scaled probabilities of the running jobs add up to at most $c$, and at the end of any input the scaled expected weight is at least the optimum. We say that a job ends one unit of time after its release, whether it is completed or not. The \emph{shortfall} at some time is the optimum of the jobs that have ended minus the scaled expected weight completed so far. Let $s$ be the least number such that the shortfall is at most $sx$ whenever all jobs that have not ended have weight at most $x$.
+
+If all weights are multiplied by a positive constant, these bounds hold with the same $c$ and $s$, so we may assume that the last one is almost attained at some time with $x=m$. Take such a time and release a cluster of overlapping jobs with weights rising from $m$ to $1$ in tiny steps. The input could stop at any time, and the bound on the shortfall applies when each job of the cluster ends. This forces the algorithm to spread its probabilities, and one obtains, up to a tiny error, $c\ge1+\ln(1/m)+s(2-1/m)$. For $m=1/2$ the right side is $1+\ln2$, the bound of Epstein and Levin. For a suitable $m$ slightly above or below $1/2$ it is larger, unless $s$ is close to $1/2$. So if $c<1+\ln2+10^{-6}$, then $0.499<s<0.501$, and with $m=1/2$ the shortfall is still almost $1/2$ when some cluster job of weight near $1/2$ ends.
+
+At that time release a second cluster, with weights rising from $1$ to $1.6$. The same argument shows that the algorithm must have scaled expected weight at least $0.13$ on the first-cluster jobs of weight at most $0.8$ that are still running, or else it fails when the job of weight $0.8$ ends and a further job of weight $1.6$ is released. But with that much expected weight on these jobs, the probabilities add up to more than $1+\ln2+10^{-6}$.
+
+\subsection{The linear programs}\label{sec:lp}
+
+Let $n=2^k$, $W=n2^{2kn}$ and $N=1+n^2(2kn+2k)$. A \emph{word} is a sequence of at most $N$ pairs of integers $(d_i,m_i)$ with $0\le d_1\le d_2\le\cdots$, $d_i<i$ and $1\le m_i\le W$. It stands for an input with weights $m_i$ in which exactly the first $d_i$ jobs have had time to end when job $i$ is released. The optimum of its first $i$ jobs is $F_i=\max(F_{i-1},F_{d_i}+m_i)$, with $F_0=0$. For every word $u$ of length $i\ge1$ and every $j\le i$ there is a variable $h_{u,j}\ge0$. Minimize $s$ subject to
+\[
+h_{u,j}\le h_{u',j}\ (j<i),\qquad h_{u,j}=h_{u',j}\ (j\le d_i),\qquad \sum_{d_i<j\le i}h_{u,j}\le s,\qquad \sum_{j\le i}m_jh_{u,j}\ge F_i
+\]
+for every $u$, where $u'$ is $u$ without its last pair. Here $h_{u,j}/s$ is the probability that job $j$ is running or completed after the jobs of $u$.
+
+Every word is realized by suitable distinct release times, which gives $s_k\le R$ and, as $s_k\to R$, also Theorem~\ref{thm:lp}(b). For the other direction we turn a solution of the program into an algorithm for all inputs. We ignore a random one of every $n$ slots, so that the rest falls into independent blocks. We group the weights by powers of $2$ into bands of $2kn$ consecutive powers with a random offset, ignore the lowest $2k$ powers of each band, and attend only to the highest band seen so far in a block. Weights are divided by a unit that depends on the band and rounded down to integers of at most $W$, and a job is passed on to the program only if it raises the optimum by a factor of more than $1+n^{-2}$. At most $N$ jobs of a band are then passed on. Together these steps lose a factor of at most $((1+1/n)/(1-1/n))^2$, which gives the error in Theorem~\ref{thm:lp}(a), since $s_k\le R<2$.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorems~\ref{thm:main} and~\ref{thm:lp} and Proposition~\ref{prop:stop} are proved in Lean~4 with Mathlib from the definitions above, with no cited theorem assumed. The Lean files (Lean 4.34.0, Mathlib commit \texttt{5ed2965256}) are available at
+\begin{center}\footnotesize\url{https://github.com/6/clank-lab/tree/equal-length-intervals-v1/results/equal-length-intervals}\end{center}
+and the README there explains how to build them. The file \texttt{lean/README.md} lists the files that prove each step. The proofs end in \texttt{Total.lean} for Theorem~\ref{thm:main}(a), in \texttt{Lower.lean} for Theorem~\ref{thm:main}(b) and in \texttt{Scheme.lean} for Theorem~\ref{thm:lp}(a). The file \texttt{Challenge.lean} contains all definitions and the statements
+\begin{verbatim}
+theorem below_two : Competitive Input (29258/15279) ∧ (29258/15279 : ℝ) < 1.915
+
+theorem lower_bound (c : ℝ) (hc : Competitive Distinct c) :
+    1 + Real.log 2 + 1/10^6 ≤ c
+
+theorem approximation (k : ℕ) (hk : 1 ≤ k) :
+    program k ≤ ratio ∧ ratio ≤ program k + 8*2^k/((2:ℝ)^k - 1)^2
+
+theorem ratio_distinct : sInf {c | Competitive Distinct c} = ratio
+
+theorem ratio_together : sInf {c | TogetherCompetitive Input c} = ratio
+
+theorem ratio_stop : sInf {c | StopCompetitive Input c} = ratio ∧
+    sInf {c | StopCompetitive Distinct c} = ratio
+
+theorem ratio_together_stop : sInf {c | TogetherStopCompetitive Input c} = ratio
+\end{verbatim}
+A deterministic algorithm is a function that receives the list of jobs released so far and answers whether to start the last one, aborting the job that is running, if any. A job is completed if it is started and no later job is started before it ends, so a job still running after the last release is completed. \texttt{Competitive P c} says that there are a probability space and a random deterministic algorithm on it whose expected completed weight is, on every input of the class \texttt{P}, at least $1/c$ times the weight of every set of jobs without conflicts. For every list of jobs, the event that the algorithm starts the last one must be measurable. \texttt{Input} is the class of all inputs and \texttt{Distinct} that of the inputs with distinct release times. The number \texttt{ratio} is the infimum of all \texttt{c} with \texttt{Competitive Input c}, and \texttt{program k} is $s_k$. Theorem~\ref{thm:main}(a) is \texttt{below\_two}, Theorem~\ref{thm:main}(b) is \texttt{lower\_bound}, Theorem~\ref{thm:lp}(a) is \texttt{approximation}, Theorem~\ref{thm:lp}(b) is \texttt{ratio\_distinct}, and the parts of Proposition~\ref{prop:stop} are \texttt{ratio\_together}, \texttt{ratio\_stop} and \texttt{ratio\_together\_stop}.
+
+The definitions follow \cite{fpz2014}, with two conventions. Jobs with equal release times are presented one after another, and an algorithm cannot stop a job without starting another. Neither changes $R$, alone or together with the other.
+
+\needspace{8\baselineskip}
+\begin{proposition}\label{prop:stop}
+The value of $R$ stays the same in each of these cases:
+\begin{enumerate}
+\item[\textup{(a)}] Randomized algorithms see all jobs with the same release time together.
+\item[\textup{(b)}] Randomized algorithms may also stop the running job at any time without starting another, both for all inputs and for inputs with distinct release times.
+\item[\textup{(c)}] Randomized algorithms see all jobs with the same release time together and may also stop the running job at any time without starting another.
+\end{enumerate}
+\end{proposition}
+
+An algorithm that sees the jobs together can start, at each release time, the last job that a given algorithm for jobs one after another starts there. It then completes at least the same jobs. For distinct release times there is no difference, and Theorem~\ref{thm:lp}(b) applies. Instead of being stopped, a job can be continued until the next start or its end. Every job completed before is then still completed. In Lean, \texttt{TogetherCompetitive} describes algorithms that receive, at each release time, all jobs released so far and answer which of the jobs released at that time to start, if any. \texttt{StopCompetitive} describes algorithms that also choose, for the jobs released so far, the time at which the running job is stopped if no further job is released by then. \texttt{TogetherStopCompetitive} combines the two. The proofs use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{el2010} L. Epstein and A. Levin, Improved randomized results for the interval selection problem, \emph{Theoret. Comput. Sci.} \textbf{411} (2010), 3129--3135, \href{https://doi.org/10.1016/j.tcs.2010.04.042}{doi:10.1016/j.tcs.2010.04.042}.
+\bibitem{fpz2009} S. P. Y. Fung, C. K. Poon and F. Zheng, Improved randomized online scheduling of unit length intervals and jobs, in \emph{Approximation and Online Algorithms (WAOA 2008)}, Lecture Notes in Comput. Sci. \textbf{5426} (2009), 53--66, \href{https://doi.org/10.1007/978-3-540-93980-1_5}{doi:10.1007/978-3-540-93980-1\_5}.
+\bibitem{fpz2014} S. P. Y. Fung, C. K. Poon and F. Zheng, Improved randomized online scheduling of intervals and jobs, \emph{Theory Comput. Syst.} \textbf{55} (2014), 202--228, \href{https://doi.org/10.1007/s00224-013-9528-2}{doi:10.1007/s00224-013-9528-2}, \href{https://arxiv.org/abs/1204.2933}{arXiv:1204.2933}.
+\bibitem{lmmw2017} E. L\"ubbecke (G\"unther), O. Maurer, N. Megow and A. Wiese, A new approach to online scheduling: approximating the optimal competitive ratio, \emph{ACM Trans. Algorithms} \textbf{13} (2016), Art.~15, 1--34, \href{https://doi.org/10.1145/2996800}{doi:10.1145/2996800}, \href{https://arxiv.org/abs/1204.0897}{arXiv:1204.0897}.
+\bibitem{lr1994} C. Lund and N. Reingold, Linear programs for randomized on-line algorithms, in \emph{Proc. 5th ACM-SIAM Symposium on Discrete Algorithms} (1994), 382--391, \href{https://dblp.org/rec/conf/soda/LundR94}{dblp:conf/soda/LundR94}.
+\bibitem{moemke2013} T. M\"omke, A competitive ratio approximation scheme for the $k$-server problem in fixed finite metrics, 2013, \href{https://arxiv.org/abs/1303.2963}{arXiv:1303.2963}.
+\end{thebibliography}
+\end{document}

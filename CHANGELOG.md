@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that no algorithm decides whether two patterns over a two-letter alphabet have the same erasing language.
 - Includes a Lean proof of every numbered result. The main one assumes the undecidability of two-counter machine halting, a published theorem.
+- Zenodo: [10.5281/zenodo.25584007](https://doi.org/10.5281/zenodo.25584007)
 
 ## exact-chords v1 (December 23, 2026)
 

@@ -8,6 +8,8 @@ Written proof, with every numbered result checked in Lean from one published the
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25584007](https://doi.org/10.5281/zenodo.25584007)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements; some supporting lemmas' wording, and claims in the text that rest only on them, were not separately compared.
 
 ## Abstract
@@ -41,6 +43,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Equivalence of erasing pattern languages is undecidable over a binary alphabet}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/erasing-pattern-equivalence-v1/results/erasing-pattern-equivalence}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/erasing-pattern-equivalence-v1/results/erasing-pattern-equivalence}},
+  doi          = {10.5281/zenodo.25584007}
 }
 ```

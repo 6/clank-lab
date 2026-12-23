@@ -10,7 +10,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 Archived on Zenodo: [doi:10.5281/zenodo.25576441](https://doi.org/10.5281/zenodo.25576441)
 
-FULL: Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements.
+Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements.
 
 Both parts of Theorem 1 and Proposition 2 are proved in Lean, with no cited theorem assumed. The paper gives an outline of that proof, not a full written proof. Lean does not check the paper's statements about earlier work.
 

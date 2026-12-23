@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## erasing-pattern-equivalence v1 (December 23, 2026)
+
+- Proves that no algorithm decides whether two patterns over a two-letter alphabet have the same erasing language.
+- Includes a Lean proof of every numbered result. The main one assumes the undecidability of two-counter machine halting, a published theorem.
+
 ## exact-chords v1 (December 23, 2026)
 
 - Proves the conjecture of Aboulker and Bousquet for every $k\ge4$: graphs in which no cycle has exactly $k$ chords have chromatic number bounded in terms of clique number.

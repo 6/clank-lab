@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25582940](https://doi.org/10.5281/zenodo.25582940)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements; some supporting lemmas' wording was not separately compared.
 
 Seven steps have a different proof in Lean from the one printed in the paper. The three main ones are the column formula (Lemma 4), the independence step in Appendix A and the last step of Theorem 3. The printed versions of these seven steps are therefore not machine-checked. Section 5 of the paper lists all seven, and the [Lean notes](lean/README.md) describe the three main ones.
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Twenty-vertex configurations on pentagons and domino tilings}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/twenty-vertex-pentagons-v1/results/twenty-vertex-pentagons}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/twenty-vertex-pentagons-v1/results/twenty-vertex-pentagons}},
+  doi          = {10.5281/zenodo.25582940}
 }
 ```

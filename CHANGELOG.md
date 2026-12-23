@@ -13,6 +13,7 @@ Zenodo records.
 
 - Proves the conjecture of Di Francesco and Guitter that the twenty-vertex model on the pentagon $P_{n,k}$ has as many configurations as the region $T_{n,k}$ has domino tilings, for all $n$ and $k$.
 - The theorem is checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25582940](https://doi.org/10.5281/zenodo.25582940)
 
 ## class-p-subshift v1 (December 23, 2026)
 

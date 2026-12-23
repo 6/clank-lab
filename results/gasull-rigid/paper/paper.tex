@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={The maximum number of limit cycles of cubic rigid systems}
+}
+\DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2286}{\ensuremath{\subseteq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{The maximum number of limit cycles of cubic rigid systems}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that a planar system $x'=-y+xF$, $y'=x+yF$, where $F$ is a real polynomial of degree at most two, has at most two limit cycles. Armengol Gasull asked whether two is the maximum, as the first of his open problems in low dimensional dynamical systems. Examples with two limit cycles were found by Gasull, Rafel Prohens and Joan Torregrosa, so the bound is sharp. The main step is an integral inequality for periodic orbits of multiplier one, in the case where uniqueness is not proved. Its proof compares the two halves of each turn, as Jos\'e Luis Bravo Trinidad, Renhao Tian and Yulin Zhao did when $F$ has no constant term. The full theorem is checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization and the text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 34C07, 34C25. \textit{arXiv subject:} math.DS.
+
+\section{Introduction}
+
+The second part of Hilbert's sixteenth problem asks how many limit cycles a planar polynomial system of given degree can have. In 2021 Gasull \cite[Problem~1]{gasull2021} asked whether the maximum is two for the systems
+\begin{equation}\label{eq:sys}
+x'=-y+xF(x,y),\qquad y'=x+yF(x,y),\qquad F=a+bx+cy+dx^2+exy+fy^2,
+\end{equation}
+with real coefficients and $f=0$. We prove that it is, and that the bound two holds for every real $f$. Planar systems of constant angular speed, such as \eqref{eq:sys}, are called rigid \cite{gpt2005}. A \emph{limit cycle} is a periodic orbit that has a neighborhood containing no other periodic orbit.
+
+\begin{theorem}\label{thm:main}
+\textup{(a)} For all real $a,b,c,d,e,f$ the system \eqref{eq:sys} has at most two limit cycles.
+
+\textup{(b)} For some real $a,b,c,d,e$ the system \eqref{eq:sys} with $f=0$ has exactly two limit cycles.
+\end{theorem}
+
+Gasull, Prohens and Torregrosa \cite{gpt2005} found systems \eqref{eq:sys} with two limit cycles. They also proved that there is at most one if $e^2\le4df$. Gasull and Giacomini \cite[Corollary~4.2]{gg2021} gave another proof of this when $e^2<4df$. If $e^2>4df$, a linear change of variables makes $f=0$ \cite{gasull2021}. Of that family the authors of \cite{gpt2005} wrote that ``we have not been able to prove that the maximum number of limit cycles is at most two.''
+
+At most one limit cycle was known in some special cases with $e^2>4df$. Gasull and Torregrosa \cite[Theorem~1.1]{gt2005} proved this for $b=c=0$. Gon\c{c}alves, Euz\'ebio, Fernandes and Llibre \cite[Propositions~4 and~5]{gefl2026} proved it again for $b=c=0$, and for $b,c$ nonzero and sufficiently small. Bravo Trinidad, Tian and Zhao \cite[Theorem~2]{btz2026} proved it for $a=0$ in a preprint of October 2026.
+
+Bravo Trinidad, Tian and Zhao compare the two halves of a turn, and \cite{gpt2005} uses that \eqref{eq:sys} is a rotated family of vector fields in the parameter $a$. What we add is an integral inequality for the periodic orbits of multiplier one (Proposition~\ref{prop:curv}), in the case that uniqueness does not settle. As in the proof of \cite{btz2026}, we pair points on either side of a zero of the coefficient $C$ in the Abel equation $R'=aR+MR^2+CR^3$ for the radius $R$, with $M$ and $C$ as in \eqref{eq:u}, and find the signs of a difference and a sum. But we use a new time and allow $a\ne0$. The rotated family then turns this inequality into the global bound.
+
+\section{Idea of the proof}\label{sec:idea}
+
+This section and Appendix~\ref{app:curv} are an outline. The complete proof is in Lean (Section~\ref{sec:lean}).
+
+\emph{The scalar equation.} The angle $t$ serves as time away from the origin. The reciprocal $u$ of the radius satisfies
+\begin{equation}\label{eq:u}
+u'=-au-M(t)-\frac{C(t)}u,\qquad M=b\cos t+c\sin t,\quad C=d\cos^2t+e\cos t\sin t+f\sin^2t.
+\end{equation}
+Periodic orbits correspond to positive solutions of period $2\pi$, which we call \emph{closed}. The return map sends $u(0)$ to $u(2\pi)$. We call $\exp\int_0^{2\pi}(-a+C/u^2)\,dt$ the \emph{multiplier} of a closed solution $u$ and of its periodic orbit. So the multiplier is one when the integral is zero. If $C$ does not change sign, then comparing $u(t)$ with $u(t+\pi)$ shows that at most one closed solution is isolated. Otherwise a rotation and a change of scale give, for real constants $\beta,\kappa,\lambda$,
+\[
+M=\beta\cos t+(\kappa+a\beta)\sin t,\qquad C=(\lambda-a)\sin^2t-\sin t\cos t .
+\]
+Write $\beta=1/r-r$ with $r>0$, and $\rho=u+\beta\sin t-\sin^2t/u$. Then \eqref{eq:u} becomes
+\begin{equation}\label{eq:rho}
+u'=-a\rho-\beta\cos t-\kappa\sin t+(\sin t\cos t-\lambda\sin^2t)/u ,
+\end{equation}
+and each closed solution satisfies $u>r\sin t$ and $u>-\sin t/r$, so that $\rho>0$.
+
+\emph{Cases with uniqueness.} Let $A=\kappa r+\lambda$ and $B=\kappa/r-\lambda$. If $A=B=0$, no closed solution is isolated. If otherwise $A$ and $B$ are not both positive or both negative, comparing solutions through $Y=(u-r\sin t)^{r^2}(u+\sin t/r)$, which increases with $u$, shows that there is at most one closed solution. The symmetries $t\mapsto t+\pi$ and $t\mapsto-t$ reduce the other cases to $A,B>0$ and $\beta\ge0$, with $\lambda\ge0$ if $\beta=0$. If also $\lambda\ge0$, we compare $u(\pi-t)$ with $u(\pi+t)$ for $0\le t\le\pi$. For $(\beta,\lambda)\ne(0,0)$ this shows that every closed solution has multiplier greater than one. Then solutions starting near a closed one move away from it, and there is at most one closed solution. If $\beta=\lambda=0$, there is no closed solution for $a\ne0$, and none is isolated for $a=0$.
+
+\emph{Multiplier one.} The remaining case is $A,B,\beta>0>\lambda$. Here the comparison of the half turns gives $a\kappa>-\beta$ whenever there is a closed solution. The main step uses this bound:
+
+\begin{proposition}\label{prop:curv}
+Let $a,\kappa,\lambda$ be real, $r>0$, $\beta=1/r-r$ and $A,B,\beta>0>\lambda$. Let $u$ be a closed solution of \eqref{eq:u}, with $M$ and $C$ in the normal form above, such that $\int_0^{2\pi}(-a+C/u^2)\,dt=0$, and let $P$ be a positive solution of $P'=(-a+C/u^2)P$. Then
+\[
+\int_0^{2\pi}\frac{CP}{u^3}\,dt>0 .
+\]
+\end{proposition}
+
+The proof, outlined in Appendix~\ref{app:curv}, compares $u(t)$ with $u(t+\pi)$ in a new time that pairs points across the zero of $C$ in $(0,\pi)$.
+
+\emph{Counting.} Suppose that there were three closed solutions $u_1<u_2<u_3$ for some value of $a$. We fix $\beta,\kappa,\lambda$ and decrease $a$. In \eqref{eq:rho} the parameter enters only through $-a\rho$, and $\rho>0$ above $u_1$. So solutions starting between $u_1(0)$ and $u_3(0)$ increase as $a$ decreases, and $u_1(0)$ and $u_3(0)$ are no longer fixed by the return map. Consider the least $a$ for which the return map still has a fixed point in the interval $[u_1(0),u_3(0)]$. It exists because $A,B>0$ gives $\kappa>0$, so $a>-\beta/\kappa$ for every closed solution. At this value there is a closed solution $u$ with $u(0)$ inside the interval, and $w(2\pi)\ge w(0)$ for every solution $w$ starting near it. For two solutions of \eqref{eq:u},
+\[
+\frac{w(2\pi)-u(2\pi)}{w(0)-u(0)}=\exp\int_0^{2\pi}\Bigl(-a+\frac C{uw}\Bigr)dt .
+\]
+Letting $w(0)$ tend to $u(0)$ from both sides, we find that $u$ has multiplier one and that the integral in Proposition~\ref{prop:curv} is at most zero, a contradiction.
+
+\emph{Two limit cycles.} For part (b) take $a=-10^{-12}$, $b=c=1$, $d=1/200000$, $e=4$ and $f=0$. The solutions of \eqref{eq:u} cross three explicit closed curves, ordered by their values at $t=0$, in alternating directions. This gives a closed solution between each two neighboring curves. By the proof of (a) there are no others, so both are isolated.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib from the definitions below, with no cited theorem assumed. The Lean files (Lean 4.34.0, Mathlib commit \texttt{5ed2965256}) are available at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/gasull-rigid-v1/results/gasull-rigid}\end{center}
+with build instructions. The file \texttt{Challenge.lean} contains the definitions
+\begin{small}
+\begin{verbatim}
+def rigid (F : ℝ → ℝ → ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+  (-z.2 + z.1*F z.1 z.2, z.1 + z.2*F z.1 z.2)
+
+def IsPeriodicOrbit (V : ℝ × ℝ → ℝ × ℝ) (γ : Set (ℝ × ℝ)) : Prop :=
+  ∃ (z : ℝ → ℝ × ℝ) (T : ℝ), 0 < T ∧ (∀ t, HasDerivAt z (V (z t)) t) ∧
+    (∀ t, z (t + T) = z t) ∧ (∃ t, z t ≠ z 0) ∧ γ = Set.range z
+
+def IsLimitCycle (V : ℝ × ℝ → ℝ × ℝ) (γ : Set (ℝ × ℝ)) : Prop :=
+  IsPeriodicOrbit V γ ∧
+    ∃ U, IsOpen U ∧ γ ⊆ U ∧ ∀ γ', IsPeriodicOrbit V γ' → γ' ⊆ U → γ' = γ
+\end{verbatim}
+\end{small}
+Part (a) is
+\begin{small}
+\begin{verbatim}
+theorem degree_two (a b c d e f : ℝ) :
+    {γ | IsLimitCycle (rigid fun x y =>
+      a + b*x + c*y + d*x^2 + e*x*y + f*y^2) γ}.encard ≤ 2
+\end{verbatim}
+\end{small}
+and Gasull's question, which includes part (b), is
+\begin{small}
+\begin{verbatim}
+theorem gasull_problem_one :
+    (∀ a b c d e : ℝ, {γ | IsLimitCycle (rigid fun x y =>
+      a + b*x + c*y + d*x^2 + e*x*y) γ}.encard ≤ 2) ∧
+    ∃ a b c d e : ℝ, {γ | IsLimitCycle (rigid fun x y =>
+      a + b*x + c*y + d*x^2 + e*x*y) γ}.encard = 2
+\end{verbatim}
+\end{small}
+Here \texttt{encard} is the number of elements of a set, infinite for an infinite set. A periodic orbit is the image of a nonconstant periodic solution, so the origin is not one. Problem~1 is stated in \cite{gasull2021} for the same five coefficients, without restrictions on them. The proof uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Proposition~\ref{prop:curv} is \texttt{multiplier\_one} in \texttt{Gasull/Multiplier.lean}.
+
+\begin{appendices}
+\section{Outline of the proof of Proposition~\ref{prop:curv}}\label{app:curv}
+
+Let $\bar u(t)=u(t+\pi)$, $\bar P(t)=P(t+\pi)$ and $m=(u+\bar u)/2$, and put
+\[
+\tau=\tfrac14\log(P\bar P)-\tfrac12\log m,\qquad \varphi=\tfrac12\log(\bar u/u),\qquad\text{so that}\quad
+\tau'=\frac{Cm^2}{(u\bar u)^2}.
+\]
+Since $P$ has period $2\pi$, both $C$ and $\tau$ have period $\pi$. In $(0,\pi)$ the function $C$ has one zero $t_*$, and $\tau$ decreases on $[0,t_*]$ and increases on $[t_*,\pi]$. We multiply $P$ by a constant so that $\tau(t_*)=0$, and let $T=\tau(0)=\tau(\pi)$. Each value of $\tau$ in $(0,T)$ is taken at one point $t_1<t_*$ and one point $t_2>t_*$. Write $\varphi_1,\varphi_2$ for the values of $\varphi$ there. The key claim is that for $0<\tau<T$
+\begin{equation}\label{eq:signs}
+\varphi_2-\varphi_1>0,\qquad \varphi_1+\varphi_2>0,\qquad \frac{d}{d\tau}(\varphi_2-\varphi_1)>0 .
+\end{equation}
+With $j=\tanh\varphi$ and $g=Mm/C$ we have
+\[
+\frac{d\varphi}{d\tau}=2j+(1-j^2)g,\qquad
+\frac{d\log|g|}{d\tau}=K\,(1-j^2)^2g^2-1+j^2,\qquad K=\Bigl(\frac{M'}M-\frac{C'}C-a\Bigr)\frac C{M^2}.
+\]
+The ratio $|g(t_2)|/|g(t_1)|$ tends to $1$ as $\tau\to0$ and as $\tau\to T$. In $(0,\pi)$ the function $M$ has one zero, and it lies after $t_*$. Let $\tau_M$ be the value of $\tau$ there. The coefficient $K$ is a cubic polynomial in $M'/M$. With the bound $a\kappa>-\beta$ one finds a constant $K_*<0$ such that
+\[
+K(t_2)<K_*<K(t_1)\ \text{ for }\tau<\tau_M,\qquad K(t_1)<1/\beta^2<K(t_2)\ \text{ for }\tau>\tau_M .
+\]
+
+The first inequality in \eqref{eq:signs} follows from the third, as $\varphi_1=\varphi_2$ at $\tau=0$. The third on $(0,\tau_M]$ and the second on $[\tau_M,T)$ follow from the equation for $\varphi$, the signs of $g$ and the end values of $\varphi$. If the second failed somewhere below $\tau_M$, the ratio would exceed $1$ and decrease from $\tau=0$ on. At $t_1$ we have $(1-j^2)|g|\ge2\beta/(r+1/r)$ and $(1-j^2)g^2>\beta^2$. By these bounds, if the third failed somewhere above $\tau_M$, it would fail from there on, and the ratio would exceed $1$ and increase up to $\tau=T$. Both contradict the limit $1$.
+
+Finally we write the integral in the variable $\tau$ and add the derivative of a function that vanishes at both ends. By \eqref{eq:signs} the new integrand is positive.
+\end{appendices}
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{btz2026} J. L. Bravo Trinidad, R. Tian and Y. Zhao, Uniqueness of limit cycles for Abel equations and planar systems, preprint, 2026, \href{https://arxiv.org/abs/2610.19340}{arXiv:2610.19340}.
+\bibitem{gasull2021} A. Gasull, Some open problems in low dimensional dynamical systems, \emph{SeMA J.} \textbf{78} (2021), 233--269, \href{https://doi.org/10.1007/s40324-021-00244-3}{doi:10.1007/s40324-021-00244-3}, \href{https://arxiv.org/abs/2012.02524}{arXiv:2012.02524}.
+\bibitem{gg2021} A. Gasull and H. Giacomini, Effectiveness of the Bendixson--Dulac theorem, \emph{J. Differential Equations} \textbf{305} (2021), 347--367, \href{https://doi.org/10.1016/j.jde.2021.10.011}{doi:10.1016/j.jde.2021.10.011}, \href{https://arxiv.org/abs/2101.03874}{arXiv:2101.03874}.
+\bibitem{gpt2005} A. Gasull, R. Prohens and J. Torregrosa, Limit cycles for rigid cubic systems, \emph{J. Math. Anal. Appl.} \textbf{303} (2005), 391--404, \href{https://doi.org/10.1016/j.jmaa.2004.07.030}{doi:10.1016/j.jmaa.2004.07.030}.
+\bibitem{gt2005} A. Gasull and J. Torregrosa, Exact number of limit cycles for a family of rigid systems, \emph{Proc. Amer. Math. Soc.} \textbf{133} (2005), 751--758, \href{https://doi.org/10.1090/S0002-9939-04-07542-2}{doi:10.1090/S0002-9939-04-07542-2}.
+\bibitem{gefl2026} L. F. Gon\c{c}alves, R. D. Euz\'ebio, V. C. Fernandes and J. Llibre, Limit cycles of piecewise smooth vector fields formed by rigid systems and linear centers, \emph{J. Nonlinear Sci.} \textbf{36} (2026), article 88, \href{https://doi.org/10.1007/s00332-026-10308-1}{doi:10.1007/s00332-026-10308-1}.
+\end{thebibliography}
+\end{document}

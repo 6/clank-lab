@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25580433](https://doi.org/10.5281/zenodo.25580433)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements; some supporting lemmas' wording, and claims in the text that rest only on them, were not separately compared.
 
 ## Abstract
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A counterexample to a conjecture of Madlener and Otto}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/plain-group-conjecture-v1/results/plain-group-conjecture}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/plain-group-conjecture-v1/results/plain-group-conjecture}},
+  doi          = {10.5281/zenodo.25580433}
 }
 ```

@@ -10,6 +10,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25579830](https://doi.org/10.5281/zenodo.25579830)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main result's wording with its Lean statement.
 
 ## Abstract
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Upward planar digraphs have unbounded page number}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/upward-planar-pages-v1/results/upward-planar-pages}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/upward-planar-pages-v1/results/upward-planar-pages}},
+  doi          = {10.5281/zenodo.25579830}
 }
 ```

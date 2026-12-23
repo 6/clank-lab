@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## plain-group-conjecture v1 (December 23, 2026)
+
+- Gives twelve length-reducing confluent rules on five letters that present a non-plain group, so the length-reducing part of the 1987 conjecture of Madlener and Otto is false. The case of alphabets closed under inverses stays open.
+- Shows that the group C4 *_{C2} S3, which Carvalho proved is not plain, refutes the weight-reducing version recorded by Diekert, Duncan and Miasnikov.
+- Includes the paper and the Lean proof of both counterexamples.
+
 ## upward-planar-pages v1 (December 23, 2026)
 
 - Proves that for every positive integer $p$ there is a finite upward planar digraph with no upward book embedding on $p$ pages.

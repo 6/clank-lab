@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the conjecture of Aboulker and Bousquet for every $k\ge4$: graphs in which no cycle has exactly $k$ chords have chromatic number bounded in terms of clique number.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25583549](https://doi.org/10.5281/zenodo.25583549)
 
 ## idempotent-monoids v1 (December 23, 2026)
 

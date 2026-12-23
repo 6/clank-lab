@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25583549](https://doi.org/10.5281/zenodo.25583549)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main result's wording with its Lean statement.
 
 Theorem 1, the paper's only numbered statement, is proved in Lean, with no cited theorem assumed. Section 2 of the paper is an outline of that proof, by the same route, and not a full written proof. The cases $k\le3$ are earlier work and are not part of the Lean proof.
@@ -52,6 +54,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Cycles with a prescribed number of chords}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/exact-chords-v1/results/exact-chords}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/exact-chords-v1/results/exact-chords}},
+  doi          = {10.5281/zenodo.25583549}
 }
 ```

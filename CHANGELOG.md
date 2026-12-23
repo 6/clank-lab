@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## upward-planar-pages v1 (December 23, 2026)
+
+- Proves that for every positive integer $p$ there is a finite upward planar digraph with no upward book embedding on $p$ pages.
+- Includes the paper and a Lean proof of the full statement, including the upward planar drawing.
+
 ## equal-length-intervals v1 (December 23, 2026)
 
 - Refutes, for equal lengths, the conjecture of Fung, Poon and Zheng that no randomized online algorithm for weighted interval scheduling has a competitive ratio below 2. The best ratio remains unknown.

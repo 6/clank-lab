@@ -25,6 +25,7 @@ Zenodo records.
 - Proves Fox and Li's conjecture that an edge-ordered $d$-degenerate graph on $n$ vertices has edge-ordered Ramsey number at most $n^{O(d)}$.
 - Shows that one edge-ordered graph with $2^{O(n\log n)}$ vertices serves all edge-ordered graphs on $n$ vertices, which is the right order in the exponent by a count of Fox and Li. They had such a bound for graphs of bounded chromatic number.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25579668](https://doi.org/10.5281/zenodo.25579668)
 
 ## gasull-rigid v1 (December 23, 2026)
 

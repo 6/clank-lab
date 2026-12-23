@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## edge-ordered-ramsey v1 (December 23, 2026)
+
+- Proves Fox and Li's conjecture that an edge-ordered $d$-degenerate graph on $n$ vertices has edge-ordered Ramsey number at most $n^{O(d)}$.
+- Shows that one edge-ordered graph with $2^{O(n\log n)}$ vertices serves all edge-ordered graphs on $n$ vertices, which is the right order in the exponent by a count of Fox and Li. They had such a bound for graphs of bounded chromatic number.
+- Includes the full proof in Lean.
+
 ## gasull-rigid v1 (December 23, 2026)
 
 - Proves that the systems $x'=-y+xF$, $y'=x+yF$ with $F$ of degree at most two have at most two limit cycles, which answers a question of Gasull.

@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that for every positive integer $p$ there is a finite upward planar digraph with no upward book embedding on $p$ pages.
 - Includes the paper and a Lean proof of the full statement, including the upward planar drawing.
+- Zenodo: [10.5281/zenodo.25579830](https://doi.org/10.5281/zenodo.25579830)
 
 ## equal-length-intervals v1 (December 23, 2026)
 

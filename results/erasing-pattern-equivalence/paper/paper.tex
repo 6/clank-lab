@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Equivalence of erasing pattern languages is undecidable over a binary alphabet},
+  pdfauthor={Peter Graham},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{cited}{Theorem}
+\renewcommand{\thecited}{\Alph{cited}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Lang}{\mathcal L}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\st}{{\ast}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\newcommand{\Expr}{\mathcal E}
+\title{Equivalence of erasing pattern languages is undecidable over a binary alphabet}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A pattern is a word made of letters and variables, and its erasing pattern
+language is the set of words obtained by replacing each variable, in the same
+way at all its occurrences, by a possibly empty word. We prove that no
+algorithm decides whether two patterns over the alphabet $\{0,1\}$ have the
+same erasing pattern language. This disproves a conjecture of Tao Jiang, Arto
+Salomaa, Kai Salomaa and Sheng Yu, who proved that inclusion of erasing pattern
+languages is undecidable and conjectured that equality is decidable. Dirk
+Nowotka and Max Wiedenh\"oft had proved undecidability when the variables may
+in addition carry regular or length constraints. The use of tests for errors in an
+encoded computation comes from the inclusion proof of the four authors and its
+refinement by Dominik Freydenberger and Daniel Reidenbach; what is new is the
+switch variable used here.
+Lean checks the reduction, its computability and the conclusion, assuming only the
+undecidability of the halting problem for two-counter machines, which is Theorem~6 of
+Andrej Dudenhefner and goes back to Marvin Minsky.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization
+and text were produced by AI models from OpenAI and Anthropic, working under the
+author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 68Q45, 03D35, 68R15. \textit{arXiv subject:} math.LO.
+
+\section{Introduction}
+
+Can an algorithm tell whether two patterns generate the same erasing pattern
+language? We show that no algorithm can, already over the alphabet $\{0,1\}$.
+Hence patterns over two letters have no computable normal form for their erasing
+languages, unlike in the nonerasing case. Over two letters, equality stays undecidable
+even for patterns with the same blocks of letters in the same order.
+
+Let $\Sigma$ be a finite alphabet, whose elements we call letters, and let $X$
+be a countably infinite set of variables disjoint from $\Sigma$. A
+\emph{pattern} over $\Sigma$ is a nonempty word over $\Sigma\cup X$. A
+\emph{substitution} is a morphism $\sigma\colon(\Sigma\cup X)^*\to\Sigma^*$ with
+$\sigma(a)=a$ for every $a\in\Sigma$; it may send variables to the empty word
+$\eps$. The \emph{erasing pattern language}, or E-pattern language, of $P$ is
+\[
+  \Lang(P)=\{\sigma(P):\sigma\text{ is a substitution}\}.
+\]
+Pattern languages were introduced by Angluin \cite{angluin} with nonempty
+substitutions only, and the erasing version by Shinohara \cite{shinohara}. Angluin
+proved that in the nonerasing case two patterns over at least two letters
+generate the same language exactly when they agree up to renaming variables
+\cite{angluin}.
+
+Fil\'e \cite{file} studied equality of erasing languages and gave a method for deciding
+their inclusion for patterns without letters, over at least two letters. Jiang, Salomaa,
+Salomaa and Yu \cite{jssy} proved this inclusion decidable over every finite alphabet, and
+inclusion in general undecidable for both kinds of pattern language. They left equality of erasing languages open and
+conjectured it decidable. Ohlebusch and Ukkonen \cite{ou}
+proved equality decidable in several cases and conjectured a criterion for it
+over alphabets with at least three letters, which Reidenbach \cite{reidenbach} disproved for three and four letters. D\'anyi and F\"ul\"op \cite{df} noted that
+the two-letter case remained open and proved a necessary condition for equality over two
+letters \cite[Theorem~6]{df}. Their claim that equality is
+decidable over three or more letters rested on a lemma that, as they later acknowledged
+\cite{dfletter}, Ohlebusch and Ukkonen had refuted. Appendix~\ref{app-similar} concerns
+another claim based on it. Freydenberger and Reidenbach refuted the lemma for every
+finite alphabet \cite[Theorem~6]{fr} and proved that inclusion of erasing languages is
+undecidable over every fixed finite alphabet with at least two letters \cite[Theorem~2]{fr}. Nowotka and Wiedenh\"oft proved
+that equality becomes undecidable if the input may restrict each variable
+to a regular language \cite{nwregular} or impose linear conditions on the
+lengths of the substituted words \cite{nwlength}. They described adapting
+such proofs to patterns without constraints as ``a final challenge'' \cite{nwlength} that
+would settle the question, which Jansen et al.\ still called open in 2026
+\cite{jansen}. Corollary~\ref{cor-main} settles it for two
+letters and when the alphabet is part of the input.
+
+\begin{theorem}\label{thm-main}
+There is an algorithm that takes a two-counter machine $M$ (Section~\ref{sec-tests}) and a configuration
+$c_0$ and returns patterns $P$ and $Q$ over $\{0,1\}$ such that
+$\Lang(P)=\Lang(Q)$ if and only if $M$ does not halt from $c_0$. The pattern $Q$
+is obtained from $P$ by deleting the three occurrences of one variable.
+\end{theorem}
+
+The next theorem goes back to Minsky \cite{minsky}, and we use the form given by
+Dudenhefner. A configuration $x$ is \emph{terminating} in $M$ if $M$ halts from $x$.
+
+\begin{cited}[Dudenhefner {\cite[Theorem~6]{dudenhefner}}]\label{thm:halting}
+Two-counter machine halting is undecidable: given a two-counter machine $M$ and a
+configuration $x$, is $x$ terminating in $M$?
+\end{cited}
+
+\begin{corollary}\label{cor-main}
+No algorithm decides, given two patterns $P$ and $Q$ over $\{0,1\}$, whether
+$\Lang(P)=\Lang(Q)$. Hence no algorithm decides this uniformly for all
+finite alphabets with at least two letters. Nor is there a computable normal form:
+no computable function takes equal values on two patterns over $\{0,1\}$ exactly
+when their erasing pattern languages are equal.
+\end{corollary}
+
+For every fixed finite alphabet with three or more letters it stays open whether equality is
+decidable.
+
+\section{Computations and tests}\label{sec-tests}
+
+We use the two-counter machines of \cite[Definition~2]{dudenhefner}. A machine
+$M$ is a list of instructions numbered $0,\dots,m-1$, and a configuration is a
+triple $(q,a,b)$ of natural numbers: the number of the next instruction and the
+values of the two counters. An increment instruction adds one to a specified
+counter and passes to instruction $q+1$. A decrement instruction with target $j$
+passes to $q+1$ if its counter is zero, and otherwise subtracts one from it and
+passes to $j$. The machine halts when $q\ge m$, that is, when there is no
+instruction $q$.
+
+Let $K=m+4$, and for a natural number $q$ let $\hat q=\min(q,m)+1$. We encode a
+configuration $c=(q,a,b)$ by the word
+\[
+ [c]=0^{\hat q}\,1^{a+1}\,0^{m+2}\,1^{b+1}.
+\]
+If $M$ halts from $c_0$ through the configurations $c_0,c_1,\dots,c_r$, the
+\emph{halting history} is the word
+\begin{equation}\label{eq-history}
+ D=0^K1\,[c_0]\,[c_1]\cdots[c_r]\,0^{m+3}11 .
+\end{equation}
+A \emph{border} of a word is a nonempty proper prefix that is also a suffix.
+
+\begin{lemma}\label{lem-border}
+If $M$ halts from $c_0$, then $D$ begins with $0$, ends with $11$ and has no border. Its longest run
+of zeros has length $K$.
+\end{lemma}
+\begin{proof}
+The runs of zeros after the first have length at most $m+3$, so $0^K$ occurs in $D$ only at the beginning. A
+border of length greater than $K$ would begin with a second occurrence of
+$0^K$. A border of length at most $K$ would consist of zeros, as a prefix of $D$,
+and end in $1$, as a suffix.
+\end{proof}
+
+\begin{definition}\label{def-test}
+A \emph{test} is a pattern $\pi$ over $\{0,1\}$ whose variables are of two kinds.
+A \emph{context variable} occurs once, as the first or last symbol of $\pi$, and
+there is at least one. Each other variable is \emph{unary}, and each of its
+occurrences directly follows a letter $1$. A word $w$ \emph{satisfies} $\pi$ if
+$w=\sigma(\pi)$ for a substitution $\sigma$ with $\sigma(u)\in\{1\}^*$ for every
+unary variable $u$.
+\end{definition}
+
+In that case $\sigma(u)1=1\sigma(u)$ is a factor of $w$ for every unary $u$.
+
+\begin{lemma}\label{lem-errors}
+From $M$ and $c_0$ one can compute tests $\pi_1,\dots,\pi_n$, with $\pi_1=Y0$, such that
+the following hold.
+\begin{enumerate}
+\item[(a)] If $M$ does not halt from $c_0$, then every word that begins with $0$ and ends
+with $1$ satisfies at least one of the tests.
+\item[(b)] If $M$ halts from $c_0$, then the halting history satisfies none of them.
+\end{enumerate}
+\end{lemma}
+
+The tests are listed in Appendix~\ref{app-tests}, where the lemma is proved.
+
+\section{The two patterns}\label{sec-patterns}
+
+\paragraph{The idea.}
+In the reduction for inclusion of Jiang, Salomaa, Salomaa and Yu, developed
+further in \cite{fr,thesis}, the left pattern produces a
+word that may encode a computation, and the right pattern can produce the same
+word exactly when the encoding contains an error. The errors are described by
+finitely many tests, one of which is selected by the substitution. For equality
+the right pattern must in turn be contained in the left one. We obtain this for
+free by letting $Q$ arise from $P$ by erasing a variable. The price is that
+all the tests now occur in $P$ as well, where their variables can take
+arbitrary values, and $Q$ must reproduce the result. In \cite{nwregular,nwlength} the
+constraints keep these values under control.
+
+Here the control comes from a variable $x$, which serves as a switch. If $\sigma(x)$ is a power of a
+single letter, then $Q$ can copy $\sigma$ on every test and absorb the missing
+variable elsewhere. If $\sigma(x)$ contains both letters and $M$ does not halt, then $Q$ can erase
+$x$, and the word $\sigma(x)$ left over in each row that contains $x$ provides the letters
+needed to skip all arbitrary values and to select a single test. On the
+particular word used to show $\Lang(P)\not\subseteq\Lang(Q)$, the variable $x$
+\emph{must} be erased, by Lemma~\ref{lem-switch}. Saarela \cite{saarela} used a different switch, also
+based on an unavoidable property of binary words, to dispose of unwanted
+substitutions in proving that inclusion is undecidable for nonerasing languages
+of patterns without letters. The hardest point is to force $Q$ to test the whole
+encoded word.
+Lemma~\ref{lem-copy} does this by comparing prefixes and suffixes of a word that has
+no border.
+
+\paragraph{The rows.}
+The patterns are concatenations of \emph{rows}, each preceded by a separator. In
+the rows below, each $\st$ stands for a new variable that occurs nowhere else in
+$P$, except when a row is listed twice. All variables written with different names are
+distinct.
+
+\paragraph{The switch.} Three rows of $P$ contain the variable $z$; deleting it gives
+the corresponding rows of $Q$. The variables $A,B,z$ occur in no other row.
+\begin{align}
+ P\colon\quad& \st\,0\,A\,z\,x^4\,1\,\st &  Q\colon\quad& \st\,0\,A\,x^4\,1\,\st \tag{S1}\label{row-S1}\\
+        & \st\,0\,x^4\,z\,B\,1\,\st &         & \st\,0\,x^4\,B\,1\,\st \tag{S2}\label{row-S2}\\
+        & \st\,A\,z\,B\,\st         &         & \st\,A\,B\,\st         \tag{S3}\label{row-S3}
+\end{align}
+All other rows are the same in $P$ and $Q$.
+
+\paragraph{The selector.} For $0\le i\le n$ take variables $h_i$ and $j_i$. For $i\ge1$ they will play the
+roles of the letters $1$ and $0$ in the test $\pi_i$, and the index $0$ will take care of
+words that do not begin with $0$. Write $H=h_0h_1\cdots h_n$ and $J=j_0j_1\cdots j_n$, and take
+variables $R$, $T$, $d$ and $F$. The rows are
+\begin{gather}
+ x\,H\,R^2\,0\,\st \tag{T1}\label{row-T1}\\
+ \st\,1\,T^2\,J\,x \tag{T2}\label{row-T2}\\
+ \st\,x\,H\,J\,\st \tag{T3}\label{row-T3}\\
+ \st\,x\,(h_0j_0)(h_1j_1)\cdots(h_nj_n)\,\st \tag{T4}\label{row-T4}\\
+ \st\,x\,(h_nj_n)\cdots(h_1j_1)(h_0j_0)\,\st \tag{T5}\label{row-T5}\\
+ \st\,1\,x\,d^4\,0\,\st \tag{C0}\label{row-C0}\\
+ d\,x\,h_0\,F\,0\,\st \tag{F}\label{row-F}
+\end{gather}
+
+\paragraph{The tests.} For a word $e$ in variables, the \emph{group} of $e$ consists of the five rows
+\begin{gather}
+ d\,x\,e\,U_e\,1\,\st \tag{C1}\label{row-C1}\\
+ d\,x\,e\,V_e\,0\,\st \tag{C2}\label{row-C2}\\
+ \st\,1\,W_e\,e\,x\,d \tag{C3}\label{row-C3}\\
+ \st\,0\,Y_e\,e\,x\,d \tag{C4}\label{row-C4}\\
+ x\,U_e\,1\,\st \tag{C5}\label{row-C5}
+\end{gather}
+with new variables $U_e,V_e,W_e,Y_e$. For the substitutions $\sigma$ and $\theta$ of
+Section~\ref{sec-halts} it will force $\theta(e)=\sigma(d)$.
+For $1\le i\le n$ let $\hat\pi_i$ be obtained from $\pi_i$ by replacing the letter $1$
+by $h_i$ and the letter $0$ by $j_i$, and by renaming its variables so that no two
+tests share any. For each unary variable $u$ of $\hat\pi_i$ take new variables
+$G_u,N_u$. The rows for the test $\pi_i$ are the group of $\hat\pi_i$ and, for each
+occurrence of a unary variable $u$ in $\hat\pi_i$, the groups of
+\[
+ G_u\,u\,h_i\,N_u\qquad\text{and}\qquad G_u\,h_i\,u\,N_u .
+\]
+If $u$ occurs twice, the rows of these two groups are listed twice, with the same
+variables. Let $\Expr$ be the set of all the words $e$ whose groups have been used.
+
+\paragraph{The separator.} Let $s$ be the total length of all rows of $P$, and let
+$\lambda=Ks+1$. Then $P$ is the concatenation of
+its rows in the order given, with the word $10^\lambda1$ in front of each row, and $Q$ is
+obtained from $P$ by deleting $z$.
+
+Both patterns are computable from $M$ and $c_0$. Every substitution of $Q$ extends
+to $P$ by $z\mapsto\eps$, so $\Lang(Q)\subseteq\Lang(P)$ always holds.
+Theorem~\ref{thm-main} therefore follows from Propositions~\ref{prop-cover}
+and~\ref{prop-separate}.
+
+\section{If the machine does not halt}
+
+\begin{proposition}\label{prop-cover}
+If $M$ does not halt from $c_0$, then $\Lang(P)\subseteq\Lang(Q)$. More precisely, for
+every substitution $\sigma$ there is a substitution $\theta$ with $\theta(Q)=\sigma(P)$ such that
+$\theta$ agrees with $\sigma$ except on $z$, $A$, $B$ and the variables $\st$ of the switch
+if $\sigma(x)$ is a power of one letter, and $\theta(x)=\eps$ if $\sigma(x)$ contains both letters.
+\end{proposition}
+\begin{proof}
+Let $\sigma$ be a substitution. We find a substitution $\theta$ that maps each
+row of $Q$ to the image under $\sigma$ of the corresponding row of $P$; then
+$\theta(Q)=\sigma(P)$. The variables $\st$ at the ends of rows absorb whatever is left over, so
+where a row begins or ends with $\st$ we only need a suffix, prefix or factor of the
+required word.
+
+\emph{Case 1: $\sigma(x)$ is a power of one letter.} Let $\theta$ agree with
+$\sigma$ except on $z$, $A$, $B$ and the variables $\st$ of the switch. All common
+rows then agree. If $\sigma(x)=1^k$ with $k\ge1$, put $\theta(A)=\eps$ and
+$\theta(B)=\sigma(zB)$. Rows \eqref{row-S2} and \eqref{row-S3} are clear. For
+\eqref{row-S1} we need a factor $01^{4k+1}$ of $0\,\sigma(Az)1^{4k}1$, and it is found at
+the last $0$ of this word. If $\sigma(x)=0^k$ with $k\ge0$, put
+$\theta(A)=\sigma(Az)$ and $\theta(B)=\eps$. Rows \eqref{row-S1} and \eqref{row-S3} are
+clear, and for \eqref{row-S2} we need a factor $0^{4k+1}1$ of
+$0^{4k+1}\sigma(zB)1$, which is found at the first $1$ of this word.
+
+\emph{Case 2: $\sigma(x)$ contains both letters.} Write $w=\sigma(x)$ and
+$\delta=\sigma(d)$, and put
+\[
+ \theta(x)=\theta(d)=\theta(A)=\theta(B)=\eps .
+\]
+In \eqref{row-S1} and \eqref{row-S2} we need the factor $01$, which occurs because the image
+under $\sigma$ contains the displayed $0$ and, further right, the displayed
+$1$. In the same way the factor $10$ needed in \eqref{row-C0} occurs. Row \eqref{row-S3}
+is trivial.
+
+\emph{The selector.} Let $w$ begin with exactly $a$ ones and end with exactly
+$b$ zeros. Put $\theta(R)=1^{\lfloor a/2\rfloor}$ and
+$\theta(T)=0^{\lfloor b/2\rfloor}$. We choose one index $i$, put $\theta(h_i)=1$
+if $a$ is odd and $\theta(j_i)=0$ if $b$ is odd, and let $\theta$ erase all other
+$h_k,j_k$. Then $\theta(H)\theta(R)^2=1^a$ and $\theta(T)^2\theta(J)=0^b$, so
+\eqref{row-T1} and \eqref{row-T2} hold: $1^a0$ is a prefix of $w$ and $10^b$ a suffix. Rows \eqref{row-T3}--\eqref{row-T5}
+all need the factor $\theta(H)\theta(J)$ of $w$. This is clear if it has length
+at most one. Otherwise it is $10$, and $w$ begins with $1$ and ends with $0$, so
+$10$ occurs in $w$.
+
+\emph{The tests.} Suppose that
+\begin{equation}\label{eq-copies}
+ \theta(e)=\delta\qquad\text{for every }e\in\Expr .
+\end{equation}
+Then rows \eqref{row-C1}--\eqref{row-C5} can be matched. Indeed, write
+$w=0^p1\cdots$, where $p\ge0$, and put $\theta(U_e)=0^p$. Then
+$\delta0^p1$ is a prefix of $\delta w$, as \eqref{row-C1} requires, and $0^p1$ is a
+prefix of $w$, as \eqref{row-C5} requires. In \eqref{row-C2} take for $\theta(V_e)$ the
+ones before the first $0$ of $w$. In \eqref{row-C3} and \eqref{row-C4} take for
+$\theta(W_e)$ and $\theta(Y_e)$ the letters of $w$ after its last $1$ and after its last
+$0$, respectively. Row \eqref{row-F} requires that
+\begin{equation}\label{eq-first}
+ \theta(h_0)\theta(F)0\text{ is a prefix of }\delta w
+\end{equation}
+for a suitable $\theta(F)$. If $\theta(h_0)=\eps$, this holds because $w$
+contains a $0$. In particular, it holds if $i\ne0$ or $a$ is even.
+
+It remains to choose $i$ and the values of the variables in the expressions so
+that \eqref{eq-copies} and \eqref{eq-first} hold. For $k\ge1$ with $k\ne i$, the letters of
+$\pi_k$ are erased. We erase its unary variables too, give one
+context variable of $\hat\pi_k$ the value $\delta$ and erase the other, if there is one,
+and put $\theta(G_u)=\delta$, $\theta(N_u)=\eps$. This gives \eqref{eq-copies} for the expressions of
+$\pi_k$. The index $i$ is chosen as follows.
+\begin{itemize}
+\item If $a$ is even, choose $i=0$.
+\item If $a$ is odd and $b$ is even, choose $i=1$. The only expression of
+$\pi_1$ is $\hat\pi_1=Yj_1$, and $\theta(j_1)=\eps$, so $\theta(Y)=\delta$ works.
+\item If $a$ and $b$ are odd and $\delta$ is empty or begins with $1$, choose
+$i=0$. The word $\delta w$ begins with $1$, since $w$ does, and contains a later
+$0$, so \eqref{eq-first} holds with $\theta(h_0)=1$.
+\item If $a$ and $b$ are odd and $\delta$ begins with $0$, choose $i\ge1$ such that
+$\delta$ satisfies $\pi_i$. If $\delta$ ends with $0$, we can take $i=1$, and
+otherwise $i$ exists by Lemma~\ref{lem-errors}(a), since $M$ does not halt. As $\theta(h_i)=1$ and
+$\theta(j_i)=0$, we can give the variables of $\hat\pi_i$ values with
+$\theta(\hat\pi_i)=\delta$ for which each unary $u$ has a value in $\{1\}^*$. Then
+$\theta(u)1=1\theta(u)$ is a factor of $\delta$, and suitable values of
+$G_u$ and $N_u$ give
+$\theta(G_u\,u\,h_i\,N_u)=\theta(G_u\,h_i\,u\,N_u)=\delta$.\qedhere
+\end{itemize}
+\end{proof}
+
+\section{If the machine halts}\label{sec-halts}
+
+\begin{proposition}\label{prop-separate}
+If $M$ halts from $c_0$, then $\Lang(P)\not\subseteq\Lang(Q)$.
+\end{proposition}
+
+Define a substitution $\sigma$ by
+\[
+ \sigma(x)=10,\qquad \sigma(z)=01,\qquad \sigma(d)=D,
+\]
+and $\sigma(v)=\eps$ otherwise. Suppose $\theta(Q)=\sigma(P)$ for a substitution $\theta$.
+
+\begin{lemma}\label{lem-align}
+If $M$ halts from $c_0$ and $\theta(Q)=\sigma(P)$, then $\theta$ maps each row of $Q$
+to the image under $\sigma$ of the corresponding row of $P$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem-border}, the image under $\sigma$ of a single letter or variable contains
+at most $K$ consecutive zeros. So a run of zeros in the image of a row has length at
+most $Ks<\lambda$. The letters $1$ at the ends of the separators keep runs in different
+rows apart. Hence the word $10^\lambda1$ occurs in
+$\sigma(P)$ only at the separators. The word $\theta(Q)$ contains as many separators,
+in order, and therefore they occupy the same positions.
+\end{proof}
+
+\begin{lemma}\label{lem-switch}
+If $M$ halts from $c_0$ and $\theta(Q)=\sigma(P)$, then $\theta(x)=\eps$.
+\end{lemma}
+\begin{proof}
+Write $\xi=\theta(x)$, $\alpha=\theta(A)$ and $\beta=\theta(B)$. By
+Lemma~\ref{lem-align}, $0\alpha\xi^41$ is a factor of $001(10)^41$,
+$0\xi^4\beta1$ is a factor of $0(10)^4011$, and $\alpha\beta$ is a factor of
+$01$. The first word has length $12$, so $|\xi|\le2$. It has no four consecutive
+equal letters, so $\xi$ is $\eps$, $01$ or $10$. In the second word $(01)^4$
+occurs only at the beginning, where no $0$ precedes it, so $\xi\ne01$.
+Suppose that $\xi=10$. In each of the two words $(10)^4$ occurs only at the
+displayed place. In the first it follows $001$, so $\alpha\in\{1,01\}$. In the
+second it is followed by $011$, so $\beta\in\{0,01\}$. Then $\alpha\beta$ contains $10$ and is
+not a factor of $01$.
+\end{proof}
+
+\begin{lemma}\label{lem-select}
+If $M$ halts from $c_0$ and $\theta(Q)=\sigma(P)$, then there is an index $i$
+with $\theta(h_i)=1$ and $\theta(j_i)=0$, and $\theta$ erases all other $h_k$ and $j_k$.
+\end{lemma}
+\begin{proof}
+By \eqref{row-T1}, $\theta(H)\theta(R)^20$ is a prefix of $100$. If $\theta(H)$ were
+empty, then $\theta(R)^20$ would be a prefix of $100$, which is impossible for
+$\theta(R)$ empty and for $|\theta(R)|=1$. Similarly, by \eqref{row-T2},
+$1\theta(T)^2\theta(J)$ is a suffix of $110$, and $\theta(J)\ne\eps$. By
+\eqref{row-T3}, $\theta(H)\theta(J)$ is a factor of $10$, so $\theta(H)=1$ and
+$\theta(J)=0$. Hence $\theta(h_i)=1$ and $\theta(j_k)=0$ for unique
+$i$ and $k$, and all other values are empty. If $k<i$, row \eqref{row-T4}
+would give the factor $01$ of $10$, and if $k>i$, row \eqref{row-T5} would. So
+$k=i$.
+\end{proof}
+
+\begin{lemma}\label{lem-copy}
+If $M$ halts from $c_0$ and $\theta(Q)=\sigma(P)$, then $\theta(d)=\eps$, and
+$\theta(e)=D$ for every $e\in\Expr$.
+\end{lemma}
+\begin{proof}
+Put $\eta=\theta(d)$ and $\omega=\theta(e)$. Since $\theta(x)=\eps$, rows
+\eqref{row-C1} and \eqref{row-C2} show that $\eta\omega$, followed by at least one more
+letter, is a prefix of both $D101$ and $D100$. So $\eta\omega$ is a prefix of
+$D10$. Rows \eqref{row-C3} and \eqref{row-C4} show in the same way that $\omega\eta$ is
+a suffix of $10D$. Consequently $\eta$ is a prefix of $D10$ and a suffix of $10D$.
+
+By \eqref{row-C0}, $1\eta^40$ is a factor of $110D^40$. Comparing lengths gives
+$|\eta|\le|D|$, so $\eta$ is both a prefix and a suffix of $D$, and
+$\eta\in\{\eps,D\}$ by Lemma~\ref{lem-border}. Suppose that $\eta=D$. The factor
+$1D^40$ is only two letters shorter than $110D^40$. Its last letter $0$ cannot
+be one of the two letters before the final $0$, because $D$ ends with $11$. So
+the factor is a suffix, and its first letter is the $0$ of $110$, not a $1$. This
+is a contradiction, and $\eta=\eps$.
+
+Now $\omega$ is a prefix of $D10$ and a suffix of $10D$. If
+$|\omega|=|D|+2$, then $D10=10D$, but these words begin with different letters. If
+$|\omega|=|D|+1$, then $D1=0D$, but these words contain different numbers of
+ones. If $0<|\omega|<|D|$, then $\omega$ is a border of $D$. Finally, suppose
+that $\omega=\eps$. By \eqref{row-C5}, $\theta(U_e)1$ is a prefix of $101$ and so
+begins with $1$. By \eqref{row-C1}, it is a prefix of $D101$ and so begins with $0$, a
+contradiction. Hence $\omega=D$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop-separate}]
+Let $i$ be the index of Lemma~\ref{lem-select}. If $i=0$, then row \eqref{row-F} shows that
+$1\theta(F)0$ is a prefix of $D100$, which begins with $0$. So $i\ge1$, and
+$\theta(\hat\pi_i)=D$ by Lemma~\ref{lem-copy}. For each unary variable $u$ of
+$\hat\pi_i$ the same lemma gives
+\[
+ \theta(G_u)\,\theta(u)1\,\theta(N_u)=D=\theta(G_u)\,1\theta(u)\,\theta(N_u),
+\]
+so $\theta(u)1=1\theta(u)$ and therefore $\theta(u)\in\{1\}^*$. Since
+$\theta(h_i)=1$ and $\theta(j_i)=0$, this means that $D$ satisfies $\pi_i$, which
+contradicts Lemma~\ref{lem-errors}(b).
+\end{proof}
+
+For Corollary~\ref{cor-main}, a decision procedure for equality
+over $\{0,1\}$ would decide, through the patterns $P$ and $Q$, whether $M$ halts
+from $c_0$. A procedure that takes the alphabet as part of the input would in
+particular handle $\{0,1\}$, and comparing the values of a normal form would decide equality.
+
+\section{Formal verification}\label{sec-lean}
+
+The construction, the proofs in Sections~\ref{sec-tests}--\ref{sec-halts} and Appendix~\ref{app-tests}
+and Proposition~\ref{prop-similar} are formalized in Lean~4 with Mathlib \cite{archive}. A pattern over $\alpha$ is a list with entries in
+$\alpha\oplus\mathbb N$, where the natural numbers are the variables, and
+\texttt{language p} is the set of the words obtained from \texttt{p} under all functions
+from $\mathbb N$ to words. The file \texttt{Paper.lean} states each numbered result of this
+paper. The first part of Corollary~\ref{cor-main} reads as follows, in
+\texttt{Main.lean}.
+\begin{verbatim}
+theorem binary_equivalence_undecidable
+    (halting : ¬ ComputablePred fun i : Machine × Config =>
+      (StateTransition.eval (step i.1) i.2).Dom) :
+    ¬ ∃ f : Pattern (Fin 2) × Pattern (Fin 2) → Bool, Computable f ∧
+      ∀ p q, p ≠ [] → q ≠ [] → (f (p, q) = true ↔ language p = language q)
+\end{verbatim}
+Here \texttt{Computable} is Mathlib's notion for functions on encodable data. In the second
+part the input also contains the number $k\ge2$ of letters, and in the third the normal form
+may take values in any type of encodable data.
+
+The hypothesis \texttt{halting} is Theorem~\ref{thm:halting}, which our formalization assumes and
+does not prove. Its machines, steps and arbitrary initial configurations are those of
+Section~\ref{sec-tests}, and \texttt{eval} is Mathlib's notion of running a step function until
+it stops. Theorem~\ref{thm-main} does not need this hypothesis. In Lean it says that $P$ and $Q$
+are primitive recursive functions of $M$ and the configuration.
+
+\begin{appendices}
+\section{The error tests}\label{app-tests}
+
+We list the tests of Lemma~\ref{lem-errors} and prove the lemma. Throughout, $Y$ and
+$Y'$ are context variables, and $r,s,t,u,u'$ are unary variables. Let
+$S=0^K1[c_0]0$. The first test is $Y0$, and the others are
+\begin{enumerate}
+\item[(i)] $v\bar eY'$ for every prefix $ve$ of $S$, where $e$ is a letter and $\bar e$ is the other letter;
+\item[(ii)] $Yv$ for every nonempty prefix $v$ of $S$;
+\item[(iii)] $Y10^k1u$ for $1\le k\le m+2$;
+\item[(iv)] for each $q<m$, the tests for the transitions from $q$ that are described next.
+\end{enumerate}
+
+An increment instruction allows one transition, and a decrement instruction allows two, one
+if the tested counter is zero and one if it is positive. A transition determines the next
+instruction number $p$ and, for each counter, one of the lines of Table~\ref{eq-updates}. The counter that is not
+affected by the instruction belongs to the second line. Let $\alpha$ and $\beta$ be the entries
+in the column ``old'' for the first and the second counter, with $u'$ in place of $u$ in $\beta$. The tests for this transition are
+\begin{equation}\label{eq-wrong}
+ Y\,1\,0^{q+1}\,\alpha\,0^{m+2}\,\beta\,\gamma\,Y'
+\end{equation}
+where $\gamma$ is one of
+\[
+ 0^k1\ (1\le k<\hat p),\qquad 0^{\hat p+1},\qquad
+ 0^{\hat p}1t0^k1\ (1\le k\le m+1),\qquad 0^{\hat p}1t0^{m+3},
+\]
+and moreover the tests
+\begin{equation}\label{eq-wrongrun}
+ Y\,1\,0^{q+1}\,\alpha'\,0^{m+2}\,\beta\,0^{\hat p}\,\gamma'\,Y'
+ \qquad\text{and}\qquad
+ Y\,1\,0^{q+1}\,\alpha\,0^{m+2}\,\beta'\,0^{\hat p}1t0^{m+2}\,\gamma''\,Y'
+\end{equation}
+for all pairs $(\alpha',\gamma')$ in the line of the first counter and all pairs
+$(\beta',\gamma'')$ in the line of the second.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+change of the counter & old & pairs\\\hline
+zero, unchanged & $1$ & $(1,\,11)$\\
+unchanged & $1u$ & $(1r1s,\,1r0),\ (1r,\,1r1)$\\
+increased by one & $1u$ & $(1r,\,1r0),\ (1r1s,\,1r0),\ (1r,\,1r11)$\\
+positive, decreased by one & $11u$ & $(1r11s,\,1r0),\ (11r,\,1r1)$
+\end{tabular}
+\caption{The old run of ones, and the pairs of an old run and the beginning of a wrong new run.}\label{eq-updates}
+\end{table}
+
+A counter with value $a$ is encoded by a run of $a+1$ ones. In each line of the table, the
+pairs describe the wrong new runs: if an old run of length $k$ satisfies the condition of the line, then a new
+run of length $l\ge1$, followed by a $0$, is given by one of the pairs if and only if $l$ is not the correct length. The pairs
+whose second entry ends in $0$ cover the runs that are too short, and the others those
+that are too long. For instance, in the last line $k\ge2$, the first pair covers $l\le k-2$ and the second $l\ge k$.
+
+\begin{proof}[Proof of Lemma~\ref{lem-errors}]
+All the patterns listed are tests in the sense of Definition~\ref{def-test}, and the
+list is finite and computable.
+
+(a) Let $W$ be a word that begins with $0$, ends with $1$ and satisfies none of the tests. We
+show that $M$ halts from $c_0$. By (ii), $W$ is not a prefix of $S$, and by
+(i) it does not deviate from $S$ at any letter. So $S$ is a prefix of $W$.
+
+We claim that $M$ halts from $c$ whenever $W=U1[c]Z$ for some word $U$, a configuration
+$c=(q,a,b)$ and a word $Z$ that begins with $0$. For $c=c_0$ this gives the result. We use induction on the length of $Z$. If
+$q\ge m$, then $M$ halts at $c$. Otherwise let $c'=(p,a',b')$ be the successor of $c$, and consider the tests for the
+transition from $c$ to $c'$. In these the entries $\alpha$ and $\beta$ can be matched with the
+runs $1^{a+1}$ and $1^{b+1}$ of $[c]$. Since $W$ ends with $1$, each
+run of zeros in $Z$ is followed by a $1$. By the first two choices of $\gamma$ in \eqref{eq-wrong}, $Z$ begins with exactly $\hat p$ zeros. By
+(iii), $W$ does not end with the following run of ones, and by the first tests in
+\eqref{eq-wrongrun} this run has length $a'+1$. By the last two choices of $\gamma$, the next run of zeros has
+length $m+2$. By (iii) again, $W$ does not end with the run of ones after it, and by the second tests in
+\eqref{eq-wrongrun} this run has length $b'+1$. Thus $W=U'1[c']Z'$ where $Z'$ begins with $0$ and is shorter than
+$Z$, and $M$ halts from $c'$ by induction. Hence it halts from $c$.
+
+(b) The history $D$ ends with $1$, so it does not satisfy $Y0$. It begins with $S$,
+since the code $[c_0]$ is followed by a $0$, so it satisfies no test in (i). It satisfies none in (ii), because $D$ has no border and $S$ is a proper prefix of it. Its
+last run of zeros has length $m+3$, so it satisfies none in (iii).
+
+Suppose that $D$ satisfies a test in (iv). Then $D$ has a factor $10^{q+1}1^k0^{m+2}1^l0$ with $q<m$ and
+$k,l\ge1$, where the last letter $0$ is the first letter of what follows $\beta$ or $\beta'$. Such a factor occurs in $D$ only at the
+code of a configuration $c=(q,k-1,l-1)$ of the computation. Since $q<m$, the code of the successor $c'$ comes next, and
+then another $0$. The runs $1^k$ and $1^l$ match the entries for the old runs, so the
+transition considered in the test is the one from $c$ to $c'$. But each choice of $\gamma$ in \eqref{eq-wrong} differs from the
+beginning of $[c']0$, and so do the continuations in \eqref{eq-wrongrun}, by the property of the
+table. This is a contradiction.
+\end{proof}
+
+\section{Similar patterns}\label{app-similar}
+
+D\'anyi and F\"ul\"op \cite{df} call two patterns \emph{similar} if they have the same
+blocks of letters in the same order, with variables between consecutive blocks. They state that
+inclusion, and hence equality, is decidable for similar patterns over two or more letters
+\cite[Theorem~2]{df}. Ohlebusch and Ukkonen listed
+inclusion for similar patterns as an open question \cite{ou}.
+By (c) below, equality is undecidable for similar patterns over $\{0,1\}$.
+
+\begin{proposition}\label{prop-similar}
+\begin{enumerate}
+\item[(a)] The patterns $P$ and $Q$ are similar.
+\item[(b)] No morphism that fixes the letters and maps variables to words of variables takes $Q$ to $P$.
+\item[(c)] No algorithm decides, given two similar patterns over $\{0,1\}$, whether their erasing
+pattern languages are equal.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) In \eqref{row-S1}--\eqref{row-S3} the variable $z$ always stands next to another variable.
+
+(b) Such a morphism $h$ would map each block of variables of $Q$ to the corresponding block of $P$.
+We count $z$. By \eqref{row-S1} it occurs once in $h(A)$ and not in $h(x)$, and by \eqref{row-S2} once in
+$h(B)$. But by \eqref{row-S3} it occurs at most once in $h(A)h(B)$.
+
+(c) This follows from (a) and Theorems~\ref{thm-main} and~\ref{thm:halting}.
+\end{proof}
+
+The proof of \cite[Theorem~2]{df} uses Lemma~1 there to obtain, from an inclusion
+$\Lang(\alpha)\subseteq\Lang(\beta)$ between similar patterns, a morphism as in (b) that takes
+$\beta$ to $\alpha$. Ohlebusch and Ukkonen refuted that lemma \cite{ou}, and Freydenberger and
+Reidenbach refuted it for every finite alphabet \cite[Theorem~6]{fr}. If $M$ does not halt from $c_0$, then $P$ and $Q$ are a further
+counterexample, by Propositions~\ref{prop-cover} and~\ref{prop-similar}.
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{angluin}
+D. Angluin, Finding patterns common to a set of strings, \emph{J. Comput. System
+Sci.} \textbf{21} (1980), no.~1, 46--62.
+\href{https://doi.org/10.1016/0022-0000(80)90041-0}{doi:10.1016/0022-0000(80)90041-0}.
+
+\bibitem{archive}
+P. Graham, Lean formalization accompanying this paper, 2026,
+\href{https://github.com/6/clank-lab/tree/erasing-pattern-equivalence-v1/results/erasing-pattern-equivalence}{version~1}.
+
+\bibitem{df}
+G. D\'anyi and Z. F\"ul\"op, A note on the equivalence problem of E-patterns,
+\emph{Inform. Process. Lett.} \textbf{57} (1996), no.~3, 125--128.
+\href{https://doi.org/10.1016/0020-0190(95)00212-X}{doi:10.1016/0020-0190(95)00212-X}.
+
+\bibitem{dfletter}
+G. D\'anyi and Z. F\"ul\"op, Letter to the editor,
+\emph{Inform. Process. Lett.} \textbf{58} (1996), no.~6, 327.
+\href{https://doi.org/10.1016/S0020-0190(96)90000-9}{doi:10.1016/S0020-0190(96)90000-9}.
+
+\bibitem{dudenhefner}
+A. Dudenhefner, Certified decision procedures for two-counter machines, in:
+\emph{7th International Conference on Formal Structures for Computation and
+Deduction (FSCD 2022)}, LIPIcs \textbf{228}, 2022, 16:1--16:18.
+\href{https://doi.org/10.4230/LIPIcs.FSCD.2022.16}{doi:10.4230/LIPIcs.FSCD.2022.16}.
+
+\bibitem{file}
+G. Fil\'e, The relation of two patterns with comparable languages,
+\emph{RAIRO Inform. Th\'eor. Appl.} \textbf{23} (1989), no.~1, 45--57.
+\href{https://doi.org/10.1051/ita/1989230100451}{doi:10.1051/ita/1989230100451}.
+
+\bibitem{fr}
+D. D. Freydenberger and D. Reidenbach, Bad news on decision problems for
+patterns, \emph{Inform. and Comput.} \textbf{208} (2010), no.~1, 83--96.
+\href{https://doi.org/10.1016/j.ic.2009.04.002}{doi:10.1016/j.ic.2009.04.002}.
+
+\bibitem{thesis}
+D. D. Freydenberger, \emph{Inclusion of Pattern Languages and Related Problems},
+dissertation, Goethe-Universit\"at Frankfurt am Main, 2011.
+\url{https://d-nb.info/1044274719/34}.
+
+\bibitem{jansen}
+K. Jansen, D. Nowotka, L. Pirotton, C. Wambsganz and M. Wiedenh\"oft, An analysis of
+decision problems for relational pattern languages under various constraints,
+\emph{Electron. Proc. Theor. Comput. Sci.} \textbf{451} (2026), 186--200.
+\href{https://doi.org/10.4204/EPTCS.451.13}{doi:10.4204/EPTCS.451.13}. First version
+\href{https://arxiv.org/abs/2512.07476v1}{arXiv:2512.07476v1}, December 8, 2025.
+
+\bibitem{jssy}
+T. Jiang, A. Salomaa, K. Salomaa and S. Yu, Decision problems for patterns,
+\emph{J. Comput. System Sci.} \textbf{50} (1995), no.~1, 53--63.
+\href{https://doi.org/10.1006/jcss.1995.1006}{doi:10.1006/jcss.1995.1006}.
+
+\bibitem{minsky}
+M. L. Minsky, \emph{Computation: Finite and Infinite Machines}, Prentice-Hall,
+1967.
+
+\bibitem{nwlength}
+D. Nowotka and M. Wiedenh\"oft, The equivalence problem of E-pattern languages
+with length constraints is undecidable, in: \emph{36th Annual Symposium on
+Combinatorial Pattern Matching (CPM 2025)}, LIPIcs \textbf{331}, 2025,
+4:1--4:23.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2025.4}{doi:10.4230/LIPIcs.CPM.2025.4}.
+
+\bibitem{nwregular}
+D. Nowotka and M. Wiedenh\"oft, The equivalence problem of E-pattern languages
+with regular constraints is undecidable, \emph{Theoret. Comput. Sci.}
+\textbf{1083} (2026), 116126.
+\href{https://doi.org/10.1016/j.tcs.2026.116126}{doi:10.1016/j.tcs.2026.116126}.
+
+\bibitem{ou}
+E. Ohlebusch and E. Ukkonen, On the equivalence problem for E-pattern languages,
+\emph{Theoret. Comput. Sci.} \textbf{186} (1997), no.~1--2, 231--248.
+\href{https://doi.org/10.1016/S0304-3975(96)00289-7}{doi:10.1016/S0304-3975(96)00289-7}.
+
+\bibitem{reidenbach}
+D. Reidenbach, An examination of Ohlebusch and Ukkonen's conjecture on the
+equivalence problem for E-pattern languages, \emph{J. Autom. Lang. Comb.}
+\textbf{12} (2007), no.~3, 407--426.
+\href{https://doi.org/10.25596/jalc-2007-407}{doi:10.25596/jalc-2007-407}.
+
+\bibitem{saarela}
+A. Saarela, Hardness results for constant-free pattern languages and word
+equations, in: \emph{47th International Colloquium on Automata, Languages, and
+Programming (ICALP 2020)}, LIPIcs \textbf{168}, 2020, 140:1--140:15.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2020.140}{doi:10.4230/LIPIcs.ICALP.2020.140}.
+
+\bibitem{shinohara}
+T. Shinohara, Polynomial time inference of extended regular pattern languages,
+in: \emph{RIMS Symposia on Software Science and Engineering}, Lecture Notes in
+Comput. Sci. \textbf{147}, Springer, 1983, 115--127.
+\href{https://doi.org/10.1007/3-540-11980-9_19}{doi:10.1007/3-540-11980-9\_19}.
+\end{thebibliography}
+\end{document}

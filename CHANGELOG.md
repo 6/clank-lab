@@ -9,6 +9,7 @@ Zenodo records.
 - Gives twelve length-reducing confluent rules on five letters that present a non-plain group, so the length-reducing part of the 1987 conjecture of Madlener and Otto is false. The case of alphabets closed under inverses stays open.
 - Shows that the group C4 *_{C2} S3, which Carvalho proved is not plain, refutes the weight-reducing version recorded by Diekert, Duncan and Miasnikov.
 - Includes the paper and the Lean proof of both counterexamples.
+- Zenodo: [10.5281/zenodo.25580433](https://doi.org/10.5281/zenodo.25580433)
 
 ## upward-planar-pages v1 (December 23, 2026)
 

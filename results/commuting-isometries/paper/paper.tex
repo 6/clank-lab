@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Commuting isometric embeddings without common approximate fixed points}
+}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb R}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\title{Commuting isometric embeddings without common approximate fixed points}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a nonempty bounded closed convex subset $K$ of a real Banach
+space and two commuting isometric embeddings $S,T\colon K\to K$ such that
+$\norm{Sx-Tx}=\mathrm{diam}(K)=1$ for every $x\in K$. Hence every point of
+$K$ is moved a distance of at least $1/2$ by $S$ or by $T$. This answers in
+the negative a question raised by Baillon and recorded by Goebel and Kirk. The
+question asks whether two commuting nonexpansive (distance-nonincreasing)
+self-maps of such a set must have common approximate fixed points, that is, for
+every $\varepsilon>0$ a point that both maps move by at most $\varepsilon$. The
+set is built from formal expressions, made from a single symbol by convex
+combinations and by two operations that become $S$ and $T$, with distances
+defined in stages. The theorem is proved
+in Lean.
+
+This work has not yet been reviewed by experts. The proofs, Lean
+formalization, code and text were produced by AI models from OpenAI and
+Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 47H10, 47H09, 46B20. \textit{arXiv subject:} math.FA.
+
+\section{Introduction}
+
+Two commuting nonexpansive self-maps of a nonempty bounded closed convex
+subset of a Banach space need not have common approximate fixed points, even when
+both maps preserve distances. Here nonexpansive means that distances never
+increase, and having common approximate fixed points means that, for every
+$\eps>0$, some point is moved by at most $\eps$ by both maps. In the example below the set has diameter one
+and the two maps send each point to points at distance one from each other,
+so at least one of them moves it by at least $1/2$.
+
+A self-map $U$ of a subset $K$ of a Banach space is \emph{nonexpansive} if
+$\norm{Ux-Uy}\le\norm{x-y}$ for all $x,y\in K$, and an \emph{isometric
+embedding} if equality always holds. An isometric embedding need not be
+onto. The points of $F_\eps(U)=\{x\in K: \norm{x-Ux}\le\eps\}$ are the
+$\eps$-approximate fixed points of $U$.
+Kirk \cite{Kirk} recalls that a single nonexpansive self-map of a
+nonempty bounded closed convex subset of a Banach space always has
+approximate fixed points. Goebel and Kirk \cite[Problem~(V)]{GoebelKirk} and
+Kirk \cite[Question~1]{Kirk} ask whether the same holds for two commuting maps.
+The question is due to J.-B.~Baillon.
+
+\medskip
+\noindent\textit{Let $K$ be a nonempty bounded closed convex subset of
+a Banach space, and let $S,T\colon K\to K$ be commuting nonexpansive
+maps. Must $F_\eps(S)\cap F_\eps(T)$ be nonempty for every $\eps>0$?}
+\medskip
+
+\begin{theorem}\label{thm:main}
+There exist a real Banach space $E$, a nonempty bounded closed convex
+subset $K\subset E$ of diameter one and commuting isometric embeddings
+$S,T\colon K\to K$ such that
+\begin{equation}\label{eq:gap}
+  \norm{Sx-Tx}=1\qquad(x\in K).
+\end{equation}
+Consequently $\max\{\norm{x-Sx},\norm{x-Tx}\}\ge1/2$ for every $x\in K$,
+and $F_\eps(S)\cap F_\eps(T)=\varnothing$ for every $\eps<1/2$.
+\end{theorem}
+
+Isometric embeddings are nonexpansive, so Theorem~\ref{thm:main} gives a
+negative answer to the question (Corollary~\ref{cor:question}). We do not
+address Kirk's Question~2 \cite{Kirk}, on pairs in which at least one map $U$ satisfies
+$\norm{Ux-Uy}<\norm{x-y}$ whenever $x\ne y$.
+
+The idea is to build $K$ from formal expressions, made from one symbol by
+applying symbols $s$ and $t$, which will become $S$ and $T$, and by taking formal
+convex combinations. We do not ask $s$ or $t$ to commute with convex
+combinations, since the resulting map would then be affine. Goebel \cite{Goebel}
+notes that two commuting nonexpansive self-maps of a nonempty bounded closed
+convex set have common approximate fixed points when one of them is affine.
+
+The distance between two expressions is the largest difference between their
+values under a family of functions into $[0,1]$. Each function turns formal
+convex combinations into real ones and takes the same value at $s(tx)$ and
+$t(sx)$. The family must have enough functions to keep $sx$ and $tx$ at distance
+one, but few enough that $s$ and $t$ do not increase distances. The second
+condition involves the distance being defined, so we impose it in stages, each
+using the distance of the stage before, and pass to the limit. The difficulty is
+that a function $f$ in the family cannot be chosen freely on the expressions $sy$
+and $ty$. Since $f(t(sw))=f(s(tw))$, its values on the expressions $sy$ already fix
+its value at every $t(sw)$. The main step,
+Lemma~\ref{lem:copy}, shows that at every stage $sx$ and $tx$ are at distance
+one for every expression $x$. For a given $x$, the proof looks for a function
+$f$ in the family with $f(sx)=0$ and $f(tx)=1$. It takes $f(sy)$ to be the distance
+from $x$ to $y$ at the stage before, and then chooses the values $f(ty)$ by an
+explicit formula, to agree with the values already fixed.
+
+Goebel \cite[Problem~16]{Goebel} wrote in 2012 that Baillon had raised the
+question ``around 40 years ago''. Kirk, Martinez Ya\~nez and Shin \cite{KMS}
+credited it to Baillon in 1998 as a ``long standing open question'', and Goebel
+and Kirk call it ``a fundamental open question''. Kirk
+\cite[Problem~11]{KirkRetrospective} stated it again in 2015, in a list of
+problems followed by a reference to Goebel's paper on examples for commuting
+mappings \cite{GoebelExamples}, and Kirk and Shahzad
+\cite[Problem~9]{KirkShahzad} called it long-standing and open in 2019, also in a
+more general metric setting.
+
+Besides the affine case, positive results are known under other assumptions. Goebel
+\cite{Goebel} also notes that in a strictly convex space the fixed point sets of both
+maps are convex, and that the answer is affirmative when at least one of these sets is
+nonempty. Kirk
+\cite[Theorem~10]{Kirk} assumes that one of the maps satisfies an almost convexity
+condition: how far it moves a point of a segment is bounded in terms of how far it
+moves the endpoints. Wi\'snicki's partial answer to Baillon's question
+\cite[Corollary~3.3]{Wisnicki}, restated by Kirk \cite[Theorem~11]{Kirk}, assumes
+that when one of the maps is extended to a nonstandard hull of $K$, or in Kirk's
+version to an ultrapower of $K$, its fixed point set there is the image of a nonexpansive retraction. This holds when that map is
+rotative, for instance periodic \cite[Proposition~3.4]{Wisnicki}.
+Motivated by the question, Wi\'snicki \cite{WisnickiHulls} later studied fixed point
+sets of nonexpansive maps in ultrapowers.
+
+Khamsi, Lin and Sine \cite[Theorem~10]{KLS} proved that a finite commuting
+family of nonexpansive maps with bounded orbits has common $\eps$-approximate
+fixed points for every $\eps>0$ when the domain is a hyperconvex space, that is, a
+metric space in which every family of closed balls has a common point whenever the
+distance between any two of the centers is at most the sum of the corresponding radii.
+By a result of Baillon that they use, a commuting
+family of nonexpansive maps that leaves a bounded hyperconvex set invariant
+has a common fixed point. They also showed that finiteness is needed, since the
+powers of an affine isometry of $\ell_\infty$ due to Prus have no common
+$\eps$-approximate fixed point for any $\eps<1$. This example
+uses infinitely many maps and an unbounded domain, while the question above concerns
+two maps and a bounded domain.
+
+The question asks for an approximate version of a theorem of Bruck
+\cite[Theorem~1]{Bruck} on exact common fixed points. Let $C$ be a
+nonempty closed convex subset of a Banach space, and let $C$ be weakly compact, or
+bounded and separable. Suppose that every nonexpansive self-map of $C$ has a fixed point in
+each nonempty closed convex subset of $C$ that it maps into itself. Then, by Bruck's
+theorem, every commuting family of nonexpansive self-maps of $C$ has a common fixed
+point. Kirk and Sims \cite[Theorem~1]{KirkSims} proved that a countable commuting
+family of isometric embeddings of a nonempty bounded closed convex subset of a
+superreflexive space into itself has a common fixed point, and credit Khamsi with
+the observation that countability is not needed. A preprint \cite{OpenAI} that has
+not been refereed uses Bruck's theorem to claim a common fixed point for every
+commuting family of nonexpansive self-maps of a nonempty bounded closed convex
+subset of a real reflexive space. Without an assumption on the
+space, commuting maps need not have a common fixed point. Schechtman
+\cite[Theorem~1]{Schechtman} constructed two commuting isometric embeddings of
+a weakly compact convex subset of $L^1$ such that each has a fixed point but
+their composition has none. Goebel \cite[Example~1]{Goebel} gives two commuting
+isometric embeddings with disjoint fixed point sets, where one map moves some
+fixed points of the other by arbitrarily little.
+
+\section{Formal expressions and their distances}\label{sec:coordinates}
+
+The set $K$ will be the closure of a set of points $e_x$ indexed by formal
+expressions $x$, and $S$ and $T$ will send $e_x$ to $e_{sx}$ and $e_{tx}$.
+The distance on expressions is defined by families of functions from
+expressions to $[0,1]$.
+
+Let $X$ consist of finite expressions generated from one symbol $o$ by
+two unary symbols $s,t$ and mixtures $m_{a,b}(x,y)$ for real
+$a,b\ge0$ with $a+b=1$. The mixture $m_{a,b}(x,y)$ stands for the convex
+combination $ax+by$. For example, $t(m_{1/2,1/2}(o,so))$ belongs to $X$.
+Two expressions are equal only if they are written in
+the same way, even for weights zero and one. In particular,
+$s(m_{a,b}(x,y))$ and $m_{a,b}(sx,sy)$ are distinct.
+
+For a nonempty compact family $\mathcal G\subset[0,1]^X$ in the product topology put
+\[
+  d_{\mathcal G}(x,y)=\max_{f\in\mathcal G}|f(x)-f(y)|.
+\]
+The maximum exists because $f\mapsto|f(x)-f(y)|$ is continuous on the
+compact set $\mathcal G$. This defines a pseudometric bounded by one, since each absolute difference satisfies
+the triangle inequality. Start with the whole cube $\mathcal H_0=[0,1]^X$, and
+write $d_n=d_{\mathcal H_n}$. Define $\mathcal H_{n+1}$ to consist of all members $f$ of
+the cube such that, for all $x,y,z\in X$ and all $a,b\ge0$ with
+$a+b=1$,
+\begin{equation}\label{eq:step}
+\begin{aligned}
+  f(m_{a,b}(x,y))&=a f(x)+b f(y),\\
+  f(s(tz))&=f(t(sz)),\\
+  |f(ux)-f(uy)|&\le d_n(x,y)\qquad (u=s,t).
+\end{aligned}
+\end{equation}
+The first condition makes $f$ respect convex combinations, the second makes it
+respect commutation, and the third, which uses the distance of the stage before,
+ensures that $d_{n+1}(ux,uy)\le d_n(x,y)$.
+Every $\mathcal H_n$ contains the zero function and is closed in the compact cube,
+since each condition is an equation or a non-strict inequality between
+finitely many values of $f$. The families decrease. Indeed, $\mathcal H_1\subset \mathcal H_0$, and $\mathcal H_n\subset \mathcal H_{n-1}$ implies
+$d_n\le d_{n-1}$, hence $\mathcal H_{n+1}\subset \mathcal H_n$ by \eqref{eq:step}.
+
+\section{The separation step}\label{sec:separation}
+
+\begin{lemma}\label{lem:copy}
+For all $n\ge0$ and $x,y\in X$,
+\begin{align}
+  d_n(sx,tx)&=1,\label{eq:apart}\\
+  d_{n+1}(sx,sy)&=d_n(x,y)=d_{n+1}(tx,ty).\label{eq:copy}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We prove \eqref{eq:apart} together with
+$d_n(sx,sy)=d_n(tx,ty)$ by induction on $n$. For $n=0$, any two
+distinct expressions have distance one, since a member of the cube can take
+the values zero and one on them. Both assertions follow, because
+$x\mapsto sx$ and $x\mapsto tx$ are injective and have disjoint ranges.
+
+Suppose the assertions hold for $n$, and write $d=d_n$. Fix
+$p\in X$. We seek $f\in \mathcal H_{n+1}$ with $f(sy)=d(p,y)$ for every $y\in X$.
+Commutation then forces $f(t(sw))=d(p,tw)$ for every $w\in X$, so
+prescribing $f$ on the expressions $sy$ already determines it on some of
+the expressions $ty$. The third condition in \eqref{eq:step} suggests the bounds
+$d(p,tz)+d(sz,y)$, $z\in X$, for $f(ty)$, and $B$ below is their infimum, truncated at one.
+To meet these constraints put
+\[
+  A(y)=d(p,y),\qquad
+  B(y)=\min\left\{1,\inf_{z\in X}\bigl(d(p,tz)+d(sz,y)\bigr)\right\}.
+\]
+We will put $f(sy)=A(y)$ and $f(ty)=B(y)$. Commutation requires
+$B(sw)=A(tw)$ for every $w\in X$, and to separate $sp$ from $tp$ we want
+$B(p)=1$, since $A(p)=0$.
+Both functions take values in $[0,1]$ and are $1$-Lipschitz for $d$.
+Indeed, by the triangle inequality, changing $y$ to $y'$ changes
+$A(y)$ and each term inside the infimum by at most $d(y,y')$. The
+same bound holds after taking the infimum over the nonempty set $X$
+and truncating at one.
+
+For any $w,z\in X$, the induction hypothesis $d(sz,sw)=d(tz,tw)$ gives
+\[
+  d(p,tz)+d(sz,sw)=d(p,tz)+d(tz,tw)\ge d(p,tw).
+\]
+Equality holds at $z=w$, and $d(p,tw)\le1$, so $B(sw)=A(tw)$. For the second
+requirement, every $z\in X$ satisfies
+\[
+  d(p,tz)+d(sz,p)\ge d(sz,tz)=1
+\]
+by \eqref{eq:apart} for $n$. Thus $B(p)=1$.
+
+Define $f(o)=0$, $f(sy)=A(y)$ and $f(ty)=B(y)$, using the mixture
+rule in \eqref{eq:step} recursively on every mixture. This defines a
+function on all of $X$, since $A,B$ are already defined on $X$.
+Convex combinations stay in $[0,1]$. The identity $A(tw)=B(sw)$
+gives the commutation equation, and the Lipschitz bounds give the
+remaining inequalities. Thus $f\in \mathcal H_{n+1}$.
+
+Reading off its values at $sp,tp$ proves $d_{n+1}(sp,tp)=1$. At
+$sp,sy$ the values of the same $f$ differ by $d(p,y)$, the largest
+difference allowed by \eqref{eq:step}. Interchanging $s,t$ in the construction
+realizes the same difference at $tp,ty$, since the induction
+hypotheses are symmetric. This proves \eqref{eq:copy} for arbitrary
+$p$ in place of $x$. In particular, $d_{n+1}(sx,sy)=d_{n+1}(tx,ty)$, which
+completes the induction.
+\end{proof}
+
+\section{Passage to a closed convex set}\label{sec:domain}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\mathcal H=\bigcap_{n\ge0} \mathcal H_n$. It is compact and contains the zero
+function. For
+each pair $x,y\in X$ put $r=\inf_{n\ge0} d_n(x,y)$. The compact sets
+\[
+  \{f\in \mathcal H_n: |f(x)-f(y)|\ge r\}
+\]
+are nonempty, since the maximum defining $d_n(x,y)$ is attained and is at
+least $r$. They are nested, so they have a common member. Hence $d_{\mathcal H}(x,y)\ge r$, and the reverse inequality
+follows from $\mathcal H\subset \mathcal H_n$ for each $n$. Thus
+$d_{\mathcal H}(x,y)=\inf_{n\ge0}d_n(x,y)$. Since $d_n(x,y)$ decreases with $n$, taking
+infima over $n$ in Lemma~\ref{lem:copy} gives
+\begin{equation}\label{eq:limit}
+  d_{\mathcal H}(sx,sy)=d_{\mathcal H}(tx,ty)=d_{\mathcal H}(x,y),\qquad d_{\mathcal H}(sx,tx)=1.
+\end{equation}
+
+Use the real Banach space $E=C(\mathcal H,\R)$ with the supremum norm.
+Map $x$ to the evaluation $e_x(f)=f(x)$. This is continuous in $f$,
+and $\norm{e_x-e_y}=d_{\mathcal H}(x,y)$. The image $D=\{e_x:x\in X\}$ contains
+$e_o$ and lies in the unit ball. Since $\mathcal H\subset \mathcal H_1$, we have
+\[
+  e_{m_{a,b}(x,y)}=a e_x+b e_y,\qquad e_{s(tx)}=e_{t(sx)}.
+\]
+The first identity makes $D$ convex. Define
+\[
+  S e_x=e_{sx},\qquad T e_x=e_{tx}.
+\]
+If $e_x=e_y$, then $d_{\mathcal H}(x,y)=0$, so \eqref{eq:limit} gives
+$e_{sx}=e_{sy}$ and $e_{tx}=e_{ty}$. Thus both maps are well defined
+on $D$. They commute by the second evaluation identity, and
+\eqref{eq:limit} gives distance preservation and \eqref{eq:gap} on $D$.
+
+Take $K=\overline D$. It is nonempty, bounded, closed and convex.
+Each map extends to a self-map of $K$ by taking limits of
+images of sequences from $D$. Indeed, the images are Cauchy, $K$ is
+complete, and sequences with the same limit have images at distances
+tending to zero. Distance preservation and \eqref{eq:gap} pass to
+the limit. The continuous compositions $ST$ and $TS$ agree on the
+dense subset $D$, hence on $K$. Finally, pairwise distances in $D$
+are at most one by the bound on $d_{\mathcal H}$, so the same holds on $K$.
+By \eqref{eq:gap} the diameter of $K$ is exactly one.
+
+By \eqref{eq:gap} and the triangle inequality,
+\[
+  1=\norm{Sx-Tx}\le\norm{x-Sx}+\norm{x-Tx}\qquad(x\in K).
+\]
+Hence $\max\{\norm{x-Sx},\norm{x-Tx}\}\ge1/2$, and
+$F_\eps(S)\cap F_\eps(T)=\varnothing$ for every $\eps<1/2$.
+\end{proof}
+
+\begin{corollary}\label{cor:question}
+There are a nonempty bounded closed convex subset $K$ of a real Banach
+space, commuting nonexpansive maps $S,T\colon K\to K$ and $\eps>0$ such
+that $F_\eps(S)\cap F_\eps(T)=\varnothing$.
+\end{corollary}
+
+\begin{proof}
+Isometric embeddings are nonexpansive, so the maps of
+Theorem~\ref{thm:main} have this property whenever $0<\eps<1/2$.
+\end{proof}
+
+\section{Formal verification}\label{sec:formal}
+
+Theorem~\ref{thm:main} is proved in the proof assistant Lean~4, using its
+library Mathlib, as
+\texttt{Baillon.main}, whose statement is as follows.
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+∃ (E : Type) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E)
+  (_ : CompleteSpace E) (K : Set E),
+  K.Nonempty ∧ Bornology.IsBounded K ∧ IsClosed K ∧ Convex ℝ K ∧
+  Metric.diam K = 1 ∧
+  ∃ S T : K → K, Isometry S ∧ Isometry T ∧ Function.Commute S T ∧
+    (∀ x, dist (S x) (T x) = 1) ∧
+    (∀ x, 1/2 ≤ max (dist x (S x)) (dist x (T x))) ∧
+    ∀ ε < (1/2 : ℝ), ¬ ∃ x, dist x (S x) ≤ ε ∧ dist x (T x) ≤ ε
+\end{verbatim}
+\end{minipage}
+\medskip
+
+\noindent Here \texttt{Isometry} means that distances are preserved. The
+map need not be onto. The condition \texttt{Function.Commute} means $STx=TSx$ for all
+$x\in K$. Corollary~\ref{cor:question} is
+\texttt{Baillon.kirk\_question\_one}, stated as the negation of Kirk's
+Question~1 for real Banach spaces. Since the question is asked for every Banach
+space, a real example answers it. Lemma~\ref{lem:copy} is
+\texttt{Baillon.separation}. The results of other authors described in the
+introduction are cited and are not formalized.
+
+The
+\href{https://github.com/6/clank-lab/tree/commuting-isometries-v1/results/commuting-isometries}{accompanying
+source} contains the Lean files and build instructions.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+
+\bibitem{Bruck}
+R. E. Bruck, Jr.,
+\href{https://doi.org/10.2140/pjm.1974.53.59}%
+{A common fixed point theorem for a commuting family of nonexpansive mappings},
+\emph{Pacific J. Math.} \textbf{53} (1974), 59--71.
+
+\bibitem{GoebelExamples}
+K. Goebel, Examples for an old problem on commuting mappings, in
+\emph{Fixed Point Theory and Its Applications}, Yokohama Publ., Yokohama,
+2010, pp.~71--75.
+
+\bibitem{Goebel}
+K. Goebel, \emph{Remarks on some problems in metric fixed point theory},
+\href{https://www.cs.ubbcluj.ro/~fptac/images/Workshop/Goebel.pdf}{workshop notes}
+(2012).
+
+\bibitem{GoebelKirk}
+K. Goebel and W. A. Kirk,
+\href{https://doi.org/10.1007/s11784-008-0076-3}%
+{Some problems in metric fixed point theory},
+\emph{J. Fixed Point Theory Appl.} \textbf{4} (2008), 13--25.
+
+\bibitem{KLS}
+M. A. Khamsi, M. Lin and R. Sine,
+\href{https://doi.org/10.1016/0022-247X(92)90165-A}%
+{On the fixed points of commuting nonexpansive maps in hyperconvex spaces},
+\emph{J. Math. Anal. Appl.} \textbf{168} (1992), 372--380.
+
+\bibitem{Kirk}
+W. A. Kirk,
+\href{https://www.math.ubbcluj.ro/~nodeacj/download.php?f=092kirk-final.pdf}%
+{Approximate fixed points of nonexpansive maps},
+\emph{Fixed Point Theory} \textbf{10} (2009), 275--288.
+
+\bibitem{KirkRetrospective}
+W. A. Kirk,
+\href{https://doi.org/10.1186/s13663-015-0464-5}%
+{Metric fixed point theory: a brief retrospective},
+\emph{Fixed Point Theory Appl.} 2015, 2015:215.
+
+\bibitem{KMS}
+W. A. Kirk, C. Martinez Ya\~nez and S. S. Shin,
+\href{https://doi.org/10.1016/S0362-546X(97)00541-5}%
+{Asymptotically nonexpansive mappings},
+\emph{Nonlinear Anal.} \textbf{33} (1998), 1--12.
+
+\bibitem{KirkShahzad}
+W. A. Kirk and N. Shahzad,
+\href{https://doi.org/10.1142/S1664360719500218}%
+{Hyperbolic spaces and directional contractions},
+\emph{Bull. Math. Sci.} \textbf{9} (2019), 1950021.
+
+\bibitem{KirkSims}
+W. A. Kirk and B. Sims,
+\href{https://doi.org/10.1006/jmaa.1996.0253}%
+{Nonlinear isometries in superreflexive spaces},
+\emph{J. Math. Anal. Appl.} \textbf{201} (1996), 247--251.
+
+\bibitem{OpenAI}
+OpenAI,
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Fixed-Points-of-Nonexpansive-Maps-in-Reflexive-Banach-Spaces-September-24-2026/paper.pdf}%
+{Fixed points of nonexpansive maps in reflexive Banach spaces},
+preprint, September 24, 2026.
+
+\bibitem{Schechtman}
+G. Schechtman,
+\href{https://doi.org/10.1090/S0002-9939-1982-0640234-3}%
+{On commuting families of nonexpansive operators},
+\emph{Proc. Amer. Math. Soc.} \textbf{84} (1982), 373--376.
+
+\bibitem{Wisnicki}
+A. Wi\'snicki,
+\href{https://doi.org/10.1016/S0362-546X(02)00276-6}%
+{On a problem of common approximate fixed points},
+\emph{Nonlinear Anal.} \textbf{52} (2003), 1637--1643.
+
+\bibitem{WisnickiHulls}
+A. Wi\'snicki,
+\href{https://doi.org/10.1016/j.na.2006.04.002}%
+{On fixed-point sets of nonexpansive mappings in nonstandard hulls and
+Banach space ultrapowers},
+\emph{Nonlinear Anal.} \textbf{66} (2007), 2720--2730.
+
+\end{thebibliography}
+\end{document}

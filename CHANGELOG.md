@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## commuting-isometries v1 (December 23, 2026)
+
+- Constructs two commuting isometric embeddings of a bounded closed convex subset of a Banach space with no common approximate fixed point at any tolerance below 1/2. This answers negatively a question of Baillon recorded by Goebel and Kirk.
+- The theorem is proved in Lean. This work has not yet been reviewed by experts.
+
 ## poisson-sandpile v1 (December 22, 2026)
 
 - Proves Morris's conjecture that the critical density of the Poisson sandpile on $\mathbb{Z}^d$, divided by $d$, tends to 1.

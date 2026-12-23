@@ -13,6 +13,7 @@ Zenodo records.
 
 - Refutes, for equal lengths, the conjecture of Fung, Poon and Zheng that no randomized online algorithm for weighted interval scheduling has a competitive ratio below 2. The best ratio remains unknown.
 - Includes the paper and a Lean 4 proof of its theorems.
+- Zenodo: [10.5281/zenodo.25579781](https://doi.org/10.5281/zenodo.25579781)
 
 ## best-response-stability v1 (December 23, 2026)
 

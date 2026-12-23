@@ -1,0 +1,441 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Twenty-vertex configurations on pentagons and domino tilings},
+  pdfauthor={Peter Graham}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Ice}{Ice}
+\DeclareMathOperator{\Til}{Til}
+
+\title{Twenty-vertex configurations on pentagons and domino tilings}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the twenty-vertex model with extended domain wall boundary
+conditions of the third type on the pentagon $P_{n,k}$ has as many configurations
+as the extended triangle $T_{n,k}$ has domino tilings, for all $n$ and $k$. This
+was conjectured by Di Francesco and Guitter, and Di Francesco proved it for the
+three largest domains, $k=n-1$, $n-2$ and $n-3$. The number of configurations is
+therefore an explicit determinant of size $n$ at every truncation of the domain.
+The proof writes both counts as values of one coefficient functional and compares
+them through an identity for alternating sums that holds for an arbitrary linear
+functional on a quadratic algebra. The equality of the two counts is checked in Lean, with
+the tilings described by nonintersecting Schr\"oder paths.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization
+and text were produced by AI models from OpenAI and Anthropic, working under
+the author's direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 05A15, 05B45, 82B20, 82B23. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+The twenty-vertex model counts orientations of a piece of the triangular lattice with
+three edges entering and three edges leaving each vertex. On the pentagon $P_{n,k}$ of Di
+Francesco and Guitter, these configurations are now counted by an $n\times n$ determinant of
+path numbers for every $n$ and $k$, that is, wherever the domain is cut off.
+
+We use their description by osculating paths \cite{DFG}. Take $n$ columns and
+$n+k$ rows, numbered from the top. A configuration is a set of occupied edges, each directed
+east, south or southeast, such that every vertex has as many occupied incoming as
+outgoing edges. On the boundary, the first $n$ west edges and all $n$ south edges are occupied and
+all other edges are empty. Let $\Ice(n,k)$ be the number of configurations. For $k=0$ this is the
+model on a square with the boundary conditions called DWBC3.
+
+The extended triangle $T_{n,k}$, for $0\le k\le n$, is defined in \cite{DFG} through
+the paths that encode its domino tilings. Let $\Til(n,k)$ be the number of families of $n$
+nonintersecting Schr\"oder paths, with steps $(1,1)$, $(1,-1)$ and $(2,0)$, the $i$th from
+$(0,2i)$ to $(2i+1,2i+1)$ for $0\le i<n$, at heights between $0$ and $2n-1+k$.
+
+\begin{proposition}[{Di Francesco and Guitter \cite[Section~6.3.2]{DFG}}]\label{prop:source}
+For $0\le k\le n$ the number of domino tilings of $T_{n,k}$ is $\Til(n,k)$.
+\end{proposition}
+
+Di Francesco and Guitter \cite[Conjecture~11]{DFG} write: ``We conjecture that the number of
+configurations of the 20V model with extended DWBC3 boundary conditions on a pentagon $P_{n,k}$ is
+equal to the number of domino tilings of the extended triangle $T_{n,k}$ for all $n$, $k$.''
+The case $k=0$ is their Conjecture~10. They checked $n\le6$. Di Francesco stated both conjectures again in 2022 \cite[Conjectures~3 and~4]{DFO}.
+
+\begin{theorem}\label{thm:main}
+For all integers $n\ge1$ and $k\ge0$,
+\[
+ \Ice(n,k)=\Til(n,k).
+\]
+\end{theorem}
+
+With Proposition~\ref{prop:source} this proves the conjecture. By the Lindstr\"om--Gessel--Viennot lemma, as in \cite{DFG}, Theorem~\ref{thm:main} also gives
+$\Ice(n,k)=\det(S_{ij})_{i,j=0}^{n-1}$, where $S_{ij}$ is the number of Schr\"oder paths from $(0,2i)$ to $(2j+1,2j+1)$ at heights between $0$ and $2n-1+k$.
+
+Di Francesco \cite{DF} proved the case $k=n-1$ by comparing two determinants, and
+the cases $k=n-2$ and $k=n-3$ by recursion relations that involve the first case and its refinements.
+For $k=n-1$ the common number has a product formula, conjectured in \cite{DF} and proved in \cite{KKS}, \cite{CHK} and \cite{BC}.
+Corteel, Huang and Krattenthaler \cite{CHK} noted that the remaining
+cases of the conjecture were open. Here the lower boundary is kept throughout, so all cuts are treated
+at once.
+
+Both counts turn out to be values of the same functional. Let
+\[
+ \mathcal A=\mathbb Q[[s]][X]\big/\bigl(X^2-(1-4s+s^2)X+s^2\bigr),
+\]
+and let $\varphi\colon\mathcal A\to\mathbb Q[[s]]$ be any $\mathbb Q[[s]]$-linear map. Give the $n$ factors of
+$\mathcal A^{\otimes n}$, the tensor product over $\mathbb Q$, their own variables $s_i,X_i$, and let $L_\varphi$ be the linear form on $\mathcal A^{\otimes n}$ with
+\begin{equation}\label{eq:L}
+ L_\varphi(g_1\otimes\cdots\otimes g_n)=\det\bigl([s^{i-1}]\varphi(g_j)\bigr)_{i,j=1}^n .
+\end{equation}
+
+\begin{theorem}\label{thm:alt}
+For every $n\ge1$ and every $\mathbb Q[[s]]$-linear $\varphi\colon\mathcal A\to\mathbb Q[[s]]$,
+\[
+ L_\varphi\Bigl(\prod_{1\le i<j\le n}(X_i+s_is_j)\Bigr)
+ =\det\Bigl([s^{i-1}]\,\varphi\bigl(X^{n-j}(1-s^{2j})\bigr)\Bigr)_{i,j=1}^n .
+\]
+\end{theorem}
+
+For one choice of $\varphi$ the left side is $\Ice(n,k)$ and the right side is $\Til(n,k)$.
+Theorem~\ref{thm:alt} is the hard step. It is proved in Section~\ref{sec:alt}.
+
+\section{The column formula}\label{sec:ice}
+
+Let $x$ and $t$ be the roots in $\mathbb Q[[s]]$ of $Z^2-(1-s)Z+s$ with $x(0)=1$ and
+$t(0)=0$. For either root $z$ the other is $w(z)=(1-z)/(1+z)$, and $s=z\,w(z)$. Their squares are
+the roots of the polynomial defining $\mathcal A$. For $k\ge0$ let
+\begin{equation}\label{eq:phik}
+ \varphi_k(g)=x^{k+1}g(x^2)-t^{k+1}g(t^2).
+\end{equation}
+
+\begin{lemma}\label{lem:ice}
+Let $x$ and $t$ be the roots in $\mathbb Q[[s]]$ of $Z^2-(1-s)Z+s$ with $x(0)=1$ and $t(0)=0$, and let $\varphi_k$ be the map
+\eqref{eq:phik}. For all $n\ge1$ and $k\ge0$, $\Ice(n,k)=L_{\varphi_k}\bigl(\prod_{i<j}(X_i+s_is_j)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $H=n+k$. Consider the last $r$ columns, with $r$ occupied edges arriving from the
+west in rows $y_1\le\dots\le y_r$, at most two in a row, and the same boundary conditions
+elsewhere. Put $d_i=H-y_i$ and let $G_r(d)$ be the number of configurations,
+with $G_r(d)=0$ when the last arrival is one row below the bottom. Set
+\[
+ K(a,b)=a+w(a)\,b\,w(b)=\frac{(a+b)(1+a-b+ab)}{(1+a)(1+b)},
+\]
+and let $\Delta_r$ be the functional \eqref{eq:L}, for functions of $z_1,\dots,z_r$, in which each slot takes the
+value at $z_i=x(s_i)$ minus the value at $z_i=t(s_i)$. We show by induction on $r$ that
+\begin{equation}\label{eq:G}
+ G_r(d)=\Delta_r\Bigl(\prod_i z_i^{d_i+1}\prod_{i<j}K(z_i,z_j)\Bigr).
+\end{equation}
+For $d_i=H-i$ we have $d_i+1=(k+1)+(n-i)$, and $aK(a,b)=a^2+a\,w(a)\,b\,w(b)$, so
+\eqref{eq:G} is the lemma. The case $r=1$ is clear. If $d_r=-1$, the argument
+does not depend on the choice of root in the last slot and both sides vanish.
+
+Let $b_1\ge\dots\ge b_{r-1}$ be the deficits at which edges leave the first of the $r$ columns,
+before a southeast step changes the row. The vertical edges of that column are the
+partial sums of arrivals minus departures, so they are $0$ or $1$ exactly when
+$d_i\ge b_i\ge d_{i+1}$ for all $i$. A single departure at deficit $b$ continues east or southeast,
+which gives $z^b(1+z)$. Two departures at the same $b$ continue one each way, which gives $(zv)^bz$ for
+adjacent slots $z,v$. Now
+\[
+ 2z-(1+z)(1+v)=-(1-z+v+zv),
+\]
+and $(1-z+v+zv)K(z,v)$ is symmetric in $z,v$, so $\Delta_{r-1}$ does not distinguish $(zv)^bz$ from half of
+$(zv)^b(1+z)(1+v)$. We may therefore sum over all $b$ in the intervals, giving weight $-\frac12$ to each
+marked pair of equal adjacent departures and summing over sets of disjoint marked pairs. Triples of equal
+departures, which are not allowed, get weight $1-\frac22=0$. Four cannot occur, because at most two edges arrive in a row.
+
+An unmarked slot contributes
+\[
+ \sum_{b=d_{i+1}}^{d_i}z^b(1+z)=\frac{z^{d_{i+1}+1}-z^{d_i+2}}{z\,w(z)},
+\]
+a low term minus a high term. A mark on slots $i,i+1$, together with the choice of low in slot $i$ and high in
+slot $i+1$, contributes
+\[
+ -\frac{(zv)^{d_{i+1}+1}}{2\,z\,w(z)\,v\,w(v)}\bigl((1-z)(1-v)+2v\bigr),
+\]
+and $(1-z)(1-v)+2v=1-z+v+zv$, so this vanishes under $\Delta_{r-1}$. Pairing terms by their leftmost
+mark or low--high pair cancels everything except $i-1$ highs followed by $r-i$ lows, for $1\le i\le r$, with
+sign $(-1)^{i-1}$. This is the expansion of the right side of \eqref{eq:G} along the coefficient of
+degree $0$. If slot $i$ takes that coefficient then only $z_i=1$ contributes. Since $K(1,v)=1$ and
+$K(z,1)=z$, each earlier slot gains a factor $z$, and the factors $1/(z\,w(z))$ shift the remaining degrees
+$1,\dots,r-1$ to $0,\dots,r-2$.
+\end{proof}
+
+\section{The tiling determinant}\label{sec:paths}
+
+\begin{lemma}\label{lem:tilings}
+Let $x$ and $t$ be the roots in $\mathbb Q[[s]]$ of $Z^2-(1-s)Z+s$ with $x(0)=1$ and $t(0)=0$, and let $\varphi_k$ be the map
+\eqref{eq:phik}. For all $n\ge1$ and $k\ge0$,
+$\Til(n,k)=\det\bigl([s^{i-1}]\varphi_k(X^{n-j}(1-s^{2j}))\bigr)_{i,j=1}^n$.
+\end{lemma}
+
+\begin{proof}
+By the Lindstr\"om--Gessel--Viennot lemma, as in \cite{DFG}, $\Til(n,k)$ is the determinant of the numbers
+of paths from $(0,2i)$ to $(l,l)$, with $l=2j-1$, that stay below height $M=2n+k$, for $0\le i<n$
+and $1\le j\le n$. Heights are never negative on such a path. Let $U_l(v)=[q^l]\,1/(1-(1+v)q-vq^2)$. Marking
+down steps and horizontal steps by $v$ shows that there are $[v^i]U_l$ paths without the upper bound. Reflecting in
+height $M$ up to the first contact moves the start to height $2(M-i)$, so we subtract $[v^{M-i}]U_l$. This is $[v^i]v^{M-l}U_l$, because $v^lU_l(1/v)=U_l(v)$. So column $j$ holds the first $n$
+coefficients of $(1-v^{M-l})U_l(v)$.
+
+Substitute $v=t/x$, a series in $s$ beginning with $s$, and multiply by $(1/x+t)x^{M+1}$, which has constant
+term $1$. Both operations are unitriangular on the rows. As $U_l$ is
+$(x^{-l-1}-(-t)^{l+1})/(x^{-1}+t)$ and $l$ is odd, column $j$ becomes
+\[
+ (x^{M-l}-t^{M-l})\bigl(1-(xt)^{l+1}\bigr)=\varphi_k(X^{n-j})(1-s^{2j}). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:alt} to $\varphi=\varphi_k$, with Lemmas~\ref{lem:ice} and~\ref{lem:tilings}.
+\end{proof}
+
+\section{The alternating identity}\label{sec:alt}
+
+We replace the $n$-fold zero of $s^n$ by $n$ distinct nodes. There the left side of Theorem~\ref{thm:alt} becomes a
+determinant, whose columns span a space that is determined by deleting nodes one at a time. When the nodes come together, that
+space becomes the orthogonal complement of the tiling columns for an alternating form, and complementary minors are proportional.
+
+\subsection{Distinct nodes}
+Let $\alpha_1,\alpha_2,\dots$ and $\epsilon$ be independent variables, $\mathbb K=\mathbb Q(\alpha_1,\alpha_2,\dots)((\epsilon))$ and
+$a_i=\epsilon\alpha_i$. At the node $a=a_i$ let $\mathcal A_a=\mathbb K[X]/(X^2-(1-4a+a^2)X+a^2)$, whose elements we write
+$Xp+q$. In $\mathcal A_a$ let $v$ be the element with $vX=a$. For a finite set $T$ of nodes let
+$V_T=\bigoplus_{a\in T}\mathcal A_a$, and let $1\in V_T$ be $1$ at each node.
+
+\begin{proposition}\label{prop:nodes}
+There are subspaces $G_T\subset V_T$ for all nonempty finite $T$, with $\dim G_T=|T|-1$ and $G_T\cap \mathbb K1=0$, such that the following
+hold with $E_T=G_T\oplus \mathbb K1$.
+\begin{enumerate}
+\item[\textup{(i)}] If $|T|\ge2$ and $a\in T$, then multiplication by $v+a$ after restriction to $T\setminus\{a\}$ maps $G_T$
+onto $E_{T\setminus\{a\}}$.
+\item[\textup{(ii)}] If $|T|\ge2$, each element of $G_T$ has the form $Xp(a)+q(a)$ at every $a\in T$, for polynomials $p,q$ of degree at most
+$|T|-2$ with $q(0)=[s^{|T|-2}]p\cdot\prod_{a\in T}(-a)$.
+\item[\textup{(iii)}] For $T=\{a_1,\dots,a_n\}$ there are $g_1,\dots,g_{n-1}\in G_T$ such that, with $g_n=1$ and for all linear forms
+$\psi_i$ on $\mathcal A_{a_i}$, the determinant $\det(\psi_i(g_j))_{i,j=1}^n$ equals
+\[
+ \sum_{\pi\in S_n}\sgn(\pi)\,(\psi_{\pi(1)}\otimes\cdots\otimes\psi_{\pi(n)})\Bigl(\prod_{i<j}(X_i+s_is_j)\Bigr),
+\]
+where slot $i$ is taken at the node $a_{\pi(i)}$.
+\end{enumerate}
+\end{proposition}
+
+The proof is in Appendix~\ref{app:nodes}. The spaces are written down for $|T|\le4$, and
+for $|T|\ge5$ condition (i) defines $G_T$, because its restrictions agree on overlaps. In (iii) the
+normalizations for different deleted nodes are compatible because
+\[
+ (v+a)(X+ab)=a+b-4ab+ab^2+a^2b\qquad\text{in }\mathcal A_b
+\]
+is symmetric in $a$ and $b$.
+
+\subsection{Coalescing}
+Let $J_d$ be the $d\times d$ matrix with ones next to the diagonal and zeros elsewhere. Let $M_0$ be empty, and let
+$M_d=(4I-J_d-\widehat M_{d-1})^{-1}$, where $\widehat M_{d-1}$ is $M_{d-1}$ with a zero last row and column
+added. The inverses exist because these matrices are positive definite (Appendix~\ref{app:limit}). In $\mathcal A$ put
+\begin{equation}\label{eq:limit}
+ g_j=s^{j-1}X+\sum_{l=1}^{n-2}(M_{n-2})_{lj}\,s^{l}\quad(1\le j\le n-2),\qquad
+ g_{n-1}=s^{n-2}X,\qquad g_n=1 ,
+\end{equation}
+where for $n=1$ only $g_n$ is present.
+
+\begin{proposition}\label{prop:limit}
+For each $n\ge1$ there is a constant $c_n$ such that, for every $\mathbb Q[[s]]$-linear $\varphi$,
+\[
+ L_\varphi\Bigl(\prod_{i<j}(X_i+s_is_j)\Bigr)=c_n\det\bigl([s^{i-1}]\varphi(g_j)\bigr)_{i,j=1}^n .
+\]
+\end{proposition}
+
+This is the limit $\epsilon\to0$ of Proposition~\ref{prop:nodes}(iii) after division by the Vandermonde
+determinant of the nodes. Appendix~\ref{app:limit} shows that (i) and (ii) force $E_T$ to converge to the span of the
+columns \eqref{eq:limit}.
+
+\subsection{Orthogonal complements}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alt}]
+On the $2n$-dimensional space $V=\mathcal A/s^n\mathcal A$ use the alternating form
+\[
+ \langle Xp+q,\,Xp'+q'\rangle=[s^{n-1}](pq'-qp'),
+\]
+which is nondegenerate. For $f\in\mathcal A$ write $\overline f$ for its image under $X\mapsto\overline X=1-4s+s^2-X$. Then
+$\langle g,f\rangle=[s^{n-1}](g\overline f-\overline gf)/(X-\overline X)$, so $\langle gh,f\rangle=\langle g,\overline hf\rangle$. Put
+$f_j=X^{n-j}(1-s^{2j})$.
+
+\emph{Orthogonality.} We show that $\langle g_i,f_j\rangle=0$ for all $i,j$. For $r=n-j>0$ the quotient
+$(X^r-\overline X^r)/(X-\overline X)$ is a palindromic polynomial in $s$ of formal degree $2(r-1)$, since
+$s\mapsto1/s$ divides both roots by $s^2$ up to order. Its product with $1-s^{2j}$ is therefore antipalindromic of formal degree
+$2(n-1)$ and has no middle coefficient. This gives $\langle1,f_j\rangle=0$, which is clear for $j=n$. For $i<n$ we have $\langle g_i,f_n\rangle=[s^{n-1}]p=0$, where $p$ is the
+coefficient of $X$ in $g_i$. For $j<n$ the element $f_j$ is $X$ times the corresponding
+column of size $n-1$. The part of $g_i$ free of $X$ is divisible by $s$, so
+$\overline Xg_i=s\,(vg_i)$ for an element $vg_i$ of $\mathcal A$, which is computed in \eqref{eq:vg}. Moving $\overline X$ across the form therefore leaves the form of size $n-1$ with $vg_i$,
+which lies in the span of the columns \eqref{eq:limit} of size $n-1$ by \eqref{eq:vg} in Appendix~\ref{app:limit}, and
+induction applies.
+
+\emph{Proportionality.} The $f_j$ are independent, since for $\varphi=\varphi_0$ their determinant is $\Til(n,0)>0$ (let the $i$th path take $i$ horizontal steps and then one up step). The $g_j$ are independent
+too, so the two spans $F$ and $E$ are orthogonal complements. A linear map $\varphi$ has the form $\varphi(g)=\langle g,u\rangle$ in
+top degree, for some $u\in V$, and $[s^{i-1}]\varphi(g)=\langle g,s^{n-i}u\rangle$. The span of $u,su,\dots,s^{n-1}u$ is isotropic. If
+these elements are linearly dependent, both determinants below vanish. Otherwise their span is Lagrangian. For a
+Lagrangian subspace $\Lambda$ with a given basis $(\lambda_i)$, $\det\langle e_j,\lambda_i\rangle$ over a basis $(e_j)$ of $E$ and the same determinant over a basis of
+$E^\perp$ are proportional, with a factor that does not depend on $\Lambda$ (Appendix~\ref{app:limit}). Hence, by
+Proposition~\ref{prop:limit},
+\[
+ L_\varphi\Bigl(\prod_{i<j}(X_i+s_is_j)\Bigr)=c'_n\det\bigl([s^{i-1}]\varphi(f_j)\bigr)
+\]
+with $c'_n$ independent of $\varphi$.
+
+\emph{The constant.} We have $c'_1=1$. Let $n\ge2$ and write $\varphi(g)=h_+g(x^2)+h_-g(t^2)$. Compare the coefficients of
+$[s^{n-1}]h_-$. On the left, the slot of degree $n-1$ is evaluated at $s=X=0$, which makes the product vanish
+unless it is the last slot. Every other slot gains a factor $X$. On the right only the last column contributes, and each
+$f_j$ with $j<n$ is $X$ times the corresponding column of size $n-1$. Both cofactor signs are $+1$. So the two
+coefficients are the two sides of the identity of size $n-1$ for the map $g\mapsto\varphi(Xg)$, and $c'_n=c'_{n-1}$ since the right side does not
+vanish identically. For $\varphi=\varphi_0$ the shifted map is $\varphi_2$, and the determinant is $\Til(n-1,2)>0$.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Every numbered statement except Proposition~\ref{prop:source}, which is cited, is checked in Lean~4 with
+Mathlib, using no axioms beyond Lean's three standard ones. In the
+\href{https://github.com/6/clank-lab/tree/twenty-vertex-pentagons-v1/results/twenty-vertex-pentagons}{code}, the file
+\texttt{Challenge.lean} states them and writes out their definitions. A configuration is given by three arrays of occupied east, south and southeast edges on $n$ columns and
+$n+k$ rows, with the boundary values and the vertex condition of the introduction. A family of paths is given by $n$ lists of
+steps whose visited lattice points have heights between $0$ and $2n-1+k$ and are pairwise disjoint. All these points have even
+coordinate sum, so two paths that cross share one of them. Theorem~\ref{thm:main} is
+\begin{quote}\ttfamily\small\frenchspacing
+theorem ice\_eq\_tilings (n k : $\mathbb N$) :\\
+\hspace*{2em}iceCount n k = tilingCount n k
+\end{quote}
+A linear map $\varphi$ enters through the sequence $F_m=\varphi(X^m)$, which is an arbitrary sequence of power
+series with $F_{m+2}=(1-4s+s^2)F_{m+1}-s^2F_m$, and Theorem~\ref{thm:alt} is
+\begin{quote}\ttfamily\small\frenchspacing
+theorem alternating (n : $\mathbb N$) (F : $\mathbb N$ $\to$ $\mathbb Q$[[X]])\\
+\hspace*{2em}(hF : Rec F) : L n F (kern n) = tileDet n F
+\end{quote}
+where \texttt{L n F} is the functional \eqref{eq:L}, given on monomials by the same determinant, \texttt{kern n} is
+$\prod_{i<j}(X_i+s_is_j)$ and \texttt{tileDet n F} is the determinant on the right. The passage from domino tilings to families of paths, Proposition~\ref{prop:source}, is taken
+from \cite{DFG} and is not formalized.
+
+The Lean proofs of Lemma~\ref{lem:ice}, of the independence step in Appendix~\ref{app:nodes} and of the last step of
+Theorem~\ref{thm:alt} differ from the ones given here. For Lemma~\ref{lem:ice}, Lean scans a column row by row instead of canceling
+marked pairs. It proves independence from the degree bounds alone, without exchanging nodes. In Theorem~\ref{thm:alt}, it proves proportionality by a
+continuity argument instead of the complementary minors of Appendix~\ref{app:limit}. Four smaller steps differ too. Lean proves the reflection in
+Lemma~\ref{lem:tilings} by induction on the length of the paths. It reads the degree bounds for three and four nodes off the formulas of
+Appendix~\ref{app:nodes}. It shows that the inverses $M_d$ exist by a bound in the maximum norm instead of positive definiteness. That the determinants
+in Theorem~\ref{thm:alt} do not vanish identically follows there from the columns \eqref{eq:limit} instead of path counts. The versions of these seven steps
+printed here are not machine-checked.
+
+\begin{appendices}
+\section{Spaces at distinct nodes}\label{app:nodes}
+
+At a node $s$ we have $v+1/v=s+1/s-4$, and multiplication by $v+a$ sends $Xp+q$ to $Xp'+q'$ with
+\begin{equation}\label{eq:mult}
+ p'=ap-\frac qs,\qquad q'=sp+\Bigl(s+\frac1s-4+a\Bigr)q .
+\end{equation}
+Let $e_i$ be the elementary symmetric polynomials of $T$ and $\delta=4-e_1$. For $|T|=1$ take $G_T=0$, and for $|T|=2$ take the span of
+$X+e_2$. For $|T|=3$ take $p=p_0+p_1s$ and $q=-e_3p_1+q_1s$ with $\delta q_1=p_0+(e_1-e_3)p_1$. For $|T|=4$ take $p=p_0+p_1s+p_2s^2$ and $q=e_4p_2+q_1s+q_2s^2$ with
+$\delta q_2=p_1+q_1+e_1p_2$ and
+\[
+ \delta p_0+(1-4\delta-e_4)q_1+(4-e_3)q_2+\delta(e_4-e_2)(p_2+q_2)=0 .
+\]
+These systems are solvable because $e_i=O(\epsilon)$. Reducing \eqref{eq:mult} modulo the polynomial of the remaining nodes verifies (i).
+
+\emph{Property} (ii). Let $P_T(u)=\prod_{a\in T}(u-a)$, let $|T|=m\ge3$ and suppose (i) holds. By (i) and induction, $ap-q/s$ has degree at most
+$m-3$ on $T\setminus\{a\}$, so
+\[
+ \sum_{s\in T}\frac{(s-a)(ap(s)-q(s)/s)}{P_T'(s)}=0\qquad\text{for each }a\in T .
+\]
+This is a polynomial of degree at most $2$ in $a$ with $m\ge3$ zeros. Its outer coefficients give the degree bounds
+and its middle coefficient gives the formula for $q(0)$.
+
+\emph{Independence.} The classes of $v$ and $v^2$ modulo $E_T$ are independent when $m\ge2$. The coefficient of $X$ in
+$v$ is $-1/s$, which violates the degree bound. If $v^2-cv\in E_T$, the degree bound forces $c=\sum_{s\in T}1/s-4$.
+For $m=2$ the constant part of $v^2-cv$ then differs at the two nodes. For $m\ge3$, (i) gives that $v^3+(a-c)v^2$ lies in the
+span of $E_{T\setminus\{a\}}$ and $v$. The variables $\alpha_i$ enter symmetrically, so the same holds when $a$ is replaced by a node $a'\notin T$ and
+$T\setminus\{a\}$ is kept. The span does not change but $a-c$ does, so $v^2$ lies in
+that span, against the induction hypothesis.
+
+\emph{Gluing.} Let $m\ge5$. On $T\setminus\{a\}$ let $W_a=(v+a)^{-1}E_{T\setminus\{a\}}$. Restricting to $T\setminus\{a,b\}$ and multiplying by $(v+a)(v+b)$
+turns both $W_a$ and $W_b$ into the span of $E_{T\setminus\{a,b\}}$ and $v$, without loss of dimension. Omitting a third node gives in the same
+way the span of $E_{T\setminus\{a,b,c\}}$, $v$ and $v^2$, again without loss of dimension by independence. So an element of $W_a$ extends uniquely to each $W_b$,
+the extensions agree with each other, and they form a space $G_T$ of dimension $m-1$ satisfying (i). It does not
+contain $1$, because $v+a\notin E_{T\setminus\{a\}}$.
+
+\emph{Property} (iii). Let $B_T$ denote the alternating sum in (iii), and let $d(a,b)=(v+a)(X+ab)$ in $\mathcal A_b$. Normalize a volume element $\omega_T$ of $G_T$ inductively by requiring that
+it becomes $\prod_{b\ne a}d(a,b)\;\omega_{T\setminus\{a\}}\wedge1$ when the node $a$ is deleted and the rest is multiplied by $v+a$. For $|T|=2$ take $\omega_T=X+e_2$. For $|T|\ge3$ and each $a$ this holds up to a factor. Deleting both $a$ and $b$ in either order gives the same multiple of
+$\omega_{T\setminus\{a,b\}}\wedge1\wedge v$, because $d(a,b)=d(b,a)$. This form is not zero, by independence, and for $|T|=3$ because the coefficient $-1/s$ of $X$ in $v$ keeps $v$ out of $\mathbb K1$ at a single node. So the factor is the same for all $a$ and one rescaling removes it. Then the minor of $\omega_T$ that omits the node $a$ equals
+$B_{T\setminus\{a\}}\prod_{b\ne a}(X_b+ab)$. Expansion along the column $1$ sorts the terms of $B_T$ by the node in the last slot.
+
+\section{The limit space and complementary minors}\label{app:limit}
+
+\emph{Positivity.} On the left-justified array with rows of lengths $1,\dots,d$, joining horizontal and vertical neighbors, take
+four times the identity minus the adjacency matrix. Its quadratic form is the sum of the squared differences over the edges plus
+$\sum_u(4-\deg u)f(u)^2$, so it is positive definite. Eliminating the rows from the shortest to the longest leaves the Schur
+complements $4I-J_i-\widehat M_{i-1}$.
+
+\emph{Convergence.} We show by induction on $n=|T|$ that $G_T$ tends to the span of $g_1,\dots,g_{n-1}$. For $n=1$ both are zero, and for $n=2$ the
+basis element $X+e_2$ of $G_T$ tends to $X=g_1$. Let $Xp+q$ be a limit, as $\epsilon\to0$, of elements of $G_T$ with bounded coefficients, where $n\ge3$. Bounded means without a pole at $\epsilon=0$, and the limit is the value there. By (ii) we have $q(0)=0$, so $q=sR$.
+By (i), and reducing \eqref{eq:mult} modulo the remaining nodes, where the term $q(0)/s$ disappears in the limit, the element
+\begin{equation}\label{eq:vg}
+ v(Xp+sR)\equiv-XR+sp+(1-4s+s^2)R \pmod{s^{n-1}}
+\end{equation}
+lies in the limit space of size $n-1$. By induction the part of \eqref{eq:vg} free of $X$ is, up to a constant, $-\widehat M_{n-3}$ applied to
+the coefficients of $R$, so
+$(4I-J_{n-2}-\widehat M_{n-3})R$ is the vector of the first $n-2$ coefficients of $p$. Thus the limit lies in the span of $g_1,\dots,g_{n-1}$. Both spaces have
+dimension $n-1$, so they are equal. Hence $G_T$ has a basis with bounded coefficients that
+converges to $g_1,\dots,g_{n-1}$. Extend it by $g_n=1$. Over $\mathbb K$, its determinant and the right side of (iii), both divided by the
+Vandermonde determinant of the nodes, are proportional by a scalar in $\mathbb K$ that does not depend on $\varphi$. For the map with $\varphi(X)=1$ and
+$\varphi(1)=s^{n-1}$ we have $\det([s^{i-1}]\varphi(g_j))=1$, so this scalar has no pole at $\epsilon=0$ and its value there is a rational number $c_n$. This proves
+Proposition~\ref{prop:limit}.
+
+\emph{Complementary minors.} Measure volumes in $V$ by $\frac1{n!}$ times the $n$th exterior power of the form. Let $\Lambda$ be a Lagrangian subspace with basis
+$(\lambda_i)$ and let $E\subset V$ have dimension $n$ and basis $(e_j)$. The form identifies $V/E^\perp$ with the dual of $E$, so
+$\det\langle e_j,\lambda_i\rangle$ is the volume of $E^\perp\oplus\Lambda$ times a factor that depends only on the bases of $E$ and $E^\perp$. It also
+identifies $V/\Lambda$ with the dual of $\Lambda$, so the same determinant is, up to the universal sign $(-1)^{\binom n2}$, the volume of $E\oplus\Lambda$. The first statement for
+$E$ and the second for $E^\perp$ show that the determinants for $E$ and $E^\perp$ are proportional, with a factor independent of $\Lambda$.
+
+\end{appendices}
+
+\begin{thebibliography}{9}
+
+\bibitem{BC}
+S. H. Byun and M. Ciucu,
+\href{https://doi.org/10.1090/proc/17718}{A short combinatorial proof of Di Francesco's conjecture on Aztec triangles},
+\emph{Proc. Amer. Math. Soc.}, published online June 12, 2026.
+
+\bibitem{CHK}
+S. Corteel, F. Huang and C. Krattenthaler,
+\href{https://arxiv.org/abs/2305.01774}{Domino tilings of generalized Aztec triangles},
+arXiv:2305.01774, 2023.
+
+\bibitem{DF}
+P. Di Francesco,
+\href{https://doi.org/10.37236/10227}{Twenty vertex model and domino tilings of the Aztec triangle},
+\emph{Electron. J. Combin.} \textbf{28}(4) (2021), P4.38.
+
+\bibitem{DFO}
+P. Di Francesco,
+Triangular ice: combinatorics and limit shapes (joint work with B. Debin and E. Guitter), in
+\href{https://doi.org/10.4171/OWR/2022/57}{Enumerative Combinatorics},
+\emph{Oberwolfach Rep.} \textbf{19} (2022), 3239--3242.
+
+\bibitem{DFG}
+P. Di Francesco and E. Guitter,
+\href{https://doi.org/10.37236/8809}{Twenty-vertex model with domain wall boundaries and domino tilings},
+\emph{Electron. J. Combin.} \textbf{27}(2) (2020), P2.13.
+
+\bibitem{KKS}
+C. Koutschan, C. Krattenthaler and M. J. Schlosser,
+\href{https://doi.org/10.1016/j.jsc.2024.102352}{Determinant evaluations inspired by Di Francesco's determinant for twenty-vertex configurations},
+\emph{J. Symbolic Comput.} \textbf{127} (2025), 102352.
+
+\end{thebibliography}
+\end{document}

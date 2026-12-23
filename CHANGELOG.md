@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that the systems $x'=-y+xF$, $y'=x+yF$ with $F$ of degree at most two have at most two limit cycles, which answers a question of Gasull.
 - Gives an explicit system with exactly two.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25576441](https://doi.org/10.5281/zenodo.25576441)
 
 ## commuting-isometries v1 (December 23, 2026)
 

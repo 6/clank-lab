@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Stability under best-response dynamics does not characterize zero-sum games}
+}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{03B4}{\ensuremath{\delta}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{1D50}{\ensuremath{{}^{m}}}
+\DeclareUnicodeCharacter{1D65}{\ensuremath{{}_{v}}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\BR}{BR}
+
+\title{Stability under best-response dynamics does not characterize zero-sum games}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the best-response dynamics of a two-player game, each player's mixed strategy moves toward a best reply to the other's. Josef Hofbauer conjectured that an isolated, completely mixed equilibrium can be stable under these dynamics only if the game is a rescaled zero-sum game (zero-sum after rescaling payoffs and adding constants that do not affect best replies). We give a $3\times3$ game with integer payoffs that is not a rescaled zero-sum game, whose only equilibrium is completely mixed, Lyapunov stable, and approached by all solutions uniformly. Every pair of mixed strategies near this equilibrium is the only equilibrium of a nearby game with the same properties, so the game belongs to a four-parameter family of counterexamples. Other arbitrarily small changes of the payoffs destroy the stability. Cezary Olszowiec, Sebastian van Strien and Dmitry Turaev had announced, without giving a game, that the conjecture is false. The proof removes the damping and finds a conserved quantity for the first-return map of the resulting system. All three theorems are checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the computations, the Lean formalization and the text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 91A22, 34A60, 91A05. \textit{arXiv subject:} math.DS.
+
+\section{Introduction}
+
+Hofbauer conjectured in 1995 that an isolated equilibrium using every action can be stable, when each player keeps moving toward a best reply, only if the game is zero-sum up to rescaling. This is false: we give a $3\times3$ game whose only equilibrium is completely mixed and stable and attracts every solution, although no rescaling makes the game zero-sum. So stability under these dynamics does not identify zero-sum games.
+
+Let $A$ and $B$ be the $m\times n$ payoff matrices of the row and the column player. For mixed strategies $x$ and $y$ let $\BR(y)$ be the set of probability vectors supported on the largest entries of $Ay$, and $\BR(x)$ the set of those supported on the largest entries of $x^{\mathsf T}B$. The best-response dynamics is the differential inclusion
+\begin{equation}\label{eq:br}
+\dot x\in\BR(y)-x,\qquad \dot y\in\BR(x)-y .
+\end{equation}
+Solutions are the absolutely continuous paths of mixed strategies on $[0,\infty)$ that satisfy \eqref{eq:br} at almost every time; when actions tie, one starting point can have many solutions. The game is a \emph{rescaled zero-sum game} if there are $\lambda<0$ and numbers $d_{ij},f_j,g_i$ with $a_{ij}=d_{ij}+f_j$ and $b_{ij}=\lambda d_{ij}+g_i$ for all $i,j$. An isolated, completely mixed equilibrium of such a game is stable \cite{hofbauer2011}.
+
+Hofbauer and Sigmund \cite[p.~496]{hs2003} state the converse as a conjecture, which they attribute to a 1995 preprint of Hofbauer that we could not obtain: if $(p,q)>0$ is an isolated equilibrium of $(A,B)$ that is stable under \eqref{eq:br}, then $(A,B)$ is a rescaled zero-sum game. Hofbauer \cite[Conjecture~3.1]{hofbauer2011} calls the converse ``one of the main open problems in evolutionary game dynamics''. The conjecture also appears for a unique equilibrium \cite[Conjecture~1]{os2011} and with asymptotic stability \cite[Section~6]{hh2005}. The following theorem disproves all these versions for the dynamics \eqref{eq:br}. Let
+\begin{equation}\label{eq:game}
+A=\begin{pmatrix}70&35&128\\0&1400&0\\0&0&210\end{pmatrix},\qquad
+B=\begin{pmatrix}0&480&464\\0&0&5\\150&0&0\end{pmatrix},
+\end{equation}
+\[
+p=\tfrac1{37}(5,16,16),\qquad q=\tfrac1{629}(307,42,280).
+\]
+
+\begin{theorem}\label{thm:main}
+The pair $(p,q)$ is the only equilibrium of the game \eqref{eq:game}, and it is completely mixed. It is Lyapunov stable under \eqref{eq:br}. For every $\varepsilon>0$ there is a time $T$ such that every solution, from every starting point, is within $\varepsilon$ of $(p,q)$ at all times $t\ge T$. The game is not a rescaled zero-sum game.
+\end{theorem}
+
+The next theorem shows that the example is not isolated.
+
+\begin{theorem}\label{thm:family}
+For every $\varepsilon>0$ there is $\delta>0$ such that every pair $(p',q')$ of mixed strategies within $\delta$ of $(p,q)$ is the only equilibrium of a game $(A',B')$ whose payoffs are within $\varepsilon$ of those in \eqref{eq:game}. This equilibrium is completely mixed, Lyapunov stable and approached by all solutions uniformly, as in Theorem~\ref{thm:main}, and $(A',B')$ is not a rescaled zero-sum game.
+\end{theorem}
+
+The strategies $p'$ and $q'$ have two free coordinates each, so Theorem~\ref{thm:family} gives a four-parameter family of counterexamples. Theorem~\ref{thm:family} does not cover every game near \eqref{eq:game}, and stability does not survive all small changes of the payoffs:
+
+\begin{theorem}\label{thm:unstable}
+For every $\varepsilon>0$ there are a matrix $A'$ with entries within $\varepsilon$ of those of $A$ and a completely mixed strategy $q'$ within $\varepsilon$ of $q$ such that $(p,q')$ is an equilibrium of $(A',B)$ and is not Lyapunov stable.
+\end{theorem}
+
+A weaker conjecture may therefore survive: that stability of a completely mixed equilibrium is non-generic for $3\times3$ games, so that an arbitrarily small change of the payoffs can always destroy it. For cyclic play, Krishna and Sj\"ostr\"om \cite[Theorem~1]{ks1998} proved a result of this kind: for almost all games, no open set of starting points follows one fixed cycle of action pairs and converges to an equilibrium in which each player uses more than two actions.
+
+\emph{Earlier evidence against the conjecture.} Olszowiec, van Strien and Turaev suspected before us that the conjecture fails. The abstract of a seminar talk by Olszowiec in June 2017, on joint work with van Strien and Turaev, says: ``We claim that Hofbauer's conjecture is false and so we will present our approach to this problem'' \cite{olszowiec2017}. It gives no game and no argument. Chapter~3 of Olszowiec's thesis of 2018 is ``mainly based on a joint work'' of the three. The thesis lists their joint manuscript as in preparation, and we could not find it. We do not know whether it contains a counterexample. The thesis says that the conjecture ``still remains open'' \cite[p.~16]{olszowiec2018} and that Section~3.7 provides ``a presumptive evidence that Hofbauer's conjecture might be incorrect'' (p.~45). That evidence is a family of $3\times3$ games, not equivalent to zero-sum games, in each of which an open invariant cone of starting points converges to the equilibrium. The step from an open cone to a neighborhood of the equilibrium, with every solution included, is the main difficulty here.
+
+\emph{Perturbed dynamics.} Hofbauer and Hopkins \cite[Theorem~4.3]{hh2005} prove a related characterization. In the perturbed best-response dynamics, the players maximize their expected payoffs plus $\varepsilon w_1(x)$ and $\varepsilon w_2(y)$ for strictly concave functions $w_1$, $w_2$. Suppose that, for \emph{all} admissible $w_1$ and $w_2$, the perturbed equilibrium near an isolated, completely mixed equilibrium is locally stable for arbitrarily small $\varepsilon>0$. Then the game is a rescaled zero-sum game; the converse holds too. This does not conflict with Theorem~\ref{thm:main}, which concerns the unperturbed dynamics \eqref{eq:br}. Their proof \cite[Lemma~4.2 and Theorem~4.3]{hh2005} finds $w_1$ and $w_2$ that make the perturbed equilibrium unstable for all small $\varepsilon$ whenever there are vectors $\xi$ and $\eta$ with coordinate sums zero for which $\xi^{\mathsf T}A\eta$ and $\xi^{\mathsf T}B\eta$ are both positive. At the end of Section~\ref{sec:idea} we use two such vectors for the game \eqref{eq:game}.
+
+\emph{The replicator dynamics.} Conjecture~3.1 of \cite{hofbauer2011} makes the same claim for the replicator dynamics. Our theorems do not address that half of the conjecture, which stays open.
+
+\section{Idea of the proof}\label{sec:idea}
+
+This section is an outline. The complete proofs are in Lean; Section~\ref{sec:lean} says where to find them.
+
+\emph{Removing the damping.} For a solution $(x,y)$ the functions $R_i(t)=e^tx_i(t)-x_i(0)$ and $Q_j(t)=e^ty_j(t)-y_j(0)$ are nondecreasing, have sum $s=e^t-1$, and $R_i$, $Q_j$ grow only while the action $i$, $j$ is a best reply. In the time $s$ the damping has disappeared, and the starting point enters only as a constant added to the scores $u=AQ$ and $v=R^{\mathsf T}B$. After rescaling, the differences between these constants become negligible for starting points close to the equilibrium, and also for every starting point as $t\to\infty$. (We number actions $0,1,2$.) A time is \emph{tied} if $u_0=u_1=u_2$ and $v_0=v_1=v_2$. In the undamped system started from zero scores, this means $R=sp$ and $Q=sq$. By compactness, the stability and convergence in Theorem~\ref{thm:main} follow once we know that, in this system, every time is tied, whatever choices are made at ties.
+
+\emph{Leaving the tied state.} Call a time a \emph{crossing} if $v_1=v_2$ and $u_1\le u_2\le u_0$ there and $v_1>v_2$ just afterwards. As long as $v_1\le v_2$ and $u_1\le u_2$, the nonnegative function
+\[
+120(v_2-v_1)+48(u_0-u_2)^++15(u_2-u_0)^++10(v_2-v_0)^++4(v_0-v_2)^+
+\]
+decreases at a rate bounded away from zero at almost every time that is not tied. As long as $u_1>u_2$, the nonnegative function
+\[
+(u_1-u_2)+281(v_1-v_2)^++27(v_2-v_1)^++5(u_0-u_1)^+
+\]
+also decreases at a rate bounded away from zero at almost every time. This excludes that $u_1$ overtakes $u_2$ first. The first function is small just after a tied time, so $v_1$ must soon overtake $v_2$. Since $v_1-v_2$ grows only while row action $0$ is a best reply, $u_0$ is then largest, and this is a crossing. Hence play that leaves a tied state has crossings arbitrarily soon afterwards. This handles all choices at ties, since from a crossing on, play is forced.
+
+\emph{The forced lap.} From a crossing the pair of actions in use runs through $(0,0)$, $(0,1)$, $(1,1)$, $(1,2)$, $(2,2)$, $(2,0)$, $(0,0)$, $(0,2)$ up to the next crossing, where the first and the last pair may be skipped. The cycle of play in Shapley's game \cite[Example~2, p.~482]{ks1998} also consists of six pairs, with the two players switching in turn. A reduction of cyclic play to a linear map between rounds appears in Krishna and Sj\"ostr\"om \cite[p.~483]{ks1998}, who refer to Rosenm\"uller (1971) for a similar one. The scores are linear on each piece, so the map from one crossing to the next is explicit and piecewise linear. Put $D=u_0-u_1$, $X=u_0-u_2$ and $Z=v_0-v_1$ at a crossing. For the payoffs in \eqref{eq:game} the return map has two special features. Every crossing state with $D:X:Z=13:5:0$ returns to itself after one lap, and the values $Z_n$ at successive crossings satisfy
+\begin{equation}\label{eq:rec}
+Z_{n+1}=\theta(Z_n)-Z_{n-1},\qquad \theta(z)=\begin{cases}z,&z\ge0,\\-cz,&z<0,\end{cases}\qquad c=\tfrac{317119}{170520}<2 .
+\end{equation}
+Here $Z_{n-1}$ is itself a function of $D$, $X$ and $Z$ at the $n$th crossing: $Z_{n-1}=-\tfrac{1447}{1911}D+\tfrac{1447}{735}X+bZ$, with $b=\tfrac2{39}$ for $Z\ge0$ and $b=-\tfrac{117367}{170520}$ for $Z<0$. Recursions of this form were studied by Beardon, Bullett and Rippon \cite{bbr1995} and by Lagarias and Rains, who found invariant curves made of arcs of conics for certain parameters with irrational rotation number \cite[Theorem~2.2]{lr2005}. Here \eqref{eq:rec} has an explicit conserved quantity $I(Z_{n-1},Z_n)$. It equals $Z_{n-1}^2+cZ_{n-1}Z_n+Z_n^2$ when $Z_{n-1}$ or $Z_n$ is negative, and otherwise $r^2-crd+d^2$ with $r=\min(Z_{n-1},Z_n)$ and $d=|Z_n-Z_{n-1}|$, which is the value of the form at an adjacent pair of the sequence. Since $c<2$, it vanishes only at $(0,0)$.
+
+\emph{Conclusion.} Suppose that play leaves a tied state. At crossings soon afterwards all score differences are small, so $I$ is small there. As $I$ is conserved, it is zero at every crossing. Then $Z_{n-1}=Z_n=0$, every crossing state has $D:X:Z=13:5:0$, and $D$ is the same at all crossings. Since $D$ is also small soon after the tied state, $D=0$, so the crossings are themselves tied, a contradiction.
+
+\emph{The family.} Let the seven entries of \eqref{eq:game} other than $210$, $5$ and the zeros vary. The proof uses their values only through strict inequalities, which persist under small changes, and through the two special features. The first feature is a lap that repeats itself with $Z=0$, and the second is the coefficient $1$ in $\theta(z)=z$ for $z\ge0$. They amount to three equations for the seven payoffs. The coefficient $c$ may vary, since only $c<2$ matters. In the repeating lap, the times spent on the rows and on the columns are proportional to $p'$ and $q'$. Conversely, $(p',q')$ determines the durations of its pieces, and these determine all seven payoffs once the first entry of $A'$ is given. The intermediate value theorem provides a value of that entry for which the third equation holds.
+
+\emph{Unstable neighbors.} For $0<\mu<1$ let
+\[
+A_\mu=\begin{pmatrix}70&1200-1165\mu&156\mu-28\\0&1200+200\mu&0\\0&0&210\end{pmatrix}.
+\]
+This is $A$ for $\mu=1$, and the game $(A_\mu,B)$ has a completely mixed equilibrium $(p,q_\mu)$. Its undamped system has a play in which each lap is a copy of the previous one enlarged by the factor $1/\mu$. In a lap the pairs $(0,1)$, $(1,1)$, $(1,2)$, $(2,2)$, $(2,0)$, $(0,0)$ are in use for times proportional to $10$, $32$, $240$, $40$, $232$, $75$. Backward in time the laps shrink to the tied state at $s=0$, so this play leaves the tied state. In the original time it is a solution of \eqref{eq:br} that starts at $(p,q_\mu)$ and is at $(p,\frac12(q_\mu+q))$ at time $t=\log2$. Since $q_\mu\ne q$, the equilibrium is not stable. As $\mu\to1$, $A_\mu\to A$ and $q_\mu\to q$, which gives Theorem~\ref{thm:unstable}.
+
+\emph{Not a rescaled zero-sum game.} In a rescaled zero-sum game, $\xi^{\mathsf T}B\eta=\lambda\,\xi^{\mathsf T}A\eta$ with $\lambda<0$ whenever $\xi$ and $\eta$ have coordinate sums zero, so the two numbers are never both positive. For the game \eqref{eq:game}, $\xi=(0,1,-1)$ and $\eta=(-1,1,0)$ give $\xi^{\mathsf T}A\eta=1400$ and $\xi^{\mathsf T}B\eta=150$. So it is not a rescaled zero-sum game.
+
+\section{Formal verification}\label{sec:lean}
+
+The three theorems are proved in Lean~4 with Mathlib from the definitions above, with no cited theorem assumed. The Lean files (Lean 4.34.0, Mathlib commit \texttt{5ed2965256}) are available at
+\begin{center}\footnotesize\url{https://github.com/6/clank-lab/tree/best-response-stability-v1/results/best-response-stability}\end{center}
+and the README there explains how to build them. The file \texttt{Challenge.lean} contains all definitions and the statements of the three theorems. Theorem~\ref{thm:main} is
+\begin{verbatim}
+theorem counterexample :
+    Equilibrium A B p q ∧ (∀ p' q', Equilibrium A B p' q' → p' = p ∧ q' = q) ∧
+    (∀ i, 0 < p i) ∧ (∀ j, 0 < q j) ∧
+    Stable A B p q ∧ UniformlyAttracting A B p q ∧ ¬ RescaledZeroSum A B
+\end{verbatim}
+for the matrices and vectors in \eqref{eq:game}. Theorems~\ref{thm:family} and~\ref{thm:unstable} are
+\begin{verbatim}
+theorem family (ε : ℝ) (hε : 0 < ε) : ∃ δ > 0,
+    ∀ p' q' : Fin 3 → ℝ, Mixed p' → Mixed q' →
+    dist p' p < δ → dist q' q < δ →
+    ∃ A' B' : Matrix (Fin 3) (Fin 3) ℝ,
+      (∀ i j, |A' i j - A i j| < ε ∧ |B' i j - B i j| < ε) ∧
+      Equilibrium A' B' p' q' ∧
+      (∀ p'' q'', Equilibrium A' B' p'' q'' → p'' = p' ∧ q'' = q') ∧
+      (∀ i, 0 < p' i) ∧ (∀ j, 0 < q' j) ∧
+      Stable A' B' p' q' ∧ UniformlyAttracting A' B' p' q' ∧
+      ¬ RescaledZeroSum A' B'
+theorem unstable_nearby (ε : ℝ) (hε : 0 < ε) :
+    ∃ (A' : Matrix (Fin 3) (Fin 3) ℝ) (q' : Fin 3 → ℝ),
+      (∀ i j, |A' i j - A i j| < ε) ∧ dist q' q < ε ∧
+      Equilibrium A' B p q' ∧ (∀ j, 0 < q' j) ∧ ¬ Stable A' B p q'
+\end{verbatim}
+Solutions are defined as follows, where \texttt{BR w} is the set of probability vectors supported on the largest entries of \texttt{w}.
+\begin{verbatim}
+def Solution (A B : Matrix (Fin m) (Fin n) ℝ)
+    (x : ℝ → Fin m → ℝ) (y : ℝ → Fin n → ℝ) : Prop :=
+  (∀ T ≥ 0, (∀ i, AbsolutelyContinuousOnInterval (fun t => x t i) 0 T) ∧
+    ∀ j, AbsolutelyContinuousOnInterval (fun t => y t j) 0 T) ∧
+  (∀ t ≥ 0, Mixed (x t) ∧ Mixed (y t)) ∧
+  ∀ᵐ t, 0 < t → (∃ r ∈ BR (A *ᵥ y t), HasDerivAt x (r - x t) t) ∧
+    ∃ s ∈ BR (x t ᵥ* B), HasDerivAt y (s - y t) t
+\end{verbatim}
+This is \eqref{eq:br} at almost every time, with all solutions included. The two notions of stability are
+\begin{verbatim}
+Stable A B p q := ∀ ε > 0, ∃ δ > 0, ∀ x y, Solution A B x y →
+    dist (x 0) p < δ → dist (y 0) q < δ →
+    ∀ t ≥ 0, dist (x t) p < ε ∧ dist (y t) q < ε
+UniformlyAttracting A B p q := ∀ ε > 0, ∃ T : ℝ, ∀ x y, Solution A B x y →
+    ∀ t ≥ T, dist (x t) p < ε ∧ dist (y t) q < ε
+\end{verbatim}
+Here \texttt{dist} is the largest difference of coordinates. \texttt{Equilibrium} says that each strategy is a best reply to the other, and \texttt{RescaledZeroSum} is the definition in the introduction. Lean does not check that a solution exists from every starting point, which is a standard fact about such differential inclusions \cite[Section~2]{os2011}. The proofs use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{bbr1995} A. F. Beardon, S. R. Bullett and P. J. Rippon, Periodic orbits of difference equations, \emph{Proc. Roy. Soc. Edinburgh Sect. A} \textbf{125} (1995), 657--674, \href{https://doi.org/10.1017/S0308210500030286}{doi:10.1017/S0308210500030286}.
+\bibitem{hofbauer2011} J. Hofbauer, Deterministic evolutionary game dynamics, in \emph{Evolutionary Game Dynamics}, Proc. Sympos. Appl. Math. \textbf{69}, Amer. Math. Soc., 2011, 61--79, \href{https://doi.org/10.1090/psapm/069/2882634}{doi:10.1090/psapm/069/2882634}.
+\bibitem{hh2005} J. Hofbauer and E. Hopkins, Learning in perturbed asymmetric games, \emph{Games Econom. Behav.} \textbf{52} (2005), 133--152, \href{https://doi.org/10.1016/j.geb.2004.06.006}{doi:10.1016/j.geb.2004.06.006}. Theorem and section numbers are those of the \href{https://homepages.econ.ed.ac.uk/~hopkinse/perturb.pdf}{version of January 2004}.
+\bibitem{hs2003} J. Hofbauer and K. Sigmund, Evolutionary game dynamics, \emph{Bull. Amer. Math. Soc.} \textbf{40} (2003), 479--519, \href{https://doi.org/10.1090/S0273-0979-03-00988-1}{doi:10.1090/S0273-0979-03-00988-1}.
+\bibitem{ks1998} V. Krishna and T. Sj\"ostr\"om, On the convergence of fictitious play, \emph{Math. Oper. Res.} \textbf{23} (1998), 479--511, \href{https://doi.org/10.1287/moor.23.2.479}{doi:10.1287/moor.23.2.479}.
+\bibitem{lr2005} J. C. Lagarias and E. Rains, Dynamics of a family of piecewise-linear area-preserving plane maps II. Invariant circles, \emph{J. Difference Equ. Appl.} \textbf{11} (2005), 1137--1163, \href{https://doi.org/10.1080/10236190500273127}{doi:10.1080/10236190500273127}, \href{https://arxiv.org/abs/math/0303007}{arXiv:math/0303007}.
+\bibitem{olszowiec2017} C. Olszowiec, seminar abstract, Institute of Mathematics of the Polish Academy of Sciences, June 5, 2017, joint work with S. van Strien and D. Turaev, \href{https://www.impan.pl/~feliksp/str/170605.html}{online abstract}.
+\bibitem{olszowiec2018} C. M. Olszowiec, \emph{Topics arising from 3x3 bimatrix games}, PhD thesis, Imperial College London, 2018, \href{https://doi.org/10.25560/62644}{doi:10.25560/62644}.
+\bibitem{os2011} G. Ostrovski and S. van Strien, Piecewise linear Hamiltonian flows associated to zero-sum games: transition combinatorics and questions on ergodicity, \emph{Regul. Chaotic Dyn.} \textbf{16} (2011), 128--153, \href{https://doi.org/10.1134/S1560354711010059}{doi:10.1134/S1560354711010059}, \href{https://arxiv.org/abs/1011.2018}{arXiv:1011.2018}.
+\end{thebibliography}
+\end{document}

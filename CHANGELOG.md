@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## best-response-stability v1 (December 23, 2026)
+
+- Disproves Hofbauer's conjecture that only rescaled zero-sum games have a stable, isolated, completely mixed equilibrium under best-response dynamics.
+- Gives an explicit 3×3 counterexample, a four-parameter family around it, and nearby games whose equilibrium is unstable.
+- Includes the complete proofs in Lean.
+
 ## edge-ordered-ramsey v1 (December 23, 2026)
 
 - Proves Fox and Li's conjecture that an edge-ordered $d$-degenerate graph on $n$ vertices has edge-ordered Ramsey number at most $n^{O(d)}$.

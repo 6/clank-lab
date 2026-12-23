@@ -10,7 +10,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 Archived on Zenodo: [doi:10.5281/zenodo.25545333](https://doi.org/10.5281/zenodo.25545333)
 
-FULL: Every step of our own is proved in Lean and replayed by the Lean kernel. No independent AI reader checked the wording of Theorem 1 or the list of claims; the owner accepted this.
+Every step of our own is proved in Lean and replayed by the Lean kernel. No independent AI reader checked the wording of Theorem 1 or the list of claims; the owner accepted this.
 
 Theorem 1, the paper's only numbered statement, is proved in Lean, with no cited theorem assumed. Section 2 of the paper is an outline of that proof, not a full written proof. Lean also proves the known lower bound $d$ on the critical density, but it does not check the paper's other statements about earlier work, such as the upper bound $2d-1$.
 

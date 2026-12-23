@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## equal-length-intervals v1 (December 23, 2026)
+
+- Refutes, for equal lengths, the conjecture of Fung, Poon and Zheng that no randomized online algorithm for weighted interval scheduling has a competitive ratio below 2. The best ratio remains unknown.
+- Includes the paper and a Lean 4 proof of its theorems.
+
 ## best-response-stability v1 (December 23, 2026)
 
 - Disproves Hofbauer's conjecture that only rescaled zero-sum games have a stable, isolated, completely mixed equilibrium under best-response dynamics.

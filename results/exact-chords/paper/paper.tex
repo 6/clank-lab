@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Cycles with a prescribed number of chords}
+}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2209}{\ensuremath{\notin}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\newtheorem{theorem}{Theorem}
+
+\title{Cycles with a prescribed number of chords}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that for every integer $k\ge4$ the chromatic number of a finite graph in which no cycle has exactly $k$ chords is bounded by a function of its clique number. This was conjectured by Pierre Aboulker and Nicolas Bousquet, who proved it for $k=2$ and $k=3$. The case $k=1$ is an earlier theorem of Nicolas Trotignon and Kristina Vu\v{s}kovi\'c, and Joonkyung Lee, Shoham Letzter and Alexey Pokrovskiy proved the conjecture for all sufficiently large $k$ and for $k=\ell(\ell-2)$ with $\ell\ge3$. The proof uses a path lemma to build a long chain of blocks, and then closes a part of the chain to a cycle. The theorem is checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization and the text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C15, 05C38. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+We prove that for every $k\ge4$, a graph whose chromatic number is large enough in terms of its clique number contains a cycle with exactly $k$ chords. Here ``large enough'' may depend on $k$ too. So in graphs without large cliques, a large chromatic number forces such a cycle. Aboulker and Bousquet conjectured this in 2013.
+
+Graphs are finite and simple, and $\chi(G)$ and $\omega(G)$ are the chromatic number and the clique number of $G$. A \emph{chord} of a cycle, or of a path, is an edge of the graph that joins two of its vertices and is not one of its own edges.
+
+\begin{theorem}\label{thm:main}
+For every integer $k\ge4$ there is a function $F_k\colon\mathbb{N}\to\mathbb{N}$ such that every finite graph $G$ in which no cycle has exactly $k$ chords satisfies $\chi(G)\le F_k(\omega(G))$.
+\end{theorem}
+
+A class of graphs is \emph{$\chi$-bounded} if there is a function $f$ such that $\chi(G)\le f(\omega(G))$ for every graph $G$ in the class. So for every $k\ge4$ the class of graphs with no cycle with exactly $k$ chords is $\chi$-bounded. This is Conjecture~1.2 of Aboulker and Bousquet \cite{ab2015}.
+
+The following cases were known. Trotignon and Vu\v{s}kovi\'c \cite[Theorem~6.5]{tv2010} proved the case $k=1$. Aboulker and Bousquet proved the cases $k=2$ \cite[Theorem~4.1]{ab2015} and $k=3$ \cite[Theorem~5.3]{ab2015}. Lee, Letzter and Pokrovskiy proved the cases $k\ge10^{14}$ \cite[Theorem~1.1]{llp2025} and $k=\ell(\ell-2)$ with $\ell\ge3$ \cite[Theorem~1.2]{llp2025}; for triangle-free graphs, Bousquet and Thomass\'e \cite[Corollary~5]{bt2015} had proved the cases $k=\ell(\ell-2)$. Lee, Letzter and Pokrovskiy also proved \cite[Corollary~4.2]{llp2025} that for all $k,\ell\ge1$ a graph whose chromatic number is large enough in terms of $k$, $\ell$ and its clique number contains an induced $K_{\ell,\ell}$ or a cycle with exactly $k$ chords. (For papers on arXiv, the numbers of cited theorems and conjectures are those of the arXiv versions.) Davies \cite[Conjecture~3]{davies2023} proposed a stronger conjecture, namely that for every $k$ the graphs in which no vertex has at least $k$ neighbors on an induced path avoiding it are $\chi$-bounded, and notes that it holds for $k\le3$. We do not prove it.
+
+For large $k$, Lee, Letzter and Pokrovskiy reach the exact number of chords by using many large induced complete bipartite graphs and variants of Lagrange's four-square theorem. Our proof uses a path lemma. Section~\ref{sec:idea} gives the idea.
+
+\section{Idea of the proof}\label{sec:idea}
+
+This section is an outline; the complete proof is in Lean (Section~\ref{sec:lean}). By induction on the clique number we may assume that every neighborhood has chromatic number at most some fixed $t$. Suppose that $\chi(G)$ is huge. We look for a cycle with exactly $k$ chords.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.93cm,y=0.8cm,every node/.style={font=\small}]
+\draw[dashed] (0,0)--(1,0) (2.6,0)--(3.6,0) (5.4,0)--(6.4,0) (10.6,0)--(11.6,0) (12.2,0.75)--(12.8,0.75) (16.4,0.75)--(17,0.75);
+\draw (1,0)--(2.6,0) (1,0) .. controls (1.1,1.5) and (2.5,1.5) .. (2.6,0);
+\draw (6.4,0)--(7.8,0)--(9.2,0)--(10.6,0) (6.4,0)--(7.8,1.5)--(9.2,0) (7.8,0) .. controls (7.4,0.4) and (7.4,1.1) .. (7.8,1.5);
+\draw (12.8,0.75)--(13.9,1.5)--(15.3,1.5)--(16.4,0.75)--(15.3,0)--(13.9,0)--(12.8,0.75) (13.9,1.5)--(15.3,0) (13.9,0)--(15.3,1.5);
+\fill (1,0) circle[radius=1.84pt] (2.6,0) circle[radius=1.84pt] (6.4,0) circle[radius=1.84pt] (7.8,0) circle[radius=1.84pt] (9.2,0) circle[radius=1.84pt] (10.6,0) circle[radius=1.84pt] (7.8,1.5) circle[radius=1.84pt] (12.8,0.75) circle[radius=1.84pt] (13.9,0) circle[radius=1.84pt] (13.9,1.5) circle[radius=1.84pt] (15.3,1.5) circle[radius=1.84pt] (15.3,0) circle[radius=1.84pt] (16.4,0.75) circle[radius=1.84pt];
+\node[above,inner sep=5.2pt] at (7.8,1.5) {$b$};
+\node[above,inner sep=5.2pt] at (13.9,1.5) {$b$};
+\node[above,inner sep=5.2pt] at (15.3,1.5) {$v_1$};
+\node at (1.8,1.4) {$D$};
+\node at (7.78,0.75) {$D$};
+\node[below,inner sep=5.2pt] at (12.8,0.75) {$a$};
+\node[below,inner sep=5.2pt] at (16.4,0.75) {$w$};
+\node[below,inner sep=5.2pt] at (1,0) {$a$};
+\node[below,inner sep=5.2pt] at (2.6,0) {$w$};
+\node[below,inner sep=5.2pt] at (6.4,0) {$a$};
+\node[below,inner sep=5.2pt] at (7.8,0) {$x$};
+\node[below,inner sep=5.2pt] at (9.2,0) {$y$};
+\node[below,inner sep=5.2pt] at (10.6,0) {$w$};
+\node[below,inner sep=5.2pt] at (13.9,0) {$u$};
+\node[below,inner sep=5.2pt] at (15.3,0) {$v_2$};
+\end{tikzpicture}
+\caption{A block of type~1, and two views of a block of type~2 with the same $a$, $b$ and $w$.}\label{fig:blocks}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \emph{Blocks.} A \emph{block} is one of two configurations that lead from a vertex $r$ to a vertex $e$ (Figure~\ref{fig:blocks}). In type~1 an edge $aw$ of an induced path from $r$ to $e$ can be replaced by a path $aDw$ whose only chord is $aw$; the resulting path from $r$ to $e$ also has exactly one chord, $aw$. In type~2 there are three paths from $r$ to $e$ that agree up to $a$ and from $w$ on: an induced path through $a,x,y,w$, a path through $a,x,D,b,y,w$ with exactly two chords, $ab$ and $xy$, and a path through $a,b,v_1,u,v_2,w$ with exactly three chords, $au$, $bv_2$ and $v_1w$. We call $D$ the \emph{detour} of the block.
+
+\item \emph{Finding a block \textup{(}the path lemma\textup{)}.} If the neighborhoods of all vertices have bounded chromatic number, the path lemma starts from a vertex outside a connected set of large chromatic number, with a neighbor in it, and gives paths from this vertex to a common end with~$0$~and~$1$~chords, or with $0$, $2$~and~$3$~chords, all of which can be continued into the same connected set of still large chromatic number. Let $S$ be a connected set of huge chromatic number, and let $r$ be a vertex outside $S$ with a neighbor in $S$. We take the distance levels from $r$ in $S$, as is usual \cite{ab2015,llp2025}, keep a connected set of large chromatic number in one level, and repeat this inside it, for five stages in all. In the last set we choose an induced path $p_0p_1p_2\cdots$ that leads to a connected set $Y$ of still large chromatic number (compare \cite{cpst2012}), and we choose parents, one level up, of $p_0,p_1,p_2$ at the five stages. We can arrange that the parents have no neighbors in~$Y$. If a parent $q$ has two or more neighbors on such a path, let $w$ be the last. Going straight from $q$ to $w$ gives an induced path; entering at the last neighbor but one gives a path with exactly one chord, $qw$. This is a block of type~1 with $a=q$. If there is no block of type~1, then each parent has only one neighbor on the path. Comparing paths through parents at two stages $i<j$, we find that the parents of $p_0$ at stage $i$ and of $p_1$ at stage $j$ must be adjacent, and similarly for $p_1$ and $p_2$, while the corresponding parents of the same vertex, or of $p_0$ and $p_2$, are not adjacent. Now let $a$ be the parent of $p_0$ at stage~1, let $b$ and $u$ be those of $p_1$ at stages~2~and~3, and let $v_1$ and $v_2$ be those of $p_2$ at stages~4~and~5. With $x=p_0$, $y=p_1$ and $w=p_2$ these form a block of type~2, where $D$ runs through the parent of $p_0$ at stage~2.
+
+\item \emph{A chain.} The block ends at a vertex with a neighbor in $Y$, and no other vertex of it has one. So we can repeat the construction in $Y$. This gives a long chain of blocks, in which the choices in different blocks are independent and the numbers of chords add up. The iteration of a rooted choice is close to the construction of necklaces by Chudnovsky, Penev, Scott and Trotignon \cite{cpst2012}. We build the whole chain in one distance level of $G$, choose a parent $f_i$ of the first vertex of each block $i$, and continue the chain outside the neighborhood of $f_i$, which has bounded chromatic number. So $f_i$ has no neighbors in later blocks. We call $f_i$ the parent of block $i$.
+
+\item \emph{Closing.} Let $g=f_j$ for a late block $j$. If $g$ has at least $k+2$ neighbors on an induced path, then $g$ and a part of this path form a cycle with exactly $k$ chords, as noted in \cite{davies2023,llp2025}. So by the pigeonhole principle there is a long run of consecutive blocks before block $j$ in which $g$ has no neighbors outside the detours. We can close a path through these blocks in two ways. One is to go from $f_i$ to its last neighbor on an induced path through block~$i$, along the chain to the first neighbor of $g$ after the run, then to $g$, and back by the edge $gf_i$ if it is present, and otherwise through the levels above; this adds no chords. The other is to start and end at neighbors of $g$ in two detours and close through $g$ itself. Suppose that $k+2$ blocks of the run have the same type and that $g$ has the same number $d$ of neighbors in their detours.
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}
+\item If $d=0$, the first way gives a cycle with $k$ chords, as a sum of ones or of twos and threes.
+\item In type~1 with $d\ge2$, a full detour contributes $d+1$ chords, and each of the two end blocks contributes any number from $0$ to $d-1$. They can be chosen to add up to $k$, since the remainder of $k$ modulo $d+1$ is at most $d\le2(d-1)$.
+\item In type~2 with $d\ge1$, each end block contributes either $0$ or a number in $\{1,2\}$ that depends on the block. The sums of these represent all residues modulo $3$ and are at most~$4$, and the path with three chords, which avoids the detour and so contains no neighbor of $g$, supplies the rest.
+\end{itemize}
+There remains a long run of blocks of type~1 with exactly one neighbor of $g$ in each detour. Then a full detour adds two chords, which settles even $k$.
+
+\item \emph{Odd $k$.} In the remaining run, let $B$ be a block in the middle and apply the same argument to its parent $f$. We get three consecutive blocks before $B$ in whose detours both $f$ and $g$ have exactly one neighbor. Start at $f$, enter the first of these detours, pass the second block and leave the third detour to $g$. The two end pieces and the edge $fg$, if it is present, give from~$0$~to~$3$~chords. Crossing the second block by its detour adds three more, one of the block and one at each of $f$ and $g$. So we can choose the parity of the number of chords on this side, and if we make it odd, it is at most $5$. We return from $g$ to $f$ along the chain after $B$, with the same choice of neighbors of $f$ and $g$ as in the first way above. Here each detour adds two chords, so we reach every odd $k\ge5$.
+\end{itemize}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib, with no cited theorem assumed. The outline in Section~\ref{sec:idea} follows the same route as the Lean proof. The known cases $k\le3$ are not part of the Lean proof. The Lean files (Lean 4.34.0, Mathlib commit \texttt{5ed2965256}) are available at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/exact-chords-v1/results/exact-chords}\end{center}
+and the README there explains how to build them. The theorem in \texttt{Challenge.lean} is
+{\small\begin{verbatim}
+theorem chi_bounded (k : ℕ) (hk : 4 ≤ k) :
+    ∃ F : ℕ → ℕ, ∀ (V : Type u) [Finite V] (G : SimpleGraph V),
+      (∀ (v : V) (p : G.Walk v v), p.IsCycle →
+        {e | e ∈ G.edgeSet ∧ (∀ x ∈ e, x ∈ p.support) ∧ e ∉ p.edges}.ncard ≠ k) →
+      G.chromaticNumber ≤ F G.cliqueNum
+\end{verbatim}}
+\noindent
+Here \texttt{p} runs over the closed walks of \texttt{G} that are cycles, and \texttt{p.support} and \texttt{p.edges} are the vertices and the edges of \texttt{p}. The set is the set of chords of \texttt{p}: the edges of \texttt{G} with both ends on \texttt{p} that \texttt{p} does not use. Its size is \texttt{ncard}, and it is finite because \texttt{G} is. The hypothesis \texttt{[Finite V]} says that the graph is finite. The function \texttt{F} is chosen after \texttt{k} and before the graph, as in Theorem~\ref{thm:main}. All other notions are Mathlib's. The proof uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{ab2015} P. Aboulker and N. Bousquet, Excluding cycles with a fixed number of chords, \emph{Discrete Appl. Math.} \textbf{180} (2015), 11--24, \href{https://doi.org/10.1016/j.dam.2014.08.006}{doi:10.1016/j.dam.2014.08.006}, \href{https://arxiv.org/abs/1304.1718}{arXiv:1304.1718}.
+\bibitem{bt2015} N. Bousquet and S. Thomass\'e, On the chromatic number of wheel-free graphs with no large bipartite graphs, manuscript, March 16, 2015, \url{https://perso.liris.cnrs.fr/nbousquet/wheel2.pdf}.
+\bibitem{cpst2012} M. Chudnovsky, I. Penev, A. Scott and N. Trotignon, Excluding induced subdivisions of the bull and related graphs, \emph{J. Graph Theory} \textbf{71} (2012), 49--68, \href{https://doi.org/10.1002/jgt.20631}{doi:10.1002/jgt.20631}, \href{https://arxiv.org/abs/1309.1312}{arXiv:1309.1312}.
+\bibitem{davies2023} J. Davies, Triangle-free graphs with large chromatic number and no induced wheel, \emph{J. Graph Theory} \textbf{103} (2023), 112--118, \href{https://doi.org/10.1002/jgt.22906}{doi:10.1002/jgt.22906}, \href{https://arxiv.org/abs/2104.05907}{arXiv:2104.05907}.
+\bibitem{llp2025} J. Lee, S. Letzter and A. Pokrovskiy, Chi-boundedness of graphs containing no cycles with $k$ chords, \emph{Forum Math. Sigma} \textbf{13} (2025), e189, \href{https://doi.org/10.1017/fms.2025.10120}{doi:10.1017/fms.2025.10120}, \href{https://arxiv.org/abs/2208.14860}{arXiv:2208.14860}.
+\bibitem{tv2010} N. Trotignon and K. Vu\v{s}kovi\'c, A structure theorem for graphs with no cycle with a unique chord and its consequences, \emph{J. Graph Theory} \textbf{63} (2010), 31--67, \href{https://doi.org/10.1002/jgt.20405}{doi:10.1002/jgt.20405}, \href{https://arxiv.org/abs/1309.0979}{arXiv:1309.0979}.
+\end{thebibliography}
+\end{document}

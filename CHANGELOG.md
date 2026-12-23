@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## exact-chords v1 (December 23, 2026)
+
+- Proves the conjecture of Aboulker and Bousquet for every $k\ge4$: graphs in which no cycle has exactly $k$ chords have chromatic number bounded in terms of clique number.
+- Includes the full proof in Lean.
+
 ## idempotent-monoids v1 (December 23, 2026)
 
 - Proves that every finite monoid in which every element is idempotent is the endomorphism monoid of a finite simple graph of maximum degree 3, and that maximum degree 2 is not enough.

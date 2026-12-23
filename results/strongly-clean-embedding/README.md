@@ -10,7 +10,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 Archived on Zenodo: [doi:10.5281/zenodo.25544645](https://doi.org/10.5281/zenodo.25544645)
 
-FULL: Every step of our own is proved in Lean and replayed by the Lean kernel. The supporting lemmas' wording, and remarks in the text that rest only on them, were not separately compared. No independent AI reader checked the wording of Theorem 1, the wording of Corollary 3, the wording of Corollary 4 or the list of claims; the owner accepted this.
+Every step of our own is proved in Lean and replayed by the Lean kernel. The supporting lemmas' wording, and remarks in the text that rest only on them, were not separately compared. No independent AI reader checked the wording of Theorem 1, the wording of Corollary 3, the wording of Corollary 4 or the list of claims; the owner accepted this.
 
 This means that every numbered statement in the paper is proved in Lean. The remarks about earlier work are not, and no proof uses them.
 

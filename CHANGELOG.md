@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that the divisorial gonality of the $n$-dimensional hypercube $Q_n$ is $2^{n-1}$ for every integer $n \ge 1$, settling the case with all sides equal to $2$ of van Dobben de Bruyn's 2012 grid gonality conjecture (the general grid conjecture remains open).
 - Combines an edge-isoperimetric maximum-script representative with an inductive weighted burning closure bound via Dhar's burning algorithm.
 - Includes the complete proof from the definitions in standalone Lean 4 (without Mathlib). This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25612772](https://doi.org/10.5281/zenodo.25612772)
 
 ## sandpile-delay v1 (December 24, 2026)
 

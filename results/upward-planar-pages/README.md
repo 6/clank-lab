@@ -12,7 +12,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 Archived on Zenodo: [doi:10.5281/zenodo.25579830](https://doi.org/10.5281/zenodo.25579830)
 
-Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main result's wording with its Lean statement.
+The theorem and the paper's three supporting statements (Lemma 3, Proposition 4 and Lemma 5) are proved in Lean and replayed by the Lean kernel. Two things are not: the comparison of the Lean definitions with the usual ones, and the remark on transitive arcs in Section 3. An independent AI reader compared the main result's wording with its Lean statement.
 
 ## Abstract
 

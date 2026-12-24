@@ -9,6 +9,7 @@ Zenodo records.
 - Correction: credit for an earlier proof. [Vyacheslav Krushkal](https://hexagonmath.org/abs/2612.06741v1) posted a proof on December 23, 2026, the day before version 1, that real chromatic roots of planar graphs are dense in $(3,4)$, with negative values at every point other than $\tau+2$. Version 1 did not cite it.
 - Correction: two strips of triangles. Version 1 wrote as if Section 2 and Appendix A used the same strip of circumference 4. They use different ones: Section 2 a spiral, built one vertex at a time, and Appendix A layers of four vertices. No argument treats them as one.
 - The abstract, introduction and README now say what our proof, found independently, adds: a different construction and a Lean check. The paper also cites Tutte (1970) and clarifies some details. The theorems and their checks are unchanged.
+- Zenodo: [10.5281/zenodo.25602520](https://doi.org/10.5281/zenodo.25602520)
 
 ## alternating-arrangement-tour v1 (December 24, 2026)
 

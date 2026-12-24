@@ -9,6 +9,7 @@ Zenodo records.
 - Gives an explicit cubic planar polynomial system with three algebraic limit cycles on one irreducible invariant curve of degree five.
 - Disproves, for degree three, the conjecture of Llibre, Ramírez and Sadovskaia on the maximum number of algebraic limit cycles, and answers negatively Open problem 2 of Llibre and Zhang.
 - The theorem and its corollary are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25584959](https://doi.org/10.5281/zenodo.25584959)
 
 ## erasing-pattern-equivalence v1 (December 23, 2026)
 

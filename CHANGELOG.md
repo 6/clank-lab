@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## wedge-shock-potential-flow v1 (December 24, 2026)
+
+- Finds the critical wedge angle of Chen and Feldman for regular shock reflection in potential flow: it is the larger of the detachment angle and the steady detachment angle.
+- Shows that it is the detachment angle for every incident shock when the adiabatic exponent is at least 7/5, and larger for exponent 5/4 and every sufficiently strong shock.
+- The formula is proved in Lean from eleven published results taken as hypotheses. This work has not yet been reviewed by experts.
+
 ## hypercube-gonality v1 (December 24, 2026)
 
 - Proves that the divisorial gonality of the $n$-dimensional hypercube $Q_n$ is $2^{n-1}$ for every integer $n \ge 1$, settling the case with all sides equal to $2$ of van Dobben de Bruyn's 2012 grid gonality conjecture (the general grid conjecture remains open).

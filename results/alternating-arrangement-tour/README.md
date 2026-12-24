@@ -8,6 +8,8 @@ Checked in Lean from the definitions, in terms of sign patterns; not yet reviewe
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25598260](https://doi.org/10.5281/zenodo.25598260)
+
 Every statement of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; the supporting lemmas' wording, and claims in the text that rest only on them, were not separately compared.
 
 These are Theorem 1, Corollary 2 and Observation 3, with no cited theorem assumed. The paper defines the graph and the invariant on the patterns of signs that occur, as Lean does. That this is the graph of regions, joined when they share a facet, is [standard](https://arxiv.org/abs/2508.14538v3) and is not part of the Lean proof. Section 2 of the paper outlines the Lean proof and follows the same argument. It is not a full written proof. The paper quotes the value of the invariant from the literature, and Lean proves what it needs of it by a separate count.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Hamiltonian circuits in the tope graphs of alternating arrangements}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/alternating-arrangement-tour-v1/results/alternating-arrangement-tour}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/alternating-arrangement-tour-v1/results/alternating-arrangement-tour}},
+  doi          = {10.5281/zenodo.25598260}
 }
 ```

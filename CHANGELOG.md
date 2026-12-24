@@ -9,6 +9,7 @@ Zenodo records.
 - Finds the critical wedge angle of Chen and Feldman for regular shock reflection in potential flow: it is the larger of the detachment angle and the steady detachment angle.
 - Shows that it is the detachment angle for every incident shock when the adiabatic exponent is at least 7/5, and larger for exponent 5/4 and every sufficiently strong shock.
 - The formula is proved in Lean from eleven published results taken as hypotheses. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25614715](https://doi.org/10.5281/zenodo.25614715)
 
 ## hypercube-gonality v1 (December 24, 2026)
 

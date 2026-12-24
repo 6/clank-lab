@@ -8,6 +8,8 @@ Written proof, with a Lean proof from cited theorems; not yet reviewed by expert
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25614715](https://doi.org/10.5281/zenodo.25614715)
+
 ## Abstract
 
 When a plane shock meets a symmetric wedge head on, von Neumann's detachment conjecture predicts a regular reflection at every wedge angle above the detachment angle. For self-similar potential flow, Chen and Feldman proved this when the flow behind the incident shock is subsonic or sonic; when it is supersonic, their construction stops at a critical angle, where the reflected shock may reach the vertex of the wedge, and they left open whether this ever happens above detachment. We show that the critical angle is the larger of the detachment angle and the steady detachment angle, the largest angle by which a steady shock can turn the flow behind the incident shock. Above the detachment angle and up to the steady detachment angle, no solution of their class has a reflected shock that stays off the vertex. It follows that for adiabatic exponents of at least $7/5$ regular reflection persists down to detachment for every incident shock, while for exponent $5/4$ and every sufficiently strong shock the reflected shock does reach the vertex at an angle above detachment. The proof uses a maximum principle against the uniform state behind a steady shock, and a blow-up at the vertex. The results are proved in Lean from published theorems, the nonexistence without any.
@@ -56,6 +58,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{The critical wedge angle for regular shock reflection in potential flow}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/wedge-shock-potential-flow-v1/results/wedge-shock-potential-flow}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/wedge-shock-potential-flow-v1/results/wedge-shock-potential-flow}},
+  doi          = {10.5281/zenodo.25614715}
 }
 ```

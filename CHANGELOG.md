@@ -8,6 +8,7 @@ Zenodo records.
 
 - Answers Šunić's question: in an undirected sandpile model, the transience class can be more than twice the largest transient single stack. In our family the ratio tends to 3.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25608542](https://doi.org/10.5281/zenodo.25608542)
 
 ## planar-chromatic-roots v2 (December 24, 2026)
 

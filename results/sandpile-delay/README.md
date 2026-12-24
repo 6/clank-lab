@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25608542](https://doi.org/10.5281/zenodo.25608542)
+
 Every statement of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; some supporting lemmas' wording was not separately compared. 5 Lean statements are too long to print with our definitions written out in full, so that form of each is left out of the check's output: Challenge.classes, Challenge.question, Challenge.additive, Challenge.process and Challenge.stabilization. The Lean files state each with the definitions by name.
 
 ## Abstract
@@ -40,6 +42,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Two linked triangles delay sandpile recurrence}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/sandpile-delay-v1/results/sandpile-delay}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/sandpile-delay-v1/results/sandpile-delay}},
+  doi          = {10.5281/zenodo.25608542}
 }
 ```

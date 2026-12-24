@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Hamiltonian circuits in the tope graphs of alternating arrangements},
+  pdfauthor={Peter Graham}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{observation}[theorem]{Observation}
+\newcommand{\inv}{\text{\oe}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cell}[2]{\fill (#1,-#2) rectangle ++(1,-1);}
+
+\title{Hamiltonian circuits in the tope graphs of alternating arrangements}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We show that the tope graph of an alternating arrangement of $n$ hyperplanes in $\R^d$, with
+$n,d\ge2$, has a Hamiltonian circuit if and only if its odd-even invariant is zero. The graph joins two
+regions when they share a facet, and the invariant is the absolute difference between the numbers of
+regions with an even and with an odd number of minus signs in their sign vectors.
+The invariant, determined by Lawrence for $d\le n$, is
+nonzero exactly when $n$ is even, $d$ is odd and $d\le n$. For $2\le d\le n$ our result says that the words of
+length $n$ in two letters in which at most $k=d-1$ pairs of neighboring letters differ can be listed
+cyclically, flipping one letter at each step, if and only if $n$ or $k$ is odd. The result answers a
+question of Kemper and Lawrence, who proved the cases $d=3$ and $d=n-1$ for odd $n$. The proof is an
+induction on odd lengths that adds two letters at a time, followed by one step to even length.
+Both statements are checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization
+and text were produced by AI models from OpenAI and Anthropic, working under
+the author's direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 52C35, 52C40, 05C45. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Fix real numbers $\alpha_1<\dots<\alpha_n$. A real polynomial of degree less than $d$ that
+vanishes at none of them has a pattern of $n$ signs. Can all the patterns that occur be listed
+in a circle, each once, so that neighboring patterns differ in one sign? Each step flips one sign,
+so such a list has as many patterns with an even number of minus signs as with an odd number. Kemper and
+Lawrence \cite{KL} asked in 2016 whether this is the only obstruction. We show that it is: for $n,d\ge2$
+the list exists except when $n$ is even, $d$ is odd
+and $d\le n$.
+
+In geometric terms, the polynomials form the space $\R^d$ of their coefficients, and those
+vanishing at $\alpha_i$ form a hyperplane $H_i$ through the origin. The $H_i$ make up an \emph{alternating
+arrangement}. A point of $\R^d$ on none of them has a \emph{sign vector}, the pattern of signs of
+its polynomial. The \emph{tope graph} of the arrangement has as its vertices the sign vectors that
+occur, two being adjacent when they differ in exactly one sign, so the circular lists are its
+Hamiltonian circuits. The \emph{odd-even invariant} $\inv$, introduced by
+Lawrence \cite{L}, is the absolute value of the difference between the numbers of these vectors
+with an even and with an odd number of minus signs. As noted, a Hamiltonian circuit forces $\inv=0$
+\cite[Theorem~1]{KL}.
+
+The sign vectors correspond to the regions, called \emph{topes}, into which the hyperplanes cut the space,
+and are adjacent when their regions share a facet. Up to combinatorial type every
+alternating arrangement arises as above, and the type depends only on $n$ and $d$ \cite[Section~3]{KL}.
+Section~\ref{sec:lean} compares the definitions.
+
+The converse, that $\inv=0$ gives a Hamiltonian circuit, fails for infinitely many arrangements of
+hyperplanes through the origin, as Kemper and Lawrence \cite{KL} showed, prompted by a question of Reiner.
+For $n=d$, they noted,
+all sign vectors occur, the graph is that of the $n$-cube, and a circuit is a cyclic Gray code. They found
+circuits for odd $n$ when $d=3$ or $d=n-1$, and wrote that these results and ``some small
+examples'' lead to ``a very natural question'' \cite[Section~6, Question~4]{KL}:
+\begin{quote}
+Is it true that the tope graph of an alternating arrangement $\mathcal A$ of $n$ hyperplanes in
+$\R^d$ has a Hamiltonian circuit if and only if $\inv(\mathcal A)=0$?
+\end{quote}
+Theorem~\ref{thm:main} answers it for all $n,d\ge2$.
+
+\begin{theorem}\label{thm:main}
+Let $n,d\ge2$. The tope graph of an alternating arrangement of $n$ hyperplanes in $\R^d$ has a
+Hamiltonian circuit if and only if its odd-even invariant is zero. This is the case if and only
+if $n<d$, or $n$ is odd, or $d$ is even.
+\end{theorem}
+
+For $d\le n$ the second sentence is a theorem of Lawrence \cite[Theorem~5]{L}. Circuits exist for
+$d=2$ and for $n<d$, where they are immediate, and in the cases of \cite{KL} above. What we add is the
+existence of the circuits in the remaining cases. They are built by an induction that lengthens the
+patterns by two signs. The difficulty is to choose the circuits for different $d$ so that the steps
+flipping the first sign match and the induction can continue. The complete proof is in Lean
+(Section~\ref{sec:lean}); Section~\ref{sec:proof} outlines it.
+
+A polynomial of degree less than $d$ changes sign at most $d-1$ times, and the changes can be
+placed at will. Call a pair of neighboring letters that differ a \emph{change}. The patterns
+are then the words in $+$ and $-$ with at most $k=d-1$ changes \cite[Section~4]{L}, and the
+theorem has a form without geometry.
+
+\begin{corollary}\label{cor:words}
+Let $1\le k<n$. The words of length $n$ in two letters in which at most $k$ pairs of neighboring
+letters differ can be listed cyclically, each once, with exactly one letter changed at each step,
+if and only if $n$ or $k$ is odd.
+\end{corollary}
+
+\begin{observation}\label{obs:tour}
+Figure~\ref{fig:tour} lists the $52$ words of length six with at most three changes as in
+Corollary~\ref{cor:words}.
+\end{observation}
+
+
+\section{The construction}\label{sec:proof}
+
+Let $T(n,k)$ be the set of words of length $n$ in $+$ and $-$ with at most $k$ changes. If $k<n$ and
+both are even, then by Lawrence's theorem the numbers of its words with an even and with an odd
+number of minus signs differ, while each step flips one sign, so there is no circuit.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.118in,y=0.118in]
+\cell{1}{4}\cell{2}{3}\cell{2}{4}\cell{3}{2}\cell{3}{3}\cell{3}{4}\cell{4}{2}\cell{4}{3}%
+\cell{5}{3}\cell{6}{3}\cell{6}{5}\cell{7}{2}\cell{7}{3}\cell{7}{5}\cell{8}{2}\cell{8}{5}%
+\cell{9}{5}\cell{10}{4}\cell{10}{5}\cell{11}{2}\cell{11}{4}\cell{11}{5}\cell{12}{2}\cell{12}{3}%
+\cell{12}{4}\cell{12}{5}\cell{13}{3}\cell{13}{4}\cell{13}{5}\cell{14}{0}\cell{14}{3}\cell{14}{4}%
+\cell{14}{5}\cell{15}{0}\cell{15}{2}\cell{15}{3}\cell{15}{4}\cell{15}{5}\cell{16}{0}\cell{16}{2}%
+\cell{16}{3}\cell{16}{4}\cell{17}{0}\cell{17}{2}\cell{17}{3}\cell{18}{0}\cell{18}{3}\cell{19}{0}%
+\cell{19}{3}\cell{19}{4}\cell{20}{0}\cell{20}{4}\cell{21}{0}\cell{21}{4}\cell{21}{5}\cell{22}{0}%
+\cell{22}{5}\cell{23}{0}\cell{24}{0}\cell{24}{2}\cell{25}{0}\cell{25}{1}\cell{25}{2}\cell{26}{0}%
+\cell{26}{1}\cell{27}{0}\cell{27}{1}\cell{27}{3}\cell{28}{0}\cell{28}{1}\cell{28}{2}\cell{28}{3}%
+\cell{29}{0}\cell{29}{1}\cell{29}{2}\cell{29}{3}\cell{29}{4}\cell{30}{0}\cell{30}{1}\cell{30}{3}%
+\cell{30}{4}\cell{31}{0}\cell{31}{1}\cell{31}{4}\cell{32}{0}\cell{32}{1}\cell{32}{2}\cell{32}{4}%
+\cell{33}{0}\cell{33}{1}\cell{33}{2}\cell{33}{4}\cell{33}{5}\cell{34}{0}\cell{34}{1}\cell{34}{4}%
+\cell{34}{5}\cell{35}{0}\cell{35}{1}\cell{35}{5}\cell{36}{0}\cell{36}{1}\cell{36}{2}\cell{36}{5}%
+\cell{37}{0}\cell{37}{1}\cell{37}{2}\cell{37}{3}\cell{37}{5}\cell{38}{0}\cell{38}{1}\cell{38}{2}%
+\cell{38}{3}\cell{38}{4}\cell{38}{5}\cell{39}{0}\cell{39}{1}\cell{39}{3}\cell{39}{4}\cell{39}{5}%
+\cell{40}{1}\cell{40}{3}\cell{40}{4}\cell{40}{5}\cell{41}{1}\cell{41}{2}\cell{41}{3}\cell{41}{4}%
+\cell{41}{5}\cell{42}{1}\cell{42}{2}\cell{42}{3}\cell{42}{4}\cell{43}{1}\cell{43}{2}\cell{43}{3}%
+\cell{44}{1}\cell{44}{2}\cell{44}{3}\cell{44}{5}\cell{45}{1}\cell{45}{2}\cell{45}{5}\cell{46}{1}%
+\cell{46}{2}\cell{46}{4}\cell{46}{5}\cell{47}{1}\cell{47}{4}\cell{47}{5}\cell{48}{1}\cell{48}{5}%
+\cell{49}{1}\cell{50}{1}\cell{50}{2}\cell{51}{2}
+\draw[gray!70,very thin,step={(1,1)}] (0,0) grid (52,-6);
+\end{tikzpicture}
+\caption{Each column is a word, read from top to bottom, with black for~$-$; the list runs from left to right and returns to the start.}
+\label{fig:tour}
+\end{figure}
+
+\paragraph{Odd length.} We pass from length $n$ to length $n+2$. Let $a$ be the first letter of a
+word $v$ and $\bar a$ the other letter. Writing $aa$, $\bar aa$, $\bar a\bar a$ or $a\bar a$ in
+front of $v$ adds $0$, $1$, $1$ or $2$ changes, so $T(n+2,k)$ splits into four rows, which are
+copies of $T(n,k)$, $T(n,k-1)$, $T(n,k-1)$ and $T(n,k-2)$. Suppose circuits $H$, $K$ and $Q$ on
+these three sets, or in some cases systems of disjoint cycles, are given. We follow $H$ in
+the row $aa$ and $Q$ in the row $a\bar a$. This fails only at a \emph{first-letter step}, a step
+$v\to v'$ that flips the first letter. The letter $a$ depends on the word, so the two letters in front
+would have to flip too. There we make a detour through the two middle rows. With $a$ fixed as the first
+letter of $v$, so that $v'$ begins with $\bar a$, the detours from $H$ and from $Q$ are
+\[
+aav\to aav'\to\cdots\to a\bar av'\to\bar a\bar av'
+\qquad\text{and}\qquad
+a\bar av\to\bar a\bar av\to\cdots\to\bar aav\to\bar aav'.
+\]
+Each arrow flips one letter. The word of $K$ at which a detour enters the middle rows, $v'$ from $H$ and
+$v$ from $Q$, is its
+\emph{start}. From its start the detour
+follows $K$ in the row $\bar a\bar a$, forward if $k$ is odd and backward if $k$ is even.
+It stops at the last word before the next start, crosses there to the row $\bar aa$, and goes back
+along the same words. If every cycle of $K$ contains a start, the detours use up the two middle rows,
+and one cycle is left from each cycle of $H$ and of $Q$. Two cycles that contain opposite sides of a
+square (a $4$-cycle) of the graph are joined by exchanging these for the other two sides. Kemper and
+Lawrence \cite[Theorem~5]{KL} already lengthened words by two letters to pass from the cube to the case
+$d=n-1$.
+
+To repeat this, we carry along four main properties.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(i)] After a first-letter step on $T(n,j)$, $j\ge2$, the first two letters agree.
+\item[(ii)] For even $j\ge2$ the cycles on $T(n,j)$ and on $T(n,j+1)$ have the same first-letter steps.
+\item[(iii)] For $j\ge2$ the cycles on $T(n,j)$ contain the step between each constant word and the word
+obtained by flipping its letter $n-3$. For $3\le j\le n-2$ they also contain this
+step with the first letter flipped in both words. The directions depend only on $j$.
+\item[(iv)] Every cycle of $K$ contains a start.
+\end{enumerate}
+By (i), at a first-letter step of $H$ the word $v'$ has one change fewer than $v$, so it lies on $K$, and
+the first two letters agree at a start from $H$ and, for $k>3$, differ at one from $Q$. For $k=3$
+we direct the circuit $Q$ on $T(n,1)$ so that its detours start at the two constant words, where none
+from $H$ does. So no two detours have the same start. By (ii), the first-letter steps of $K$ are those of
+$H$ if $k$ is odd and those of $Q$ if $k$ is even, and with the direction chosen above each of them ends
+at a start. Hence no first letter is flipped along $K$ inside a detour. The steps in (iii) supply most
+of the squares.
+
+The cases $k=2$, $k=4$ and $k\ge n-1$ are treated separately. On $T(n,2)$ and, for $k\ge n-1$, on
+the cube $T(n,k)$ the induction carries systems of disjoint cycles, and for $k=4$ and $k\ge n-1$
+further squares join the cycles that result. The induction starts from lists written out for $n=5$, and the
+circuits on $T(n,1)$, on $T(n,2)$ and on the cube that Corollary~\ref{cor:words} asks for are given
+separately.
+
+\paragraph{Even length.} Now $n$ is even and $k$ is odd. For $1<k<n-1$ take the circuits on $T(n-1,k)$ and
+$T(n-1,k-1)$, and write $a$ in front of each word $v$ of the first and $\bar a$ in front of each
+word of the second, where $a$ is again the first letter of $v$. By (ii) the two circuits have the same
+first-letter steps. The two copies of such a step are not edges, since the letter in front would have to
+flip too, but their ends form a square, and either pair of opposite sides can replace them. If
+the two steps lie on different cycles, both choices join these, and if on one cycle, one choice keeps it
+whole. After all replacements a single cycle is left. For $k=3$ the
+system of cycles on $T(n-1,2)$ serves in place of a circuit. For $k=1$
+the circuit is immediate, and for $k=n-1$ it is a cyclic Gray code of the cube.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main}, Corollary~\ref{cor:words} and Observation~\ref{obs:tour} are proved in
+Lean~4 with Mathlib, from the definitions above and with no other theorem assumed. In particular, Lean
+proves again when the invariant, determined in \cite{L}, is zero. The axioms used are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, the standard ones of Lean.
+
+In the
+\href{https://github.com/6/clank-lab/tree/alternating-arrangement-tour-v1/results/alternating-arrangement-tour}{code}
+file \texttt{Challenge.lean}, a sign vector is a function \texttt{x} from $\{1,\dots,n\}$ to the
+truth values, with \texttt{true} for minus, and
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \texttt{IsTope $\alpha$ d x} says that some $c\in\R^d$ has
+$\sum_{j<d}c_j\alpha_i^{\,j}<0$ where \texttt{x} is minus and $>0$ elsewhere;
+\item \texttt{signGraph P} is the graph on the sign vectors with property \texttt{P}, two being
+adjacent when they differ in exactly one place;
+\item \texttt{oddEven P} is the difference, in absolute value, between the numbers of these vectors with
+an even and with an odd number of minus signs.
+\end{itemize}
+These are the sign vectors, the tope graph and the invariant of the introduction. Regions and facets
+do not appear in Lean. Theorem~\ref{thm:main} is
+\begin{quote}\ttfamily\small\frenchspacing
+theorem circuit \{n d : $\mathbb N$\} (hn : 2 $\le$ n) (hd : 2 $\le$ d)\\
+\hspace*{3em}\{$\alpha$ : Fin n $\to$ $\R$\} (mono : StrictMono $\alpha$) :\\
+\hspace*{2em}((signGraph (IsTope $\alpha$ d)).IsHamiltonian $\leftrightarrow$ oddEven (IsTope $\alpha$ d)
+= 0) $\wedge$\\
+\hspace*{3em}(oddEven (IsTope $\alpha$ d) = 0 $\leftrightarrow$ n < d $\vee$ Odd n $\vee$ Even d)
+\end{quote}
+Here \texttt{IsHamiltonian} is Mathlib's notion: for more than one vertex, some cycle visits every
+vertex exactly once. Corollary~\ref{cor:words} is \texttt{words}, stated for
+length $n+1$, and Observation~\ref{obs:tour} is \texttt{figure\_tour}.
+
+Kemper and Lawrence \cite[Section~2]{KL} take the regions as vertices, two being adjacent when they share
+a facet. For $d\ge2$ this is the graph on sign vectors, as in \cite[Definitions~2.9 and~2.10]{KSSW}: the
+$H_i$ are distinct, so only one of them separates two regions that share a facet, and if two vectors differ
+only at $i$, a segment between the regions meets $H_i$ alone, so they share a facet. Counting plus signs
+instead, as \cite{KL} and \cite{L} do, gives the same $\inv$, since the two signed counts differ by the
+factor $(-1)^n$.
+
+The construction, its formalization and the text were produced by models from Anthropic. Some
+definitions and one lemma come from an earlier formalization by a model from OpenAI.
+
+\begin{thebibliography}{9}
+
+\bibitem{KL}
+Y. Kemper and J. Lawrence,
+\href{https://doi.org/10.1016/j.ejc.2017.10.002}{The odd-even invariant and Hamiltonian circuits
+in tope graphs}, \emph{European J. Combin.} \textbf{69} (2018), 76--90.
+\href{https://arxiv.org/abs/1610.05039}{arXiv:1610.05039}.
+
+\bibitem{KSSW}
+V. K\"orber, T. Schnieders, J. Stricker and J. Walizadeh, Hamiltonian cycles in simplicial and
+supersolvable hyperplane arrangements, preprint (2025), version~3 (April 9, 2026),
+\href{https://arxiv.org/abs/2508.14538v3}{arXiv:2508.14538v3}.
+
+\bibitem{L}
+J. Lawrence,
+\href{https://doi.org/10.1016/j.ejc.2005.05.006}{The odd-even invariant of an oriented matroid},
+\emph{European J. Combin.} \textbf{27} (2006), 806--813.
+
+\end{thebibliography}
+\end{document}

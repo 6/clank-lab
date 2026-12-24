@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## sandpile-delay v1 (December 24, 2026)
+
+- Answers Šunić's question: in an undirected sandpile model, the transience class can be more than twice the largest transient single stack. In our family the ratio tends to 3.
+- Includes the full proof in Lean.
+
 ## planar-chromatic-roots v2 (December 24, 2026)
 
 - Correction: credit for an earlier proof. [Vyacheslav Krushkal](https://hexagonmath.org/abs/2612.06741v1) posted a proof on December 23, 2026, the day before version 1, that real chromatic roots of planar graphs are dense in $(3,4)$, with negative values at every point other than $\tau+2$. Version 1 did not cite it.

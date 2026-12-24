@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usepackage[title]{appendix}
+\DeclareUnicodeCharacter{2081}{\textsubscript{1}}
+\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb R}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={The critical wedge angle for regular shock reflection in potential flow},
+  pdfauthor={Peter Graham}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\vp}{\varphi}
+\newcommand{\thd}{\theta_{\mathrm d}}
+\newcommand{\ths}{\theta_{\mathrm s}}
+\newcommand{\thc}{\theta_{\mathrm c}}
+\newcommand{\thw}{\theta_{\mathrm w}}
+\newcommand{\Gs}{\Gamma_{\mathrm{shock}}}
+\newcommand{\Gw}{\Gamma_{\mathrm{wedge}}}
+\newcommand{\Gso}{\Gamma_{\mathrm{sonic}}}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\dv}{div}
+\title{The critical wedge angle for regular shock reflection in potential flow}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+When a plane shock meets a symmetric wedge head on, von Neumann's detachment
+conjecture predicts a regular reflection at every wedge angle above the detachment
+angle. For self-similar potential flow, Chen and Feldman proved this when the flow
+behind the incident shock is subsonic or sonic; when it is supersonic, their
+construction stops at a critical angle, where the reflected shock may reach the
+vertex of the wedge, and they left open whether this ever happens above detachment.
+We show that the critical angle is the larger of the detachment angle and the steady
+detachment angle, the largest angle by which a steady shock can turn the flow behind
+the incident shock. Above the detachment angle and up to the steady detachment
+angle, no solution of their class has a reflected shock that stays off the vertex. It
+follows that for adiabatic exponents of at least \(7/5\) regular reflection persists
+down to detachment for every incident shock, while for exponent \(5/4\) and every
+sufficiently strong shock the reflected shock does reach the vertex at an angle above
+detachment. The proof uses a
+maximum principle against the uniform state behind a steady shock, and a blow-up at the
+vertex. The results are proved in Lean from published theorems, the nonexistence without
+any.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean
+formalization and text were produced by AI models from OpenAI and Anthropic,
+working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 35M12, 35R35, 76H05, 76L05. \textit{arXiv subject:} math.AP.
+
+\section{Introduction}
+
+When a plane shock hits a symmetric wedge with half-angle \(\thw\in(0,\pi/2)\), it is reflected, and the pattern grows
+linearly in time (Figure~\ref{fig:setting}). In a \emph{regular} reflection the incident and reflected
+shocks meet at a point \(P_0\) on the wedge. For each \(\thw\) above the detachment angle \(\thd\), exactly two reflected states, a weak
+and a strong one, are possible at \(P_0\); at \(\thd\) they coincide \cite[Theorem~7.1.1]{CF}. Von Neumann's detachment conjecture says that for all \(\thw>\thd\)
+regular reflection occurs globally. For potential flow,
+Chen and Feldman~\cite{CF} proved this when the
+gas behind the incident shock moves with speed \(u_1\) at most its sound speed \(c_1\).
+For \(u_1>c_1\) their theorem holds for \(\thw\in(\thc,\pi/2)\). Here \(\thc\ge\thd\) is the critical angle of Section~\ref{sec:setting}, above which the reflected shock stays away from the vertex.
+Either \(\thc=\thd\), as for \(u_1\le c_1\), or \(\thc>\thd\), and their theorem gives at \(\thw=\thc\) a solution whose
+reflected shock is attached to the vertex. They left open whether the second case occurs, but thought it possible
+\cite[Sections 2.6 and 10.4]{CF}. Chen, Feldman and Xiang state the same alternative in \cite[Theorem~7.3]{CFX}. In \cite[Section~4]{CFX2} they describe existence
+as known on \((\thd,\pi/2)\); for \(u_1>c_1\) the results cited there cover \((\thc,\pi/2)\). We determine \(\thc\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=2.3cm,y=2.3cm,font=\small]
+\draw[gray] (-1.600,0.000) -- (0.000,0.000);
+\draw[line width=1.2pt] (0.000,0.000) -- (1.674,2.900);
+\draw[gray] (0.000,0.000) -- (1.700,0.000);
+\draw[line width=0.8pt] (1.271,2.950) -- (1.271,2.201);
+\draw[line width=0.8pt] (1.271,2.201) -- (0.454,1.583);
+\draw[line width=0.8pt] (0.454,1.583) -- (0.318,1.480);
+\draw[line width=0.8pt] (0.318,1.480) -- (0.183,1.376);
+\draw[line width=0.8pt] (0.183,1.376) -- (0.048,1.270);
+\draw[line width=0.8pt] (0.048,1.270) -- (-0.084,1.163);
+\draw[line width=0.8pt] (-0.084,1.163) -- (-0.213,1.056);
+\draw[line width=0.8pt] (-0.213,1.056) -- (-0.338,0.949);
+\draw[line width=0.8pt] (-0.338,0.949) -- (-0.456,0.843);
+\draw[line width=0.8pt] (-0.456,0.843) -- (-0.567,0.738);
+\draw[line width=0.8pt] (-0.567,0.738) -- (-0.670,0.635);
+\draw[line width=0.8pt] (-0.670,0.635) -- (-0.764,0.534);
+\draw[line width=0.8pt] (-0.764,0.534) -- (-0.846,0.435);
+\draw[line width=0.8pt] (-0.846,0.435) -- (-0.916,0.340);
+\draw[line width=0.8pt] (-0.916,0.340) -- (-0.973,0.248);
+\draw[line width=0.8pt] (-0.973,0.248) -- (-1.015,0.161);
+\draw[line width=0.8pt] (-1.015,0.161) -- (-1.041,0.078);
+\draw[line width=0.8pt] (-1.041,0.078) -- (-1.050,0.000);
+\draw[blue] (0.836,1.447) -- (0.791,1.472);
+\draw[blue] (0.791,1.472) -- (0.745,1.494);
+\draw[blue] (0.745,1.494) -- (0.698,1.514);
+\draw[blue] (0.698,1.514) -- (0.651,1.533);
+\draw[blue] (0.651,1.533) -- (0.602,1.549);
+\draw[blue] (0.602,1.549) -- (0.553,1.562);
+\draw[blue] (0.553,1.562) -- (0.504,1.574);
+\draw[blue] (0.504,1.574) -- (0.454,1.583);
+\draw[thin] (0.450,0.000) -- (0.448,0.047);
+\draw[thin] (0.448,0.047) -- (0.440,0.094);
+\draw[thin] (0.440,0.094) -- (0.428,0.139);
+\draw[thin] (0.428,0.139) -- (0.411,0.183);
+\draw[thin] (0.411,0.183) -- (0.390,0.225);
+\draw[thin] (0.390,0.225) -- (0.364,0.265);
+\draw[thin] (0.364,0.265) -- (0.334,0.301);
+\draw[thin] (0.334,0.301) -- (0.301,0.334);
+\draw[thin] (0.301,0.334) -- (0.265,0.364);
+\draw[thin] (0.265,0.364) -- (0.225,0.390);
+\fill (1.271,2.201) circle (1.3pt);
+\fill (0.454,1.583) circle (1.3pt);
+\fill (-1.050,0.000) circle (1.3pt);
+\fill (0.836,1.447) circle (1.3pt);
+\fill (0.000,0.000) circle (1.3pt);
+\fill (0.275,0.477) circle (1.3pt);
+\node[right] at (1.301,2.201) {\(P_0\)};
+\node[above] at (0.454,1.613) {\(P_1\)};
+\node[below] at (-1.050,0.000) {\(P_2\)};
+\node[below] at (0.000,0.000) {\(P_3=0\)};
+\node[right] at (0.866,1.417) {\(P_4\)};
+\node[right] at (0.305,0.447) {\(O_2\)};
+\node[font=\small] at (0.620,0.240) {\(\theta_{\mathrm w}\)};
+\node[font=\small] at (-0.200,0.600) {\(\Omega\)};
+\node[left] at (-0.620,0.950) {\(\Gamma_{\mathrm{shock}}\)};
+\node[font=\small] at (0.520,1.330) {\(\Gamma_{\mathrm{sonic}}\)};
+\node[right] at (0.630,1.030) {\(\Gamma_{\mathrm{wedge}}\)};
+\node[font=\small] at (-0.600,1.800) {(1)};
+\node[font=\small] at (1.430,2.780) {(0)};
+\node[font=\small] at (0.820,1.670) {(2)};
+\node[left] at (1.271,2.750) {incident shock};
+\end{tikzpicture}
+\caption{The upper half of a regular reflection in the variable \(\xi\) (schematic). The numbers mark the uniform states (0), (1) and~(2).}
+\label{fig:setting}
+\end{figure}
+
+Fix an adiabatic exponent \(\gamma>1\) and densities \(\rho_1>\rho_0>0\) behind and ahead of the
+incident shock. The gas ahead is at rest, so these data determine \(u_1\) and \(c_1\); see~\eqref{eq:incident}. Suppose \(u_1>c_1\). A uniform stream of density \(\rho_1\) and velocity
+\((u_1,0)\) can then be turned by a steady oblique shock. Let \(\ths\) be the
+largest angle by which this is possible, the \emph{steady detachment angle}.
+
+\begin{theorem}\label{thm:main}
+Let \(\gamma>1\), \(\rho_1>\rho_0>0\) and \(u_1>c_1\). Then:
+\begin{enumerate}
+\item[(a)] \(\thc=\max(\thd,\ths)\);
+\item[(b)] for every \(\thw\in(\max(\thd,\ths),\pi/2)\) there is an admissible
+regular reflection, with the reflected shock separated from the vertex;
+\item[(c)] for \(\thd<\thw\le\ths\) there is no admissible solution.
+\end{enumerate}
+\end{theorem}
+
+``Admissible'' has the meaning of \cite[Definitions 15.1.1 and 15.1.2]{CF},
+recalled in Section~\ref{sec:setting}. So the attached case in the theorem of Chen and Feldman
+occurs exactly when \(\ths>\thd\). Both cases are realized.
+
+\begin{corollary}\label{cor:air}
+If \(\gamma\ge 7/5\), then \(\thc=\thd\) for all \(\rho_1>\rho_0>0\).
+\end{corollary}
+
+So for \(\gamma\ge7/5\) an admissible regular reflection exists for every \(\thw\in(\thd,\pi/2)\), by \cite[Proposition~17.1.1]{CF}.
+
+\begin{corollary}\label{cor:attached}
+If \(\gamma=5/4\) and \(\rho_0/\rho_1\le2^{-40}\), then \(\thd<\pi/4<\ths=\thc\), and at
+\(\thw=\thc\) there is an attached solution, whose reflected shock ends at the vertex, in the sense defined in Appendix~\ref{app:fields}.
+\end{corollary}
+
+For \(\thd<\thw<\ths\) the theorem excludes only
+separated shocks; it does not say that attached solutions exist there.
+Wang and Zhou~\cite{WZ} propose two configurations for \((\thd,\thc)\) when \(\thc>\thd\), in which a straight shock with supersonic flow behind it is attached to the vertex, and sketch an existence proof.
+From the steady shock polar, the curve of the velocities behind the steady shocks with a given state ahead, they also argue heuristically that attachment depends only on the state behind the incident shock, with threshold \(\ths\). Neither the bound
+\(\thc\le\max(\thd,\ths)\) nor the absence of separated solutions on \((\thd,\ths]\) is proved there.
+
+Comparing \(\thw\) with the largest steady turning angle has long been a working rule in
+shock-tube studies. Ben-Dor~\cite{BD} and Hu~\cite{Hu} use it to predict when the reflected shock is attached
+to the vertex, and Hu reports an attached regular reflection in sulfur hexafluoride.
+
+In the related problem of a supersonic stream meeting a wedge, Elling and Liu~\cite{EL} noted that no steady
+shock can be attached beyond the largest turning angle, and Bae, Chen and Feldman~\cite{BCF}
+constructed the solution with the weaker of the two possible attached shocks, up to that angle.
+Elling~\cite{E2} proved that global regular reflection can fail above the detachment angle at a corner whose second wall is not the symmetry axis, and expected the detachment criterion to hold for the symmetric wedge.
+In~\cite{E}, Elling excluded regular reflections with the strong state by a maximum principle for the difference from a
+uniform state, a device also used in~\cite{BCF} and in our proof of part~(c).
+
+\subsection*{Idea of the proof}
+
+For (c), take the steady shock through the vertex that turns the stream by \(\thw\), and let \(\vp_q\) be the potential of the uniform state behind it.
+Both \(\vp_q\) and an admissible \(\vp\) satisfy the slip condition (zero normal derivative) on the wedge, and
+their difference solves a linear elliptic equation without zeroth-order term. If the
+shock stood off the vertex, the difference would be negative where the shock
+meets the symmetry axis. We show that it can have a negative minimum nowhere.
+
+For (a) and (b), suppose that \(\thc>\max(\thd,\ths)\). Then there are admissible solutions whose
+shocks approach the vertex. We study the set \(E\) of all limits of the velocity there. In two dimensions the gradient map of
+a steady subsonic solution is open or constant, so blowing up at a boundary point of \(E\) gives a uniform flow next to
+the shock or the wedge. Hence \(\partial E\) lies in the union of the subsonic part of the shock polar and the
+two lines through \(0\) at angles \(\pm\thc\), parallel to the wedge sides. This union does not separate the plane, so \(E\) itself lies in it. Its two parts are
+disjoint, since \(\thc>\ths\), but the velocities on the short piece of axis between shock and vertex connect them.
+
+\section{Setting}\label{sec:setting}
+
+In the self-similar variable \(\xi=x/t\), potential flow is described by a function \(\vp\) with
+\begin{equation}\label{eq:pde}
+\dv(\rho D\vp)+2\rho=0,\qquad
+\rho^{\gamma-1}=\rho_0^{\gamma-1}-(\gamma-1)\bigl(\vp+\tfrac12|D\vp|^2\bigr),\qquad c^2=\rho^{\gamma-1}.
+\end{equation}
+The second relation is Bernoulli's law. The flow velocity is \(D\vp+\xi\). The equation is elliptic where \(|D\vp|<c\). In a uniform state with velocity \(U\) and sound speed \(c\) we have
+\(|D\vp|=|U-\xi|\), so the equation is elliptic inside the \emph{sonic circle} \(|\xi-U|=c\); the state is supersonic at the points outside. For smooth \(\vp\) the first equation of~\eqref{eq:pde} reads
+\begin{equation}\label{eq:nondiv}
+\bigl(c^2I-D\vp\otimes D\vp\bigr):D^2\bigl(\vp+\tfrac12|\xi|^2\bigr)=0 .
+\end{equation}
+Across a shock with normal \(\nu\), \(\vp\) and \(\rho D\vp\cdot\nu\) are continuous, and the
+density increases in the flow direction.
+
+The vertex is \(P_3=0\) (Figure~\ref{fig:setting}). By symmetry we consider the upper half of the flow, above the axis
+\(\{\xi_2=0,\ \xi_1<0\}\) and the wedge side with direction \(\tau=(\cos\thw,\sin\thw)\).
+State~(0), ahead of the incident shock \(\{\xi_1=\xi_1^0\}\), where \(\xi_1>\xi_1^0>0\), is at rest with density \(\rho_0\). State~(1), behind it, has density \(\rho_1\), sound speed \(c_1\), velocity \(U_1=(u_1,0)\)
+and potential \(\vp_1=-\frac12|\xi|^2+u_1(\xi_1-\xi_1^0)\). The incident shock meets the wedge at \(P_0\). State~(2) is the
+weak reflected state at \(P_0\), the less dense one; it is uniform, with potential \(\vp_2\) and velocity \(O_2\) parallel to the wedge. It exists for \(\thw\ge\thd\) \cite[Theorem~7.1.1]{CF}.
+
+An admissible solution is determined by its values in a domain \(\Omega\) bounded by the reflected shock \(\Gs\) from \(P_1\) to a
+point \(P_2=(\xi_1^{P_2},0)\) with \(\xi_1^{P_2}<0\), the segment \(P_2P_3\) of the axis, the wedge segment \(\Gw=P_3P_4\), and the arc \(\Gso\) of the sonic circle of
+state~(2), centered at \(O_2\), from \(P_1\) to \(P_4\). If state~(2) is not supersonic at \(P_0\), then \(\Gso\), \(P_1\) and \(P_4\) are replaced by \(P_0\).
+Between \(P_0\) and \(P_1\) the shock is straight with state~(2) behind it. We use the following
+properties:
+\begin{itemize}
+\item \(\vp\in C^1(\overline\Omega)\), and \(\vp\) is \(C^3\) in \(\Omega\) and up to the relatively open shock, wedge and axis;
+\item \eqref{eq:pde} is elliptic in \(\overline\Omega\setminus\Gso\);
+\item \(\vp=\vp_1\) and the shock conditions hold on \(\Gs\), which lies outside the sonic circle of state~(1);
+\item the slip condition \(\vp_\nu=0\) holds on the axis and the wedge;
+\item the shock with its reflection in the axis is a \(C^1\) curve at \(P_2\);
+\item \(\Gs\) meets the axis and the wedge at most at its endpoints, and \(\xi_1\le\xi_1^{P_1}\) on \(\Gs\).
+\end{itemize}
+
+The critical angle \(\thc\) \cite[Definition~15.7.3]{CF} is the infimum of all \(\theta^*\in(\thd,\pi/2]\) such that for each small \(r>0\),
+\(\dist(\Gs,\Gw\setminus B_r(P_0))\) is bounded below by a positive constant over all admissible solutions with
+\(\thw\in[\theta^*,\pi/2]\), taking normal reflection as the unique admissible solution at \(\pi/2\). It satisfies \(\thc<\pi/2\) \cite[Lemma~15.7.4]{CF}.
+Admissible solutions exist for each \(\thw\in(\thc,\pi/2)\) \cite[Proposition~17.1.1]{CF}.
+
+\section{No separated shock up to \texorpdfstring{\(\ths\)}{the steady detachment angle}}\label{sec:lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(c)]
+Suppose that \(\vp\) is admissible and \(\thd<\thw\le\ths\). Every turning angle in \((0,\ths]\) is attained by a steady shock, so there is one
+through the vertex with upstream velocity \(U_1\) and downstream velocity
+\(q=|q|\tau\), \(0<|q|<u_1\). Its normal \(d=(U_1-q)/|U_1-q|\) has the form \(d=(\sin\beta,-\cos\beta)\) with \(\thw<\beta<\pi/2\), and the
+normal speeds \(S=U_1\cdot d\) and \(N=q\cdot d\) satisfy \(S>c_1\) and \(S>N>0\). Put
+\[
+\vp_q=-\tfrac12|\xi|^2+q\cdot\xi+\vp_1(0),\qquad u=\vp-\vp_q .
+\]
+Where \(\vp=\vp_1\) we have \(u=(U_1-q)\cdot\xi\). In particular \(u(P_2)=(u_1-|q|\cos\thw)\,\xi_1^{P_2}<0\),
+so \(m=\min_{\overline\Omega}u<0\). We show that \(m\) is not attained.
+
+\emph{In \(\Omega\) and on the wedge.} Since \(\vp_q+\frac12|\xi|^2\) is affine, \eqref{eq:nondiv} gives
+\((c^2I-D\vp\otimes D\vp):D^2u=0\). The function \(u\) is not constant, since \(u_{\xi_2}\ne0\) on the axis, as we see next. So
+by the strong maximum principle it has no interior minimum. On the open wedge side \(u_\nu=0\), because both \(D\vp\) and \(q\) are tangential there; by Hopf's lemma there is no minimum either.
+
+\emph{On the axis and at the vertex.} On the open segment \(P_2P_3\), \(u_{\xi_2}=-|q|\sin\thw<0\), so \(u\) decreases into \(\Omega\).
+At \(P_3\) the two slip conditions give \(D\vp=0\). Thus \(Du=-q\), and \(u\) decreases along the wedge.
+
+\emph{On \(\Gs\).} At a minimum the derivative of \(u=(U_1-q)\cdot\xi\) along the shock vanishes, so the shock is normal to \(d\). As \(u<0\),
+\(\zeta=-\xi\cdot d>0\), and the upstream normal speed is \(D\vp_1\cdot d=S+\zeta>0\). The normal component of \(D\vp_1\) into \(\Omega\) is positive on
+\(\Gs\) \cite[Lemma~8.1.7 and Proposition~15.2.1]{CF}, so \(d\) points into \(\Omega\). The tangential derivatives of \(\vp\) and \(\vp_1\) agree and cancel in Bernoulli's law, and the flow
+behind the shock is subsonic. Hence \(D\vp\cdot d=N_1(S+\zeta)\), where \(N_1(s)\) is the speed behind a normal shock with upstream speed \(s>c_1\) and density \(\rho_1\), and
+\(N_1(S)=N\). With \(n=N_1(s)\) and \(c\) the sound speed behind that shock, mass conservation and Bernoulli's law give
+\[
+1-N_1'(s)=\frac{(s-n)(c^2+sn)}{s(c^2-n^2)}>0 .
+\]
+Integration from \(S\) to \(S+\zeta\) yields \(u_d=N_1(S+\zeta)-(N+\zeta)<0\), so \(u\) decreases into \(\Omega\).
+
+\emph{At \(P_2\).} The shock is vertical there, and upwards along it \(u\) has derivative \((U_1-q)\cdot(0,1)=-|q|\sin\thw<0\).
+
+\emph{On \(\Gso\).} At \(P_0\), \(u=|U_1-q|\,|P_0|\sin(\beta-\thw)>0\), which settles the case \(\Gso=\{P_0\}\).
+Otherwise let \(T=\xi\cdot\tau\). Behind \(P_0P_1\) we have \(\vp=\vp_2\), whose velocity \(O_2\) is parallel to \(q\). So
+on \(\Gso\), \(u=u(P_0)+a(T-|P_0|)\) with \(a=(O_2-q)\cdot\tau\), and \(T\le|P_0|\). If \(a\le0\), then \(u>0\) on \(\Gso\). If \(a>0\), then \(u\) is
+smallest on \(\Gso\) at \(P_1\) alone. Suppose that \(u(P_1)=m\). On the segment \(P_0P_1\), \(u\) is linear, positive at \(P_0\) and negative at \(P_1\).
+The tangents of \(\Gs\) are orthogonal to \(D\vp_1-D\vp\), which tends to \(U_1-O_2\ne0\) at \(P_1\). The line \(P_0P_1\) is not vertical, since \(O_2\cdot\tau=|q|+a>0\) gives \(O_2\) a positive second component, and \(P_0\) lies to the right of \(P_1\), since \(P_0-P_1\) is orthogonal to \(U_1-O_2\) and \(T(P_1)<T(P_0)\). As \(\xi_1\le\xi_1^{P_1}\) on \(\Gs\), the shock continues the segment \(P_0P_1\) beyond \(P_1\) in the
+same direction. On \(\Gs\), \(u=(U_1-q)\cdot\xi\) keeps decreasing, against the minimality of \(u(P_1)\).
+\end{proof}
+
+\section{Separation above \texorpdfstring{\(\max(\thd,\ths)\)}{both detachment angles}}\label{sec:upper}
+
+We prove \(\thc\le\max(\thd,\ths)\). With the existence result of Section~\ref{sec:setting}, this gives
+Theorem~\ref{thm:main}(b). The opposite inequality follows from (c): \(\thc\ge\thd\) by definition, and
+\(\thc<\ths\) with \(\ths>\thd\) would give admissible solutions at angles in \((\thd,\ths]\). This completes Theorem~\ref{thm:main}(a).
+
+\paragraph{Flows near the vertex.}
+Let \(u_1\), \(\vp^i\), \(\theta^i\) and \(\theta\) be as in Lemma~\ref{lem:boundary} below.
+Let \((\sigma,T)\) be coordinates normal and tangential to the wedge of angle \(\theta^i\) with origin \(P_3\), \(\sigma>0\) on the side of the flow. Near \(P_3\),
+\[
+\Omega^i=\{\max(0,-T\tan\theta^i)<\sigma<f^i(T)\},\qquad T>T(P_2^i),
+\]
+with uniformly Lipschitz \(f^i\) \cite[Corollary~8.2.14 and Section~15.2]{CF}. Here \(T(P_1^i)\) is bounded below by a positive constant, since \(P_1\) depends continuously on the angle and \(T(P_1)>0\) \cite[Lemma~7.5.9(ii) and Lemma~8.2.11 with (8.2.20)]{CF}; so the sonic arc stays away from \(P_3\). The \(\vp^i\) are uniformly
+Lipschitz and their densities lie between positive constants \cite[Corollary~9.1.3, Lemma~9.1.4 and Proposition~15.2.2]{CF}. Near \(P_3\),
+\begin{equation}\label{eq:mach}
+|D\vp^i|\le(1-\mu)c
+\end{equation}
+with \(\mu>0\) independent of \(i\) \cite[Proposition~15.6.2]{CF}; Appendix~\ref{app:mach} has a short direct proof.
+We reflect \(\vp^i\) and \(\Omega^i\) in the axis and keep their names. The open segment \(P_2^iP_3\) then becomes interior.
+
+Let \(E\) be the set of limits of \(D\vp^i(x^i)\) along subsequences with \(x^i\in\Omega^i\), \(x^i\to P_3\). In a steady flow with the Bernoulli constant of state~(1), the density at velocity \(q\) is given by
+\(\rho(|q|^2)^{\gamma-1}=\rho_1^{\gamma-1}-\frac{\gamma-1}2(|q|^2-u_1^2)\), and \(q\) is subsonic if \(|q|^2<\rho(|q|^2)^{\gamma-1}\). Let \(A\) be the set of subsonic velocities behind a steady shock with upstream state~(1), the subsonic part of its shock polar,
+and \(V_\theta\) the union of the two lines through \(0\) at angles \(\pm\theta\).
+
+\begin{lemma}\label{lem:boundary}
+Let \(u_1>c_1\), and let \(\vp^i\) be admissible solutions with wedge angles \(\theta^i\in(\thd,\pi/2)\), \(\theta^i\to\theta\in(\thd,\pi/2)\) and \(P_2^i\to P_3\).
+Then \(E\) is compact and lies in a closed disk about \(0\) of steady subsonic velocities, and \(\partial E\subset A\cup V_\theta\).
+\end{lemma}
+\begin{proof}
+A set of limits is closed, and the disk is given by \eqref{eq:mach}. Let \(q\in\partial E\) and \(D\vp^i(x^i)\to q\).
+By symmetry let \(x^i\) lie in the closed upper half, and let \(R^i\to0\) be its distance to the union of the shock and the wedge; their mirror images are no nearer.
+
+\emph{The limit domain.} In the coordinates \((\sigma,T)\), translated to \(x^i\) and scaled by \(1/R^i\), the upper half of the domain lies between a lower graph \(L_i\) (wedge and axis)
+and an upper graph \(F_i\) (shock), over \(T>b_i\). Here \(L_i(0)\le0\), \(F_i(0)\ge1\) and \(F_i(b_i)=L_i(b_i)\), so by the Lipschitz bounds \(b_i\) stays below a negative
+constant. Pass to a subsequence for which the domains converge, and let \(G\) be the component of the limit domain that contains the unit ball. If \(F_i(0)\) stays bounded, the upper graphs converge near \(T=0\), and \(\partial G\) contains a piece of the limiting shock. If \(F_i(0)\to\infty\), then
+\(b_i\to-\infty\), the shock disappears from bounded sets, and the wedge is at distance \(1\); so \(\partial G\) contains an open piece of a wedge line.
+
+\emph{Blow-up.} Put
+\(\psi^i(y)=(\vp^i(x^i+R^iy)-\vp^i(x^i))/R^i\). In \eqref{eq:nondiv}, \(D^2(\vp+\frac12|\xi|^2)=D^2\vp+I\), and after scaling the terms from \(I\) have a factor \(R^i\). Moreover \(\vp^i\to\vp_1(P_3)\) at \(P_3\). With its
+coefficients evaluated on the solution, the equation for \(\psi^i\) is linear and uniformly elliptic. The interior \(C^{1,\alpha}\) estimate in the plane makes these coefficients
+H\"older continuous, and the Schauder estimates then bound \(\psi^i\) in \(C^{2,\alpha}\) \cite[Theorems 12.4 and 6.2]{GT}. So a subsequence converges in \(C^2\) on compact subsets of \(G\)
+to a solution \(\psi\) of the steady equation \(\dv(\rho(|D\psi|^2)D\psi)=0\), with \(D\psi(0)=q\) and \(D\psi(G)\subset E\).
+This equation gives \(\det D^2\psi\le0\), with equality only where \(D^2\psi=0\). By uniform ellipticity \(D\psi\) is, up to a reflection, quasiregular, so by Reshetnyak's theorem it is
+constant or open on \(G\) \cite[Theorem~1.2]{Ho}. As \(q\in\partial E\), it is not open at \(0\), so \(D\psi\equiv q\) on \(G\).
+
+On a piece of a wedge line the slip condition passes to the limit weakly, and \(q\in V_\theta\). On a piece of the shock \(\psi\) equals the affine limit of \(\vp_1\),
+so \((q-U_1)\cdot y\) is constant there. By \eqref{eq:mach} \(q\) is subsonic and \(U_1\) is supersonic, so
+\(q\ne U_1\), and the piece is straight with normal \(\nu\) parallel to \(q-U_1\). Passing to the limit in the weak form of \eqref{eq:pde} across the shock gives
+\(\rho(|q|^2)\,q\cdot\nu=\rho_1U_1\cdot\nu\). This is not \(0\), since otherwise \(q=U_1\). As \(|q|<u_1\), the density behind is larger than \(\rho_1\). So \(q\in A\).
+\end{proof}
+
+\begin{lemma}\label{lem:E}
+Let \(u_1>c_1\) and \(\ths<\theta<\pi/2\). Then \(A\cap V_\theta=\varnothing\), and a compact set \(E\) in a closed disk about \(0\) of steady subsonic velocities with
+\(\partial E\subset A\cup V_\theta\) lies in \(A\cup V_\theta\).
+\end{lemma}
+\begin{proof}
+Let \(q\in A\cap V_\theta\). A shock keeps the tangential velocity and the sign of the normal velocity, so \(q\cdot U_1>0\). Hence \(q\) makes the angle \(\theta>\ths\) with \(U_1\), against the definition of
+\(\ths\). Let \(K\) be the disk. The set \(A\cap K\) is empty, a point or an arc, since \(|q|\) increases strictly along the polar on either side of the normal shock, and \(V_\theta\cap K\) consists of two segments crossing at \(0\).
+As these are disjoint compact sets and neither
+separates the plane, their union does not (Janiszewski's theorem). So its complement is connected, and it does not meet
+\(\partial E\). If \(E\) had a point there, it would contain the whole complement. But \(E\) is bounded.
+\end{proof}
+
+\paragraph{Conclusion.}
+Suppose that \(\thc>\max(\thd,\ths)\). By the definition of \(\thc\) there are angles \(\alpha_i\uparrow\thc\) and radii \(r_i>0\) such that the infimum of \(\dist(\Gs,\Gw\setminus B_{r_i}(P_0))\) over admissible solutions with \(\thw\ge\alpha_i\) is \(0\). Away from \(P_0\) and
+\(P_3\) the distance from \(\Gs\) to the wedge has a positive lower bound that is uniform for \(\thw\in[\thd,\pi/2)\) \cite[Proposition~15.4.3]{CF}. So there are
+admissible \(\vp^i\) with angles \(\theta^i\ge\alpha_i\) whose shocks come arbitrarily close to \(P_3\), and \(\theta^i\to\thc\), since separation holds above any angle larger than \(\thc\). Then \(P_2^i\to P_3\) \cite[Corollary~9.3.2 and Section~15.3]{CF}.
+By both lemmas, with \(\theta=\thc\), \(E\subset A\cup V_\theta\).
+
+After reflection the open segment \(I^i=P_2^iP_3\) lies in the flow domain, and it shrinks to \(P_3\). The set \(D\vp^i(I^i)\) is connected. Its closure contains
+\(D\vp^i(P_3)=0\in V_\theta\), and \(D\vp^i(P_2^i)\), the velocity behind a normal shock, which tends to a point of \(A\) by the shock conditions and \(u_1>c_1\). The parts of \(A\) and \(V_\theta\) in the disk of Lemma~\ref{lem:boundary} are compact and disjoint. Take disjoint
+neighborhoods of them. For large \(i\), \(D\vp^i(I^i)\) lies in their union, but it meets both. This contradiction proves \(\thc\le\max(\thd,\ths)\). \qed
+
+\section{The two cases}\label{sec:cases}
+
+By scaling, take \(\rho_1=c_1=1\). Let \(k=\rho_0/\rho_1\) and let \(X=\xi_1^0\) be the speed of the incident shock. The shock conditions give
+\begin{equation}\label{eq:incident}
+u_1=(1-k)X,\qquad X^2=\frac{2(1-k^{\gamma-1})}{(\gamma-1)(1-k^2)} .
+\end{equation}
+Relative to \(P_0\), state~(1) has speed \(X\sqrt{k^2+\tan^2\thw}\) and must be turned by \(\arctan(\tan\thw/k)-\thw\).
+
+\begin{proof}[Proof of Corollary~\ref{cor:air}]
+For \(u_1\le c_1\) this is \cite[Lemma~15.7.4(ii)]{CF}. Let \(u_1>c_1\). We show \(\ths<\pi/4\le\thd\); then Theorem~\ref{thm:main} gives \(\thc=\thd\).
+
+Consider a shock with downstream-to-upstream density ratio \(R>1\), and let \(n>0\) and \(v\) be the normal and tangential components of the velocity behind it. Those ahead of it are \(Rn\) and \(v\), so the
+shock turns the stream by an angle whose tangent is
+\begin{equation}\label{eq:turn}
+\frac{(R-1)\,n|v|}{Rn^2+v^2}\le\frac{R-1}{2\sqrt R}.
+\end{equation}
+For a steady shock with upstream state~(1), Bernoulli's law and \eqref{eq:incident} give \(R^{\gamma-1}<1+\frac{\gamma-1}2u_1^2=1+(1-k^{\gamma-1})\frac{1-k}{1+k}<2\). So \(R<2^{5/2}\), the tangent is less than
+\(0.98\), and \(\ths<\pi/4\).
+
+Suppose that a reflected state exists at \(P_0\) for \(\thw=\pi/4\). There state~(1) has relative velocity \(-X(k,1)\) and is turned into the direction \(-(1,1)\), by an angle of tangent \(t=\frac{1-k}{1+k}\). So
+\eqref{eq:turn} gives \(\sqrt R-1/\sqrt R\ge2t\), that is, \(\sqrt R\ge W:=t+\sqrt{1+t^2}\). By Bernoulli's law and \eqref{eq:incident}, \(R^{\gamma-1}\le1+(1-k^{\gamma-1})y\) with \(y=\frac{1+k^2}{1-k^2}\). Appendix~\ref{app:air} shows that the two bounds on \(R\) contradict each other. Above \(\thd\) there are two reflected states, so \(\thd\ge\pi/4\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:attached}]
+As \(k\le2^{-40}\), \(X^2=8(1-k^{1/4})/(1-k^2)\) and \(u_1^2=8(1-k^{1/4})(1-k)/(1+k)>7\). Consider a stream of density and sound speed \(1\) and speed \(M\), \(M^2>7\), and a wall at angle \(\arctan\kappa\) to it, \(0<\kappa\le1\). For \(\gamma=5/4\) and \(0<s<1/(1+\kappa^2)\), the vector \(M(s,\kappa s)\) is the velocity behind a shock in this stream if and only if \(g(s)=0\), where
+\[
+g(s)=\Bigl[1+\tfrac{M^2}{8}\bigl(1-(1+\kappa^2)s^2\bigr)\Bigr]^4\bigl(s-(1+\kappa^2)s^2\bigr)-(1-s).
+\]
+The function \(g\) is negative at \(0\) and \(1/(1+\kappa^2)\), and \(g(\frac14)\ge\frac18(1+\frac{49}{64})^4-\frac34>0\). So there are two such velocities. With \(M=u_1\) this persists for \(\kappa\) slightly larger than \(1\), so
+\(\ths>\pi/4\). At \(P_0\), for \(\thw\ge\pi/4\), the relative speed is at least \(X\) and the turning angle is in \((0,\pi/4)\), so two reflected states exist. At \(\thw=\thd\) there is only
+one \cite[Theorem~7.1.1]{CF}, so \(\thd<\pi/4\). Theorem~\ref{thm:main} gives \(\thc=\ths>\thd\), and \cite[Theorem~2.6.9]{CF} gives an attached solution at \(\thc\).
+\end{proof}
+
+\section{Formal verification}\label{sec:formal}
+
+The five numbered statements are proved in Lean~4 with Mathlib. Parts (a) and (c) of Theorem~\ref{thm:main} read
+\begin{verbatim}
+theorem critical_angle
+    (localTheory : Cited.LocalTheory) ... (reshetnyak : Cited.Reshetnyak)
+    (D : Data) (hu : D.c₁sq < D.u₁ ^ 2) : θc D = max D.θd D.θs
+theorem no_admissible (D : Data) (hu : D.c₁sq < D.u₁ ^ 2) {θ : ℝ}
+    (hθd : D.θd < θ) (hθ : θ ≤ D.θs) : IsEmpty (Admissible D θ)
+\end{verbatim}
+and the others are
+\begin{center}
+\begin{tabular}{ll}
+Theorem~\ref{thm:main}(b) & \texttt{admissible\_above}\\
+Corollary~\ref{cor:air} & \texttt{critical\_eq\_detachment}\\
+Corollary~\ref{cor:attached} & \texttt{attached\_at\_critical}\\
+Lemma~\ref{lem:boundary} & \texttt{limit\_velocities\_boundary}\\
+Lemma~\ref{lem:E} & \texttt{limit\_velocities\_subset}
+\end{tabular}
+\end{center}
+
+No axiom is used beyond Lean's three standard ones. Theorem~\ref{thm:main}(c) and Lemma~\ref{lem:E} take no cited theorem. Parts (a) and~(b) take eleven as hypotheses, and Lemma~\ref{lem:boundary} takes seven of them. Corollary~\ref{cor:air} also takes \cite[Lemma~15.7.4(ii)]{CF}, for \(u_1\le c_1\), and Corollary~\ref{cor:attached} takes \cite[Theorem~2.6.9]{CF}; its inequalities take none.
+Appendix~\ref{app:cited} lists them, and Appendix~\ref{app:fields} compares the Lean definitions with those of~\cite{CF}. Everything else is proved, including the bound~\eqref{eq:mach}. Lean constructs no admissible or attached solution, so it gives no evidence that the hypotheses are consistent.
+
+The Lean files accompany the paper, with a program that checks the inequalities of Corollary~\ref{cor:attached} independently for \(\rho_0/\rho_1=2^{-40}\), in exact arithmetic.
+
+\begin{appendices}
+\section{The Mach number near the vertex}\label{app:mach}
+
+We prove \eqref{eq:mach}. Write \(M=|D\vp|/c\) and suppose that \(M^2\to1\) along points of \(\Omega^i\) tending to \(P_3\). Near \(P_3\) the upstream speed
+\(|D\vp_1|\) exceeds \(c_1\) by a fixed amount, and there is no point of \(\Gso\). Add to \(M^2\) a smooth radial bump centered at \(P_3\), supported in a fixed small ball, with height
+\(\varepsilon_i\to0\) large compared with \(1-M^2\) at the given points, and take a maximum point of the sum over the closed domain. The sum exceeds \(1\) at the given points and is at most \(1\) outside the ball, so the maximum point lies in the ball, and there \(M^2\to1\) too.
+The maximum is not in \(\Omega^i\) \cite[Theorem~5.2.1(ii)]{CF}, nor on the open wedge or axis \cite[Theorem~5.3.1(ii)]{CF}, since the bump is radial and has zero normal derivative there, nor at \(P_3\), where \(D\vp=0\).
+
+So it lies on the shock. Let \(\nu\) be the normal into the domain and \(e\) a unit tangent, \(n=D\vp\cdot\nu\), \(v=D\vp\cdot e\) and \(r=\rho/\rho_1\). If \(r\) tended to \(1\), \(D\vp\) would approach \(D\vp_1\), which is supersonic by a fixed amount. So \(r-1\) stays away from \(0\), and since \(\rho\) is bounded \cite[Lemma~9.1.4 and Proposition~15.2.2]{CF}, by the shock conditions so do \(n\) and \(c^2-n^2\). Hence \(|v|\) stays positive, which excludes \(P_2\), where \(D\vp\) is horizontal and normal to the shock. Pass to a subsequence along which \(n\), \(v\), \(r\) and \(c\) converge. Let \(H=D^2\vp+I\) and let \(\kappa\) be the curvature of the shock, with \(\partial_e\nu=\kappa e\). Differentiating the shock conditions along it gives
+\[
+H_{ee}=-\kappa(r-1)n,\qquad
+\Bigl(1-\frac{n^2}{c^2}\Bigr)H_{\nu e}=v\Bigl(\frac n{c^2}+\frac1{rn}\Bigr)H_{ee}.
+\]
+At the maximum the tangential derivative of \(M^2\) tends to \(0\), that is, \(nH_{\nu e}+vH_{ee}-2v/(\gamma+1)\to0\). These relations determine the limits of
+\(H_{ee}\) and \(H_{\nu e}\), and \eqref{eq:nondiv} that of \(H_{\nu\nu}\). The result is
+\[
+\partial_\nu M^2\to\frac{2}{n(r+1)}>0,
+\]
+so the sum increases into the domain, a contradiction. \qed
+
+The formal proof follows this one but treats one flow at a time, and
+it does not use \cite[Proposition~15.6.2, Theorem~5.2.1 or Theorem~5.3.1]{CF}.
+
+\section{The inequality for Corollary~\ref{cor:air}}\label{app:air}
+
+Let \(u_1>1\), \(\gamma\ge7/5\), \(t=\frac{1-k}{1+k}\), \(W=t+\sqrt{1+t^2}\) and \(y=\frac{1+k^2}{1-k^2}\). We show that \(\sqrt R\ge W\) and \(R^{\gamma-1}\le1+(1-k^{\gamma-1})y\) cannot both hold. Put \(z=k^{2/5}\) and
+\(r=\frac52(\gamma-1)\ge1\). Bernoulli's inequality gives
+\[
+(1+(1-z)y)^r+yz^r\ge1+r(1-z)y+y(1-r(1-z))=1+y,
+\]
+so \(R^{2/5}\le1+(1-z)y\), and
+\[
+W\le\sqrt R\le Z:=\Bigl(1+\frac{(1-z)(1+z^5)}{1-z^5}\Bigr)^{5/4}.
+\]
+The same inequality gives \(1<u_1^2\le5(1-z)\frac{1-k}{1+k}\), so \(z<0.63\). There \(W\) decreases in \(z\), since \(t\) decreases in \(k\). So does \(Z=\bigl(1+\frac{1+z^5}{1+z+z^2+z^3+z^4}\bigr)^{5/4}\): the numerator of the derivative of the fraction is \(5z^4(1+z+z^2+z^3+z^4)-(1+z^5)(1+2z+3z^2+4z^3)\), which is negative, since for \(0<z<0.63\)
+\[
+5z^4(1+z+z^2+z^3+z^4)<8z^3<3z^2+4z^3<(1+z^5)(1+2z+3z^2+4z^3).
+\] On each of the intervals between \(0,\ 0.15,\ 0.36,\ 0.52,\ 0.6,\ 0.63\) the value of \(Z\) at the left end is less
+than that of \(W\) at the right end:
+\[
+\begin{array}{c|ccccc}
+Z(\text{left})<&2.379&2.158&1.867&1.685&1.616\\
+W(\text{right})>&2.384&2.171&1.879&1.711&1.648
+\end{array}
+\] So \(Z<W\), a contradiction. \qed
+
+\section{The formal conditions}\label{app:fields}
+
+Admissible solutions are defined in Lean as in~\cite{CF}, including the conditions \(\vp_2\le\vp\le\vp_1\) and that \(\vp_1-\vp\) is monotone in certain directions, which Section~\ref{sec:setting} does not list. So is \(\thc\), except that normal reflection is left out. This is a single solution, and its shock has a positive distance from the wedge \cite[Definition~15.7.3]{CF}, so \(\thc\) is the same. The angle \(\ths\) is the largest turning angle on the steady shock polar of the stream \((\rho_1,u_1)\), called \(\theta_d\) in \cite[Lemma~7.3.2(d)]{CF}; the \(\theta_s\) there is the steady sonic angle. The angle \(\thd\) is the infimum of the angles above which two reflected states exist at \(P_0\); an angle with the properties in \cite[Theorem~7.1.1]{CF} equals it.
+Admissible solutions extend a structure \texttt{DetachedReflection}, which lists the conditions used in the proof of Theorem~\ref{thm:main}(c); most are quoted from the definition of an admissible solution, and the others are derived below.
+
+The data in Lean are \(\gamma,\rho_0,\rho_1\) together with \(u_1\) and \(\xi_1^0\), subject to the conditions at the incident shock; by \eqref{eq:incident} these two exist and are determined by the first three.
+
+Most conditions in \texttt{DetachedReflection} are quoted from \cite[Definitions 8.1.1 and 15.1.2]{CF}, with derivatives at the boundary understood as limits from \(\Omega\). The equation is used in the form \eqref{eq:nondiv}, which is equivalent since \(\rho>0\). Three conditions need an argument.
+
+\emph{One side of the shock.} Near a point \(P\) of \(\Gs\) other than \(P_1,P_2\) the shock is a \(C^2\) graph over its tangent, and the rest of \(\partial\Omega\) is at a positive distance. The graph cuts a small ball into two
+connected parts, each inside \(\Omega\) or disjoint from it. Since \(\partial\Omega\) is a simple closed curve, \(P\) is a boundary point of its inside and of its outside, so exactly one part lies in \(\Omega\).
+
+\emph{Parametrization.} The open shock is an embedded \(C^2\) curve, so it has a regular parametrization whose tangent is orthogonal to \(\nu\).
+
+\emph{The normal at \(P_2\).} The shock together with its mirror image is \(C^1\) at \(P_2\). By symmetry its tangent there is horizontal or vertical. If it were horizontal, the curve would be a graph \(\xi_2=f(\xi_1)\) with \(f=-f\), and the shock
+would lie on the axis. So the tangent is vertical. As \(\Omega\) contains points just above \(P_2P_3\), \(\nu\) tends to \((1,0)\) at \(P_2\).
+
+\emph{Attached solutions.} In Corollary~\ref{cor:attached} an \emph{attached solution} has the following meaning, which is that of the Lean structure \texttt{AttachedReflection}. The notation is that of Section~\ref{sec:setting}, with \(P_2=P_3\). The domain \(\Omega\) is bounded and lies in \(\Lambda=\{\xi_2>0,\ \xi_2>\xi_1\tan\thw\}\). Its boundary consists of the open curved shock \(\Gs\), the closed set \(\Gso\), disjoint from \(\Gs\), and the wedge segment \(P_3P_4\), where \(P_4\ne P_3\); the points \(P_1\) and \(P_4\) belong to \(\Gso\). The shock is a curve in \(\Lambda\) from \(P_1\) to the vertex \(P_3\) and lies to the left of \(P_1\). Near each point of the open shock \(\Gs\) it is a smooth graph, with \(\Omega\) on one side. Moreover:
+\begin{itemize}
+\item \(\vp\) is smooth in \(\Omega\), continuous on \(\overline\Omega\) and Lipschitz, and \(D\vp\) extends continuously to \(\overline\Omega\setminus\{P_3\}\);
+\item \eqref{eq:nondiv} holds in \(\Omega\), and \(|D\vp|<c\) on \(\overline\Omega\setminus(\Gso\cup\{P_3\})\);
+\item \(\vp=\vp_1\) and \(\rho D\vp\cdot\nu=\rho_1D\vp_1\cdot\nu\) on \(\Gs\), and \(\vp_\nu=0\) on the open segment \(P_3P_4\);
+\item \(\vp_2\le\vp\le\vp_1\) in \(\Omega\);
+\item if state~(2) is supersonic at \(P_0\), then \(\Gso\) is an arc of its sonic circle from \(P_4\) to \(P_1\), shorter than a half circle; otherwise \(\Gso=\{P_0\}\). In both cases \(\vp=\vp_2\) and \(D\vp=D\vp_2\) on \(\Gso\).
+\end{itemize}
+This is less than \cite[Theorem~2.6.9]{CF} provides. Corollary~\ref{cor:attached} does not assert the rest: that \(\vp\) extends to a weak solution in \(\Lambda\), the entropy condition, and the H\"older bounds up to the boundary.
+
+\section{The cited theorems}\label{app:cited}
+
+Theorem~\ref{thm:main}(a) takes eleven hypotheses from published results:
+\begin{itemize}
+\item on the local theory, the critical angle and existence, \cite[Theorem~7.1.1, Lemma~15.7.4(i) and Proposition~17.1.1]{CF} and, as one hypothesis on \(P_1\), \cite[Lemma~7.5.9(ii) and Lemma~8.2.11 with (8.2.20)]{CF};
+\item on the shock, \cite[Corollaries 8.2.14 and 9.3.2 and Proposition~15.4.3]{CF};
+\item on the flow, \cite[Corollary~9.1.3]{CF} and the fact that an admissible solution is a weak solution \cite[Section~9.2]{CF}, tested near the vertex;
+\item the interior estimate \cite[Theorem~4.2.1]{CF} for balls of radius~\(1\), in place of~\cite{GT}, and Reshetnyak's theorem \cite[Theorem~1.2]{Ho} for \(C^1\) maps of the plane.
+\end{itemize}
+Statements in~\cite{CF} for angles at which state~(2) is supersonic at \(P_0\) are taken with their extensions in \cite[Sections 15.2 and 15.3]{CF}.
+
+All hypotheses are published results or special cases, quoted in comments beside their Lean declarations, with any change marked.
+
+Corollary~\ref{cor:attached} uses \cite[Theorem~2.6.9]{CF}, with the properties listed in Appendix~\ref{app:fields}. The shape of \(\Omega\) is taken from the figures in~\cite{CF}.
+
+Three statements in~\cite{CF} need a small correction. We read the authors' version of December 8, 2017, with their corrections of July 27, 2023. Our results are not affected: we use the corrected forms.
+\begin{itemize}
+\item In Theorem~4.2.1 the constant \(C\) in (4.2.8) must be allowed to depend on \(r\) too. The proof for \(r=1\) is not affected. For \(r<1\) it passes to \(v(x)=u(rx)/r\), which replaces the bound \(M\) in (4.2.7) by \(M/r\). We use the case \(r=1\), and from it, by the same scaling, the estimate on one fixed ball.
+\item In Corollary~8.2.14(b) the strict inequality for the shock in (8.2.25) is stated up to both endpoints. At \(P_2\) it is an equality, since \(P_2\) lies on the axis. In the extension to the angles for which state~(2) is not supersonic at \(P_0\) (Proposition~15.2.1), it is an equality at \(P_1=P_0\) too, since \(P_0\) lies on the wedge. We use it only strictly between \(P_2\) and \(P_1\).
+\item Proposition~17.1.1 refers to Definition~15.7.4 for the critical angle. This should be Definition~15.7.3.
+\end{itemize}
+\end{appendices}
+
+\small
+\begin{thebibliography}{99}
+\bibitem{BCF} M. Bae, G.-Q. G. Chen and M. Feldman, \emph{Prandtl--Meyer reflection configurations, transonic shocks, and free boundary problems}, Mem. Amer. Math. Soc. \textbf{301} (2024), no.~1507. \url{https://doi.org/10.1090/memo/1507}.
+\bibitem{BD} G. Ben-Dor, \emph{Regions and transitions of nonstationary oblique shock-wave diffractions in perfect and imperfect gases}, UTIAS Report 232, University of Toronto, 1978.
+\bibitem{CF} G.-Q. G. Chen and M. Feldman, \emph{The mathematics of shock reflection-diffraction and von Neumann's conjectures}, Annals of Mathematics Studies 197, Princeton University Press, 2018. \url{https://doi.org/10.1515/9781400885435}.
+\bibitem{CFX} G.-Q. G. Chen, M. Feldman and W. Xiang, \emph{Convexity of self-similar transonic shocks and free boundaries for the Euler equations for potential flow}, Arch. Ration. Mech. Anal. \textbf{238} (2020), 47--124. \url{https://doi.org/10.1007/s00205-020-01528-0}.
+\bibitem{CFX2} G.-Q. G. Chen, M. Feldman and W. Xiang, \emph{Low regularity of self-similar solutions of two-dimensional Riemann problems with shocks for the isentropic Euler system}, Ann. PDE \textbf{12} (2026), no.~1, Paper No.~8. \url{https://doi.org/10.1007/s40818-025-00225-z}.
+\bibitem{E} V. Elling, \emph{Non-existence of strong regular reflections in self-similar potential flow}, J. Differential Equations \textbf{252} (2012), 2085--2103. \url{https://doi.org/10.1016/j.jde.2011.10.017}.
+\bibitem{E2} V. Elling, \emph{Instability of strong regular reflection and counterexamples to the detachment criterion}, SIAM J. Appl. Math. \textbf{70} (2009), 1330--1340. \url{https://doi.org/10.1137/080724769}.
+\bibitem{EL} V. Elling and T.-P. Liu, \emph{Supersonic flow onto a solid wedge}, Comm. Pure Appl. Math. \textbf{61} (2008), 1347--1448. \url{https://doi.org/10.1002/cpa.20231}.
+\bibitem{GT} D. Gilbarg and N. S. Trudinger, \emph{Elliptic partial differential equations of second order}, 2nd ed., Springer, 1983.
+\bibitem{Ho} I. Holopainen, \emph{Quasiregular mappings and the \(p\)-Laplace operator}, Contemp. Math. \textbf{338} (2003), 219--239. \url{https://doi.org/10.1090/conm/338/06075}.
+\bibitem{Hu} T. C. J. Hu, \emph{Pseudo-stationary oblique-shock-wave reflections in a polyatomic gas---sulfur hexafluoride}, UTIAS Technical Note 253, University of Toronto, 1985.
+\bibitem{WZ} Q. Wang and J. Zhou, \emph{Configurations of shock regular reflection by straight wedges}, Commun. Appl. Math. Comput. \textbf{5} (2023), 1256--1273. \url{https://doi.org/10.1007/s42967-022-00207-z}.
+\end{thebibliography}
+\end{document}

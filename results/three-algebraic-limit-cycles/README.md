@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25584959](https://doi.org/10.5281/zenodo.25584959)
+
 Every step of our own is proved in Lean and replayed by the Lean kernel. An independent AI reader compared the main results' wording with their Lean statements; some supporting lemmas' wording, and remarks in the text that rest only on them, were not separately compared.
 
 ## Abstract
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A cubic system with three algebraic limit cycles}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/three-algebraic-limit-cycles-v1/results/three-algebraic-limit-cycles}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/three-algebraic-limit-cycles-v1/results/three-algebraic-limit-cycles}},
+  doi          = {10.5281/zenodo.25584959}
 }
 ```

@@ -9,6 +9,7 @@ Zenodo records.
 - Proves Thomassen's conjecture that the real chromatic roots of planar graphs are dense in $[3,4]$.
 - Shows that at every $x$ in $(3,4)$ other than $\tau+2$, with $\tau$ the golden ratio, some planar graph has a negative chromatic polynomial.
 - Both theorems are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25593193](https://doi.org/10.5281/zenodo.25593193)
 
 ## three-algebraic-limit-cycles v1 (December 23, 2026)
 

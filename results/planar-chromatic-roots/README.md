@@ -10,7 +10,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25593193](https://doi.org/10.5281/zenodo.25593193)
+Archived on Zenodo: [doi:10.5281/zenodo.25602520](https://doi.org/10.5281/zenodo.25602520)
 
 Every statement of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; one supporting lemma's wording was not separately compared. That statement is Proposition 8 in Appendix C; another AI reader compared it with its Lean statement afterwards and found no difference in substance.
 
@@ -54,6 +54,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Real chromatic roots of planar graphs are dense between 3 and 4}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/planar-chromatic-roots-v2/results/planar-chromatic-roots}},
-  doi          = {10.5281/zenodo.25593193}
+  doi          = {10.5281/zenodo.25602520}
 }
 ```

@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## planar-chromatic-roots v1 (December 24, 2026)
+
+- Proves Thomassen's conjecture that the real chromatic roots of planar graphs are dense in $[3,4]$.
+- Shows that at every $x$ in $(3,4)$ other than $\tau+2$, with $\tau$ the golden ratio, some planar graph has a negative chromatic polynomial.
+- Both theorems are checked in Lean. This work has not yet been reviewed by experts.
+
 ## three-algebraic-limit-cycles v1 (December 23, 2026)
 
 - Gives an explicit cubic planar polynomial system with three algebraic limit cycles on one irreducible invariant curve of degree five.

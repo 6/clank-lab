@@ -1,0 +1,397 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Real chromatic roots of planar graphs are dense between 3 and 4},
+  pdfauthor={Peter Graham}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eq}[2]{[c_{#1}=c_{#2}]}
+
+\title{Real chromatic roots of planar graphs are dense between 3 and 4}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\newcommand{\drawgraph}[4]{% vertices, edges, inner rim, outer rim
+  \foreach \v/\a/\b in {#1} \coordinate (\v) at (\a,\b);
+  #3
+  \foreach \u/\v in {#2} \draw[gray!80!black] (\u)--(\v);
+  #4
+  \foreach \v/\a/\b in {#1} \node[circle,fill=white,draw,inner sep=0pt,minimum size=11pt,font=\scriptsize] at (\v) {$\v$};}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Thomassen's conjecture that the real chromatic roots of planar graphs are dense
+in the interval $[3,4]$. Perrett and Thomassen had proved this outside a short interval around
+$\tau+2$, where $\tau$ is the golden ratio, and the part of that interval below $\tau+2$
+is due to Royle and Lee. We show that for every $x$ in $(3,4)$ other than $\tau+2$
+some planar graph has a negative chromatic polynomial at $x$. Results of Tutte and of Perrett and
+Thomassen exclude such a graph at $\tau+2$ itself. Near $\tau+2$ the proof uses nested copies of
+a planar ring between two $4$-cycles and compares the real and complex
+eigenvalues of a $3\times3$ matrix. The density theorem and the negative values are checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, computations, Lean formalization
+and text were produced by AI models from OpenAI and Anthropic, working under the author's
+direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 05C31, 05C15, 05C10. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Where do the real chromatic roots of planar graphs, the real zeros of their chromatic polynomials $P_G$, lie?
+Thomassen \cite[p.~504]{T} proved that they are dense in $[32/27,3]$ and conjectured that they are dense in $[3,4]$ as
+well \cite[p.~497]{T}; see also \cite[Conjecture~1.1]{PT}. We prove this conjecture. Conjecture~3.6 of \cite{T} also includes the conjecture of
+Birkhoff and Lewis that planar graphs have no real chromatic roots in $[4,\infty)$, which we do not treat.
+A recent AI-written preprint of Morrison \cite{KM}, with a Lean proof, shows that $P_G(x)>0$ for every planar graph $G$ and every real $x\ge5-10^{-10^{10^5}}$.
+For graphs in general, Qin and Zhang \cite{QZ} prove in a recent preprint that the chromatic roots are the nonnegative integers and the noninteger algebraic integers whose real conjugates all exceed $32/27$.
+We also show that for every $x$ in $(3,4)$ other
+than $\tau+2=(5+\sqrt5)/2\approx3.618$, where $\tau$ is the golden ratio, some planar graph $G$ is negative at $x$,
+meaning $P_G(x)<0$.
+
+\begin{theorem}\label{thm:dense}
+The real chromatic roots of planar graphs are dense in $[3,4]$.
+\end{theorem}
+
+\begin{theorem}\label{thm:negative}
+For every real $x\in(3,4)$ with $x\ne\tau+2$ there is a planar graph $G$ with $P_G(x)<0$.
+\end{theorem}
+
+Tutte proved that $P_G(\tau+2)>0$ for every planar triangulation $G$, and Perrett and Thomassen
+\cite[Theorems~1.3 and~3.2]{PT} extended this to all planar graphs. Perrett \cite[Conjecture~6.17]{P}
+conjectured that $\tau+2$ is the only real number below $4$ at which every planar graph has a positive chromatic
+polynomial; see also \cite[Conjecture~3.3]{PT}. Corollary~\ref{cor:positive} below shows that no other real number below $4$ has this property. Answering a question of Petrov, Royle \cite{MO} stated the strong belief that
+$\tau+2$ is the only point of $(3,4)$ at which every planar graph is positive, with the proof still incomplete slightly above $\tau+2$.
+
+Perrett and Thomassen \cite[Theorem~1.2]{PT} proved density in $(3,t_1)\cup(t_2,4)$ with $t_1\approx3.618032$ and
+$t_2\approx3.618356$. They found planar graphs with negative values there and showed
+that such values give roots. We follow this plan. Perrett's thesis \cite{P} reports that Royle proved density in
+$(t_1,\tau+2)$, and Royle's slides on joint work with Lee \cite{RL} give the graphs and
+the argument. The slides also list computed roots that approach $\tau+2$ from above, and ask
+how to prove density there. We prove the known parts again so that the whole proof is checked in Lean. In a recent preprint, Mactabi \cite{M} proves that
+real chromatic roots of planar triangulations accumulate at $\tau+2$. For every point of $(\tau+2,4)$, Proposition~2.2 there
+gives a triangulated disk whose three transfer eigenvalues satisfy strict sign conditions. The preprint uses
+this to show that such roots also accumulate at every Beraha number $4\cos^2(\pi/\ell)$ in that interval. It does not state that they are dense there.
+In Appendix~\ref{sec:disks} we glue two copies of such a disk and add one edge. This gives a planar graph with a negative value, so
+Theorem~\ref{thm:negative} above $\tau+2$ also follows from that proposition.
+
+Earlier arguments follow the sign of the coefficient of the largest eigenvalue of a transfer matrix.
+Near $\tau+2$ we argue by contradiction instead. If no planar graph were negative at $x$, then the
+eigenvalue of largest modulus could be taken real, as in the Perron--Frobenius theorem
+(Lemma~\ref{lem:real}), and an inequality between the coefficients of the characteristic polynomial excludes this.
+The hard step was to find a ring of vertices for which this works just above $\tau+2$.
+
+\begin{corollary}\label{cor:two}
+The real chromatic roots of planar graphs are dense in $[2,4]$.
+\end{corollary}
+
+\begin{corollary}\label{cor:full}
+Assume that the real chromatic roots of planar graphs are dense in $[32/27,2]$, which follows from Thomassen's theorem
+\cite[Theorem~3.4]{T}. Then the real chromatic roots of planar graphs are dense in $[32/27,4]$.
+\end{corollary}
+
+\begin{corollary}\label{cor:positive}
+For every real $x<4$ with $x\ne\tau+2$ there is a planar graph $G$ with $P_G(x)\le0$.
+\end{corollary}
+
+For Corollary~\ref{cor:two} we use that $K_4$ is negative on $(2,3)$. Corollary~\ref{cor:full} combines
+Corollary~\ref{cor:two} with Thomassen's theorem that these roots are dense in $[32/27,2]$ (the case of tree-width at most $2$
+in \cite[Theorem~3.4]{T}; such graphs are planar). Corollary~\ref{cor:positive} is
+Theorem~\ref{thm:negative} for $x>3$, and for $x\le3$ one of the complete graphs $K_1,\dots,K_4$ has $P_G(x)\le0$.
+
+\section{Rings between two 4-cycles}\label{sec:rings}
+
+We prove Theorem~\ref{thm:negative} in three ranges: $(3,\tau+2)$ and $(\tau+2,3.622]$ in this section, and
+$[3.622,4)$ in Appendix~\ref{sec:upper}.
+
+Let $K$ be a plane graph whose outer face is bounded by a $4$-cycle, the rim, with vertices
+$0,1,2,3$ in order. For a positive integer $x$ and a proper coloring $c$ of the rim with $x$ colors, the number of extensions of $c$ to
+$K$ is
+\[
+ \alpha(x)+\beta(x)\eq02+\gamma(x)\eq13
+\]
+for some polynomials $\alpha,\beta,\gamma$, where a bracket is $1$ if the equation holds and $0$ if not.
+To see this, write each condition $c_u\neq c_v$ as $1-[c_u=c_v]$ and expand. Each term prescribes a noncrossing
+partition of the rim, and terms that join two neighbors on the rim vanish.
+A planar ring between this rim and a new $4$-cycle around it, which may share vertices with the old one,
+acts on the vectors $(\alpha,\beta,\gamma)$ as a $3\times3$ matrix $M(x)$ with polynomial entries.
+
+Start with the rim alone, with the chord $02$, or with the chord $13$. The columns of
+\[
+ S=\begin{pmatrix}1&1&1\\0&-1&0\\0&0&-1\end{pmatrix}
+\]
+are the three vectors. Put $N$ copies of the ring around, and finally add a new vertex outside, joined
+to rim vertex $0$, to $0$ and $2$, or to $1$ and $3$. This last step is a $3\times 3$ matrix $L(x)$
+with determinant $x^3(x-1)^4(x-2)^2(x^2-3x+1)$, which is not zero for $x\geq3$. The entries of $LM^NS$
+at $x$ are the values $P_G(x)$ of nine planar graphs $G$.
+
+\begin{lemma}\label{lem:real}
+Let $L,M,S$ be real square matrices with $L$ and $S$ invertible, and let all entries of $LM^NS$ be
+nonnegative for every $N\ge0$. Then for each nonzero complex eigenvalue $z$ of $M$ there is a real eigenvalue
+$s\ge|z|$ of $M$.
+\end{lemma}
+
+\begin{proof}
+If $M$ has a nonzero eigenvalue, let $z$ be one of largest modulus $\rho$, with eigenvector $v=Sw$, and choose
+$i$ with $(Lv)_i\ne0$. For $0\le t<1/\rho$ the entries of
+$\sum_N t^N LM^NS=L(1-tM)^{-1}S$ are sums of nonnegative terms, so
+\[
+ \frac{|(Lv)_i|}{1-t\rho}=\sum_{N\ge0}t^N|(LM^Nv)_i|\le\sum_k|w_k|\bigl(L(1-tM)^{-1}S\bigr)_{ik}.
+\]
+The left side is unbounded as $t\to1/\rho$. If $\rho$ were not an eigenvalue of $M$, the right
+side would stay bounded. So $s=\rho$ is an eigenvalue.
+\end{proof}
+
+Let $M(x)$ have characteristic polynomial $\lambda^3-a\lambda^2+b\lambda-c$ with $c>0$, where $x>3$, and
+suppose that no planar graph is negative at $x$. The product of the eigenvalues is $c$, so one has modulus at least
+$c^{1/3}$, and Lemma~\ref{lem:real} gives a real eigenvalue $s$ with $s^3\ge c$. From
+$s(as-b)=s^3-c$ we get
+\begin{equation}\label{eq:real}
+ s^3\ge c\qquad\text{and}\qquad as\ge b.
+\end{equation}
+
+\subsection*{Below \texorpdfstring{$\tau+2$}{tau+2}}
+
+Join one new vertex to rim vertices $0,1,2$. It replaces vertex $1$ on the rim. Then turn the rim by one place. Repeating
+this builds the triangular strip of circumference $4$. Here
+\[
+ a=b=x-3,\qquad c=(x-3)(x-2).
+\]
+Let $3<x<\tau+2$. Then $0<a<1/\tau$, so $c=a(a+1)<1$. The polynomial $p(\lambda)=\lambda^3-a\lambda^2+a\lambda-c$
+is increasing, since $p'$ has discriminant $4a(a-3)<0$, and $p(1)=1-c>0$. So its real root $s$ is less
+than $1$, and $as\ge b=a$ in \eqref{eq:real} fails. Some planar graph is therefore negative at $x$.
+
+Above $\tau+2$ we use another ring.
+
+\subsection*{Just above \texorpdfstring{$\tau+2$}{tau+2}}
+
+Use the ring with eight new vertices on the left of Figure~\ref{fig:rings}. Counting colorings gives
+\begin{align*}
+ a&=(x-3)(x^7-21x^6+197x^5-1079x^4+3757x^3-8365x^2+11030x-6596),\\
+ b&=-(x-3)^4(5x^8-142x^7+1789x^6-13042x^5+60139x^4-179544x^3\\
+  &\hspace{6.3em}{}+338666x^2-368504x+176716),\\
+ c&=2(x-4)(x-3)^9(x-2)(x^2-9x+19)(x^3-9x^2+29x-32)^2,
+\end{align*}
+and $b^3-ca^3=(x^2-5x+5)H(x)$ for a polynomial $H$ of degree $41$ with integer coefficients.
+On $[3.618,3.622]$ we have $a<0$, $c>0$ and $H>0$ (checked in Lean).
+In the Lean code (Section~\ref{sec:lean}), the ring's matrix is \texttt{MR}, defined in \texttt{PCD/Rings.lean} and derived from the ring in
+\texttt{PCD/RightMatrix.lean}. The factorization and the signs are in \texttt{PCD/Inequality.lean}, where
+$H=-(x-3)^{12}\,\texttt{cH}$. The factor $x^2-5x+5$ vanishes at $\tau+2$ and is positive
+above it, so $b^3>ca^3$ for $\tau+2<x\le3.622$.
+If no planar graph were negative at such an $x$, then \eqref{eq:real} would give $0<s\le b/a$ and hence
+$c\le s^3\le b^3/a^3$. Multiplying by $a^3<0$ gives $ca^3\ge b^3$, a contradiction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=2.1]
+\drawgraph{11/-1/-1,0/0.33/0.32,1/0.02/0.78,2/1/1,3/0.79/0.01,4/0.34/-0.35,5/-0.35/0.34,6/1/-1,7/-1/1,8/-0.18/-0.76,9/-0.76/-0.17,10/-0.24/-0.24}
+{0/1,1/2,2/3,3/0,0/4,0/5,1/5,1/7,2/6,2/7,3/4,3/6,4/5,4/6,4/8,4/10,5/7,5/9,5/10,6/8,6/11,7/9,7/11,8/9,8/10,8/11,9/10,9/11}
+{\fill[gray!25] (0)--(1)--(2)--(3)--cycle;}
+{\draw[very thick] (0)--(1)--(2)--(3)--cycle; \draw[very thick] (7)--(2)--(6)--(11)--cycle;}
+\end{tikzpicture}\qquad\qquad
+\begin{tikzpicture}[scale=2.1]
+\drawgraph{a/-0.47/-0.18,b/-0.06/-0.43,c/-1/-1,d/-0.5/0.45,e/0.19/0.28,f/0.66/-0.16,g/0.31/-0.77,h/1/-1,i/1/1,j/-1/1}
+{a/b,a/c,a/d,a/e,b/c,b/e,b/f,b/g,c/d,c/g,c/h,c/j,d/e,d/i,d/j,e/f,e/i,f/g,f/h,f/i,g/h,h/i,i/j}
+{}
+{\draw[very thick] (j)--(i)--(h)--(c)--cycle;}
+\end{tikzpicture}
+\caption{Left: the ring used just above $\tau+2$. The shaded face is the old rim $0,1,2,3$, and the new rim is
+$7,2,6,11$ in this order, so vertex $2$ lies on both. Right: the graph inside the strip in
+Appendix~\ref{sec:upper}, with rim $j,i,h,c$.}\label{fig:rings}
+\end{figure}
+
+On $[3.622,4)$ we use the triangular strip around the right graph of Figure~\ref{fig:rings}; see
+Appendix~\ref{sec:upper}.
+
+\section{From negative values to roots}
+
+Perrett and Thomassen \cite[Theorem~2.5]{PT} relate negative values to roots for general classes of graphs.
+We need only one direction, for planar graphs. Thomassen \cite[Proposition~2.3]{T} obtains roots by gluing copies of
+graphs along an edge.
+
+\begin{proposition}\label{prop:roots}
+Let $x>2$, and let $G$ be a finite graph drawn in the plane with straight edges and $P_G(x)<0$. Then every
+neighborhood of $x$ contains a chromatic root of a planar graph.
+\end{proposition}
+
+The graphs in the proof of Theorem~\ref{thm:negative}, and $K_4$, can be drawn with straight edges by F\'ary's theorem \cite{F}, so the proposition
+applies to them; Lean constructs the drawings explicitly. In the proof, in Appendix~\ref{sec:roots}, an edge of a smallest negative subgraph is replaced by many parallel paths of odd length.
+
+Theorem~\ref{thm:dense} follows from Theorem~\ref{thm:negative} and Proposition~\ref{prop:roots}, because
+$(3,4)$ without $\tau+2$ is dense in $[3,4]$. Using $K_4$ on $(2,3)$ as well gives Corollary~\ref{cor:two}.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorems~\ref{thm:dense} and~\ref{thm:negative} and Corollaries~\ref{cor:two} and~\ref{cor:positive} are proved in Lean~4 from Mathlib
+alone, including the drawings of the graphs, the matrices and the polynomial inequalities. The
+\href{https://github.com/6/clank-lab/tree/planar-chromatic-roots-v1/results/planar-chromatic-roots}{code}
+file \texttt{Challenge.lean} contains the statements. There a finite simple graph is planar if its vertices can be
+placed at distinct points of $\mathbb R^2$ and its edges drawn as simple arcs that avoid all other vertices and meet
+only at common ends. A real polynomial $P$ is the chromatic polynomial of $G$ if $P(q)$ is the number of proper colorings with $q$
+colors for every natural number $q$; the file proves that there is exactly one. The set
+\texttt{planarRoots} consists of the real zeros of these polynomials. Theorem~\ref{thm:dense} is
+\begin{quote}\ttfamily\small\frenchspacing
+theorem thomassen\_conjecture : Icc (3 : $\mathbb R$) 4 $\subseteq$ closure planarRoots
+\end{quote}
+and Theorem~\ref{thm:negative} is
+\begin{quote}\ttfamily\small\frenchspacing
+theorem negative\_values \{x : $\mathbb R$\} (h0 : 3 < x) (h1 : x < 4)\\
+\hspace*{4em}(hx : x $\neq$ (5 + $\sqrt{}$5)/2) :\\
+\hspace*{2em}$\exists$ (V : Type) (\_ : Finite V) (G : SimpleGraph V) (P : Polynomial $\mathbb R$),\\
+\hspace*{3em}IsPlanar G $\wedge$ IsChromaticPolynomial G P $\wedge$ P.eval x < 0
+\end{quote}
+Corollary~\ref{cor:two} is \texttt{dense\_two\_four}. Corollary~\ref{cor:full} is \texttt{dense\_full}, which
+takes Thomassen's theorem for $[32/27,2]$ as a hypothesis. Corollary~\ref{cor:positive} is \texttt{not\_positive}.
+Proposition~\ref{prop:disks} is \texttt{negative\_of\_disks}. Its hypothesis \texttt{MactabiDisks} is the assumption
+printed there; we have not checked the cited proposition. Lemma~\ref{lem:real} is
+\texttt{exists\_real\_eigenvalue\_ge}, and Proposition~\ref{prop:roots} is \texttt{near\_root}. The proofs use only Lean's standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The commands \texttt{lake exe cache get} and \texttt{lake build} in the folder \texttt{lean} check these proofs.
+Tutte's theorem and the general three-term form in Section~\ref{sec:rings} are not formalized; Lean computes the
+matrices of the rings used directly.
+At three more steps Lean's argument differs, so the printed one is not machine-checked.
+For Lemma~\ref{lem:real}, Lean reaches the inverse of $|z|I-M$ from large real numbers in small steps, not by a power series in $t$.
+Below $\tau+2$ it uses an identity that gives $p(s)>0$ for $s\ge1$, not the monotonicity of $p$.
+In Appendix~\ref{sec:upper} it computes the recurrence from the matrix entries, for graphs with one extra leaf, which multiplies their values by $x-1$.
+
+\begin{appendices}
+\section{From 3.622 to 4}\label{sec:upper}
+
+Here we use the strip of circumference $4$ again, as Royle \cite{R} did for roots close to $4$ and Perrett and
+Thomassen \cite[Lemma~3.5]{PT} did for negative values on $(3.7,4)$, one full layer at a time:
+new vertices $n_0,\dots,n_3$ form the new rim, and $n_i$ is joined to the old rim vertices $i$ and $i+1$ (indices modulo $4$).
+Let $p_N(x)$ be the chromatic polynomial of the graph with $N$ layers around the graph on the right of
+Figure~\ref{fig:rings}. The matrix of a layer has rank two. Its kernel is spanned by $\eq02-\eq13$, whose sum
+over all colorings of the rim is $0$. The other two eigenvalues $\mu,\lambda$ satisfy
+\begin{align*}
+ T&=\mu+\lambda=(x-3)(x^3-9x^2+33x-48),\\
+ D&=\mu\lambda=2(x-3)^3(x-2)(x^2-5x+5),\\
+ T^2-4D&=(x-4)^2(x-3)^2(x^4-10x^3+43x^2-106x+129),
+\end{align*}
+and therefore $p_{N+2}=Tp_{N+1}-Dp_N$ for all $N\ge0$. On $[3.622,4)$ all three are positive. Indeed $x^3-9x^2+33x-48$ is increasing, since its derivative is $3(x-3)^2+6$, and it is
+positive at $3.622$. The factor $x^2-5x+5$ is positive above $\tau+2$. The last factor of $T^2-4D$ is $(x^2-5x+6)^2+(6x^2-46x+93)$, where the
+second quadratic has discriminant $-116$. So we may take $0<\mu<\lambda$. Direct computation gives
+\begin{align*}
+ Tp_0-2p_1&=x(x-1)(4-x)(x-3)^2(x-2)\,w,\\
+ p_1^2-Tp_0p_1+Dp_0^2&=2x^2(x-1)^2(4-x)^3(x-3)^4(x-2)^2(x^2-3x+1)\,f,
+\end{align*}
+where
+\begin{align*}
+ w&=x^8-22x^7+220x^6-1315x^5+5158x^4-13608x^3+23568x^2-24468x+11624,\\
+ f&=x^9-28x^8+357x^7-2723x^6+13709x^5-47308x^4+112040x^3-175686x^2\\
+  &\hspace{2em}{}+165350x-70960.
+\end{align*}
+Both $w$ and $f$ are positive on $[3.622,4)$: written as homogeneous polynomials in $x-3.622$ and $4-x$, of degrees $8$ and $9$,
+they have only positive coefficients (\texttt{w8\_pos} and \texttt{f9\_pos} in \texttt{PCD/Upper.lean}). The second identity says that
+$(p_1-\mu p_0)(p_1-\lambda p_0)>0$, and by the first the two factors have a negative sum. So
+$v=p_1-\mu p_0$ is negative. The recurrence gives $p_{N+1}-\mu p_N=\lambda^Nv\le\mu^Nv$, and by induction
+$\mu p_N\le\mu^N(\mu p_0+Nv)$. The right side is negative for large $N$. This completes the proof
+of Theorem~\ref{thm:negative}.
+
+\section{Proof of Proposition~\ref{prop:roots}}\label{sec:roots}
+
+\begin{proof}[Proof of Proposition~\ref{prop:roots}]
+Choose a subgraph $H$ of $G$ with $P_H(x)<0$ and as few edges as possible. It has an edge $uv$, and
+$P_{H-uv}(x)\ge0$. If this value is $0$, we are done. Otherwise put $D=P_H$ and
+$E=P_{H-uv}-P_H$. These polynomials count the colorings of $H-uv$ in which $u$ and $v$ have different colors and equal
+colors, and $0<-D<E$ at $x$ and hence near $x$.
+
+Replace the edge $uv$ by $m$ parallel paths of odd length $N$. The new graph is planar. With
+$y$ colors and $q=y-1$, the inner vertices of such a path can be colored in $(q^N-q)/y$ ways if the ends have equal
+colors and in $(q^N+1)/y$ ways if not. So the chromatic polynomial of the new graph at $y$ near $x$ is a positive multiple of
+\[
+ E(y)\,r_N(y)^m+D(y),\qquad r_N(y)=\frac{q^N-q}{q^N+1}=1-\frac{q+1}{q^N+1}.
+\]
+Fix a small $\eta>0$ and let $m=\lceil(x-1)^N\rceil$. As $N\to\infty$ through odd numbers,
+$r_N(x-\eta)^m\to0$ and $r_N(x+\eta)^m\to1$. So for large $N$ the polynomial is negative at $x-\eta$ and
+positive at $x+\eta$, and it has a root between them.
+\end{proof}
+
+\section{Two copies of a disk}\label{sec:disks}
+
+\begin{proposition}\label{prop:disks}
+Assume the following part of \cite[Proposition~2.2 and Lemma~2.1]{M}: for every real $q\in(\tau+2,4)$ there are a finite simple graph drawn
+in a disk whose boundary is a $4$-cycle $l,s,r,t$ of the graph, and real polynomials $u,B,D_0$, such that for every positive integer $n$ each proper
+coloring $c$ of the boundary with $n$ colors has
+\[
+ D_0(n)+u(n)\,[c_s=c_t]+(B(n)-D_0(n))\,[c_l=c_r]
+\]
+extensions to a proper coloring of the graph, and such that $u<0$, $0<v<-u$ and $0<e<-u$ at $q$, where $v=u+(q-2)D_0$ and $e=u+(q-1)B$.
+
+Then for every real $q\in(\tau+2,4)$ there is a planar graph $G$ with $P_G(q)<0$.
+\end{proposition}
+
+\begin{proof}
+Take the disk assumed for the given $q$; its boundary is called $(l,x,r,X)$ in \cite{M}. To find $P_G$ below, let $q$ first be a whole number of colors.
+
+Take two copies of the disk and glue them along a path, so that $l$ and $r$ are shared and $t$ in the first copy is $s$ in the second. Join the two outer
+vertices by an edge. The result $G$ is planar. Fix the colors of $l$ and $r$. The other three special vertices use the remaining $N$ colors, where $N=q-1$ if
+$c_l=c_r$ and $N=q-2$ if not. On these colors each copy has the matrix $uI+kJ$, where $J$ is the all-ones matrix, with $k=B$ and $k=D_0$ respectively.
+The entries of $(uI+kJ)^2$ off the diagonal have the sum $(N-1)\bigl((u+Nk)^2-u^2\bigr)$. Hence
+\[
+ P_G(q)=q(q-1)(q-3)(v^2-u^2)+q(q-2)(e^2-u^2),
+\]
+as polynomials, and both terms are negative at the given $q$.
+\end{proof}
+
+\end{appendices}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+
+\bibitem{F}
+I. F\'ary, \href{https://acta.bibl.u-szeged.hu/13574/1/math_011_fasc_004_229-233.pdf}{On straight line representation of planar graphs},
+\emph{Acta Sci. Math. (Szeged)} \textbf{11} (1948), 229--233.
+
+\bibitem{M}
+R. Mactabi, Planar disk filters and real chromatic roots at Beraha numbers,
+\href{https://arxiv.org/abs/2610.23989}{arXiv:2610.23989} (2026).
+
+\bibitem{KM}
+K. Morrison, \emph{The $5-\epsilon$ colour theorem},
+\href{https://hexagonmath.org/abs/2612.06522v1}{hexagon:2612.06522v1} (2026).
+
+\bibitem{MO}
+G. Royle, \href{https://mathoverflow.net/a/503411}{answer} to F. Petrov's question ``For which $q$ is the value of the
+chromatic polynomial of every planar graph at $q$ positive?'', MathOverflow 503398, November 2025.
+
+\bibitem{P}
+T.~J. Perrett, \emph{Roots of the chromatic polynomial}, PhD thesis, Technical University of Denmark, 2016.
+\href{https://backend.orbit.dtu.dk/ws/portalfiles/portal/130447039/phd438_Perrett_T.pdf}{Open copy}.
+
+\bibitem{PT}
+T.~J. Perrett and C. Thomassen,
+\href{https://doi.org/10.1017/S0963548318000184}{Density of chromatic roots in minor-closed graph
+families}, \emph{Combin. Probab. Comput.} \textbf{27} (2018), 988--998.
+
+\bibitem{QZ}
+Z. Qin and M. Zhang, A complete characterization of chromatic roots,
+\href{https://arxiv.org/abs/2612.25865}{arXiv:2612.25865} (2026).
+
+\bibitem{R}
+G. Royle, Planar triangulations with real chromatic roots arbitrarily close to four,
+\emph{Ann. Comb.} \textbf{12} (2008), 195--210.
+\href{https://arxiv.org/abs/math/0511304}{arXiv:math/0511304}.
+
+\bibitem{RL}
+G. Royle, \emph{Real chromatic roots}, slides of a talk on joint work with M. Lee, February 2021.
+\href{https://web.archive.org/web/2021/https://homepages.dcc.ufmg.br/~gabriel/AGT/wp-content/uploads/2021/02/30_Gordon_Royle.pdf}{Archived copy}.
+
+\bibitem{T}
+C. Thomassen,
+\href{https://doi.org/10.1017/S0963548397003131}{The zero-free intervals for chromatic polynomials of
+graphs}, \emph{Combin. Probab. Comput.} \textbf{6} (1997), 497--506.
+
+\end{thebibliography}
+\end{document}

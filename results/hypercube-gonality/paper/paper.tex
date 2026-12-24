@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Divisorial gonality of the hypercube}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\gon}{\operatorname{gon}}
+\newcommand{\sn}{\operatorname{sn}}
+\newcommand{\scw}{\operatorname{scw}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\mfgon}{\operatorname{mfgon}}
+
+\title{Divisorial gonality of the hypercube}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The divisorial gonality of a finite connected graph is the fewest chips that can be placed so that every vertex can be reached by moves in which a set of vertices fires together, each sending one chip along every edge leaving the set, with no vertex going into debt.
+We prove that the divisorial gonality of the $n$-dimensional hypercube $Q_n$ is $2^{n-1}$ for every integer $n \ge 1$, settling the case with all sides equal to $2$ of Josse van Dobben de Bruyn's 2012 grid gonality conjecture (restated for the cube by van Dobben de Bruyn and Dion Gijswijt and previously proved in the refereed literature for $n \le 5$); the two-dimensional case and some higher-dimensional cases are known, and we do not treat larger side lengths.
+Given any positive-rank divisor of degree less than $2^{n-1}$, an elementary edge-isoperimetric bound on $Q_n$ produces an equivalent divisor at which every empty vertex has Dhar burning closure smaller than $2^{n-2}$.
+On the other hand, splitting $Q_n$ into two $(n-1)$-dimensional subcubes and applying subgraph monotonicity of burning closures yields by induction an empty vertex whose burning closure has size greater than $3 \cdot 2^{n-2}$, a contradiction.
+The proof of Theorem 1 is formalized and checked from the definitions in standalone Lean~4.
+
+This work has not yet been reviewed by experts.
+The proofs, Lean formalization, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C57, 05C35. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite connected simple graph.
+Following Baker and Norine~\cite{BN07} and Baker~\cite{Bak08}, a \emph{divisor} on $G$ is a function $D \in \Z^V$, its \emph{degree} is $\deg(D) = \sum_{v \in V} D(v)$, and $D$ is \emph{effective} ($D \ge 0$) if $D(v) \ge 0$ for all $v \in V$.
+The graph Laplacian acts on $f \in \Z^V$ by $(\Delta f)(u) = \deg_G(u)\, f(u) - \sum_{w \sim u} f(w) = \sum_{w \sim u} (f(u) - f(w))$.
+Divisors $D, D'$ are \emph{linearly equivalent} ($D \sim D'$) if $D' = D - \Delta f$ for some $f \in \Z^V$.
+By~\cite[Lemma~2.3]{vDdBG20}, two effective divisors are linearly equivalent if and only if one can be obtained from the other by a sequence of subset-firing moves $D \mapsto D - \Delta \mathbf{1}_U$ (each vertex in $U$ sends one chip along every edge leaving $U$) with every intermediate divisor effective.
+A divisor $D$ has \emph{positive rank} ($r(D) \ge 1$) if $D - D'$ is equivalent to an effective divisor for every effective divisor $D'$ of degree~$1$, equivalently for every unit divisor $\delta_q$ ($q \in V$).
+The \emph{divisorial gonality} is $\gon(G) = \min\{\deg(D) : D \in \Z^V,\ r(D) \ge 1\}$.
+Since every positive-rank divisor is linearly equivalent to an effective one, this minimum may equivalently be taken over effective divisors.
+
+The $n$-dimensional hypercube $Q_n$ has vertex set $V = \{0, 1\}^n$ of size $N = 2^n$, with edges joining vertices that differ in one coordinate.
+Placing one chip on each vertex of one bipartition class yields $\gon(Q_n) \le 2^{n-1}$.
+In his 2012 bachelor's thesis~\cite[Section~4.5, Conjecture~4.6, p.~21]{vDdB12}, van Dobben de Bruyn conjectured that every $d$-dimensional grid graph $G$ of size $m_1 \cdots m_d$ satisfies $\gon(G) = |G| / \max_{i \le d} m_i$; the hypercube $Q_n$ is the case with all sides equal to~$2$.
+In proving that the \emph{treewidth} $\tw(G)$ satisfies $\tw(G) \le \gon(G)$, van Dobben de Bruyn and Gijswijt stated the hypercube case explicitly, noted Chandran and Kavitha's bound $\tw(Q_n) = \Theta(2^n/\sqrt{n})$~\cite{CK06}, and wrote of the upper bound $2^{n-1}$ that ``we believe that equality holds''~\cite[\S4, p.~949]{vDdBG20}.
+The conjecture was restated in~\cite[Exploring Further~3]{Primer26}, and Cenek et al.\ called it ``a long-standing open conjecture''~\cite[\S3.2, p.~140]{Cenek23}.
+
+\begin{theorem}\label{thm:main}
+For every integer $n \ge 1$, the divisorial gonality of $Q_n$ is $\gon(Q_n) = 2^{n-1}$.
+\end{theorem}
+
+Theorem~\ref{thm:main} settles the case with all sides equal to~$2$ of Conjecture~4.6 of~\cite{vDdB12}; the two-dimensional case is known~\cite[Example~4.4]{vDdBG20}, as are three-dimensional grids $P_\ell \square P_m \square P_n$ with $\ell \ge mn/2$ and four-dimensional grids $P_2 \square P_2 \square P_m \square P_n$~\cite{Echavarria22} (arXiv:2103.15253, Corollaries~5.3 and~5.9), and we do not treat larger side lengths.
+
+Prior peer-reviewed results settled $n \le 5$ ($Q_1$ is a tree and $Q_2$ a $4$-cycle, with gonality $1$ and~$2$~\cite[Example~4.2]{vDdBG20}).
+Harp, Jackson, Jensen, and Speeter introduced the \emph{scramble number} $\sn(G)$, proved $\tw(G) \le \sn(G) \le \gon(G)$, and determined $\sn(C \square T) = \gon(C \square T) = \min\{|V(C)|, 2|V(T)|\}$ for a cycle $C$ and tree $T$ and $\sn(C_m \square C_n) = \gon(C_m \square C_n) = \min\{2m, 2n\}$~\cite{HJJS22} (arXiv:2006.01020v2, Theorems~1.1 and~4.1 and Propositions~5.3 and~5.4), yielding $\gon(Q_3) = 4$ via $Q_3 = C_4 \square K_2$ and $\gon(Q_4) = 8$ via $Q_4 = C_4 \square C_4$.
+Echavarria, Everett, Huang, Jacoby, Morrison, and Weber~\cite{Echavarria22} (arXiv:2103.15253, \S5.4, Question~5.16) noted an inductive product approach to $\gon(Q_n) = 2^{n-1}$ via the question of whether $\gon(T \square H)$ can fall below $\min\{|V(H)|, |V(T)|\gon(H)\}$ for a tree $T$ and graph $H$.
+Cenek, Ferguson, Gebre, Marcussen, Meintjes, Morrison, Ostermeyer, and Ramakrishna gave a uniform-scramble proof of $\sn(Q_4) = \gon(Q_4) = 8$~\cite[Proposition~3.1]{Cenek23}, proved $\sn(Q_5) = \gon(Q_5) = 16$~\cite[Theorem~3.6]{Cenek23}, and showed $\sn(Q_n) < 2^{n-1}$ for every $n \ge 6$~\cite[Theorem~3.7]{Cenek23}.
+With Theorem~\ref{thm:main}, this gives $\sn(Q_n) < \gon(Q_n)$ for every $n \ge 6$.
+For starting divisors in $\{0, 1\}^V$, Dean, Everett, and Morrison proved that the \emph{multiplicity-free gonality} $\mfgon(G)$ (the least degree of a positive-rank divisor with values in $\{0, 1\}$) satisfies $\mfgon(K_{n_1} \square \cdots \square K_{n_\ell}) = (n_1 - 1) n_2 \cdots n_\ell$ ($n_1 \le \cdots \le n_\ell$)~\cite[Proposition~5.1]{DEM23}, giving $\mfgon(Q_n) = 2^{n-1}$ for all $n \ge 1$.
+In a Zenodo note that is not peer-reviewed, Eriksson~\cite{Eriksson26} constructed Walsh--Hadamard hyperplane separators to bound the \emph{screewidth} $\scw(G)$ (an upper bound for $\sn(G)$), proving $\sn(Q_n) \le \scw(Q_n) \le \frac{2\log_2 n}{\sqrt{3n}}\, 2^n = o(2^n)$ for $n \ge 4$ (\cite[Theorem~3.2]{Eriksson26}), with $\scw(Q_6) \le 30$, $\scw(Q_7) \le 56$, and $\scw(Q_8) \le 112$ (\cite[Theorem~4.1]{Eriksson26}), so neither invariant can give the bound $2^{n-1}$ for $n = 6, 7, 8$ or for large~$n$; divisorial gonality is left open.
+An unrefereed GitHub repository~\cite{CaleshuRepo} gives a written proof of $\gon(Q_6) = 32$ using Huang's signed cube and a computer-assisted lower bound $56 \le \gon(Q_7) \le 64$.
+
+Our proof bypasses treewidth, scramble, and screewidth obstructions by working directly with effective firing scripts and Dhar's burning algorithm: edge isoperimetry (Lemma~\ref{lem:iso}) yields a maximum-script representative $D^*$ in which every empty vertex has burning closure smaller than $N/4$, whereas subgraph monotonicity of burning closures lets us induct on $n$ along codimension-$1$ subcubes to burn more than $3N/4$ vertices from some empty vertex (Lemma~\ref{lem:burn}).
+The proof is formalized in standalone Lean~4 (Section~\ref{sec:lean}).
+
+\section{Two lemmas}
+
+For $S \subseteq V(Q_n)$, let $\partial S = \{ \{u, w\} \in E(Q_n) : u \in S,\ w \notin S \}$ and $\deg_S(u) = |\{w \in S : w \sim u\}|$.
+Given $c \colon V(Q_n) \to \Z_{\ge 0}$ and $q \in V(Q_n)$, \emph{Dhar's burning closure}~\cite{Dhar90} $B_{Q_n}(c, q)$ is obtained by setting $B_0 = \{q\}$ and $B_{k+1} = B_k \cup \{v \notin B_k : \deg_{B_k}(v) > c(v)\}$ until stabilization at $B_{Q_n}(c, q) = B_{2^n}$.
+Equivalently, $B_{Q_n}(c, q)$ is the unique smallest set $U \subseteq V(Q_n)$ containing $q$ with $\deg_U(v) \le c(v)$ for all $v \notin U$.
+Two immediate properties follow: (i) summing $\deg_B(v) \le c(v)$ over $v \notin B := B_{Q_n}(c, q)$ gives $|\partial B| \le \sum_{v \notin B} c(v) \le \sum_v c(v)$; and (ii) for any codimension-$1$ subcube $H \cong Q_{n-1}$ containing $q$, the set $U := B_{Q_n}(c, q) \cap V(H)$ contains $q$ and obeys $\deg_{H, U}(v) \le \deg_{Q_n, B_{Q_n}(c, q)}(v) \le c(v)$ for all $v \in V(H) \setminus U$, so $B_H(c|_{V(H)}, q) \subseteq B_{Q_n}(c, q)$ (\emph{subgraph monotonicity}).
+
+Lemma~\ref{lem:iso} below is a weak form of the classical edge-isoperimetric inequality in the hypercube due to Harper~\cite{Harper64}, Lindsey~\cite{Lindsey64}, Bernstein~\cite{Bernstein67}, and Hart~\cite{Hart76}.
+We include the short inductive proof for completeness and for direct formalization in Lean.
+
+\begin{lemma}[Edge isoperimetry and cut dichotomy]\label{lem:iso}
+For every $n \ge 1$ and $S \subseteq V(Q_n)$,
+\[
+  |\partial S| \ge g_n(|S|) := \min\bigl(2|S|,\ 2^{n-1},\ 2(2^n - |S|)\bigr).
+\]
+In particular, if $|\partial S| < 2^{n-1}$, then $4|S| < 2^n$ or $4|S| > 3 \cdot 2^n$.
+\end{lemma}
+
+\begin{proof}
+We induct on $n$.
+For $n = 1$ ($K_2$), $g_1(0) = g_1(2) = 0$ and $g_1(1) = 1$, matching $|\partial S|$.
+For $n = 2$ ($C_4$), $g_2(0) = g_2(4) = 0$ and $g_2(1) = g_2(2) = g_2(3) = 2$, and every nonempty proper subset of $C_4$ has boundary at least~$2$.
+
+For the step from $n \ge 2$ to $n + 1$, let $S \subseteq V(Q_{n+1})$.
+Replacing $S$ by $V \setminus S$ if needed preserves $|\partial S|$ and $g_{n+1}(|S|)$, so assume $|S| \le 2^n$.
+Split $Q_{n+1}$ along its first coordinate into $H_0, H_1 \cong Q_n$, and put $S_b = S \cap H_b$, $a = |S_0|$, $b = |S_1|$, with $a \ge b$ by symmetry and $a + b \le 2^n$.
+By the induction hypothesis and the matching between $H_0$ and $H_1$, $|\partial S| = |\partial_{H_0} S_0| + |\partial_{H_1} S_1| + |S_0 \triangle S_1| \ge g_n(a) + g_n(b) + (a - b)$.
+Write $M = 2^{n-2} \in \Z_{\ge 1}$ (so $2^{n-1} = 2M$, $2^n = 4M$, $2^{n+1} = 8M$).
+We distinguish four cases:
+if $a \le M$, then $b \le M$ and $g_n(a) + g_n(b) + a - b = 3a + b \ge 2(a + b)$;
+if $M \le a \le 3M$ and $b \le M$, then $g_n(a) + g_n(b) + a - b = 2M + a + b \ge \min(2(a+b), 4M)$;
+if $M \le a \le 3M$ and $b > M$, then $b \le 3M$ and $g_n(a) + g_n(b) + a - b = 4M + a - b \ge 4M$;
+if $3M < a \le 4M$, then $b < M$ and $g_n(a) + g_n(b) + a - b = 8M - a + b \ge 4M$.
+In every case the bound is at least $g_{n+1}(a + b) = \min(2(a + b), 4M)$.
+Finally, $|\partial S| < 2^{n-1}$ gives $g_n(|S|) < 2^{n-1}$, so $2|S| < 2^{n-1}$ ($4|S| < 2^n$) or $2(2^n - |S|) < 2^{n-1}$ ($4|S| > 3 \cdot 2^n$).
+\end{proof}
+
+\begin{lemma}[Weighted burning closure]\label{lem:burn}
+For every $n \ge 1$ and $c \colon V(Q_n) \to \Z_{\ge 0}$ with $\sum_{v \in V(Q_n)} c(v) < 2^{n-1}$, there is $q \in V(Q_n)$ with $c(q) = 0$ and $4\,|B_{Q_n}(c, q)| > 3 \cdot 2^n$.
+\end{lemma}
+
+\begin{proof}
+We induct on $n$.
+For $n = 1$, $\sum_v c(v) < 1$ forces $c \equiv 0$, so $q = 0$ burns both vertices and $4 \cdot 2 = 8 > 6 = 3 \cdot 2^1$.
+For $n \ge 2$, split $Q_n$ along its first coordinate into $H_0, H_1 \cong Q_{n-1}$.
+Since $\sum_{H_0} c + \sum_{H_1} c < 2^{n-1}$, some $H_i$ satisfies $\sum_{H_i} c < 2^{n-2}$.
+By the induction hypothesis on $H_i$, there exists $q \in H_i$ with $c(q) = 0$ and $4\,|B_{H_i}(c|_{H_i}, q)| > 3 \cdot 2^{n-1}$.
+Let $B = B_{Q_n}(c, q)$.
+Subgraph monotonicity gives $4|B| \ge 4|B_{H_i}(c|_{H_i}, q)| > 3 \cdot 2^{n-1} > 2^n$, while the boundary bound gives $|\partial B| \le \sum_v c(v) < 2^{n-1}$.
+By Lemma~\ref{lem:iso}, either $4|B| < 2^n$ or $4|B| > 3 \cdot 2^n$; since $4|B| > 2^n$, we conclude $4|B| > 3 \cdot 2^n$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Choosing an extremal representative of a divisor class is standard: Baker and Norine~\cite[Section~3.1, Proposition~3.1]{BN07} and van Dobben de Bruyn and Gijswijt~\cite[Lemma~2.4]{vDdBG20} obtain reduced divisors this way relative to a base vertex, and~\cite[Lemma~2.3]{vDdBG20} decomposes a firing script into level sets.
+Here we take the pointwise maximum of firing scripts normalized by their median level rather than fixing a base vertex, so that every empty vertex has a small burning closure simultaneously; the new step is combining this maximum-script representative with the inductive burning closure bound of Lemma~\ref{lem:burn}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $n \ge 1$ and write $N = 2^n$.
+
+\smallskip
+\noindent\emph{Upper bound.}
+Let $V_0 = \{v \in \{0, 1\}^n : \sum_{i=1}^n v_i \equiv 0 \pmod 2\}$ and $V_1 = V \setminus V_0$.
+Flipping the first coordinate gives a bijection $V_0 \to V_1$, so $|V_0| = 2^{n-1}$ and $D = \mathbf{1}_{V_0} \ge 0$ has degree $2^{n-1}$.
+If $q \in V_0$, then $D - \delta_q \ge 0$.
+If $q \in V_1$, setting $f = -\delta_q$ gives $D' = (D - \delta_q) - \Delta f = D - \delta_q + \Delta \delta_q$, with $D'(q) = n - 1 \ge 0$, $D'(v) = 1 - 1 = 0$ for every neighbor $v \sim q$ (all in $V_0$), and $D'(v) = D(v) \ge 0$ elsewhere.
+Hence $r(D) \ge 1$ and $\gon(Q_n) \le 2^{n-1}$.
+
+\smallskip
+\noindent\emph{Lower bound.}
+Suppose for contradiction that some $D_0 \in \Z^V$ satisfies $r(D_0) \ge 1$ and $\deg(D_0) < 2^{n-1}$.
+Applying $r(D_0) \ge 1$ at any $q_0 \in V$ gives an effective divisor $D_1 \sim D_0 - \delta_{q_0}$, so $D := D_1 + \delta_{q_0} \ge 0$ is equivalent to $D_0$, has $r(D) \ge 1$, and has degree $d := \deg(D) < 2^{n-1}$.
+
+For any $f \in \Z^V$ with $D - \Delta f \ge 0$ and any $t \in \Z$, let $S_t(f) = \{v \in V : f(v) \ge t\}$.
+Internal edges of $S_t(f)$ cancel in $\sum_{u \in S_t(f)} (\Delta f)(u)$, and each boundary edge $\{u, w\}$ with $u \in S_t(f)$, $w \notin S_t(f)$ has $f(u) - f(w) \ge 1$, so
+\begin{equation}\label{eq:cutsum}
+  |\partial S_t(f)| \le \sum_{\substack{u \in S_t(f),\, w \notin S_t(f) \\ u \sim w}} \bigl(f(u) - f(w)\bigr)
+  = \sum_{u \in S_t(f)} (\Delta f)(u)
+  \le \sum_{u \in S_t(f)} D(u) \le d < 2^{n-1}.
+\end{equation}
+By Lemma~\ref{lem:iso}, $4|S_t(f)| < N$ or $4|S_t(f)| > 3N$.
+Since $S_t(f) = V$ for $t \le \min f$ and $S_t(f) = \emptyset$ for $t > \max f$, the integer $m(f) := \max\{t \in \Z : 4|S_t(f)| > 3N\}$ exists and satisfies $4|S_{m(f)}(f)| > 3N$ and $4|S_{m(f)+1}(f)| < N$.
+Then $\bar{f} := f - m(f)$ satisfies $\Delta \bar{f} = \Delta f$ and lies in $\mathcal{F}(D) := \{f \in \Z^V : D - \Delta f \ge 0,\ 4|\{f > 0\}| < N,\ 4|\{f < 0\}| < N\}$, which contains~$0$ because $D \ge 0$.
+
+We claim that $\mathcal{F}(D)$ has a pointwise maximum $F \in \mathcal{F}(D)$.
+First, if $f, g \in \mathcal{F}(D)$ and $h = \max(f, g)$, then at each $v \in V$ we have $h(v) \in \{f(v), g(v)\}$ and $h(w) \ge \max(f(w), g(w))$ for $w \sim v$, so $(\Delta h)(v) \le \max((\Delta f)(v), (\Delta g)(v)) \le D(v)$, giving $D - \Delta h \ge 0$.
+Since $\{h > 0\} = \{f > 0\} \cup \{g > 0\}$ satisfies $4|\{h > 0\}| < 2N \le 3N$, the dichotomy at $t = 1$ forces $4|\{h > 0\}| < N$; also $\{h < 0\} \subseteq \{f < 0\}$ obeys $4|\{h < 0\}| < N$, so $h \in \mathcal{F}(D)$.
+Second, for any $f \in \mathcal{F}(D)$ and adjacent $u \sim w$ with $f(u) > f(w)$,~\eqref{eq:cutsum} at $t = f(u)$ retains the single term $f(u) - f(w) \le d$.
+Because $|\{f = 0\}| > N/2 \ge 1$, some $v_0$ has $f(v_0) = 0$; flipping at most $n$ coordinates from $v_0$ to any $v \in V$ gives $f(v) \le n d$.
+Thus for each $u \in V$, some $f_u \in \mathcal{F}(D)$ maximizes $f(u)$, and the finite pointwise maximum $F = \max_{u \in V} f_u$ lies in $\mathcal{F}(D)$ with $g \le F$ pointwise for all $g \in \mathcal{F}(D)$.
+
+Set $D^* := D - \Delta F \ge 0$, so $\deg(D^*) = d < 2^{n-1}$, and take any empty vertex $q \in V$ ($D^*(q) = 0$).
+By $r(D) \ge 1$, there is $h_0 \in \Z^V$ with $D - \Delta h_0 \ge \delta_q \ge 0$.
+Its normalization $g := \overline{h_0} \in \mathcal{F}(D)$ satisfies $D - \Delta g \ge \delta_q$ and $g \le F$.
+Hence $k := F - g \ge 0$ satisfies $D^* + \Delta k = D - \Delta g \ge \delta_q$.
+Let $U := \{v \in V : k(v) > 0\} = \{v \in V : g(v) < F(v)\}$.
+Then: (1) $U \subseteq \{g < 0\} \cup \{F > 0\}$, so $4|U| < 2N \le 3N$;
+(2) for every $v \notin U$, $k(v) = 0$ and $k \ge \mathbf{1}_U$ imply $(\Delta k)(v) = -\sum_{w \sim v} k(w) \le -\deg_U(v)$, so $D^*(v) \ge -(\Delta k)(v) \ge \deg_U(v)$;
+(3) summing over $v \notin U$ gives $|\partial U| \le \sum_{v \notin U} D^*(v) \le d < 2^{n-1}$, whence Lemma~\ref{lem:iso} and $4|U| < 3N$ yield $4|U| < N$;
+(4) $q \in U$, for otherwise $k(q) = 0$ implies $(\Delta k)(q) \le 0$ and $(D^* + \Delta k)(q) \le D^*(q) = 0 < 1$, a contradiction.
+By minimality of Dhar's burning closure, $B_{Q_n}(D^*, q) \subseteq U$, so $4|B_{Q_n}(D^*, q)| \le 4|U| < 2^n$ for every $q$ with $D^*(q) = 0$.
+This contradicts Lemma~\ref{lem:burn} applied to $c = D^*$, proving $\gon(Q_n) \ge 2^{n-1}$.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is formalized in standalone Lean~4.34.0 (\texttt{Challenge.lean} and \texttt{HypercubeGonality.lean}) with no external dependencies (in particular, without Mathlib), no \texttt{sorry}, and no custom axioms, using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The compiled proof replays from scratch in Lean's kernel (\texttt{leanchecker -{}-fresh}) and is accepted by the independent checker \texttt{nanoda}~0.4.33.
+The headline declaration in \texttt{Challenge.lean} is
+\begin{quote}\scriptsize\ttfamily
+theorem hypercube\_gonality (n : Nat) (hn : n $\ge$ 1) :\\
+\hspace*{1em}($\exists$ D : Divisor n, Effective D $\land$ deg D = 2\^{}(n - 1) $\land$ HasPositiveRank D) $\land$\\
+\hspace*{1em}($\forall$ D : Divisor n, HasPositiveRank D $\to$ deg D $\ge$ 2\^{}(n - 1))
+\end{quote}
+Vertices of $Q_n$ are functions \texttt{Fin n $\to$ Bool}, adjacency flips one coordinate, divisors are integer-valued functions on vertices, and linear equivalence subtracts the graph Laplacian, matching~\cite[\S2, \S4]{vDdBG20}.
+Bridge theorems proved in \texttt{HypercubeGonality.lean} confirm agreement with the sum-over-vertices degree, the standard Laplacian formula, and the degree-$1$ divisor definition of positive rank (\texttt{hasPositiveRank\_iff\_div1}); the main declarations and the bridge theorems are listed in \texttt{lean/LEAN.md}.
+The standalone Lean~4 files are available at~\cite{Graham26}; to verify the proof locally with \texttt{elan} installed, run \texttt{lake build} in \texttt{lean/}.
+Nothing in Theorem~\ref{thm:main} lies outside the Lean check.
+Lean uses the Laplacian definition of linear equivalence; that this agrees with the description by subset-firing moves is~\cite[Lemma~2.3]{vDdBG20} and is not formalized.
+
+\begin{thebibliography}{15}
+\footnotesize\raggedright
+\setlength{\itemsep}{0.5pt}
+
+\bibitem{Bak08}
+M.~Baker,
+\emph{Specialization of linear systems from curves to graphs},
+Algebra \& Number Theory \textbf{2} (2008), no.~6, 613--653,
+\url{https://doi.org/10.2140/ant.2008.2.613}; arXiv:math/0701075.
+
+\bibitem{BN07}
+M.~Baker and S.~Norine,
+\emph{Riemann--Roch and Abel--Jacobi theory on a finite graph},
+Adv. Math. \textbf{215} (2007), no.~2, 766--788; arXiv:math/0608360.
+
+\bibitem{Primer26}
+M.~Beougher, K.~Ding, M.~Everett, R.~Huang, C.~Lee, R.~Morrison, and B.~Weber,
+\emph{Chip-firing on the platonic solids: a primer for studying graph gonality},
+Involve \textbf{19} (2026), no.~5, 843--876,
+\url{https://doi.org/10.2140/involve.2026.19.843}; arXiv:2407.05158.
+
+\bibitem{Bernstein67}
+A.~J.~Bernstein,
+\emph{Maximally connected arrays on the $n$-cube},
+SIAM J. Appl. Math. \textbf{15} (1967), no.~6, 1485--1489,
+\url{https://doi.org/10.1137/0115129}.
+
+\bibitem{CaleshuRepo}
+Caleshu,
+\emph{math-conjectures} (unrefereed GitHub repository),
+\url{https://github.com/Caleshu/math-conjectures} (accessed December~23, 2026).
+
+\bibitem{Cenek23}
+L.~Cenek, L.~Ferguson, E.~Gebre, C.~Marcussen, J.~Meintjes, R.~Morrison, L.~Ostermeyer, and S.~Ramakrishna,
+\emph{Uniform scrambles on graphs},
+Australas. J. Combin. \textbf{87} (2023), no.~1, 129--147; arXiv:2108.09821v2.
+
+\bibitem{CK06}
+L.~Sunil~Chandran and T.~Kavitha,
+\emph{The treewidth and pathwidth of hypercubes},
+Discrete Math. \textbf{306} (2006), no.~3, 359--365,
+\url{https://doi.org/10.1016/j.disc.2005.12.011}.
+
+\bibitem{DEM23}
+F.~Dean, M.~Everett, and R.~Morrison,
+\emph{Multiplicity-free gonality on graphs},
+Electron. J. Graph Theory Appl. \textbf{11} (2023), no.~2, 357--380,
+\url{https://doi.org/10.5614/ejgta.2023.11.2.2}; arXiv:2107.12955.
+
+\bibitem{Dhar90}
+D.~Dhar,
+\emph{Self-organized critical state of sandpile automaton models},
+Phys. Rev. Lett. \textbf{64} (1990), no.~14, 1613--1616,
+\url{https://doi.org/10.1103/PhysRevLett.64.1613}.
+
+\bibitem{Echavarria22}
+M.~Echavarria, M.~Everett, R.~Huang, L.~Jacoby, R.~Morrison, and B.~Weber,
+\emph{On the scramble number of graphs},
+Discrete Appl. Math. \textbf{310} (2022), 43--59,
+\url{https://doi.org/10.1016/j.dam.2021.12.009}; arXiv:2103.15253.
+
+\bibitem{vDdB12}
+J.~van Dobben de Bruyn,
+\emph{Reduced divisors and gonality in finite graphs},
+Bachelor's thesis, Mathematisch Instituut, Universiteit Leiden, August~8, 2012 (supervisor: D.~C.~Gijswijt),
+\url{https://web.archive.org/web/2020id_/https://www.math.leidenuniv.nl/scripties/BachvanDobbendeBruyn.pdf}.
+
+\bibitem{vDdBG20}
+J.~van Dobben de Bruyn and D.~Gijswijt,
+\emph{Treewidth is a lower bound on graph gonality},
+Algebr. Comb. \textbf{3} (2020), no.~4, 941--953,
+\url{https://doi.org/10.5802/alco.124}; arXiv:1407.7055.
+
+\bibitem{Eriksson26}
+L.~Eriksson,
+\emph{Walsh--Hadamard hyperplane separators and sub-volume collapse of scramble number and screewidth on hypercubes and Cartesian powers} (not peer-reviewed),
+Zenodo, November~28, 2026,
+\url{https://doi.org/10.5281/zenodo.24641733}.
+
+\bibitem{Graham26}
+P.~Graham,
+\emph{Divisorial gonality of the hypercube} (Lean~4 formalization),
+2026,
+\href{https://github.com/6/clank-lab/tree/hypercube-gonality-v1/results/hypercube-gonality}{code}.
+
+\bibitem{HJJS22}
+M.~Harp, E.~Jackson, D.~Jensen, and N.~Speeter,
+\emph{A new lower bound on graph gonality},
+Discrete Appl. Math. \textbf{309} (2022), 172--179; arXiv:2006.01020v2.
+
+\bibitem{Harper64}
+L.~H.~Harper,
+\emph{Optimal assignments of numbers to vertices},
+J. Soc. Indust. Appl. Math. \textbf{12} (1964), no.~1, 131--135,
+\url{https://doi.org/10.1137/0112012}.
+
+\bibitem{Hart76}
+S.~Hart,
+\emph{A note on the edges of the $n$-cube},
+Discrete Math. \textbf{14} (1976), no.~2, 157--163,
+\url{https://doi.org/10.1016/0012-365X(76)90058-3}.
+
+\bibitem{Lindsey64}
+J.~H.~Lindsey~II,
+\emph{Assignment of numbers to vertices},
+Amer. Math. Monthly \textbf{71} (1964), no.~5, 508--516,
+\url{https://doi.org/10.2307/2312587}.
+
+\end{thebibliography}
+
+\end{document}

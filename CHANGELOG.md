@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## hypercube-gonality v1 (December 24, 2026)
+
+- Proves that the divisorial gonality of the $n$-dimensional hypercube $Q_n$ is $2^{n-1}$ for every integer $n \ge 1$, settling the case with all sides equal to $2$ of van Dobben de Bruyn's 2012 grid gonality conjecture (the general grid conjecture remains open).
+- Combines an edge-isoperimetric maximum-script representative with an inductive weighted burning closure bound via Dhar's burning algorithm.
+- Includes the complete proof from the definitions in standalone Lean 4 (without Mathlib). This work has not yet been reviewed by experts.
+
 ## sandpile-delay v1 (December 24, 2026)
 
 - Answers Šunić's question: in an undirected sandpile model, the transience class can be more than twice the largest transient single stack. In our family the ratio tends to 3.

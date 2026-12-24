@@ -9,6 +9,7 @@ Zenodo records.
 - Shows that the tope graph of an alternating arrangement of $n\ge2$ hyperplanes in dimension $d\ge2$ has a Hamiltonian circuit exactly when its odd-even invariant is zero, answering a question of Kemper and Lawrence.
 - Gives the same result for words with few sign changes, listed cyclically with one sign changed at each step.
 - The theorem and the corollary are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25598260](https://doi.org/10.5281/zenodo.25598260)
 
 ## planar-chromatic-roots v1 (December 24, 2026)
 

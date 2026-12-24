@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## three-algebraic-limit-cycles v1 (December 23, 2026)
+
+- Gives an explicit cubic planar polynomial system with three algebraic limit cycles on one irreducible invariant curve of degree five.
+- Disproves, for degree three, the conjecture of Llibre, Ramírez and Sadovskaia on the maximum number of algebraic limit cycles, and answers negatively Open problem 2 of Llibre and Zhang.
+- The theorem and its corollary are checked in Lean. This work has not yet been reviewed by experts.
+
 ## erasing-pattern-equivalence v1 (December 23, 2026)
 
 - Proves that no algorithm decides whether two patterns over a two-letter alphabet have the same erasing language.

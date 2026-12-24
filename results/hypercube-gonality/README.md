@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25612772](https://doi.org/10.5281/zenodo.25612772)
+
 Every statement of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. The supporting lemmas' wording was not separately compared. No independent AI reader checked the wording of Theorem 1 or the wording of Lemma 3.
 
 One exception: the remark in Section 1 that the scramble number of $Q_n$ is strictly smaller than its gonality for every $n \ge 6$ is not checked in Lean; it combines Theorem 1 with Theorem 3.7 of Cenek et al.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Divisorial gonality of the hypercube}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/hypercube-gonality-v1/results/hypercube-gonality}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/hypercube-gonality-v1/results/hypercube-gonality}},
+  doi          = {10.5281/zenodo.25612772}
 }
 ```

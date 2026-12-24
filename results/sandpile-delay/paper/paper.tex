@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Two linked triangles delay sandpile recurrence}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\st}{\sigma}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Sunic}{\v{S}uni\'c}
+\title{Two linked triangles delay sandpile recurrence}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+In a sandpile model, a site holding at least as many grains as it has outgoing edges topples, sending one grain along each, and grains that reach a sink are lost. Once no site can topple, the state is transient if some state cannot lead to it by adding grains and toppling. The transience class is the largest number of grains that can be put in with a transient state as the result. Zoran \Sunic{} asked whether, in an undirected model, it is at most twice the largest such number for grains put on a single site. We show that it is not. For every integer \(s\ge1\) we give an undirected model with six sites whose transience class is \(6s+42\) and whose single-site maximum is \(2s+26\). The ratio exceeds two for \(s\ge6\) and tends to three. The same models refute the literal form of a conjecture of Ayush Choure and Sundar Vishwanathan, that the two maxima differ by at most the size of the graph, with size read as the number of edges. All numbered statements are checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, figure and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C57, 82C20. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+How many grains can be put on a sandpile before the state after toppling must be recurrent, that is, reachable from every other state? Babai and Gorodezky \cite[Conjecture~8.1]{BG} conjectured that for undirected models the extreme inputs are piles on a single site. We show that the maximum over all inputs can be arbitrarily close to three times the maximum over single-site inputs. So if a constant \(C\) is such that the first maximum is at most \(C\) times the second in every undirected model, then \(C\ge3\). The value \(2\), suggested by an example of \Sunic{} \cite[Proposition~8.5]{BT}, already fails for a model with six sites.
+
+We use the conventions of Babai and Toumpakari \cite[Sections~2, 7.2 and 8.2]{BT}. A model has finitely many sites and a sink, joined by arcs that may be repeated. The sites are strongly connected and the sink can be reached from them. The model is \emph{undirected} if the number \(m_{ij}\) of arcs from site \(i\) to site \(j\) equals \(m_{ji}\) for all sites \(i\) and \(j\). Arcs to the sink are not restricted.
+
+A configuration \(x\) assigns an integer \(x_i\ge0\), its number of grains, to each site. When these grains are put on an empty model, we call \(x\) the input. A site may topple when it holds at least its outdegree \(d_i\), sending one grain along each outgoing arc. Grains sent to the sink disappear, and the sink never topples. A configuration is \emph{stable} if no site can topple, and \(\st(x)\) is the stable result of legal topplings from \(x\). A stable configuration is \emph{recurrent} if it can be reached from every configuration by adding grains and legal topplings, and \emph{transient} otherwise.
+
+Let \(|x|=\sum_i x_i\), and let \(ke_i\) be the configuration with \(k\) grains at site \(i\) and none elsewhere. The global and local transience classes of a model \(X\) are
+\[
+\begin{aligned}
+ T(X)&=\max\{ |x| : \st(x)\text{ is transient}\},\\
+ L(X)&=\max\{ k\ge0 : \st(k e_i)\text{ is transient for some site }i\}.
+\end{aligned}
+\]
+Both count the whole input, including grains lost to the sink. Both are finite \cite[Corollary~7.14]{BT}, and both are taken to be \(0\) if \(\st(x)\) is transient for no input \(x\), as for a single site without loops \cite[Proposition~7.6]{BT}. In this notation Babai and Gorodezky conjectured that \(T(X)=L(X)\) for undirected models. \Sunic{} refuted this with two sites joined by \(k+1\) edges, one of them joined to the sink by one edge, where \(T(X)=2k\) and \(L(X)=k\) \cite[Proposition~8.5]{BT}. \Sunic{} then asked:
+\begin{quote}
+Is it the case that for all undirected sandpile models \(X\) we have \(\operatorname{tcl}(X)\le2\operatorname{ltcl}(X)\)? \cite[Question~8.6]{BT}
+\end{quote}
+Here \(\operatorname{tcl}(X)=T(X)\) and \(\operatorname{ltcl}(X)=L(X)\). For directed models the ratio \(T(X)/L(X)\) is unbounded \cite[Proposition~8.7]{BT}. Choure and Vishwanathan \cite[Section~3]{CV} later offered the \(4\times4\) grid as another counterexample to \(T(X)=L(X)\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\draw (0,1.2) ellipse (0.25 and 0.25);
+\draw (1.039,-0.6) ellipse (0.25 and 0.25);
+\draw (-1.039,-0.6) ellipse (0.25 and 0.25);
+\draw (0,3) ellipse (0.25 and 0.25);
+\draw (2.598,-1.5) ellipse (0.25 and 0.25);
+\draw (-2.598,-1.5) ellipse (0.25 and 0.25);
+\draw (0.125,0.983) -- (0.914,-0.383);
+\draw (0.789,-0.6) -- (-0.789,-0.6);
+\draw (-0.914,-0.383) -- (-0.125,0.983);
+\draw (0.125,2.783) -- (2.473,-1.283);
+\draw (2.348,-1.5) -- (-2.348,-1.5);
+\draw (-2.473,-1.283) -- (-0.125,2.783);
+\draw (0,2.75) -- (0,1.45);
+\draw (2.382,-1.375) -- (1.256,-0.725);
+\draw (-2.382,-1.375) -- (-1.256,-0.725);
+\draw (0.069,2.76) -- (0.97,-0.36);
+\draw (2.355,-1.44) -- (-0.797,-0.66);
+\draw (-2.425,-1.32) -- (-0.173,1.02);
+\draw[->] (0,3.25) -- (0,4.05);
+\draw[->] (2.815,-1.625) -- (3.507,-2.025);
+\draw[->] (-2.815,-1.625) -- (-3.507,-2.025);
+\node at (0,1.2) {\(a\)};
+\node at (1.039,-0.6) {\(b\)};
+\node at (-1.039,-0.6) {\(c\)};
+\node at (0,3) {\(p\)};
+\node at (2.598,-1.5) {\(q\)};
+\node at (-2.598,-1.5) {\(r\)};
+\node at (0.355,0.205) {\(2\)};
+\node at (0,-0.41) {\(2\)};
+\node at (-0.355,0.205) {\(2\)};
+\node at (1.464,0.845) {\(3\)};
+\node at (0,-1.69) {\(3\)};
+\node at (-1.464,0.845) {\(3\)};
+\node at (-0.19,2.244) {\(2\)};
+\node at (2.038,-0.957) {\(2\)};
+\node at (-1.848,-1.287) {\(2\)};
+\node at (0.619,1.541) {\(1\)};
+\node at (1.025,-1.306) {\(1\)};
+\node at (-1.644,-0.234) {\(1\)};
+\node at (0.17,3.62) {\(s\)};
+\node at (0,4.28) {\(\partial\)};
+\node at (3.05,-1.957) {\(s\)};
+\node at (3.707,-2.14) {\(\partial\)};
+\node at (-3.05,-1.957) {\(s\)};
+\node at (-3.707,-2.14) {\(\partial\)};
+\end{tikzpicture}
+\caption{The model \(X_s\). The number beside a segment gives the
+multiplicity in each direction. Each arrow represents \(s\) arcs to
+the same sink \(\partial\), drawn three times.}
+\label{fig:triangles}
+\end{figure}
+
+For \(s\ge1\) let \(X_s\) be the model of Figure~\ref{fig:triangles}. Its sites are the inner sites \(a,b,c\) and the outer sites \(p,q,r\). The edges of the inner triangle \(abc\) are doubled and those of the outer triangle \(pqr\) are tripled. There are two edges for each of \(pa,qb,rc\) and one for each of \(pb,qc,ra\). Each of \(p,q,r\) has \(s\) arcs to the sink. We write \(T\) and \(L\) for \(T(X_s)\) and \(L(X_s)\) when \(s\) is fixed.
+
+\begin{theorem}\label{thm:classes}
+For every integer \(s\ge1\), \(X_s\) is an undirected model without loops, and
+\[
+             T(X_s)=6s+42,\qquad L(X_s)=2s+26.
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:question}
+The answer to \Sunic{}'s question is no: for \(s\ge1\), \(T(X_s)>2L(X_s)\) exactly when \(s\ge6\). Moreover, \(T(X_s)<3L(X_s)\) for every \(s\ge1\), and \(T(X_s)/L(X_s)\to3\) as \(s\to\infty\). Hence, if a constant \(C\) satisfies \(T(X)\le C\,L(X)\) for every undirected model \(X\), then \(C\ge3\).
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:classes}, \(T-2L=2s-10\) and \(3L-T=36\), and \(T/L=(6s+42)/(2s+26)\to3\).
+\end{proof}
+
+The idea is as follows. Each toppling of an outer site loses \(s\) grains to the sink. We show in Section~\ref{sec:proof} that if the stable result is transient, then each outer site has toppled at most twice. The tallest single stack, at \(p\), makes full use of this at one site: it loses \(2s\) grains and leaves \(26\). A largest input, spread evenly over the outer triangle, makes full use of it at all three outer sites: it loses \(6s\) grains and leaves \(42\). So the ratio tends to three.
+
+For every model, \(T(X)\) is at most \(L(X)\) times the number of sites \cite[inequality~(11)]{BT}. We do not know whether \(T(X)/L(X)\) is bounded by one constant for all undirected models, or whether a larger version of this construction pushes it past \(3\).
+
+\section{The additive conjecture}
+
+Choure and Vishwanathan proposed an additive comparison instead. Their models are connected undirected graphs with repeated edges and without loops, one vertex of which is the sink.
+\begin{quote}
+Assume that for sandpile \(\chi\), the induced sub-graph on the set of ordinary vertices is connected. Then the transience class of \(\chi\) (the largest weight of any transient configuration) is bounded from above by the sum of height of the tallest transient stack of grains placed on a single site and the size of graph \(\chi\). \cite[Conjecture~3]{CV}
+\end{quote}
+In our notation this says that \(T(X)\) is at most \(L(X)\) plus the size of the graph. Their paper does not define size. We consider two readings: the number \(m\) of edges, and the sum \(n+m\) of the numbers of vertices and edges. The remark after the conjecture suggests the first. It bounds the transience class from below by a constant times the size, by finding at least one grain for every edge. We regard each arc of \(X_s\) to the sink as an edge and count repeated edges separately.
+
+\begin{proposition}\label{prop:additive}
+For \(s\ge1\), the graph \(X_s\) has \(n=7\) vertices, including the sink, and \(m=3s+24\) edges, and \(T-L=4s+16\). Hence \(T>L+m\) exactly when \(s\ge9\), and \(T>L+n+m\) exactly when \(s\ge16\), so the conjecture is false both for size \(m\) and for size \(n+m\). In this family \((T-L)/m<4/3\).
+\end{proposition}
+
+\begin{proof}
+The triangles have \(6+9\) edges, the links \(9\), and there are \(3s\) edges to the sink. By Theorem~\ref{thm:classes}, \(T-L-m=s-8\), \(T-L-(n+m)=s-15\) and \(4m-3(T-L)=48\).
+\end{proof}
+
+The proposition refutes only this literal form. Choure and Vishwanathan also describe it as saying that single-site estimates are ``constant additive factor approximations''. A bound \(T\le L+Cm\) with a constant \(C\ge4/3\) is consistent with our examples. We show nothing about graphs without repeated edges.
+
+Choure and Vishwanathan define the transience class by adding grains one at a time \cite[Definition~5]{CV}. This gives the same numbers.
+
+\begin{lemma}\label{lem:process}
+Let \(s\ge1\). Start with \(X_s\) empty, add grains one at a time, and stabilize after each. Then \(T\) is the largest number of grains that can be added with the state still transient, and \(L\) is the largest number when all grains are added at one site.
+\end{lemma}
+
+\begin{proof}
+We use Lemma~\ref{lem:stab}, proved in the next section. By part (c), the state after adding grains with sum \(x\) is \(\st(x)\). If \(\st(x)\) is transient, then so is every earlier state, by part (d). So the numbers of grains that can be added with the state still transient are exactly the values \(|x|\) with \(\st(x)\) transient, and the same holds for grains at a single site.
+\end{proof}
+
+\section{Stabilization and recurrence}
+
+Let \(s\ge1\). Write \(\beta=(0,0,0,s,s,s)\) for the numbers of arcs to the sink in the order \(a,b,c,p,q,r\). Let \(h_i=\sum_j m_{ij}=d_i-\beta_i\) be the number of edges from \(i\) to other sites. So \(h=(7,7,7,9,9,9)\), and the outdegrees are \(7\) at inner sites and \(s+9\) at outer sites. For a vector \(f\) of toppling counts put
+\[
+ (Df)_i=d_i f_i-\sum_j m_{ij}f_j .
+\]
+Toppling according to \(f\) changes \(x\) to \(x-Df\), and \(D\one=\beta\) for the all-ones vector \(\one\). Inequalities between vectors are coordinatewise.
+
+\begin{lemma}\label{lem:stab}
+Let \(s\ge1\), and let \(x\) and \(w\) be configurations on \(X_s\).
+
+\textup{(a)} If \(g\ge0\) is an integer vector with \(x-Dg<d\), then in every legal sequence of topplings from \(x\) each site \(i\) topples at most \(g_i\) times.
+
+\textup{(b)} Legal topplings from \(x\) lead to exactly one stable configuration \(\st(x)\).
+
+\textup{(c)} \(\st(x+w)=\st(\st(x)+w)\).
+
+\textup{(d)} If \(\st(x)\) is recurrent, then so is \(\st(x+w)\).
+\end{lemma}
+
+Part (a) is the least action principle, stated by Fey, Levine and Peres \cite[Lemma~2.3]{FLP} for \(\mathbb Z^d\). The uniqueness in (b) is due to Dhar \cite{Dhar} and to Bj\"orner, Lov\'asz and Shor \cite[Theorem~1.1]{BLS}. We include the short proofs.
+
+\begin{proof}
+(a) Consider the first toppling that breaks the bound, at site \(i\). Before it, \(i\) has toppled \(g_i\) times and every other site \(j\) at most \(g_j\) times. So \(i\) holds at most \(x_i-d_ig_i+\sum_j m_{ij}g_j=(x-Dg)_i<d_i\) grains and cannot topple.
+
+(b) Give each grain weight \(7\) at inner sites and \(6\) at outer sites. An inner toppling lowers the total weight by \(3\), and an outer one by \(6s-3>0\), so topplings end. If two legal sequences with counts \(u\) and \(u'\) end in stable configurations, then \(x-Du<d\) and \(x-Du'<d\). By (a), \(u\le u'\) and \(u'\le u\), so the results agree.
+
+(c) A legal sequence from \(x\) stays legal when \(w\) is added, and leads from \(x+w\) to \(\st(x)+w\). Now use (b).
+
+(d) From any configuration one can reach \(\st(x)\), add \(w\), and stabilize. By (c) the result is \(\st(x+w)\).
+\end{proof}
+
+The next lemma contains forms of Dhar's burning test \cite{DharReview}.
+
+\begin{lemma}\label{lem:tests}
+Let \(s\ge1\), and let \(y\) be a stable configuration on \(X_s\).
+
+\textup{(a)} If \(y_i<h_i\) at every site, then \(y\) is transient.
+
+\textup{(b)} If \(\st(y+\beta)=y\), then \(y\) is recurrent.
+
+\textup{(c)} Suppose that the sites can be deleted one at a time so that, when site \(i\) is deleted, \(y_i\) is at least the number of edges from \(i\) to the sites not yet deleted. Then \(y\) is recurrent.
+\end{lemma}
+
+\begin{proof}
+(a) Consider the following property of a configuration.
+\begin{quote}
+(P) Every nonempty set \(A\) of sites contains a site \(j\) holding at least as many grains as it has edges to \(A\).
+\end{quote}
+It holds if every site has nine grains, since \(h_i\le9\). Adding grains preserves it. We show that toppling a site \(i\) preserves it too. If \(A\) does not contain \(i\), then the sites in \(A\) only gain grains. If \(A\) contains \(i\) and another site, then (P) gives a site \(j\) in \(A\setminus\{i\}\) that held at least as many grains as it has edges to \(A\setminus\{i\}\). It receives \(m_{ij}=m_{ji}\) grains, so it now holds at least as many grains as it has edges to \(A\). If \(A=\{i\}\), then \(i\) itself serves, since there are no loops. But \(y\) fails (P) for the set of all sites, so \(y\) cannot be reached from nine grains at every site.
+
+(b) The idea is that \(y\) can be reached from a configuration \(v\) that is at least as large as every stable one, and hence from everywhere. Since \(y+\beta\) returns to \(y\), Lemma~\ref{lem:stab}(c) gives \(\st(y+k\beta)=y\) for every \(k\ge0\). Take \(k=20\) and topple \(p,q,r,p,q,r\) from \(y+20\beta\). This is legal, because each outer site starts with at least \(20s\ge2(s+9)\) grains. In the resulting configuration \(v\), each inner site has gained six grains and so holds at least \(6\), and each outer site holds at least
+\[
+20s-2(s+9)+12=18s-6\ge s+8 .
+\]
+So \(v\ge z\) for every stable \(z\), and \(\st(v)=y\) by Lemma~\ref{lem:stab}(b). Now start from any configuration. Stabilize it, add grains to reach \(v\), and stabilize again. This ends at \(y\), so \(y\) is recurrent by definition.
+
+(c) From \(y+\beta\), topple each site once in the given order. When the sites in \(A\) have still to topple, \(i\in A\) holds \(y_i+\beta_i+\sum_{j\notin A}m_{ij}\) grains. This is at least \(d_i\) exactly when \(y_i\ge\sum_{j\in A}m_{ij}\), which is the assumption. The six topplings change \(y+\beta\) to \(y+\beta-D\one=y\), and (b) applies.
+\end{proof}
+
+\section{The two transience classes}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:classes}]
+It is clear from the definition that \(X_s\) is an undirected model without loops. We first give an input showing that \(T\ge6s+42\), then compute \(L\), and last prove that \(T\le6s+42\).
+
+\medskip
+\noindent
+\emph{A distributed input.}
+Put \(2s+14\) grains on each outer site and zero elsewhere.
+Topple \(p,q,r,p,q,r\). Each round subtracts \(s+9\) and returns
+six at each outer site. The outer heights are \(s+11\) after the
+first round, so the second is legal. The stable result is
+\[
+                    (6,6,6,8,8,8).
+\]
+Each inner site has six grains, one fewer than it needs to topple.
+All heights are strictly below \(h=(7,7,7,9,9,9)\).
+Lemma~\ref{lem:tests}(a) gives \(T\ge3(2s+14)=6s+42\).
+
+\medskip
+\noindent
+\emph{Single stacks.}
+Rotating \(a\to b\to c\to a\) and \(p\to q\to r\to p\) together preserves \(X_s\), so it suffices to treat stacks at \(p\) and at \(a\). We show that \(2s+26\) grains at \(p\) give a transient state, while \(2s+27\) grains at \(p\) and \(28\) grains at \(a\) give recurrent ones. Since \(28\le2s+27\), Lemma~\ref{lem:stab}(d) then gives a recurrent state for every stack of height at least \(2s+27\), and so \(L=2s+26\).
+
+From \(2s+26\) grains at \(p\), two topplings of \(p\) leave \((4,2,0,8,6,6)\). This is strictly below \(h\), so it is transient by Lemma~\ref{lem:tests}(a).
+
+From \(2s+27\) grains at \(p\), the same two topplings leave the first state in the table. From \(28\) grains at \(a\), four topplings of \(a\) leave \((0,8,8,8,0,4)\), and then toppling \(b\) and \(c\) in turn leaves the second state. Both states are stable. Both are recurrent by Lemma~\ref{lem:tests}(c), with the deletion orders shown. The last two columns give, in that order, the heights and the numbers of edges to the sites not yet deleted.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}c@{\qquad}c}
+ \text{input}&\text{stable state}&\text{order}&\text{heights}&\text{edges}\\ \hline
+ 2s+27\text{ at }p&(4,2,0,9,6,6)& p,q,r,a,b,c & 9,6,6,4,2,0 & 9,6,3,4,2,0\\
+ 28\text{ at }a&(4,3,3,9,3,6)& p,r,a,c,b,q & 9,6,4,3,3,3 & 9,6,4,3,2,0
+\end{array}
+\]
+For instance, in the second row, once \(p\) and \(r\) are gone, \(a\) has four edges to \(b\) and \(c\). Then \(c\) has two edges to \(b\) and one to \(q\), and last \(b\) has two edges to \(q\).
+
+\medskip
+\noindent
+\emph{The global upper bound.}
+Let \(x\) be any input with \(y=\st(x)\) transient. Let \(u\) count the topplings of a legal sequence from \(x\) to \(y\), and let \(f\) count those of a legal sequence from \(x+\beta\) to \(z=\st(x+\beta)\).
+
+We first show that \(f_i=0\) for some \(i\). Suppose instead that \(f\ge\one\). Since \(D\one=\beta\),
+\[
+ (x+\beta)-D(u+\one)=x-Du=y<d
+ \qquad\text{and}\qquad
+ x-D(f-\one)=(x+\beta)-Df=z<d .
+\]
+Apply Lemma~\ref{lem:stab}(a) twice. From \(x+\beta\), with \(g=u+\one\), it gives \(f\le u+\one\). From \(x\), with \(g=f-\one\ge0\), it gives \(u\le f-\one\). Hence \(f=u+\one\), and the two displayed equations give \(z=y\). By Lemma~\ref{lem:stab}(c), \(\st(y+\beta)=\st(x+\beta)=y\), so \(y\) is recurrent by Lemma~\ref{lem:tests}(b), a contradiction.
+
+At a site with \(f_i=0\),
+\[
+       x_i+\beta_i+\sum_j m_{ij} f_j=z_i<d_i,
+       \qquad\text{so}\qquad \sum_j m_{ij} f_j<h_i.
+\]
+Thus a site that receives at least \(h_i\) grains from other sites has toppled. Suppose \(f_p\ge3\). Both \(q\) and \(r\) receive at least nine grains from \(p\) and topple. Now \(a\) receives at least \(6+1=7\) from \(p,r\) and topples. Then \(b\) receives at least \(3+2+2=7\) from \(p,q,a\) and topples. Finally \(c\) receives at least \(2+2+1+2=7\) from \(a,b,q,r\) and topples. So every site has toppled, a contradiction. By rotation, \(f_p,f_q,f_r\le2\). Since \(x-Df\le z<d\), Lemma~\ref{lem:stab}(a) gives \(u\le f\), so each outer site also topples at most twice from \(x\) itself.
+
+Since \(z\) is stable, \(|z|\le3\cdot6+3(s+8)=3s+42\). Only outer topplings lose grains, \(s\) at a time, so
+\[
+        |x|=|z|-3s+s(f_p+f_q+f_r)\le6s+42 .
+\]
+With the distributed input this gives \(T=6s+42\).
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Every numbered statement above is proved in Lean~4 with its standard library, with no cited theorem assumed. The files are available at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/sandpile-delay-v1/results/sandpile-delay}\end{center}
+Running \texttt{lake build} in \texttt{lean/} checks the statements and the axioms they use, which are the standard \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The file \texttt{Challenge.lean} defines a model on any finite set of sites, with numbers of arcs between sites and to the sink, legal topplings, and additions of single grains. The predicates \texttt{IsTcl} and \texttt{IsLtcl} say that a number is the attained maximum defining \(T(X)\) or \(L(X)\). They hold for no number if \(\st(x)\) is transient for no input \(x\). In that case \(T(X)=L(X)=0\) and the bounds discussed here hold. Theorem~\ref{thm:classes} is
+\begin{verbatim}
+theorem classes (s : Nat) (hs : 1 ≤ s) :
+    (X s).Undirected ∧ (X s).Loopless ∧ (X s).Connected ∧ (X s).SinkAccess ∧
+      (X s).IsTcl (6*s+42) ∧ (X s).IsLtcl (2*s+26)
+\end{verbatim}
+Here \texttt{Connected} and \texttt{SinkAccess} say that the sites are strongly connected and that the sink can be reached from them, which our definition of a model includes.
+
+Corollary~\ref{cor:question} is \texttt{question}. Its first clause says that the bound \(T(X)\le2L(X)\) does not hold for all undirected models. In this theorem the limit uses rational \(\varepsilon\), and \(C\) is rational. The case of a real constant follows, since any larger rational constant works as well. Proposition~\ref{prop:additive} is \texttt{additive}, which says that the conjecture is false for each of the two sizes. Lemmas~\ref{lem:process}, \ref{lem:stab} and~\ref{lem:tests} are \texttt{process}, \texttt{stabilization} and \texttt{tests}.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{BG} L. Babai and I. Gorodezky, Sandpile transience on the grid is polynomially bounded, in \emph{Proc. 18th ACM--SIAM Symposium on Discrete Algorithms (SODA)}, 2007, 627--636, \href{https://people.cs.uchicago.edu/~laci/papers/bg-sandpile-soda07.pdf}{online copy}.
+\bibitem{BT} L. Babai and E. Toumpakari, A structure theory of the sandpile monoid for directed graphs, manuscript, June 3, 2010, \href{https://people.cs.uchicago.edu/~laci/REU10/evelin.pdf}{online copy}.
+\bibitem{BLS} A. Bj\"orner, L. Lov\'asz and P. W. Shor, Chip-firing games on graphs, \emph{European J. Combin.} \textbf{12} (1991), 283--291, \href{https://doi.org/10.1016/S0195-6698(13)80111-4}{doi:10.1016/S0195-6698(13)80111-4}.
+\bibitem{CV} A. Choure and S. Vishwanathan, Random walks, electric networks and the transience class problem of sandpiles, in \emph{Proc. 23rd ACM--SIAM Symposium on Discrete Algorithms (SODA)}, 2012, 1593--1611, \href{https://doi.org/10.1137/1.9781611973099.127}{doi:10.1137/1.9781611973099.127}. Numbering follows \href{https://arxiv.org/abs/1105.3368v3}{arXiv:1105.3368v3}.
+\bibitem{Dhar} D. Dhar, Self-organized critical state of sandpile automaton models, \emph{Phys. Rev. Lett.} \textbf{64} (1990), 1613--1616, \href{https://doi.org/10.1103/PhysRevLett.64.1613}{doi:10.1103/PhysRevLett.64.1613}.
+\bibitem{DharReview} D. Dhar, The abelian sandpile and related models, \emph{Physica A} \textbf{263} (1999), 4--25, \href{https://doi.org/10.1016/S0378-4371(98)00493-2}{doi:10.1016/S0378-4371(98)00493-2}, \href{https://arxiv.org/abs/cond-mat/9808047}{arXiv:cond-mat/9808047}.
+\bibitem{FLP} A. Fey, L. Levine and Y. Peres, Growth rates and explosions in sandpiles, \emph{J. Stat. Phys.} \textbf{138} (2010), 143--159, \href{https://doi.org/10.1007/s10955-009-9899-6}{doi:10.1007/s10955-009-9899-6}, \href{https://arxiv.org/abs/0901.3805}{arXiv:0901.3805}.
+\end{thebibliography}
+\end{document}

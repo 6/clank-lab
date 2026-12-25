@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Divisorial gonality of grids}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\gon}{\operatorname{gon}}
+
+\title{Divisorial gonality of grids}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove, with a complete check in Lean, that a grid of any dimension with $N$ vertices, in which the longest side has $L$ vertices, has divisorial gonality $N/L$, as Josse van Dobben de Bruyn conjectured.
+A move on a graph chooses a set of vertices and sends one chip out of the set along each edge that leaves it, all at the same time; it is allowed only if no vertex ends with a negative number of chips.
+The divisorial gonality is the least number of chips in one starting placement such that, whichever vertex we choose, some sequence of moves (possibly none) leaves a chip on it.
+This short extension of our paper on hypercubes, where every side has two vertices, reuses most of its proof.
+For grids with unequal sides, we prove by a direct induction on the dimension that separating two parts with at least $N/4$ vertices each takes at least $N/L$ edges.
+In the burning argument, which follows how a fire spreads through the grid, we split a side as evenly as possible.
+
+This work has not yet been reviewed by experts.
+The proofs, Lean formalization, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C57, 05C35. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}\label{sec:intro}
+
+Let $G=(V,E)$ be a finite connected simple graph.
+A \emph{divisor} is a function $D\in\Z^V$; its \emph{degree} is $\sum_v D(v)$, and it is \emph{effective} if $D\ge0$.
+For $f\in\Z^V$ let $(\Delta f)(u)=\sum_{w\sim u}(f(u)-f(w))$, and call $D$ and $D-\Delta f$ \emph{equivalent}.
+A divisor $D$ has \emph{positive rank} if for every $q\in V$ it is equivalent to an effective divisor $D'$ with $D'(q)\ge1$.
+The \emph{divisorial gonality} $\gon(G)$ is the least degree of a divisor of positive rank.
+\emph{Firing} a set $U\subseteq V$ replaces $D$ by $D-\Delta 1_U$, where $1_U$ is the indicator function of $U$.
+For effective $D$, this is a move as in the abstract exactly when $D-\Delta 1_U$ is effective.
+Two effective divisors are equivalent exactly when a sequence of such moves leads from one to the other~\cite[Equation~(3) and the proof of Lemma~2.3]{vDdBG20}.
+
+Write $P_m$ for the path with $m$ vertices. A grid is a Cartesian product ($\square$) of paths $P_{m_1},\dots,P_{m_d}$: its vertices are the points of $\prod_i\{0,\dots,m_i-1\}$, and two of them are adjacent if they differ by $1$ in one coordinate and agree in the others.
+The length of a side is its number of vertices.
+
+\begin{theorem}\label{thm:main}
+Let $d\ge1$ and $m_1,\dots,m_d\ge1$ be integers. The grid $G=P_{m_1}\square\cdots\square P_{m_d}$ has $\gon(G)=N/L$, where $N=m_1\cdots m_d$ and $L=\max_i m_i$.
+\end{theorem}
+
+Van Dobben de Bruyn~\cite[Conjecture~4.6]{vDdB12} proved the upper bound and conjectured: ``For every grid graph $G$ of size $m_1\cdot m_2\cdots m_d$, we have $\gon(G)=|G|/\max_{i\le d}m_i$.''
+Van Dobben de Bruyn and Gijswijt~\cite[Theorem~3.1 and Example~4.4]{vDdBG20} showed that treewidth is a lower bound on gonality and deduced the case of two-dimensional grids with more than one vertex. They credit the first proof in two dimensions to unpublished work of Derickx.
+Aidun et al.~\cite[Theorem~5.2]{Aidun20} used treewidth for the grids $2\times2\times n$ with $n\ge3$. They also reported a brute-force calculation for $n=2$, and Aidun and Morrison~\cite[Theorem~18]{AidunMorrison20} proved that case by a burning argument.
+Harp, Jackson, Jensen and Speeter~\cite[Theorem~1.1 and Propositions~5.3 and~5.4]{Harp22} introduced a stronger lower bound, the scramble number, which settles $2\times2\times n$ for all $n$ and the four-dimensional cube.
+With it, Echavarria et al.~\cite[Corollaries~5.3, 5.4 and~5.9]{Echavarria22} proved the cases $\ell\times m\times n$ with $\ell\ge mn/2$, $2\times m\times n$ and $2\times2\times m\times n$, all sides at least~$2$.
+
+For cubes, Cenek et al.~\cite[Theorems~3.6 and~3.7]{Cenek23} used the scramble number to settle dimension $5$ and showed that it is too small in every dimension from $6$ on.
+Caleshu's unrefereed repository~\cite{Caleshu26} has a proof that the six-dimensional cube has gonality~$32$ and reports a computer-assisted lower bound of $56$ for the seven-dimensional cube.
+A theorem of Dean, Everett and Morrison~\cite[Proposition~5.1]{Dean23} implies that $2^{d-1}$ is the least degree of a divisor of positive rank with values in $\{0,1\}$ on the $d$-dimensional cube. Their proof also burns one layer with few chips and inducts.
+Our earlier paper~\cite{Graham26} proved the case of Theorem~\ref{thm:main} in which every side is~$2$.
+
+We follow the plan of that paper, which uses one iteration of Dhar's burning algorithm (described in~\cite[Section~2]{Dean23}).
+The chips stay where they are. A fire starts at one vertex and spreads to every vertex that has more burned neighbors than chips.
+Fewer than $N/L$ edges cannot separate a grid into two parts with at least $N/4$ vertices each (Lemma~\ref{lem:iso}).
+With fewer than $N/L$ chips, the burned set has fewer than $N/L$ boundary edges, so once a fire burns at least $N/4$ vertices, it burns more than $3N/4$.
+Lemma~\ref{lem:burn} finds an empty vertex from which this happens, by induction.
+But if a placement of fewer than $N/L$ chips had positive rank, we could move the chips so that a fire from any empty vertex burns fewer than half of the vertices, as we show in Section~\ref{sec:proof}.
+
+For hypercubes, the induction passes to one layer, which is half of the cube.
+In a grid, consider the layers across a side of length $m$ other than one fixed longest side. For one of these layers, the induction guarantees only that more than $3N/(4m)$ vertices burn, and for $m\ge4$ this bound is below the $N/4$ that Lemma~\ref{lem:iso} needs.
+We therefore split the side as evenly as possible, which leaves at least a third of the vertices in each part.
+
+For grids with equal sides, the statement about separating the grid is due to Bollob\'as and Leader~\cite{BL91} (see also Benjamini et al.~\cite[Corollary~2]{BEFKS16}).
+It extends to unequal sides: if $K$ is a common multiple of the $m_i$, replace each vertex by a block with sides $K/m_1,\dots,K/m_d$. An edge in direction $i$ then becomes $m_iK^{d-1}/N\le LK^{d-1}/N$ edges of the grid with all sides $K$. There the theorem gives at least $K^{d-1}$ edges, hence at least $N/L$ in the original grid.
+We give a direct proof instead.
+
+\section{Idea of the proof}\label{sec:proof}
+
+For $S\subseteq V$ let $\partial S$ be the set of edges with exactly one end in $S$.
+
+\begin{lemma}\label{lem:iso}
+Let $G$ be a grid with $N$ vertices and all sides at most $L$. For every $S\subseteq V$ we have $L\,|\partial S|\ge\min(4|S|,\,N,\,4(N-|S|))$.
+In particular, if $L\,|\partial S|<N$, then $|S|<N/4$ or $|S|>3N/4$.
+\end{lemma}
+
+Let $\varphi(s)=\min(4s,1,4-4s)$. The claim is $L|\partial S|/N\ge\varphi(|S|/N)$.
+We use induction on the dimension, with the same $L$, starting from a single vertex.
+Cut $G$ into the $m\le L$ layers along one side, and let $a_i$ be the fraction of the $i$-th layer that lies in $S$. Let $a$, $p$ and $M$ be the mean, minimum and maximum of the $a_i$.
+By induction, the edges inside the layers contribute at least $\frac1m\sum_i\varphi(a_i)$ to $L|\partial S|/N$.
+Of the $N/m$ lines of $G$ across the layers, at least $(M-p)N/m$ meet a fullest layer in $S$ and an emptiest layer outside $S$. Each of them contains an edge of $\partial S$, and these edges contribute at least $(M-p)L/m\ge M-p$.
+It remains to show that $\frac1m\sum_i\varphi(a_i)+M-p\ge\varphi(a)$, and we may assume $p<M$.
+
+Since $\varphi$ is concave, the mean of the $\varphi(a_i)$ is at least the value at $a$ of the chord of $\varphi$ over $[p,M]$, so it is enough that $\varphi$ exceeds this chord by at most $M-p$.
+If neither $\frac14$ nor $\frac34$ lies in $[p,M]$, then $\varphi$ is linear there and equals the chord.
+Otherwise the gap is largest at $\frac14$ or $\frac34$, and by symmetry we may take $\frac14$.
+Put $x=\frac14-p$ and $y=M-\frac14$, so that $x+y=M-p$ and $x\le\frac14$. The gap at $\frac14$ times $x+y$ is $4xy\le(x+y)^2$ if $y\le\frac12$, and otherwise it is
+\[
+  8xy-2x=(x+y)^2-(y-3x)^2-2x(1-4x)\le(x+y)^2 .
+\]
+
+Now let $c\colon V\to\Z_{\ge0}$ and $q\in V$. Put $c(v)$ chips on each vertex $v$ and start a fire at $q$.
+The set $B_G(c,q)$ that burns in the end is the least set $U\ni q$ such that each $v\notin U$ has at most $c(v)$ neighbors in $U$. Hence $|\partial B_G(c,q)|\le\sum_v c(v)$.
+
+\begin{lemma}\label{lem:burn}
+Let $G$ be a grid with $N$ vertices and longest side $L$, and let $c\colon V\to\Z_{\ge0}$ satisfy $\sum_v c(v)<N/L$.
+Then some $q$ with $c(q)=0$ has $|B_G(c,q)|>3N/4$.
+\end{lemma}
+
+Fix a side of length $L$ and induct on $N$. If all other sides are $1$, then $c=0$ and everything burns.
+Otherwise split another side, of length at least $2$, as evenly as possible. Each part has at least $N/3$ vertices, and one of them, with $N'$ vertices, has fewer than $N'/L$ chips.
+By induction, a fire from some empty $q$ burns more than $3N'/4\ge N/4$ vertices of this part. All of these also burn in $G$.
+Since $B_G(c,q)$ has fewer than $N/L$ boundary edges and more than $N/4$ vertices, Lemma~\ref{lem:iso} shows that it has more than $3N/4$ vertices.
+
+\medskip
+\noindent\emph{Proof sketch of Theorem~\ref{thm:main}.}
+For the upper bound, put one chip on each vertex of the first layer perpendicular to a longest side. For $i=1,\dots,L-1$ in turn, firing the union of the first $i$ layers moves the chips from layer $i$ to layer $i+1$.
+
+For the lower bound we follow~\cite{Graham26}, with $N/L$ in place of the value $2^{d-1}$ for the $d$-dimensional cube.
+A divisor of positive rank is equivalent to an effective one, which also has positive rank and has the same degree, since the values of $\Delta f$ sum to $0$.
+So suppose that $D$ is effective, has positive rank and has degree less than $N/L$.
+
+Let $D-\Delta f\ge0$ and $S=\{f\ge t\}$. The sum of $\Delta f$ over $S$ is the sum of $f(u)-f(w)$ over the edges $uw$ of $\partial S$ with $u\in S$, and it is at most $\deg D<N/L$.
+Each term is at least $1$, so $S$ has fewer than $N/L$ boundary edges, and by Lemma~\ref{lem:iso} it has fewer than $N/4$ or more than $3N/4$ vertices.
+Taking $t=f(u)$ also shows that $f$ changes by at most $\deg D$ along any edge.
+Subtract from $f$ one of its median values. Then $f$ takes the value $0$, and $\{f>0\}$ and $\{f<0\}$ have at most $N/2$ vertices each, hence fewer than $N/4$. Call such an $f$ normalized.
+
+The normalized functions are bounded, because each is $0$ somewhere and $G$ is connected.
+If $f$ and $g$ are normalized, so is $h=\max(f,g)$. Indeed, $\Delta h\le\Delta f$ where $h=f$, and $\Delta h\le\Delta g$ where $h=g$, so $D-\Delta h\ge0$. Moreover, $\{h>0\}$ is the union of $\{f>0\}$ and $\{g>0\}$ and has fewer than $N/2$ vertices, and $\{h<0\}\subseteq\{f<0\}$ has fewer than $N/4$, so $h$ is $0$ somewhere.
+Hence there is a greatest normalized function $F$. Let $D^*=D-\Delta F$.
+
+Let $D^*(q)=0$. As $D$ has positive rank, some normalized $g\le F$ has $(D-\Delta g)(q)\ge1$. Let $U=\{g<F\}$, and let $v\notin U$ have $k$ neighbors in $U$. Then
+\[
+  0\le(D-\Delta g)(v)=D^*(v)+(\Delta(F-g))(v)\le D^*(v)-k .
+\]
+So $k\le D^*(v)$, and $q\in U$ because $(D-\Delta g)(q)>D^*(q)$. Therefore $B_G(D^*,q)\subseteq U$.
+But $U\subseteq\{g<0\}\cup\{F>0\}$ has fewer than $N/2$ vertices. This holds for every $q$ with $D^*(q)=0$ and contradicts Lemma~\ref{lem:burn} with $c=D^*$.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} and Lemmas~\ref{lem:iso} and~\ref{lem:burn} are proved in Lean~4 with Mathlib, using the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The theorem, \texttt{Challenge.grid\_gonality}, reads
+\begin{quote}\small\ttfamily
+theorem grid\_gonality \{d : $\mathbb{N}$\} (hd : 0 < d) (m : Fin d $\to$ $\mathbb{N}$)\\
+\hspace*{2em}(hm : $\forall$ i, 0 < m i) :\\
+\hspace*{1em}gonality (grid m) = ($\prod$ i, m i) / univ.sup m
+\end{quote}
+Here \texttt{grid m} is the graph on $\prod_i\{0,\dots,m_i-1\}$ with adjacency as in Section~\ref{sec:intro}. The number \texttt{univ.sup m} is $\max_i m_i$; it divides the product, so the division is exact.
+The definition of \texttt{gonality} is the one in Section~\ref{sec:intro}, with all integer-valued divisors allowed. In Lean the minimum is over natural numbers, which loses nothing because a divisor of positive rank has positive degree.
+The hypotheses \texttt{hd} and \texttt{hm} say that $d\ge1$ and that every side is at least $1$, so the theorem covers every grid in the conjecture.
+The theorem \texttt{Challenge.grid\_gonality\_explicit} adds that the minimum is attained by a divisor with values in $\{0,1\}$.
+Section~\ref{sec:intro} cites the fact that two effective divisors are equivalent exactly when moves lead from one to the other. This fact is not part of the Lean proof.
+The code is available at~\cite{Code}.
+
+\begin{thebibliography}{13}
+\footnotesize\raggedright
+\setlength{\itemsep}{0.5pt}
+
+\bibitem{Aidun20}
+I.~Aidun, F.~Dean, R.~Morrison, T.~Yu, and J.~Yuan,
+\emph{Treewidth and gonality of glued grid graphs},
+Discrete Appl. Math. \textbf{279} (2020), 1--11,
+\url{https://doi.org/10.1016/j.dam.2019.10.024}; arXiv:1808.09475.
+
+\bibitem{AidunMorrison20}
+I.~Aidun and R.~Morrison,
+\emph{On the gonality of Cartesian products of graphs},
+Electron. J. Combin. \textbf{27} (2020), no.~4, Paper~P4.52,
+\url{https://doi.org/10.37236/9307}; arXiv:1909.10421.
+
+\bibitem{BEFKS16}
+I.~Benjamini, D.~Ellis, E.~Friedgut, N.~Keller, and A.~Sen,
+\emph{Juntas in the $\ell^1$-grid and Lipschitz maps between discrete tori},
+Random Structures Algorithms \textbf{49} (2016), no.~2, 253--279,
+\url{https://doi.org/10.1002/rsa.20623}; arXiv:1311.6958.
+
+\bibitem{BL91}
+B.~Bollob\'as and I.~Leader,
+\emph{Edge-isoperimetric inequalities in the grid},
+Combinatorica \textbf{11} (1991), no.~4, 299--314,
+\url{https://doi.org/10.1007/BF01275667}.
+
+\bibitem{Caleshu26}
+Caleshu,
+\emph{math-conjectures} (unrefereed repository):
+\href{https://github.com/Caleshu/math-conjectures/blob/59cdccc66a2b021f4e1de295b293583abe95a2a9/Conjectures/GonalityQ6/SIGNED_CUBE_PROOF.md}{\emph{A proof of $\operatorname{gon}(Q_6)=32$ using Huang's signed cube}}, December~7, 2026;
+\href{https://github.com/Caleshu/math-conjectures/blob/932f01d574cc828dba2ddb9fff29e984db6c4b3a/ResearchNotes/HypercubeGonalityQ7LowerBound56.md}{\emph{The seven-cube has divisorial gonality at least $56$}}.
+
+\bibitem{Cenek23}
+L.~Cenek, L.~Ferguson, E.~Gebre, C.~Marcussen, J.~Meintjes, R.~Morrison, L.~Ostermeyer, and S.~Ramakrishna,
+\emph{Uniform scrambles on graphs},
+Australas. J. Combin. \textbf{87} (2023), no.~1, 129--147; arXiv:2108.09821.
+
+\bibitem{Dean23}
+F.~Dean, M.~Everett, and R.~Morrison,
+\emph{Multiplicity-free gonality on graphs},
+Electron. J. Graph Theory Appl. \textbf{11} (2023), no.~2, 357--380,
+\url{https://doi.org/10.5614/ejgta.2023.11.2.2}; arXiv:2107.12955.
+
+\bibitem{vDdB12}
+J.~van Dobben de Bruyn,
+\emph{Reduced divisors and gonality in finite graphs},
+Bachelor's thesis, Universiteit Leiden, August~8, 2012,
+\url{https://web.archive.org/web/2020id_/https://www.math.leidenuniv.nl/scripties/BachvanDobbendeBruyn.pdf}.
+
+\bibitem{vDdBG20}
+J.~van Dobben de Bruyn and D.~Gijswijt,
+\emph{Treewidth is a lower bound on graph gonality},
+Algebr. Comb. \textbf{3} (2020), no.~4, 941--953,
+\url{https://doi.org/10.5802/alco.124}; arXiv:1407.7055.
+
+\bibitem{Echavarria22}
+M.~Echavarria, M.~Everett, R.~Huang, L.~Jacoby, R.~Morrison, and B.~Weber,
+\emph{On the scramble number of graphs},
+Discrete Appl. Math. \textbf{310} (2022), 43--59,
+\url{https://doi.org/10.1016/j.dam.2021.12.009}; arXiv:2103.15253v3.
+
+\bibitem{Graham26}
+P.~Graham,
+\emph{Divisorial gonality of the hypercube},
+Zenodo, December~2026,
+\url{https://doi.org/10.5281/zenodo.25612772}.
+
+\bibitem{Code}
+P.~Graham,
+\emph{Divisorial gonality of grids} (Lean~4 formalization),
+2026,
+\href{https://github.com/6/clank-lab/tree/grid-gonality-v1/results/grid-gonality}{code}.
+
+\bibitem{Harp22}
+M.~Harp, E.~Jackson, D.~Jensen, and N.~Speeter,
+\emph{A new lower bound on graph gonality},
+Discrete Appl. Math. \textbf{309} (2022), 172--179,
+\url{https://doi.org/10.1016/j.dam.2021.11.003}; arXiv:2006.01020.
+
+\end{thebibliography}
+
+\end{document}

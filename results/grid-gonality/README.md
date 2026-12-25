@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25618890](https://doi.org/10.5281/zenodo.25618890)
+
 Theorem 1, Lemma 2 and Lemma 3 are proved in Lean with no cited theorem assumed. The definition in Lean uses the graph Laplacian. That two placements are equivalent there exactly when moves lead from one to the other follows from equation (3) and the proof of Lemma 2.3 of van Dobben de Bruyn and Gijswijt (2020). This fact is cited and is not part of the Lean proof. Lean does not check the statements about earlier work.
 
 Every theorem and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement; the supporting lemmas' wording was not separately compared.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Divisorial gonality of grids}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/grid-gonality-v1/results/grid-gonality}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/grid-gonality-v1/results/grid-gonality}},
+  doi          = {10.5281/zenodo.25618890}
 }
 ```

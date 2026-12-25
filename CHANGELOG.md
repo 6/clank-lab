@@ -9,6 +9,7 @@ Zenodo records.
 - Proves van Dobben de Bruyn's conjecture that a grid with $N$ vertices and longest side $L$ has divisorial gonality $N/L$.
 - Extends the proof for the hypercube (hypercube-gonality) with an edge-isoperimetric inequality for unequal sides and a burning argument that splits a side as evenly as possible.
 - The theorem and both lemmas are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25618890](https://doi.org/10.5281/zenodo.25618890)
 
 ## wedge-shock-potential-flow v1 (December 24, 2026)
 

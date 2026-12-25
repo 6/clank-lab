@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## grid-gonality v1 (December 24, 2026)
+
+- Proves van Dobben de Bruyn's conjecture that a grid with $N$ vertices and longest side $L$ has divisorial gonality $N/L$.
+- Extends the proof for the hypercube (hypercube-gonality) with an edge-isoperimetric inequality for unequal sides and a burning argument that splits a side as evenly as possible.
+- The theorem and both lemmas are checked in Lean. This work has not yet been reviewed by experts.
+
 ## wedge-shock-potential-flow v1 (December 24, 2026)
 
 - Finds the critical wedge angle of Chen and Feldman for regular shock reflection in potential flow: it is the larger of the detachment angle and the steady detachment angle.

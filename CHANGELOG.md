@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## coxeter-factorizations v1 (December 26, 2026)
+
+- Proves, without the classification of reflection groups, that the shortest reflection factorizations of a Coxeter element form one Hurwitz orbit, and counts them. Both facts were known case by case.
+- Includes a Lean proof that assumes two classical theorems of invariant theory.
+
 ## grid-gonality v1 (December 24, 2026)
 
 - Proves van Dobben de Bruyn's conjecture that a grid with $N$ vertices and longest side $L$ has divisorial gonality $N/L$.

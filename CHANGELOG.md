@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## common-disk v1 (December 26, 2026)
+
+- Proves that for every fraction strictly between 0 and 1/2 there are two bounded open plane sets such that no disk or half-plane contains exactly that fraction of both.
+- Shows that for every $k \ge 3$ and every large enough $n$ there are two sets of $kn$ points each such that no disk contains exactly $n$ points of each, and gives explicit sets of unequal sizes for $k = 3, 4, 5$.
+- Both results are checked in Lean. This work has not yet been reviewed by experts.
+
 ## ffd-monotonicity v1 (December 26, 2026)
 
 - Disproves Huang and Segal-Halevi's conjecture that First Fit Decreasing is monotone from 8/7 of the optimum on, with 40 items of positive size and 14 bins.

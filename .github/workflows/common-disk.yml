@@ -1,0 +1,99 @@
+name: Common disk checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/common-disk/**'
+      - '.github/workflows/common-disk.yml'
+  pull_request:
+    paths:
+      - 'results/common-disk/**'
+      - '.github/workflows/common-disk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: common-disk-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lean:
+    name: Lean proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/common-disk/lean
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Lean through elan (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install Lean through elan (fleet runner)
+        if: runner.environment == 'self-hosted'
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-aarch64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned Lean toolchain
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+
+      - name: Restore proof build cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: results/common-disk/lean/.lake/build
+          key: common-disk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('results/common-disk/lean/lean-toolchain', 'results/common-disk/lean/lake-manifest.json', 'results/common-disk/lean/lakefile.toml', 'results/common-disk/lean/**/*.lean', '!results/common-disk/lean/.lake/**') }}
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build proof, statement checks, and axiom guards
+        run: lake build
+
+  sets:
+    name: Exact finite sets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Install a C++ compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++
+
+      - name: Check the sets in Table 1
+        run: |
+          sh results/common-disk/checks/run.sh | tee "$RUNNER_TEMP/sets.log"
+          test "$(grep -c 'degenerate=0 .* exactly n2: 0$' "$RUNNER_TEMP/sets.log")" -eq 3
+          test "$(tail -n 1 "$RUNNER_TEMP/sets.log")" = PASS
+
+  check:
+    name: Check common-disk
+    needs: [lean, sets]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful jobs
+        env:
+          LEAN_RESULT: ${{ needs.lean.result }}
+          SETS_RESULT: ${{ needs.sets.result }}
+        run: test "$LEAN_RESULT" = success && test "$SETS_RESULT" = success

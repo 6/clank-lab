@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Disks cannot always cut a prescribed fraction from two planar sets}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03BD}{\ensuremath{\nu}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{2102}{\ensuremath{\mathbb{C}}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{226A}{\ensuremath{\ll}}
+\DeclareUnicodeCharacter{2229}{\ensuremath{\cap}}
+\DeclareUnicodeCharacter{1D9C}{\ensuremath{^{c}}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{2081}{\ensuremath{_1}}
+\DeclareUnicodeCharacter{2082}{\ensuremath{_2}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Disks cannot always cut a prescribed fraction from two planar sets}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every real $\alpha\in(0,1/2)$ we construct two bounded open sets in the plane such that no disk or half-plane contains exactly the fraction $\alpha$ of the area of both.
+One set is a thin annulus, and the other consists of two thin annuli concentric with it, one slightly smaller and one slightly larger.
+Stone and Tukey stated that only the fractions $1/k$, for integers $k\ge2$, could always be cut from two sets in this way, and thought it plausible that all of them could.
+Our examples rule out every $k\ge3$ and leave just $1/2$, which a half-plane always achieves by the ham sandwich theorem.
+For each integer $k\ge3$ and all sufficiently large $n$, we also construct two sets of $kn$ points each such that no disk contains exactly $n$ points of each.
+Both results are proved in Lean, and a separate C++ program checks, in exact integer arithmetic, examples for $k=3,4,5$ with sets of unequal sizes $kn_1$ and $kn_2$, where no disk contains exactly $n_1$ points of the first and $n_2$ of the second.
+
+This work has not yet been reviewed by experts.
+The proofs, Lean formalization, computations, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 52C35, 28A75. \textit{arXiv subject:} math.MG.
+
+\section{Introduction}
+
+A \emph{disk} is an open round disk in the plane $\C$, and $|S|$ is the area of a set $S$.
+
+\begin{theorem}\label{thm:main}
+Let $0<\alpha<1/2$. There are bounded nonempty open sets $A_1,A_2$ in the plane such that no disk or open half-plane $H$ has $|H\cap A_1|=\alpha|A_1|$ and $|H\cap A_2|=\alpha|A_2|$.
+\end{theorem}
+
+The question is due to Stone and Tukey~\cite{StoneTukey42}.
+For $0<\alpha_1,\alpha_2<1$, they found the exact condition on the line: $\alpha_1=\alpha_2=1/k$ for an integer $k\ge2$.
+Precisely then, for any two sets of finite measure, some finite or half-infinite interval contains the fraction $\alpha_1$ of the first and $\alpha_2$ of the second.
+In the plane, they stated that the same condition is necessary for there always to be such a ``circle'', by which they mean a disk or a half-plane.
+They continued: ``It is plausible that this condition is also sufficient, but we are unable to prove this.'' For $1/2$ it is sufficient, by the ham sandwich theorem.
+Theorem~\ref{thm:main} shows that it is not sufficient for any $k\ge3$.
+In the theorem the fraction is taken inside the disk. We leave open whether, for any two plane sets of finite area, some circle or line has $1/3$ of the area of each set on the same side: both inside the circle, both outside it, or both in one half-plane of the line.
+
+The ham sandwich theorem also answers Steinhaus's Problem 123 of the Scottish Book, on halving three sets in space by a plane.
+In a commentary on that problem, Stone~\cite[Problem~123]{Mauldin15} returned to other fractions and wrote that ``the case $\alpha_1=\alpha_2=1/3$ remains (like the others) unsettled''.
+Stone added that for $1/3$ it would suffice to prove the following statement for $k=3$: given finite sets $B_1,B_2$ of $kn_1$ and $kn_2$ points in the plane, some circle has exactly $n_1$ points of $B_1$ and $n_2$ points of $B_2$ in its interior.
+
+\begin{corollary}\label{cor:finite}
+Let $k\ge3$ be an integer. For every large enough $n$ there are sets $B_1,B_2$ of $kn$ points each in the plane such that no disk contains exactly $n$ points of $B_1$ and exactly $n$ points of $B_2$.
+\end{corollary}
+
+Both proofs use three concentric circles, chosen so that every disk or half-plane that takes the fraction $\alpha$ of the middle circle takes strictly less than $\alpha$ of a weighted combination of the other two. The gap is uniform (Lemma~\ref{lem:stable}), so it survives when the circles are thickened into annuli (Section~\ref{sec:main}) or replaced by evenly spaced points (Section~\ref{sec:finite}). Table~\ref{tab:sets} gives explicit finite sets for $k=3,4,5$, and Section~\ref{sec:lean} describes the Lean proofs.
+
+For three plane sets of finite area, Stone and Tukey and later Steinhaus~\cite[Theorems~5 and~6]{Steinhaus45} proved that some disk or half-plane contains half of each. Steinhaus also proved that, even for bounded disjoint sets of given positive areas, no other amounts are guaranteed, apart from none of each and all of each.
+For half-planes alone, Stone and Tukey ruled out every fraction other than $1/2$ with two concentric disks, one small and one large, and with balls in the same way in higher dimensions. Breuer~\cite[Example~4.1]{Breuer10} noted that two concentric disks of any different radii are an example for every $0<\alpha<1/2$.
+
+Allowing all convex sets changes the answer: for any two plane sets of finite positive area and any $0<\alpha\le1/2$, some convex set contains exactly the fraction $\alpha$ of the area of each. Akopyan and Karasev~\cite[Remark~5.4]{Akopyan13} deduced this from a theorem of Blagojevi\'c and Dimitrijevi\'c Blagojevi\'c~\cite[Theorem~3.2]{Blagojevic07}. Aichholzer et al.~\cite{Aichholzer18} used the same theorem to prove that for any $r$ red and $b$ blue points with no three on a line and any $0\le\alpha\le1/2$, some convex set contains exactly $\lceil\alpha r\rceil$ red and $\lceil\alpha b\rceil$ blue points.
+So does keeping the sets apart: Steinhaus~\cite[Theorem~4]{Steinhaus45} proved that, for any three bounded plane sets each separated from the other two by a line, some disk or half-plane contains any prescribed fractions of their areas. B\'ar\'any, Hubard and Jer\'onimo~\cite[Theorem~1]{Barany08} proved an analogue for convex bodies in every dimension, with a unique transversal sphere.
+
+\section{Three circles}
+
+Fix $0<\alpha<1/2$. Throughout, $H$ is a disk or an open half-plane, and $\sigma_t(H)$ is the fraction of the circle $|z|=t$ that lies in $H$.
+Extend arccosine to all reals by $\arccos u=\pi$ for $u<-1$ and $\arccos u=0$ for $u>1$, and let $T(u)=\frac1\pi\arccos u$.
+Unless $H$ is a disk centered at $0$, there are $x\ge0$ and $y$ with
+\begin{equation}\label{eq:arc}
+\sigma_t(H)=T\Bigl(\frac{xt^2+y}{t}\Bigr)\qquad\text{for all }t>0.
+\end{equation}
+Indeed, if $H$ has center $c\ne0$ and radius $\rho$, then $te^{i\theta}\in H$ exactly when $2t|c|\cos(\theta-\arg c)>t^2+|c|^2-\rho^2$, so $x=1/(2|c|)$ and $y=(|c|^2-\rho^2)/(2|c|)$. A half-plane $\{z:\operatorname{Re}(\bar vz)>s\}$ with $|v|=1$ has $x=0$ and $y=s$.
+
+We choose radii $0<a<1<b$ close to $1$ and a small $\delta>0$, and compare $\sigma_1(H)$ with $(\alpha-\delta)\sigma_a(H)+(1-\alpha+\delta)\sigma_b(H)$.
+The two weights will be the shares of the inner and the outer annulus in the area of $A_1$.
+
+Let $\kappa=\cos\pi\alpha$. As cosine is strictly concave on $[0,\pi/2]$, it lies above its chord there, so $\kappa>1-2\alpha>0$.
+For $0<a<1<b$ and $x\ge0$ let
+\[
+A(x)=\frac{\kappa-x(1-a^2)}{a},\qquad B(x)=\frac{\kappa+x(b^2-1)}{b},\qquad F(x)=\alpha\,T(A(x))+(1-\alpha)\,T(B(x)).
+\]
+In \eqref{eq:arc}, $\sigma_1(H)=\alpha$ means that $x+y=\kappa$, and then $\sigma_a(H)=T(A(x))$ and $\sigma_b(H)=T(B(x))$.
+As $x$ grows, $A(x)$ decreases with slope $-P$ and reaches $-1$ at $x=x_1$, and $B(x)$ increases with slope $Q$ and reaches $1$ at $x=x_0$, where
+\[
+P=\frac{1-a^2}{a},\qquad Q=\frac{b^2-1}{b},\qquad x_0=\frac{b-\kappa}{b^2-1},\qquad x_1=\frac{a+\kappa}{1-a^2}.
+\]
+So $\sigma_b(H)$ falls to $0$ at $x_0$ and $\sigma_a(H)$ rises to $1$ at $x_1$, and $x_0<x_1$ means that such an $H$ never contains the whole inner circle while it still meets the outer one.
+
+Given $b>1$, there is exactly one $a\in(0,1)$ with $\alpha P=(1-\alpha)Q$, since $P$ decreases from $\infty$ to $0$ as $a$ runs from $0$ to $1$. With this choice of $a$, as $b\to1$ we have $a\to1$ and $x_0/x_1\to\frac{(1-\kappa)(1-\alpha)}{(1+\kappa)\alpha}$, which is less than $1$ because $\kappa>1-2\alpha$. So $x_0<x_1$ and $\kappa\le a$ when $b$ is close enough to $1$.
+The condition $\alpha P=(1-\alpha)Q$ makes the terms linear in $x$ cancel in $\alpha A(x)+(1-\alpha)B(x)$.
+The shift $\delta$ is needed when $\sigma_b(H)=0$: it lowers the largest possible value of the weighted sum from $\alpha$ to $\alpha-\delta$.
+
+\begin{lemma}\label{lem:F}
+Let $0<\alpha<1/2$, and let $0<a<1<b$ satisfy $\kappa\le a$, $\alpha P=(1-\alpha)Q$ and $x_0<x_1$. Then $F(x)<\alpha$ for $0\le x<x_1$.
+\end{lemma}
+
+\begin{proof}
+The function $A$ decreases with slope $-P$ from $\kappa/a\le1$ and reaches $-1$ at $x_1$. The function $B$ increases with slope $Q$ from $\kappa/b>0$ and reaches $1$ at $x_0<x_1$. If $x\ge x_0$, then $F(x)=\alpha T(A(x))<\alpha$, since $A(x)>-1$. Now let $x\le x_0$.
+
+Suppose first that $A(x)\ge0$. Then $A(x)$ and $B(x)$ lie in $[0,1]$, where $T$ is concave, with $T(\kappa)=\alpha$ and $T'(\kappa)=-1/(\pi\sin\pi\alpha)$. Since
+\[
+A(x)-\kappa=P\Bigl(\frac{\kappa}{1+a}-x\Bigr),\qquad B(x)-\kappa=Q\Bigl(x-\frac{\kappa}{1+b}\Bigr)
+\]
+and $\alpha P=(1-\alpha)Q$, bounding $T$ by its tangent at $\kappa$ gives
+\[
+F(x)\le\alpha-\frac{\alpha P}{\pi\sin\pi\alpha}\Bigl(\frac{\kappa}{1+a}-\frac{\kappa}{1+b}\Bigr)<\alpha .
+\]
+
+Suppose now that $A(x)<0$, and let $x_c<x$ be the point with $A(x_c)=0$. On $(x_c,x_0)$ we have
+\[
+F'=\frac{\alpha P}{\pi}\Bigl(\frac1{\sqrt{1-A^2}}-\frac1{\sqrt{1-B^2}}\Bigr),
+\]
+which has the sign of $A^2-B^2$, and hence of $-A-B$, since $A<0<B$. As $\alpha<1/2$, we have $P>Q$, so $-A-B$ has the positive derivative $P-Q$. So $F'$ can change sign only from negative to positive, and the maximum of $F$ on $[x_c,x_0]$ is $F(x_c)$ or $F(x_0)$. Both are less than $\alpha$, by the previous two paragraphs.
+\end{proof}
+
+\begin{lemma}\label{lem:stable}
+Let $0<\alpha<1/2$. There are $0<a<1<b$, $\delta\in(0,\alpha)$, $\eps\in(0,a)$ with $a+\eps<1<b-\eps$, and $\beta\in[\alpha-\delta,\alpha)$ such that, whenever $|a'-a|<\eps$, $|b'-b|<\eps$, $x\ge0$ and $x+y\ge\kappa$,
+\[
+(\alpha-\delta)\,T\Bigl(\frac{xa'^2+y}{a'}\Bigr)+(1-\alpha+\delta)\,T\Bigl(\frac{xb'^2+y}{b'}\Bigr)\le\beta .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $b$ so close to $1$ that Lemma~\ref{lem:F} applies. As $T$ is nonincreasing, we may assume $y=\kappa-x$. For $a'=a$ and $b'=b$ the arguments of $T$ are then $A(x)$ and $B(x)$. Fix $X$ with $x_0<X<x_1$. By Lemma~\ref{lem:F} and compactness, $F$ is bounded on $[0,X]$ by a constant less than $\alpha$. So for small $\delta$ the left side is bounded there by a constant less than $\alpha$, and by continuity and compactness the same holds, with a slightly larger constant, for all $a',b'$ near $a,b$. Since $X(b^2-1)+\kappa>b$, for $b'$ near $b$ and $x\ge X$ the second argument of $T$ is at least $1$, so the left side is at most $\alpha-\delta$. We may decrease $\eps$ and increase $\beta$ to meet the remaining conditions.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+Take $a,b,\delta,\eps,\beta$ from Lemma~\ref{lem:stable}, and let $w>0$ satisfy $w<a\eps$ and $bw<\eps$. For $p,u>0$ let $R(p,u)$ be the annulus $p^2<|z|^2<p^2+u$, which has area $\pi u$. Let
+\[
+A_1=R\bigl(a,(\alpha-\delta)w\bigr)\cup R\bigl(b,(1-\alpha+\delta)w\bigr),\qquad A_2=R(1,w).
+\]
+As $a^2+w<a(a+\eps)<1<b^2$, the two annuli of $A_1$ are disjoint, so $|A_1|=|A_2|=\pi w$.
+In polar coordinates,
+\[
+\frac{|H\cap R(p,u)|}{|R(p,u)|}=\frac1u\int_0^u\sigma_{\sqrt{p^2+s}}(H)\,ds.
+\]
+This is an average of $\sigma_t(H)$ over the annulus with respect to $t^2$. So some radius in the annulus gives at least this value, and some radius gives at most this value.
+
+Suppose $|H\cap A_2|=\alpha|A_2|$. Then $\sigma_{t_0}(H)\le\alpha$ for some radius $t_0$ in $A_2$. There are also radii $t_a$ and $t_b$ in the inner and the outer annulus of $A_1$ such that
+\[
+\frac{|H\cap A_1|}{|A_1|}\le(\alpha-\delta)\,\sigma_{t_a}(H)+(1-\alpha+\delta)\,\sigma_{t_b}(H).
+\]
+We show that the right side is at most $\beta$, which is less than $\alpha$.
+
+If $H$ is a disk of radius $\rho$ centered at $0$, then $\rho\le t_0<1+w<b<t_b$, so $\sigma_{t_b}(H)=0$ and the right side is at most $\alpha-\delta\le\beta$.
+
+Otherwise, \eqref{eq:arc} holds for some $x\ge0$ and $y$.
+Put $x'=xt_0$, $y'=y/t_0$, $a'=t_a/t_0$ and $b'=t_b/t_0$. By \eqref{eq:arc}, $T(x'+y')=\sigma_{t_0}(H)\le\alpha$, so $x'+y'\ge\kappa$.
+For $p\in\{a,b\}$ we have $p<t_p<p+w/p$ and $1<t_0<1+w$, so $p-pw<t_p/t_0<p+w/p$. Hence $|a'-a|<\eps$ and $|b'-b|<\eps$, by the choice of $w$.
+Since $\sigma_{t_a}(H)=T\bigl((x'a'^2+y')/a'\bigr)$, and likewise for $b$, the right side is at most $\beta$ by Lemma~\ref{lem:stable}. \qed
+
+\section{Finite sets}\label{sec:finite}
+
+The annuli of the last section are replaced by evenly spaced points on three circles.
+
+\begin{proof}[Proof of Corollary~\ref{cor:finite}]
+Take $a,b,\delta,\beta$ from Lemma~\ref{lem:stable} for $\alpha=1/k$, and let $M=kn$, so that $n=\alpha M$. Let $B_2$ consist of $M$ evenly spaced points on the circle $|z|=1$. Let $B_1$ consist of $m=\lfloor(\alpha-\delta)M\rfloor$ evenly spaced points on $|z|=a$ and $M-m$ evenly spaced points on $|z|=b$. If $r$ points are evenly spaced on a circle, then an open arc that is the fraction $\sigma$ of the circle contains $r\sigma$ of them, up to an error of at most $1$. This includes the empty arc and the whole circle.
+
+Suppose that a disk $H$ contains exactly $n$ points of $B_1$ and $n$ points of $B_2$. Its center is not $0$, since otherwise it would contain all or none of the $M$ points of $B_2$. So \eqref{eq:arc} holds for some $x\ge0$ and $y$. Counting the points of $B_2$ gives $T(x+y)=\sigma_1(H)\le\alpha+1/M$, and hence $x+y\ge\kappa-\eta$, where $\eta>0$ depends only on $n$ and tends to $0$ as $n\to\infty$. We apply Lemma~\ref{lem:stable} to $x$ and $y+\eta$, with $a'=a$ and $b'=b$. As $T$ is uniformly continuous, we get
+\[
+(\alpha-\delta)\,\sigma_a(H)+(1-\alpha+\delta)\,\sigma_b(H)\le\beta+\eta',
+\]
+where $\eta'$ depends only on $n$ and tends to $0$. So $H$ contains at most
+\[
+m\,\sigma_a(H)+(M-m)\,\sigma_b(H)+2\le M(\beta+\eta')+3
+\]
+points of $B_1$. For large $n$ this is less than $\alpha M=n$, a contradiction.
+\end{proof}
+
+Table~\ref{tab:sets} lists explicit examples of unequal sizes for $k=3,4,5$: sets $B_1$ of $kn_1$ points and $B_2$ of $kn_2$ points such that no disk contains exactly $n_1$ points of $B_1$ and $n_2$ points of $B_2$. Each contradicts Stone's statement in the introduction for its $k$. The points have integer coordinates and lie near circles with center $0$: one circle for $B_2$, and two for $B_1$, or five when $k=5$. We check them with a separate C++ program in exact integer arithmetic, published with the Lean files. It first confirms that no three of the points are collinear and no four lie on a circle. Then every subset $S$ that a disk cuts out of the set $E=B_1\cup B_2$ consists of the points of $E$ inside a circle through three points of $E$, together with none, some or all of those three. We prove this in Lean, as \texttt{CommonDisk.disk\_cut}. The idea is that, among the functions $|z|^2+u\operatorname{Re}z+v\operatorname{Im}z+w$ that are at most $0$ on $S$ and at least $0$ on $E\setminus S$, one with the most zeros in $E$ has three.
+
+The program runs through all such subsets with $n_1$ points of $B_1$ and finds that each has more than $n_2$ points of $B_2$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccl}
+$k$ & $n_1,\;n_2$ & Radius for $B_2$ & Radii for $B_1$ (number of points)\\
+\hline
+3 & 20, 10 & 0.35 & 0.002 (19), 1 (41)\\
+4 & 60, 30 & 1 & 0.3859 (59), 1.2791 (181)\\
+5 & 80, 60 & 1 & 0.6659 (79), 1.0516 (179), 1.0852 (106), 1.4802 (20), 2.1079 (16)
+\end{tabular}
+\caption{Sets $B_1$ of $kn_1$ points and $B_2$ of $kn_2$ points for which no disk contains exactly $n_1$ points of $B_1$ and $n_2$ points of $B_2$. Radii are in units of $10^6$. The points are placed evenly on the circles and then moved by at most $101$ in each coordinate, to get integer coordinates with no three points collinear and no four on a circle. The program generates the exact coordinates.}
+\label{tab:sets}
+\end{table}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main}, Corollary~\ref{cor:finite} and Lemmas~\ref{lem:F} and~\ref{lem:stable} are proved in Lean~4 from the definitions in Mathlib, Lean's mathematical library, with no other result assumed. So is the fact about disks used for Table~\ref{tab:sets}. The formal statements of the theorem and the corollary are:
+{\small
+\begin{verbatim}
+theorem Challenge.no_common_disk {α : ℝ} (h0 : 0 < α) (h1 : α < 1/2) :
+    ∃ A B : Set ℂ, IsOpen A ∧ IsOpen B ∧
+      Bornology.IsBounded A ∧ Bornology.IsBounded B ∧
+      0 < volume A ∧ 0 < volume B ∧
+      (∀ (c : ℂ) (ρ : ℝ),
+        ¬ (volume (Metric.ball c ρ ∩ A) = ENNReal.ofReal α * volume A ∧
+          volume (Metric.ball c ρ ∩ B) = ENNReal.ofReal α * volume B)) ∧
+      (∀ (v : ℂ) (s : ℝ), v ≠ 0 →
+        ¬ (volume ({z : ℂ | s < v.re * z.re + v.im * z.im} ∩ A) =
+            ENNReal.ofReal α * volume A ∧
+          volume ({z : ℂ | s < v.re * z.re + v.im * z.im} ∩ B) =
+            ENNReal.ofReal α * volume B))
+
+theorem Challenge.no_common_circle {k : ℕ} (hk : 3 ≤ k) :
+    ∃ N : ℕ, ∀ n ≥ N, ∃ B₁ B₂ : Finset ℂ, B₁.card = k*n ∧ B₂.card = k*n ∧
+      ∀ (c : ℂ) (ρ : ℝ),
+        ¬ ((Metric.ball c ρ ∩ B₁).ncard = n ∧ (Metric.ball c ρ ∩ B₂).ncard = n)
+\end{verbatim}
+}
+\noindent Here \texttt{volume} is Lebesgue measure on $\C$, \texttt{Metric.ball c $\rho$} is the open disk with center $c$ and radius $\rho$, and the sets \texttt{\{z : $\C$ | s < v.re * z.re + v.im * z.im\}} are the open half-planes. The function \texttt{ENNReal.ofReal} turns the real number $\alpha$ into a value that can be multiplied by an area. For $\rho\le0$ the ball is empty. \texttt{Bornology.IsBounded} means bounded, and for an open set \texttt{0 < volume A} means that $A$ is not empty. A \texttt{Finset $\C$} is a finite set of points, and \texttt{ncard} is the number of points in a finite set.
+The proofs follow those above and use only Lean's three standard axioms, \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Only the computation behind Table~\ref{tab:sets} is not in Lean. It is done by the C++ program described in Section~\ref{sec:finite}.
+The Lean files and the program are at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/common-disk-v1/results/common-disk}\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Aichholzer18}
+O.~Aichholzer, N.~Atienza, J.~M.~D\'{\i}az-B\'a\~nez, R.~Fabila-Monroy, D.~Flores-Pe\~naloza, P.~P\'erez-Lantero, B.~Vogtenhuber and J.~Urrutia,
+\emph{Computing balanced islands in two colored point sets in the plane},
+Inform.\ Process.\ Lett.\ \textbf{135} (2018), 28--32.
+\href{https://doi.org/10.1016/j.ipl.2018.02.008}{doi:10.1016/j.ipl.2018.02.008}, \href{https://arxiv.org/abs/1510.01819}{arXiv:1510.01819}.
+
+\bibitem{Akopyan13}
+A.~Akopyan and R.~Karasev,
+\emph{Cutting the same fraction of several measures},
+Discrete Comput.\ Geom.\ \textbf{49} (2013), 402--410.
+\href{https://doi.org/10.1007/s00454-012-9450-4}{doi:10.1007/s00454-012-9450-4}, \href{https://arxiv.org/abs/1203.5591}{arXiv:1203.5591}.
+
+\bibitem{Barany08}
+I.~B\'ar\'any, A.~Hubard and J.~Jer\'onimo,
+\emph{Slicing convex sets and measures by a hyperplane},
+Discrete Comput.\ Geom.\ \textbf{39} (2008), 67--75.
+\href{https://doi.org/10.1007/s00454-007-9021-2}{doi:10.1007/s00454-007-9021-2}, \href{https://arxiv.org/abs/1010.6279}{arXiv:1010.6279}.
+
+\bibitem{Blagojevic07}
+P.~V.~M.~Blagojevi\'c and A.~S.~Dimitrijevi\'c Blagojevi\'c,
+\emph{Using equivariant obstruction theory in combinatorial geometry},
+Topology Appl.\ \textbf{154} (2007), 2635--2655.
+\href{https://doi.org/10.1016/j.topol.2007.04.007}{doi:10.1016/j.topol.2007.04.007}, \href{https://arxiv.org/abs/math/0609053}{arXiv:math/0609053}.
+
+\bibitem{Breuer10}
+F.~Breuer,
+\emph{Uneven splitting of ham sandwiches},
+Discrete Comput.\ Geom.\ \textbf{43} (2010), 876--892.
+\href{https://doi.org/10.1007/s00454-009-9161-7}{doi:10.1007/s00454-009-9161-7}, \href{https://arxiv.org/abs/0807.2839}{arXiv:0807.2839}.
+
+\bibitem{Mauldin15}
+R.~D.~Mauldin (ed.),
+\emph{The Scottish Book: Mathematics from the Scottish Caf\'e, with Selected Problems from the New Scottish Book}, 2nd ed.,
+Birkh\"auser, Cham, 2015.
+\href{https://doi.org/10.1007/978-3-319-22897-6}{doi:10.1007/978-3-319-22897-6}.
+
+\bibitem{Steinhaus45}
+H.~Steinhaus,
+\emph{Sur la division des ensembles de l'espace par les plans et des ensembles plans par les cercles},
+Fund.\ Math.\ \textbf{33} (1945), 245--263.
+\href{https://doi.org/10.4064/fm-33-1-245-263}{doi:10.4064/fm-33-1-245-263}, \url{https://matwbn.icm.edu.pl/ksiazki/fm/fm33/fm33126.pdf}.
+
+\bibitem{StoneTukey42}
+A.~H.~Stone and J.~W.~Tukey,
+\emph{Generalized ``sandwich'' theorems},
+Duke Math.\ J.\ \textbf{9} (1942), 356--359.
+\href{https://doi.org/10.1215/S0012-7094-42-00925-6}{doi:10.1215/S0012-7094-42-00925-6}.
+\end{thebibliography}
+
+\end{document}

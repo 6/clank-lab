@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## ffd-monotonicity v1 (December 26, 2026)
+
+- Disproves Huang and Segal-Halevi's conjecture that First Fit Decreasing is monotone from 8/7 of the optimum on, with 40 items of positive size and 14 bins.
+- The proof can be checked by hand, and two separate programs check the example. This work has not yet been reviewed by experts.
+
 ## volume-preserving-bounded-orbits v1 (December 26, 2026)
 
 - Constructs a smooth volume-preserving flow on 3-space without fixed points whose orbits all have diameter bounded by a single constant, answering a question of Greg Kuperberg.

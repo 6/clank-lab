@@ -1,0 +1,36 @@
+name: FFD monotonicity checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/ffd-monotonicity/**'
+      - '.github/workflows/ffd-monotonicity.yml'
+  pull_request:
+    paths:
+      - 'results/ffd-monotonicity/**'
+      - '.github/workflows/ffd-monotonicity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffd-monotonicity-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check ffd-monotonicity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Check the example and the corrupted certificates
+        working-directory: results/ffd-monotonicity
+        run: sh checks/check.sh

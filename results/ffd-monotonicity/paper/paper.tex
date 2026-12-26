@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={First fit decreasing is not monotone at 8/7 times the optimum}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\FFD}{\mathrm{FFD}}
+\newcommand{\MMS}{\mathrm{MMS}}
+\setlength{\emergencystretch}{3em}
+\title{First fit decreasing is not monotone at 8/7 times the optimum}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 24, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+First Fit Decreasing fills a fixed number of bins one at a time, giving each
+bin every remaining item that still fits, from largest to smallest. It can
+pack all the items at one bin capacity and leave some out at a larger one.
+Huang and Segal-Halevi conjectured a monotonicity property that rules this out,
+for the algorithm and for a wider class of packings, once the capacity is at least
+$8/7$ of the optimum, the smallest capacity that admits a packing. This was a step
+toward dividing chores in polynomial time so that everyone does at most $13/11$
+of their fair (maximin) share. We disprove the conjecture with 40 items of positive
+integer size and 14 bins: the algorithm packs all of them at exactly $8/7$ of the
+optimum and leaves one out at $1439/1256$ of it. So even their weaker property,
+which concerns only the algorithm's own packings, fails.
+The proof is a short hand calculation, and two independent programs confirm it.
+
+This work has not yet been reviewed by experts.
+The proofs, computations, code and text, and the literature searches and reviews, were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{Keywords:} bin packing, First Fit Decreasing, MultiFit,
+scheduling, maximin share, chores.
+
+\noindent\textit{MSC 2020:} 68W25, 90B35, 91B32. \textit{arXiv subject:} math.CO. \quad\textit{Cross-list:} cs.GT.
+
+\section{Introduction}
+
+A set $M$ of chores (items, or jobs) with a nonnegative additive cost function $v$ is to be
+packed into $n$ bins. Following Huang and Segal-Halevi~\cite{HSH}, we write
+$\MMS(M,v,n)$, the \emph{maximin share}, for the smallest possible value of the largest bin cost over all
+partitions of $M$ into $n$ bins; this is the optimal makespan on $n$ identical
+machines. \emph{First Fit Decreasing} (FFD) at capacity $\tau$ fills the bins one
+at a time. For each bin it goes through the remaining chores from largest to
+smallest and inserts a chore whenever the total stays at most $\tau$. Chores left
+after $n$ bins remain unallocated. Write $\FFD(M,v,\tau,n)$ for the resulting packing.
+
+More room can hurt. Coffman, Garey and Johnson~\cite{CGJ} gave ten jobs that FFD
+packs into three bins at capacity $60$ but not at $61$, and Huang and
+Lu~\cite[Example~5.1]{HL} gave 17 chores that it packs into four bins at $7.5$ but
+not at $7.6$; the smaller capacity is the optimum in both.
+This matters for the scheduling algorithm MultiFit, which searches for a good capacity by bisection, and
+for the fair division of chores, where agents have different cost functions.
+There Huang and Segal-Halevi proved that a version of FFD for several agents
+gives every agent at most $13/11$ of their maximin share, but the lack of monotonicity blocked them from attaining exactly $13/11$, rather than
+$13/11+\varepsilon$, in polynomial time~\cite{HSH}. They conjectured that monotonicity holds from
+$8/7$ of the maximin share on, even for a wider class of packings. We show that this is false:
+FFD packs the $40$ chores of Theorem~\ref{thm:main} into $14$ bins at exactly $8/7$ of the maximin
+share, but not at a slightly larger capacity.
+
+Disjoint subsets $A_1,\dots,A_n$ of $M$, called \emph{bundles}, are \emph{First Fit Valid} at capacity
+$\tau\ge\MMS(M,v,n)$ if, for each $k$, the costs in $A_k$, listed in nonincreasing order
+and padded on the right with zeros to length $|M|$, are lexicographically at least
+those of every set of cost at most $\tau$ contained in
+$M\setminus(A_1\cup\dots\cup A_{k-1})$ \cite[Definition~8]{HSH}. The bundle $A_k$
+itself may cost more than $\tau$. The $n$ bins of an FFD packing at any capacity
+$\tau'\ge\tau$ are First Fit Valid at $\tau$, since each is lexicographically largest
+among the available sets of cost at most $\tau'$ \cite[Proposition~1]{HSH}, and these include all
+those of cost at most $\tau$.
+
+\begin{definition}[{\cite[Definitions~14 and~15]{HSH}}]\label{def:mono}
+Let $\alpha\ge1$ and $n\ge2$. FFD is \emph{weakly monotone} with respect to
+$\alpha$ and $n$ if, for all $M$ and $v$ with $\mu=\MMS(M,v,n)$, whenever
+$\FFD(M,v,\alpha\mu,n)$ allocates all chores, so does $\FFD(M,v,\beta\mu,n)$ for
+every $\beta\ge\alpha$. It is \emph{monotone} with respect to $\alpha$ and $n$ if,
+under the same hypothesis, every First Fit Valid collection of $n$ bundles at
+capacity $\alpha\mu$ allocates all chores.
+\end{definition}
+
+Monotonicity implies weak monotonicity
+\cite[Lemma~8]{HSH}. Since the ratio $\alpha$ in all the counterexamples they could find
+was ``very close to 1'', Huang and Segal-Halevi conjectured
+\cite[Conjecture~1]{HSH}:
+\begin{quote}
+FFD is monotone with respect to any $n\ge2$ and any $\alpha\ge\frac87$.
+\end{quote}
+For positive costs, they proved this for $n=2$ with any $\alpha\ge1$ and for $n=3$ with any
+$\alpha\ge10/9$ \cite[Theorem~6]{HSH}. Garg, Huang and
+Segal-Halevi~\cite[Lemma~4.2 and Corollary~4.4]{GHS} proved it, at every capacity,
+for positive cost functions that are factored (each cost divides every larger one) or bivalued
+(at most two distinct costs), and noted that
+the general case ``remains unclear''.
+
+\begin{theorem}\label{thm:main}
+Let $M$ consist of $40$ chores: one of cost $8792$ and
+\begin{center}
+\begin{tabular}{lcccccc}
+type & $a$ & $b$ & $c$ & $d$ & $e$ & $f$\\
+\midrule
+cost & $5418$ & $4655$ & $2996$ & $2800$ & $2100$ & $1680$\\
+number & $8$ & $1$ & $7$ & $3$ & $4$ & $16$
+\end{tabular}
+\end{center}
+Then $\mu=\MMS(M,v,14)=8792$, and with $14$ bins FFD allocates all chores at
+capacity $\frac87\mu=10048$ but leaves a chore of cost $1680$ unallocated at
+capacity $(1439/1256)\mu=10073$.
+\end{theorem}
+
+\begin{corollary}\label{cor:conj}
+FFD is neither weakly monotone nor monotone with respect to $\alpha=\frac87$ and
+$n=14$. In particular, Conjecture~1 of~\cite{HSH} is false.
+\end{corollary}
+
+All costs are positive. This matters because a counterexample to the conjecture
+with a chore of cost zero was already known: a write-up generated by an AI model,
+which Niazadeh et al.~\cite{OR} posted and discuss, uses two chores of costs $1$
+and $0$ and works for all $n\ge2$ and $\alpha\ge1$. There a First Fit Valid
+collection may omit the zero-cost chore because omitting it looks the same as
+padding with zeros. Niazadeh et al.\ point out that it does not settle the conjecture
+for positive costs or refute weak monotonicity.
+
+Our example grew out of the work on lower bounds for MultiFit. Friesen and
+Langston~\cite[Example~2]{FL} used $36$ jobs on $12$ machines, whose optimal
+packing a preprint of Fischetti~\cite{Fis} writes as eight bins with jobs of costs $37,12,12$ and four
+with jobs of costs $23,23,15$. We kept its pattern of eight large and sixteen small jobs and
+changed the jobs in between. The same preprint
+also studies the non-monotone behavior of a $39$-job instance of
+Friesen~\cite{Fri} on $11$ machines, again with $\alpha=1$, and notes
+that it does not refute the conjecture.
+
+\section{The example}
+
+In both runs of FFD, seven of the eight chores of type $a$ are packed with the seven of
+type $c$. The idea is that one chore of type $a$ and the one of type $b$ cost
+$5418+4655=10073$ together. At capacity $10048$ they do not fit, by $25$, so the eighth
+$a$ goes with a $d$ and an $f$, which uses up one of the small chores. At capacity
+$10073$ they fit exactly. The types $d$ and $e$ then fill bins of their own. The last five bins, which hold
+three $d$, four $e$ and three times five $f$ (last row of Table~\ref{tab:pack}), each end with
+$1673$ to spare, $7$ less than the cost of an $f$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+capacity & bins after the first, in order & unallocated\\
+\midrule
+$8792$ (an optimal partition) & $ac,\ 7\times aff,\ bef,\ deef,\ 2\times ccd,\ cce$ & none\\
+$10048$ (FFD) & $7\times ac,\ adf,\ bde,\ deee,\ 3\times fffff$ & none\\
+$10073$ (FFD) & $ab,\ 7\times ac,\ ddd,\ eeee,\ 3\times fffff$ & $f$\\
+\bottomrule
+\end{tabular}
+\caption{Three packings into $14$ bins. In each, the first bin holds only the chore
+of cost $8792$. A word such as $aff$ is a bin with one chore of type $a$ and two of
+type $f$.}
+\label{tab:pack}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The first row of Table~\ref{tab:pack} uses each chore once. The six kinds of
+bins after the first cost $8414$, $8778$, $8435$, $8680$, $8792$ and $8092$, in the order
+shown, so $\mu\le8792$. Some bin contains the chore of cost $8792$, so $\mu=8792$. Also
+$(8/7)\cdot8792=10048$, and $8792=7\cdot1256$ gives
+$(1439/1256)\cdot8792=10073$.
+
+At both capacities the first bin takes the chore of cost $8792$ and then has at
+most $1281$ left, less than the smallest cost $1680$. We follow the remaining bins.
+
+\emph{Capacity $10048$.} Two chores of type $a$ do not fit together, and neither
+does $ab$. So a bin that starts with $a$ takes a $c$ while there is one. It then has
+$10048-8414=1634$ left and is closed. This uses seven $a$ and all seven $c$. The last
+$a$ takes a $d$, leaving $1830$; no second $d$ and no $e$ fits, and an $f$ does,
+leaving $150$. The next bin takes $b$ and $d$, leaving $2593$, then an $e$, leaving
+$493$. There remain one $d$, three $e$ and fifteen $f$. The next bin takes $deee$,
+leaving $948$. Five $f$ cost $8400$, leaving $1648$, so the fifteen $f$ fill exactly
+three bins. This makes $1+7+1+1+1+3=14$ bins, and no chore is left.
+
+\emph{Capacity $10073$.} The first $a$ takes $b$ and fills its bin exactly. Each of
+the other seven takes a $c$, which leaves $10073-8414=1659$, too little for an $f$.
+There remain three $d$, four $e$ and sixteen $f$. The bins $ddd$ and $eeee$ cost
+$8400$ each, as do five $f$, and each leaves $1673<1680$. So $1+1+7+1+1=11$ bins hold
+all chores except the sixteen of type $f$, and the last three bins hold fifteen of
+those. One is left.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:conj}]
+Theorem~\ref{thm:main} contradicts weak monotonicity with $\alpha=8/7$ and
+$\beta=1439/1256>8/7$, and monotonicity implies weak monotonicity
+\cite[Lemma~8]{HSH}.
+\end{proof}
+
+Monotonicity is violated directly by the $14$ bins of the last row of
+Table~\ref{tab:pack}. They are an FFD packing at capacity $10073$, so they are First Fit
+Valid at $10048$, although $ab$ costs $10073$, and they omit an $f$.
+
+\begin{remark}\label{rem:range}
+The same example works for every $\alpha$ with
+$8/7\le\alpha<1439/1256$. All costs are integers, so FFD at capacity
+$\tau$ makes the same choices as at $\lfloor\tau\rfloor$, and at every integer
+capacity from $10048$ to $10072$ it gives the second row of Table~\ref{tab:pack}: the
+bins of that row cost at most $9898$, and each chore that is rejected at capacity
+$10048$ would bring its bin to at least $10073$.
+\end{remark}
+
+\begin{remark}
+The conjecture was meant to be used through \cite[Lemma~9]{HSH}. If, for some
+$r<13/11$, FFD is monotone with respect to $n$ and all $\alpha\ge r$, then for integer
+costs a bisection algorithm gives every agent at most $13/11$ of their maximin share in
+polynomial time. For $n=14$, Remark~\ref{rem:range} rules out this hypothesis for
+$r<1439/1256\approx1.146$. We do not know whether, for $n=14$ and positive costs, it holds
+for some $r$ with $1439/1256\le r<13/11\approx1.182$. With zero costs it fails
+for all $n\ge2$ and $r\ge1$, by the example in the introduction.
+\end{remark}
+
+\section{Computational verification}
+
+The proof above is complete without a computer. As a check, a certificate file lists
+the $40$ chores with labels, the optimal partition and the two FFD packings. Two
+separately written programs check it in integer arithmetic. One fills the bins in turn,
+as above. The other takes the chores from largest to smallest and puts each in the first
+bin where it fits, which gives the same packing. Both confirm that the partition has
+largest cost $8792$, that FFD produces the two packings and leaves exactly one chore at $10073$,
+and that it gives the same packing at every integer capacity from $10048$ to $10072$.
+They also confirm that the $14$ bins at $10073$ are First Fit Valid at $10048$ from
+the definition, by comparing each bin with every set of cost at most $10048$ formed
+from the chores still available. Both reproduce the failure of monotonicity from $60$ to $61$ in the
+example of~\cite{CGJ}. Only the use of
+\cite[Lemma~8 and Proposition~1]{HSH}, the reduction to integer capacities in
+Remark~\ref{rem:range} and the comparison with the definitions of~\cite{HSH} lie outside the programs.
+They run in under a second and are available with the certificate at
+\begin{center}
+\small\url{https://github.com/6/clank-lab/tree/ffd-monotonicity-v1/results/ffd-monotonicity}
+\end{center}
+
+\small
+\begin{thebibliography}{9}
+
+\bibitem{CGJ} E.~G. Coffman, Jr., M.~R. Garey and D.~S. Johnson, An application of
+bin-packing to multiprocessor scheduling, \emph{SIAM J. Comput.} \textbf{7} (1978),
+no.~1, 1--17. \url{https://doi.org/10.1137/0207001}
+
+\bibitem{Fis} M.~Fischetti, The exact worst-case approximation ratio of MULTIFIT for
+every number of machines, preprint, version~6, December 2026.
+\url{https://doi.org/10.5281/zenodo.25508660}
+
+\bibitem{Fri} D.~K. Friesen, Tighter bounds for the Multifit processor scheduling
+algorithm, \emph{SIAM J. Comput.} \textbf{13} (1984), no.~1, 170--181.
+\url{https://doi.org/10.1137/0213013}
+
+\bibitem{FL} D.~K. Friesen and M.~A. Langston, Evaluation of a MULTIFIT-based
+scheduling algorithm, \emph{J. Algorithms} \textbf{7} (1986), no.~1, 35--59.
+\url{https://doi.org/10.1016/0196-6774(86)90037-4}
+
+\bibitem{GHS} J.~Garg, X.~Huang and E.~Segal-Halevi, Improved maximin share
+approximations for chores by bin packing, \emph{Proc. AAAI Conf. Artif. Intell.}
+\textbf{39} (2025), no.~13, 13881--13888.
+\url{https://doi.org/10.1609/aaai.v39i13.33518}. Numbering as in
+\href{https://arxiv.org/abs/2411.04391v1}{arXiv:2411.04391v1}.
+
+\bibitem{HL} X.~Huang and P.~Lu, An algorithmic framework for approximating maximin
+share allocation of chores, in \emph{Proc. 22nd ACM Conference on Economics and
+Computation (EC~'21)}, 2021, 630--631.
+\url{https://doi.org/10.1145/3465456.3467555}. Numbering as in
+\href{https://arxiv.org/abs/1907.04505v4}{arXiv:1907.04505v4}.
+
+\bibitem{HSH} X.~Huang and E.~Segal-Halevi, A reduction from chores allocation to job
+scheduling, in \emph{Proc. 24th ACM Conference on Economics and Computation
+(EC~'23)}, 2023, 908. \url{https://doi.org/10.1145/3580507.3597676}. Numbering as in
+\href{https://arxiv.org/abs/2302.04581v4}{arXiv:2302.04581v4}.
+
+\bibitem{OR} R.~Niazadeh, P.~Nuti, E.~Fithian, P.~Westbrook, J.~Zhang and M.~Cho,
+Close encounters of the fourth kind: a journey into solving mathematical problems in
+operations research with AI, technical note, version~2, October 21, 2026.
+\href{https://faculty.chicagobooth.edu/-/media/faculty/rad-niazadeh/solving-open-problems-in-operations-reserach-using-ai.pdf}{Author's copy}. The
+\href{https://github.com/AI-in-Math-OR/open-problems-in-or/blob/6bbcbd322a31bda9c1d8598c10d1bd8b2e5368b8/data/llm_math_export/solution_progress/W4383533394_p0/solutions/8.pdf}{write-up}
+was posted on August 25, 2026.
+
+\end{thebibliography}
+\end{document}

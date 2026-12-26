@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves, without the classification of reflection groups, that the shortest reflection factorizations of a Coxeter element form one Hurwitz orbit, and counts them. Both facts were known case by case.
 - Includes a Lean proof that assumes two classical theorems of invariant theory.
+- Zenodo: [10.5281/zenodo.25664965](https://doi.org/10.5281/zenodo.25664965)
 
 ## grid-gonality v1 (December 24, 2026)
 

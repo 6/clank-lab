@@ -8,6 +8,8 @@ Written proof, with the theorem proved in Lean from two published theorems; not 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25664965](https://doi.org/10.5281/zenodo.25664965)
+
 ## Abstract
 
 We prove uniformly, without the Shephard–Todd classification, that a Coxeter element $c$ of an irreducible finite complex reflection group $W$ has exactly $`n!\,h^n/|W|`$ shortest factorizations into reflections, where $n$ is the rank and $h$ the Coxeter number, and that the braid group acts transitively on them by Hurwitz moves. David Bessis proved both statements case by case. Theo Douvropoulos asked for a proof of the count for all types, preferably by the geometry of the Lyashko–Looijenga map; ours is of this kind. The orbits of $W$ form a copy of $\mathbb{C}^n$, in which the reflecting hyperplanes become a hypersurface, the discriminant, and this map sends a line $z\mapsto a+zb$, in a direction $b$ determined by $c$, to the $n$ values of $z$ where it meets the discriminant. Following Eduard Looijenga and Bessis, we attach a factorization to each generic line, and show that every shortest factorization comes from exactly one line with the values $z=0,1,\dots,n-1$. The theorem is checked in Lean, assuming two classical theorems of invariant theory.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Reflection factorizations of Coxeter elements without the classification}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/coxeter-factorizations-v1/results/coxeter-factorizations}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/coxeter-factorizations-v1/results/coxeter-factorizations}},
+  doi          = {10.5281/zenodo.25664965}
 }
 ```

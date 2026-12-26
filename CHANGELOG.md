@@ -8,6 +8,7 @@ Zenodo records.
 
 - Constructs a smooth volume-preserving flow on 3-space without fixed points whose orbits all have diameter bounded by a single constant, answering a question of Greg Kuperberg.
 - The theorem about the vector field is checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25670154](https://doi.org/10.5281/zenodo.25670154)
 
 ## multidimensional-congestion v1 (December 26, 2026)
 

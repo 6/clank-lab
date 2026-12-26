@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={A fixed-point-free volume-preserving flow on 3-space with uniformly bounded orbits}
+}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{221E}{\ensuremath{\infty}}
+\DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{A fixed-point-free volume-preserving flow on 3-space\\ with uniformly bounded orbits}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Answering a question of Greg Kuperberg, we construct a smooth volume-preserving flow on Euclidean 3-space that has no fixed points and whose orbits all have diameter bounded by a single constant.
+Krystyna Kuperberg and Coke Reed achieved a uniform bound without requiring preservation of volume, and Jeffrey Ford preserved volume with bounds that depend on the orbit.
+We adapt Greg Kuperberg's volume-preserving plugs, which change a flow only inside a box, and place them at lattice points in a flow along straight lines.
+An orbit that enters the central part of a box is either trapped in the box or sent back toward the last central part that its incoming line crossed.
+So from then on the orbit stays within a fixed distance of two boxes.
+The question allows closed orbits, and our theorem does not exclude them.
+In Lean we prove the existence of a smooth, nowhere-vanishing, divergence-free vector field on Euclidean 3-space, with an integral curve defined for all time through every point, and of a single constant that bounds the diameters of all such curves.
+
+This work has not yet been reviewed by experts.
+The proofs, Lean formalization, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 37C10, 37A05. \textit{arXiv subject:} math.DS.
+
+\section{Introduction}
+
+G.~Kuperberg asked for a flow on $\R^3$ ``that is fixed point free, volume-preserving, AND has the diameters of the trajectories bounded by the same constant'' (quoted in~\cite{Kulczycki}). We construct one.
+
+\begin{theorem}\label{thm:main}
+There exist a $C^\infty$ vector field $V$ on $\R^3$ and a constant $K$ with the following properties. For every $p\in\R^3$, $V(p)\ne0$ and $\operatorname{div}V(p)=0$. Through every point of $\R^3$ passes an integral curve of $V$ defined for all time. Every integral curve $\gamma\colon\R\to\R^3$ of $V$ satisfies $|\gamma(s)-\gamma(t)|\le K$ for all $s,t\in\R$.
+\end{theorem}
+
+The integral curves of $V$ form a smooth flow~\cite[Theorem~9.12]{Lee}, and it preserves volume by Liouville's theorem~\cite[Section~16, Theorem~2]{Arnold}. It has no fixed points: the integral curve through one would be constant, but $V\ne0$ by Theorem~\ref{thm:main}. By a change of scale, $K$ can be any positive number.
+
+K.~Kuperberg and Reed~\cite{KR} constructed a smooth fixed-point-free flow on $\R^3$ with uniformly bounded orbits, and so settled for $\R^3$ Ulam's Problem~110 in \emph{The Scottish Book}, which asks whether a continuous self-map must have a fixed point if its iterates move all points by less than a suitable constant. Their theorem does not include preservation of volume.
+Ford~\cite[Theorem~2.5 and its proof]{Ford} constructed a smooth fixed-point-free volume-preserving flow on $\R^3$. Each orbit is bounded, but there is no common bound.
+K.~Kuperberg~\cite{KKabs} announced such a flow on every 3-manifold without boundary, with each orbit having compact closure.
+G.~Kuperberg~\cite[Theorem~2 and proof of Lemma~5]{GK} constructed volume-preserving plugs and used them to show that every 3-manifold has a smooth volume-preserving flow with no fixed points and a discrete set of closed orbits.
+Gonz\'alez-Prieto, Miranda, Peralta-Salas and Ramos~\cite{GMPR} constructed a smooth volume-preserving plug without closed orbits, and with it a smooth volume-preserving flow on $S^3$ with neither fixed points nor closed orbits. The question above differs: it allows closed orbits, and Theorem~\ref{thm:main} does not exclude them.
+
+Here we call a smooth, nowhere-zero, divergence-free vector field on $\R^3$ a plug if it equals a nonzero constant vector field outside an open box. G.~Kuperberg's plugs have matched ends: a passing orbit leaves at the point corresponding to its entrance. The main step here is to build plugs, in boxes at lattice points, that redirect orbits. If an orbit enters the central part of a box, the strip $S$ of Section~\ref{sec:construction}, and leaves, it goes toward the central part that its incoming line crossed last. If it arrives, the same rule traps it or sends it back. So from then on it stays near two boxes.
+
+\section{The construction}\label{sec:construction}
+
+We outline the construction; Section~\ref{sec:lean} describes the Lean files, which verify it in detail. We write points of $\R^3$ as $(x,z)$ with $z\in\R^2$.
+
+\paragraph{Lines and gates.} Let $e_0,\dots,e_5$ be $(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)$, continued with period~$6$, so that $e_{k+3}=-e_k$. We choose smooth functions $\kappa$ and $\delta$ of $y\in[0,1]$ with $\kappa(1-y)=-\kappa(y)$ and $\delta(1-y)=\delta(y)$. Here $\kappa$ is nonincreasing, $\kappa=\frac12$ for $y\le0.4$, $\kappa=0$ for $0.46\le y\le0.54$, $\kappa=-\frac12$ for $y\ge0.6$, $0\le\delta\le0.03$, $\delta=0.03$ for $0.48\le y\le0.52$, and $\delta>0$ only for $0.47<y<0.53$. So $\kappa\delta=0$. For an integer $k$ and $k\le x\le k+1$ let $U(x)=(\frac12+\kappa+\delta)\,e_k+(\frac12-\kappa+\delta)\,e_{k+1}$, with $\kappa$ and $\delta$ taken at $y=x-k$. Then $U\colon\R\to\R^2$ is smooth and nowhere zero, and $U(x+3)=-U(x)$. The orbits of the vector field $(0,U(x))$ are straight lines in planes $x=\text{const}$. We also choose a suitable smooth $W=(W_1,W_2)\colon\R\to\R^2$ with $W\cdot U=1$ and $W(x+3)=-W(x)$. In each plane $x=\text{const}$, the gate at $q\in\Z^2$ is the segment of the points $q+s(-W_2,W_1)$ with $|s|\le\frac12$ (Figure~\ref{fig:gates}). It is transverse to $U$, and every line meets a gate within a distance bounded independently of the line.
+
+For $k\le x\le k+1$, the orbit through the point of the gate at $q$ with position $s$, $|s|<\frac12$, next meets the gate at $q+d$, where
+\begin{equation}\label{eq:label}
+d=e_k\ \text{ if } s<\kappa-\delta,\qquad d=e_k+e_{k+1}\ \text{ if } \kappa-\delta<s<\kappa+\delta,\qquad d=e_{k+1}\ \text{ if } s>\kappa+\delta.
+\end{equation}
+For $s=\kappa\pm\delta$ it meets an endpoint of a gate. By reflection in $q$, the last gate that it met before $q$ is the one at $q-d$, with $d$ given by~\eqref{eq:label} for $-s$ in place of $s$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.8,>=stealth]
+\begin{scope}
+\clip (-0.75,-0.75) rectangle (3.0,1.75);
+\foreach \j in {-1,0,1,2} \foreach \s in {-0.3,0,0.3} \draw[blue!60] (-1,{\j+\s}) -- (3.4,{\j+\s});
+\foreach \i in {-1,...,3} \foreach \j in {-1,...,2} \draw[line width=1.5pt] ({\i+0.25},{\j-0.5}) -- ({\i-0.25},{\j+0.5});
+\end{scope}
+\foreach \j in {0,1} \foreach \s in {-0.3,0,0.3} \draw[->,blue!60] (0.45,{\j+\s}) -- (0.62,{\j+\s});
+\node at (1.12,-1.15) {$x=1/4$};
+\begin{scope}[xshift=5.4cm]
+\begin{scope}
+\clip (-0.75,-0.75) rectangle (3.0,1.75);
+\foreach \i in {-1,...,3} \foreach \j in {-1,...,2} \draw[line width=1.5pt] ({\i+0.4717},{\j-0.4717}) -- ({\i-0.4717},{\j+0.4717});
+\end{scope}
+\draw[->,blue!60] (0.25,-0.25) -- (0.75,0.25);
+\draw[->,blue!60] (0,0) -- (1,1);
+\draw[->,blue!60] (-0.25,0.25) -- (0.25,0.75);
+\node[left] at (-0.05,-0.12) {$q$};
+\node at (1.12,-1.15) {$x=1/2$};
+\end{scope}
+\end{tikzpicture}
+\caption{Gates (thick) and orbits of $(0,U(x))$ in two planes. At $x=1/4$ the orbits are parallel to $e_0$, and every line through an interior point of the gate at $q$ next meets the gate at $q+e_0$. At $x=1/2$ they are parallel to $e_0+e_1$. From left to right, the arrows from $q$ lead to $q+e_1$, $q+e_0+e_1$ and $q+e_0$.}\label{fig:gates}
+\end{figure}
+
+\paragraph{Redirection.} For fixed $q$, the gates with $0\le x\le6$ form a strip $S=[0,6]\times[-\frac12,\frac12]$ with coordinates $(x,s)$. In the coordinates $(x,s,\tau)$ introduced below, the vector field $(0,U(x))$ is constant, so a plug can be put around $S$. It should have this property: if an orbit enters at a point of $S$ and leaves, its outgoing line leads to the last gate, say at $q-d$, that its incoming line met. We first move $(x,s)$, within its unit strip $k\le x\le k+1$, to a point from which the line goes to the gate at $q+d$. Then we translate by $(x,s)\mapsto(x+3,s)$ for $0<x<3$ and by $(x,s)\mapsto(x-3,s)$ for $3<x<6$. As $U$ and $W$ change sign, this reflects the point in $q$ and reverses the line, which goes to $q-d$.
+
+Both maps are composed of half-turns. A half-turn of a region is the identity outside the region, and inside it is the rotation of a disk by $\pi$, up to an area-preserving change of coordinates. Our regions lie in a small neighborhood of $S$. Each half-turn is the map from entrance to exit points of a plug, constructed below, which traps the orbits that enter on the boundary of the region. So these maps are partial. Every orbit that enters $S$ with $|s|=\frac12$ or $x\in\{0,3,6\}$ is trapped.
+
+To rearrange pieces of $S$ we use three-cycles. Let $h_1$ and $h_2$ be half-turns of $S_1$ and $S_2$, and let $P=S_1\cap S_2$. If $h_1P$ misses the closure of $S_2$ and $h_2P$ misses the closure of $S_1$, then applying $h_1,h_2,h_1,h_2$ in turn permutes $P$, $h_2P$, $h_1P$ cyclically and fixes all other points that are not trapped.
+
+\emph{The first map.} Let $\lambda=|\kappa|+\delta$. Since $\kappa\delta=0$, \eqref{eq:label} shows that a point with $|s|<\lambda$ needs no change. The points with $s>\lambda$ form an upper lens in $0.4<y<0.6$. Their incoming lines come from $q-e_k$, but their outgoing lines go to $q+e_{k+1}$. In the lower lens $s<-\lambda$ the roles of $e_k$ and $e_{k+1}$ are exchanged. We take for $S_1$ a rectangle over $0.4<y<0.6$ that contains both lenses, and for $S_2$ a curved band over $0.4<y<0.9$ along the lower edge of the unit strip. For $y\le0.6$ the upper edge of the band is $s=-\lambda(y)$, and its half-turn exchanges $y$ and $1.3-y$. So $P$ is the lower lens, $h_1P$ is the upper lens and $h_2P$ is a copy of $P$ in $0.7<y<0.9$. There $\kappa=-\frac12$ and $\delta=0$, so all points come from $q-e_{k+1}$ and go to $q+e_{k+1}$. The three-cycle takes the upper lens to the lower one, the lower lens to the copy and the copy to the upper lens. Each step is as required. The six unit strips take $6\cdot4$ half-turns.
+
+\emph{The translation.} Take two adjacent columns $[a,a+w]$ and $[a+w,a+2w]$ of $S$, and cut them at $s=0$. A half-turn of the first column and one of the lower or upper half of $S$ over $[a,a+2w]$ give three-cycles of these four pieces. Two such three-cycles turn the two lower pieces together by $\pi$ about their common center, and likewise the two upper pieces. Doing this for the columns $[0,3]$ and $[3,6]$, then for $[0,\frac32]$ and $[\frac32,3]$, and then for $[3,\frac92]$ and $[\frac92,6]$, gives the translation. This takes $3\cdot2\cdot4=24$ half-turns, so $48$ in all.
+
+\paragraph{Half-turns.} Let $(a,b,h)$ be coordinates with $h$ the height, $|h|\le3$, and let $u=(a^2+b^2-R)/\varepsilon$ with $R>0$ and $0<\varepsilon\le R/2$. As G.~Kuperberg does, we start from an axially symmetric divergence-free vector field with a circle of zeros. Its orbits satisfy
+\begin{equation}\label{eq:meridian}
+\dot u=-2uh\,g'(u^2+h^2),\qquad \dot h=g(u^2+h^2)+2u^2g'(u^2+h^2),
+\end{equation}
+where $g$ is smooth and nondecreasing, $g(r)=r$ near $0$ and $g(r)=1$ for $r\ge1$. Along an orbit $c=u\,g(u^2+h^2)$ is constant. If $c\ne0$, then $g\ge\min(1,|c|)$, since $|u|\le1$ wherever $g<1$. So $\dot h$ is bounded below, and the orbit passes in finite time and leaves at the value of $u$ at which it entered. If $u=0$, then $\dot h=g(h^2)$, which is $h^2$ near $0$, so an orbit entering at $h=-3$ tends to the circle $u=h=0$.
+
+We add a rotation about the axis with angular speed
+\[
+\tfrac14\,\beta(u)\,\frac{d}{dt}\arctan\frac{m(h)}{u}+\sigma\,\rho(u^2+h^2),\qquad \sigma=\pm1,
+\]
+where $d/dt$ is the derivative along~\eqref{eq:meridian}. Here $\beta$ is a smooth cutoff with $\beta=1$ for $|u|\le1$ and $\beta=0$ for $|u|\ge2$, $m$ is smooth with $m(h)=h$ near $0$, $m(h)=\pm2$ near $h=\pm3$ and $m(h)\ne0$ for $h\ne0$, and $\rho$ is smooth with $\rho(0)=1$ and $\rho(r)=0$ for $r\ge1$. The derivative of $\arctan(m(h)/u)$ extends smoothly across $u=0$; near $u=h=0$ it equals $3u$. Along every orbit $\beta(u)$ is constant, because $u$ is constant where $|u|\ge1$ and $\beta(u)=1$ elsewhere. So the first term turns a passing orbit by $\frac12\beta(u)\arctan(2/u)$, which jumps by $\pi/2$ at $u=0$. The second term turns it by $\sigma I(u)$ for a function $I$, and it keeps the vector field nonzero on the circle $u=h=0$. As a variant of Wilson's mirror-image construction~\cite{Wilson}, we stack the copy with $\sigma=-1$ on the one with $\sigma=1$. The terms $\pm I(u)$ cancel, and the total angle is $\beta(u)\arctan(2/u)$, which jumps by $\pi$. Since $\arctan(2/u)=\pm\frac\pi2-\arctan(u/2)$ for $\pm u>0$, it differs from the angle $-\pi$ for $u<0$ and $0$ for $u>0$ by a smooth function of $u$. A third layer corrects this difference. There we add to the unit vertical vector field a rotation about the axis whose angular speed depends on $u$ and $h$. The result is the half-turn of the disk $a^2+b^2<R$. Area-preserving changes of $a,b$ give those above.
+
+\paragraph{Boxes and orbits.} For $q\in\Z^2$ and $j\in\Z$ we use the coordinates $(x,s,\tau)$ given by
+\[
+z=q+s\,(-W_2(x),W_1(x))+(\tau+o_j)\,U(x),\qquad o_j=(-1)^j/50.
+\]
+The unit vector in the direction of $\tau$ corresponds to $(0,U(x))$. The Jacobian determinant is $-W\cdot U=-1$, so a divergence-free vector field in these coordinates is divergence-free in space. We put the plug, scaled to height $1/100$, in the box $-\frac1{100}<x-6j<6+\frac1{100}$, $|s|<\frac{51}{100}$, $0<\tau<\frac1{100}$. Boxes with the same $j$ are disjoint, and the alternating shifts $o_j$ separate those with neighboring $j$.
+
+The half-turns together fix all points outside $S$ that are not trapped. So an orbit that enters a box beside the strip is trapped in it or leaves on the line on which it came. Hence every orbit is trapped or enters some box through its strip, within a distance bounded independently of the orbit. This also holds if it starts inside a box and leaves it. Suppose that it leaves the box at $q$ and that the next gate on its line is at $q+d$. Before it the line may cross margins of other boxes, where the orbit is trapped or returns to its line. If it reaches the gate at $q+d$, then the last gate on its line was the one at $q$, so it is trapped in this box or leaves toward the gate at $q$. Two successive exits are at least $1/200$ apart in time, so exits cannot accumulate. By induction, the orbit then stays within a fixed distance of the boxes at $q$ and $q+d$ with the same $j$. The boxes have bounded size, and only finitely many vectors $d$ occur. So one constant bounds the diameter of every orbit.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib. The files are in the \href{https://github.com/6/clank-lab/tree/volume-preserving-bounded-orbits-v1/results/volume-preserving-bounded-orbits}{accompanying repository}. With \texttt{E} for \texttt{EuclideanSpace ℝ (Fin 3)}, which is $\R^3$ with the Euclidean distance, the statement \texttt{Challenge.uniformly\_bounded\_orbits} is
+\begin{quote}\ttfamily\small\frenchspacing
+∃ V : E → E, ContDiff ℝ ∞ V ∧ (∀ p, V p ≠ 0) ∧\\
+\hspace*{1em}(∀ p, LinearMap.trace ℝ E (fderiv ℝ V p).toLinearMap = 0) ∧\\
+\hspace*{1em}(∀ p, ∃ γ : ℝ → E, γ 0 = p ∧ ∀ t, HasDerivAt γ (V (γ t)) t) ∧\\
+\hspace*{1em}∃ K : ℝ, ∀ γ : ℝ → E, (∀ t, HasDerivAt γ (V (γ t)) t) →\\
+\hspace*{2em}∀ s t, dist (γ s) (γ t) ≤ K
+\end{quote}
+The five clauses are those of Theorem~\ref{thm:main}, in the same order, with $K$ introduced in the last; the divergence is the trace of the derivative. The theorem \texttt{Challenge.arbitrarily\_small\_orbits} gives such a $V$ for every $K>0$. The proofs use only Lean's standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Outside Lean, the two theorems cited after Theorem~\ref{thm:main} show that $V$ generates a smooth flow that preserves volume.
+
+\begin{thebibliography}{9}
+\bibitem{Arnold} V.~I. Arnold, \emph{Mathematical Methods of Classical Mechanics}, 2nd ed., Graduate Texts in Mathematics~60, Springer, New York, 1989.
+\bibitem{Ford} J.~M. Ford, \emph{Measure-preserving dynamical systems on $\mathbb{R}^3$ with all trajectories bounded}, Ph.D. dissertation, Auburn University, 2017. \url{https://etd.auburn.edu/handle/10415/5971}
+\bibitem{GMPR} \'A.~Gonz\'alez-Prieto, E.~Miranda, D.~Peralta-Salas, and I.~Ramos, A smooth counterexample to the Hamiltonian Seifert conjecture in dimension four, preprint, 2026. \href{https://arxiv.org/abs/2612.39742}{arXiv:2612.39742}
+\bibitem{Kulczycki} M.~Kulczycki, A note on special measure preserving dynamical systems in metric spaces, \emph{Topology Proc.} \textbf{27} (2003), 211--216.
+\bibitem{GK} G.~Kuperberg, A volume-preserving counterexample to the Seifert conjecture, \emph{Comment. Math. Helv.} \textbf{71} (1996), 70--97. \href{https://doi.org/10.1007/BF02566410}{doi:10.1007/BF02566410}
+\bibitem{KKabs} K.~Kuperberg, Flows with bounded trajectories on non-compact 3-manifolds, abstract, 54th Spring Topology and Dynamics Conference, Murray State University, 2020. \url{https://campus.murraystate.edu/stdc2020/stdc2020book.pdf}
+\bibitem{KR} K.~Kuperberg and C.~Reed, A rest point free dynamical system on $\mathbb{R}^3$ with uniformly bounded trajectories, \emph{Fund. Math.} \textbf{114} (1981), 229--234. \href{https://doi.org/10.4064/fm-114-3-229-234}{doi:10.4064/fm-114-3-229-234}
+\bibitem{Lee} J.~M. Lee, \emph{Introduction to Smooth Manifolds}, 2nd ed., Graduate Texts in Mathematics~218, Springer, New York, 2013.
+\bibitem{Wilson} F.~W. Wilson, Jr., On the minimal sets of non-singular vector fields, \emph{Ann. of Math.} (2) \textbf{84} (1966), 529--536. \href{https://doi.org/10.2307/1970458}{doi:10.2307/1970458}
+\end{thebibliography}
+\end{document}

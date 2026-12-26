@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## volume-preserving-bounded-orbits v1 (December 26, 2026)
+
+- Constructs a smooth volume-preserving flow on 3-space without fixed points whose orbits all have diameter bounded by a single constant, answering a question of Greg Kuperberg.
+- The theorem about the vector field is checked in Lean. This work has not yet been reviewed by experts.
+
 ## multidimensional-congestion v1 (December 26, 2026)
 
 - Finds the exact price of anarchy for presumed affine costs in every dimension $d\ge2$, for unweighted and for weighted players, proving a conjecture of Bilò, Flammini, Gallotti and Vinci.

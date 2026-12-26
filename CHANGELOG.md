@@ -9,6 +9,7 @@ Zenodo records.
 - Finds the exact price of anarchy for presumed affine costs in every dimension $d\ge2$, for unweighted and for weighted players, proving a conjecture of Bilò, Flammini, Gallotti and Vinci.
 - Shows that the price for perceived costs is asymptotic to $(2^{2/3}/3)d^{4/3}$.
 - All results are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25666006](https://doi.org/10.5281/zenodo.25666006)
 
 ## coxeter-factorizations v1 (December 26, 2026)
 

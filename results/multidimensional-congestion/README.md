@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25666006](https://doi.org/10.5281/zenodo.25666006)
+
 ## Abstract
 
 In a $d$-dimensional congestion game the players form $d+1$ groups, of which one sees everybody and each of the others sees only itself and the first. For affine costs and pure Nash equilibria we determine the price of anarchy with respect to the weighted sum of the costs that the players presume, for every $d\ge2$, both for unweighted and for weighted players. Both values lie between $d+1$ and $d+2$, which proves a conjecture of Bilò, Flammini, Gallotti and Vinci, who had found the unweighted value for $d=2$ and the upper bound for weighted players. With respect to the weighted sum of the costs that the players actually pay, we show that the price of anarchy is asymptotic to $(2^{2/3}/3)d^{4/3}$ in both cases, where the known upper bound was quadratic. The upper bounds come from weighted sums of the equilibrium conditions. For unweighted players and presumed costs, the price of anarchy is attained by a game. All numbered statements are checked in Lean.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{The price of anarchy of multidimensional congestion games}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/multidimensional-congestion-v1/results/multidimensional-congestion}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/multidimensional-congestion-v1/results/multidimensional-congestion}},
+  doi          = {10.5281/zenodo.25666006}
 }
 ```

@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## multidimensional-congestion v1 (December 26, 2026)
+
+- Finds the exact price of anarchy for presumed affine costs in every dimension $d\ge2$, for unweighted and for weighted players, proving a conjecture of Bilò, Flammini, Gallotti and Vinci.
+- Shows that the price for perceived costs is asymptotic to $(2^{2/3}/3)d^{4/3}$.
+- All results are checked in Lean. This work has not yet been reviewed by experts.
+
 ## coxeter-factorizations v1 (December 26, 2026)
 
 - Proves, without the classification of reflection groups, that the shortest reflection factorizations of a Coxeter element form one Hurwitz orbit, and counts them. Both facts were known case by case.

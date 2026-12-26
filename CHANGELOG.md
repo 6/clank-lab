@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that for every fraction strictly between 0 and 1/2 there are two bounded open plane sets such that no disk or half-plane contains exactly that fraction of both.
 - Shows that for every $k \ge 3$ and every large enough $n$ there are two sets of $kn$ points each such that no disk contains exactly $n$ points of each, and gives explicit sets of unequal sizes for $k = 3, 4, 5$.
 - Both results are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25671090](https://doi.org/10.5281/zenodo.25671090)
 
 ## ffd-monotonicity v1 (December 26, 2026)
 

@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25671090](https://doi.org/10.5281/zenodo.25671090)
+
 Theorem 1, on areas for every fraction $0 < \alpha < 1/2$, and Corollary 2, on finite sets for every $k \ge 3$, are proved in Lean. The explicit sets in Table 1 are not: a separate C++ program checks them in exact integer arithmetic. That the cases it runs through are enough is proved in Lean, as `CommonDisk.disk_cut` in [Cover.lean](lean/CommonDisk/Cover.lean).
 
 ## Abstract
@@ -53,6 +55,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Disks cannot always cut a prescribed fraction from two planar sets}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/common-disk-v1/results/common-disk}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/common-disk-v1/results/common-disk}},
+  doi          = {10.5281/zenodo.25671090}
 }
 ```

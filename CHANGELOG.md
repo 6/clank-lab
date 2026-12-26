@@ -8,6 +8,7 @@ Zenodo records.
 
 - Disproves Huang and Segal-Halevi's conjecture that First Fit Decreasing is monotone from 8/7 of the optimum on, with 40 items of positive size and 14 bins.
 - The proof can be checked by hand, and two separate programs check the example. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25670738](https://doi.org/10.5281/zenodo.25670738)
 
 ## volume-preserving-bounded-orbits v1 (December 26, 2026)
 

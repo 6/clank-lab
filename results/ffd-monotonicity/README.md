@@ -10,6 +10,8 @@ Written proof; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25670738](https://doi.org/10.5281/zenodo.25670738)
+
 ## Abstract
 
 First Fit Decreasing fills a fixed number of bins one at a time, giving each bin every remaining item that still fits, from largest to smallest. It can pack all the items at one bin capacity and leave some out at a larger one. Huang and Segal-Halevi conjectured a monotonicity property that rules this out, for the algorithm and for a wider class of packings, once the capacity is at least $8/7$ of the optimum, the smallest capacity that admits a packing. This was a step toward dividing chores in polynomial time so that everyone does at most $13/11$ of their fair (maximin) share. We disprove the conjecture with 40 items of positive integer size and 14 bins: the algorithm packs all of them at exactly $8/7$ of the optimum and leaves one out at $1439/1256$ of it. So even their weaker property, which concerns only the algorithm's own packings, fails. The proof is a short hand calculation, and two independent programs confirm it.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{First fit decreasing is not monotone at 8/7 times the optimum}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/ffd-monotonicity-v1/results/ffd-monotonicity}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/ffd-monotonicity-v1/results/ffd-monotonicity}},
+  doi          = {10.5281/zenodo.25670738}
 }
 ```

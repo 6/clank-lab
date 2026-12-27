@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Fitting heights bounded by character degree graphs},pdfauthor={Peter Graham}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Syl}{Syl}
+\DeclareMathOperator{\GL}{GL}
+
+\title{Fitting heights bounded by character degree graphs}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 26, 2026}
+
+\usepackage[title]{appendix}
+\begin{document}
+\maketitle
+\begin{abstract}
+The character degree graph of a finite solvable group $G$ has as vertices the primes dividing its irreducible complex character degrees and joins two distinct primes when their product divides one such degree. The Fitting height is the least length of a normal series with nilpotent factors. We prove that at height five or more, at least two vertices are adjacent to all the others. This proves Lewis's conjecture that $G$ has height at most four whenever the Fitting heights of all finite solvable groups with graphs isomorphic to that of $G$ are bounded. We improve Morresi Zuccari's bound of six by comparing pairs of lines in a character space. Lean verifies both results assuming Itô's theorem for solvable groups, the Bang–Zsigmondy theorem and two lemmas of Casolo, Dolfi, Pacifici and Sanus.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, code, text and reviews were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 20C15, 20D10, 05C25. \textit{arXiv subject:} math.GR.
+
+\section{Introduction}
+
+Lewis~\cite[Conjecture~5.5]{Lewis2008} conjectured that whenever a character degree graph bounds Fitting height, four suffices.
+
+All groups are finite. For a solvable group $G$, let $\rho(G)$ be the set of primes dividing the degree of some irreducible complex character of $G$. The \emph{character degree graph} $\Delta(G)$ has vertex set $\rho(G)$, and distinct primes $p,q$ are adjacent when $pq$ divides one such degree. A vertex adjacent to all others is \emph{universal} (also called complete). The Fitting height $h(G)$ is the least length of a normal series with nilpotent factors. A graph $\Gamma$ has \emph{bounded Fitting height} if some number bounds $h(H)$ for all solvable groups $H$ with $\Delta(H)\cong\Gamma$.
+
+Lewis~\cite{Lewis2000} proved that $\Delta(G)$ has bounded Fitting height if and only if it has at most one universal vertex. He suggested a constant bound for all such graphs.
+
+\begin{theorem}\label{thm-main}
+Let $G$ be a finite solvable group with $h(G)\ge5$. Then $\Delta(G)$ has at least two universal vertices.
+\end{theorem}
+
+\begin{corollary}[Lewis's conjecture]\label{cor-conj}
+Let $G$ be a finite solvable group such that $\Delta(G)$ has bounded Fitting height. Then $h(G)\le4$.
+\end{corollary}
+
+Our proofs of these results and of Lewis's characterization (Theorem~\ref{thm-char}) use the four published theorems in Section~\ref{sec-cited}. Section~\ref{sec-formal} describes the Lean verification.
+
+Manz and Wolf \cite[Theorem~19.6]{ManzWolf} give the bound four for disconnected graphs. Lewis \cite[Theorems~A and~B]{Lewis2001} proved it for the four-cycle and for graphs disconnected by deleting some vertex. Moretó~\cite{Moreto} proved the first uniform bound for graphs of bounded Fitting height. For solvable groups of odd order with such graphs, Moretó's Theorem~A gives seven and Corollary~\ref{cor-conj} gives four. Casolo, Dolfi, Pacifici and Sanus~\cite{CDPS2012} proved the analogue for conjugacy class sizes with bound three.
+
+For graphs of bounded Fitting height, Morresi Zuccari \cite[Theorem~2.5]{MZ2013} proved the bound four without a universal vertex and six with one. Write $F(G)$ for the Fitting subgroup, the largest nilpotent normal subgroup of $G$. That proof left the bound four open only for a unique universal vertex $p$ dividing $|G/F(G)|$. X.~Zhang~\cite{XZ} and Zhang and Zhang~\cite{ZG,ZZ} treated further classes.
+
+We build on the missing-edge arguments of J.~Zhang~\cite[Theorem~3.2]{Zhang2006} and Morresi Zuccari~\cite[Theorem~2.2]{MZ2013} and the semilinear methods of Lewis and of Casolo, Dolfi, Pacifici and Sanus.
+
+At height five or more, factoring out the Fitting subgroup three times leaves a nonnilpotent group. Its derived subgroup acts nontrivially on a space of characters of the layer just removed. The characteristic $t$ of this space divides the order of the second derived subgroup of the quotient after two steps. The missing-edge restrictions then force $t$ to be universal. Suppose $t$ alone were universal. A semilinear action then yields a scalar subgroup of odd prime order $z$, and $z$ has an odd nonneighbor $y$. In another character space we compare each line in a spanning family with its translates under a normal $t$-subgroup. For each pair, nonadjacency of $y$ and $z$ forces a Sylow $z$-subgroup to stabilize both lines. A factorization of the $t$-subgroup now shows that a commutator subgroup chosen to act nontrivially fixes the span pointwise, a contradiction.
+
+\section{Notation and published results used}\label{sec-cited}
+
+Write $\Phi(X)$ for the Frattini subgroup, $\pi(X)$ for the prime divisors of $|X|$, $X''$ for the second derived subgroup, $\Syl_p(X)$ for the set of Sylow $p$-subgroups and $O_p(X)$ for the largest normal $p$-subgroup. We denote the irreducible complex characters by $\Irr(X)$, using additive notation for abelian $X$. Groups act on the right, with $Y_m=C_Y(m)$ the stabilizer of $m$ in $Y$. Nonneighbors are distinct.
+
+If $V$ is the additive group of a field with $q^n$ elements, $\Gamma_0(V)$ consists of the multiplications by nonzero scalars, and $\Gamma(V)$ of the maps $x\mapsto cx^\sigma$ with $c\ne0$ and $\sigma$ a field automorphism. As $\Gamma(V)/\Gamma_0(V)$ and $\Gamma_0(V)$ are cyclic, $\Gamma(V)$ is metabelian.
+
+\begin{theorem}[{Itô, \cite[Corollary~12.34]{Isaacs}}]\label{thm-ito}
+If $X$ is solvable and $p$ divides no degree of an irreducible character of $X$, then $X$ has a normal abelian Sylow $p$-subgroup.
+\end{theorem}
+
+Lewis~\cite[Lemma~1]{Lewis2001} extended work of J.~Zhang from 2000. The next theorem builds on Lewis's lemma (see also \cite[Lemma~4.4]{Lewis2001b} and \cite[Lemma~1.4]{MZ2013}).
+
+\begin{theorem}[{\cite[Lemma~3.6]{CDPS}}]\label{thm-c36}
+Let $X$ be a solvable group acting on an abelian group $A$, and let $s$ be a prime divisor of $|J|$, where $J=X/C_X(A)$. Suppose that $C_X(x)$ contains a Sylow $s$-subgroup of $X$ as a normal subgroup for every nonidentity $x\in A$. Then $A$ is elementary abelian, and either $s=3$ and $|A|=9$, or $A$ is the additive group of a field, $J\le\Gamma(A)$, $J\cap\Gamma_0(A)$ acts irreducibly on $A$, and $s\nmid|J\cap\Gamma_0(A)|$.
+\end{theorem}
+
+\begin{theorem}[{\cite[Lemma~3.5]{CDPS}}]\label{thm-c35}
+Let $|A|=t^n$ with $t$ prime, let $J\le\Gamma(A)$, let $s$ be a prime divisor of $|J|$ not dividing $|J\cap\Gamma_0(A)|$, and let $D\in\Syl_s(J)$. If every $x\in A$ is fixed by a conjugate of $D$, then $|D|$ divides $n$, the number $(t^n-1)/(t^{n/|D|}-1)$ divides $|J\cap\Gamma_0(A)|$, and $|D|$ is coprime to $t^n-1$.
+\end{theorem}
+
+\begin{theorem}[Bang, Zsigmondy \cite{Zsigmondy}]\label{thm-zsig}
+If $t>1$, $n>2$ and $(t,n)\ne(2,6)$, there is a prime dividing $t^n-1$ and no $t^i-1$ with $0<i<n$.
+\end{theorem}
+
+For a solvable group $X$ put $M_X=\Irr(F(X)/\Phi(X))$. By a theorem of Gaschütz \cite[Theorem~1.12]{ManzWolf}, $F(X)/\Phi(X)$ and hence its dual $M_X$ are faithful completely reducible modules for $X/F(X)$, each a direct sum of simple modules over prime fields, and $X/\Phi(X)$ splits over $F(X)/\Phi(X)$. If $p\in\pi(X/F(X))$, a Sylow $p$-subgroup of $X$ is not normal, so $p\in\rho(X)$ by Theorem~\ref{thm-ito}. Degrees of a quotient of $X$ are degrees of $X$, so nonadjacent primes stay nonadjacent in the graph of a quotient containing both.
+
+\section{Two restrictions from a missing edge}
+
+\begin{lemma}\label{lem-stab}
+Let $X$ be finite and solvable, $Y=X/F(X)$ and $m\in M_X$. Let $a,b$ be nonadjacent vertices of $\Delta(X)$. If $a$ divides $|Y:Y_m|$, then $Y_m$ contains a Sylow $b$-subgroup of $Y$ as a normal abelian subgroup.
+\end{lemma}
+
+\begin{proof}
+This standard argument is in the proof of \cite[Lemma~2]{Lewis2001}. Extend $m$ trivially over the stabilizer in a complement of $F(X)/\Phi(X)$. By Clifford theory $|Y:Y_m|\psi(1)$ is a degree of $X$ for every $\psi\in\Irr(Y_m)$. So $b$ divides neither $|Y:Y_m|$ nor any $\psi(1)$, and Theorem~\ref{thm-ito} applies to $Y_m$.
+\end{proof}
+
+\begin{lemma}\label{lem-one}
+Let $X$ be finite and solvable and $Y=X/F(X)$. Let $a,b\in\pi(Y)$ be nonadjacent in $\Delta(X)$, with $V=O_a(Y)\ne1$, and let $S\in\Syl_b(Y)$. Put $A=[M_X,V]$ and $B=C_{M_X}(V)$, so that $M_X=A\oplus B$. Then $S$ acts trivially on $B$ and faithfully on $A$, and $C_Y(x)$ has a normal Sylow $b$-subgroup, which is Sylow in $Y$ and acts trivially on $B$, for each $0\ne x\in A$. Moreover $b\nmid|Y''|$, $O_b(Y)=1$, and one of the following holds.
+\begin{enumerate}
+\item[(i)] $J=Y/C_Y(A)\le\Gamma(A)$, $J\cap\Gamma_0(A)$ is irreducible on $A$ and has order prime to $b$, and $Y''$ centralizes $A$, $V$ and $S$.
+\item[(ii)] $a=2$, $b=3$, $|A|=9$, the group $[Y'',S]$ is a $2$-group contained in $F(Y)$, and every element of odd order in $Y''$ centralizes $V$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+This paragraph follows \cite[Lemma~2.5]{MZ2012} and \cite[Lemma~2.1]{MZ2013}, where $a,b$ may divide $|F(X)|$. Compare the splitting in \cite[Lemma~3.9]{CDPS}. On each simple summand $U$ of $M_X$, normality gives $C_U(V)=U$ or $0$. Hence the decomposition, with $A\ne0$ by faithfulness. Let $0\ne x\in A$ and $w\in B$. Then $V\not\le C_Y(x)$, so $a$ divides $|V:C_V(x+w)|$ and hence $|Y:C_Y(x+w)|$. By Lemma~\ref{lem-stab}, $C_Y(x+w)=C_Y(x)\cap C_Y(w)$ contains a Sylow $b$-subgroup of $Y$. For $w=0$ it is normal in $C_Y(x)$, so it is the only one, $S_x$, and $S_x\le C_Y(w)$ for all $w\in B$. Thus $S_x$, and with it every conjugate, acts trivially on $B$, hence faithfully on $A$. As $O_b(Y)$ lies in every $S_x$, it acts trivially on $A$ and $B$, and $O_b(Y)=1$.
+
+As $S\ne1$ is faithful on $A$, $b$ divides $|J|$. The group $Y$ is solvable, $A$ is abelian, and for $0\ne x\in A$ the Sylow $b$-subgroup $S_x$ of $Y$ is normal in $C_Y(x)$. So Theorem~\ref{thm-c36} applies to $Y$ acting on $A$, with $s=b$. In the semilinear case $J''=1$. In the other case $b=3$ and $J\le\GL_2(3)$. The $a$-group $V$ has $C_A(V)=0$, so $a\ne3$ and $a=2$, and $J''\le\GL_2(3)''=Q_8$. In both cases $b\nmid|J''|$, and as $S$ is faithful on $A$, $b\nmid|Y''|$. The normal closure of $S$ acts trivially on $B$, so $[Y'',S]$ and its normal closure embed in $J''$. Also $[Y'',V]$ acts trivially on $B$. In case (i) $Y''$ acts trivially on $A$, and in case (ii) its elements of odd order do, so their commutators with $V$ are trivial on $M_X$.
+\end{proof}
+
+\begin{lemma}\label{lem-two}
+Let $G$ be finite and solvable, $H=G/F(G)$ and $K=H/F(H)$. Let $p\in\rho(G)\setminus\pi(H)$ and $b\in\pi(H)$ be nonadjacent in $\Delta(G)$. Then the Sylow $b$-subgroups of $H$ are abelian, $b\nmid|K''|$, and $K''$ centralizes every Sylow $b$-subgroup of $K$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app-glauberman}.
+
+\section{A universal prime}\label{sec-first}
+
+For solvable $G$ put
+\[H=G/F(G),\qquad K=H/F(H),\qquad L=K/F(K).\]
+Nonadjacent means nonadjacent in $\Delta(G)$.
+
+\begin{lemma}\label{lem-rule}
+Let $G$ be finite and solvable, $H=G/F(G)$, $K=H/F(H)$ and $v\in\pi(K)$. Suppose that $v$ divides $|K''|$ or that a Sylow $v$-subgroup of $K$ does not centralize $K''$. Then $v$ is adjacent to every $w\in\rho(G)$ with $w\ne v$ and $w\notin\pi(H)\setminus\pi(F(H))$. Hence every nonneighbor of $v$ lies in $\pi(H)\setminus\pi(F(H))$, and so in $\pi(K)$.
+\end{lemma}
+
+\begin{proof}
+Let $w$ be a nonneighbor of $v$. We show that $w\in\pi(H)\setminus\pi(F(H))$, which gives both claims. If $w\notin\pi(H)$, use Lemma~\ref{lem-two} with $p=w$ and $b=v$. If $w\in\pi(F(H))$, use Lemma~\ref{lem-one} with $X=G$, $a=w$, $b=v$. It gives $v\nmid|H''|$ and $[H'',S]\le F(H)$ for $S\in\Syl_v(H)$, and we pass to $K$. Both contradict the assumption on $v$.
+\end{proof}
+
+To prove Theorem~\ref{thm-main}, take $G$ solvable with $h(G)\ge5$. Then $h(L)=h(G)-3\ge2$, so $L$ is not nilpotent. Since $C_L(F(L))\le F(L)$, some $U=O_u(L)$ has $[U,L]\ne1$. Choose a simple summand $A_0$ of $M_K$ of characteristic $t$ on which $[U,L]$ acts nontrivially. Then $t\ne u$ since $O_u(L)$ centralizes every simple module in characteristic $u$. Put $T=O_t(K)$ and $T_0=T\cap K''$. The simple quotient $D_0$ of $F(K)/\Phi(K)$ dual to $A_0$ is a quotient of $T$. Since $[U,L]\le L'$, simplicity gives $[D_0,L]=[D_0,L']=D_0$. Thus $[[T,K],K']\le T_0$ maps onto $[[D_0,L],L']=D_0$.
+
+\begin{lemma}\label{lem-tuniv}
+Let $G$ be finite and solvable, $H=G/F(G)$, $K=H/F(H)$, with $A_0,u,t$ as above. The prime $t$ is universal.
+\end{lemma}
+
+\begin{proof}
+We have $t\mid|K''|$. By Lemma~\ref{lem-rule} a nonneighbor $s$ of $t$ lies in $\pi(K)\setminus\pi(F(H))$. Apply Lemma~\ref{lem-one} with $X=H$, $a=t$, $b=s$. In case (ii), $s=3$ divides $|A|$ and hence $|F(H)|$, a contradiction. In case (i), $K''$ is trivial on $[M_H,T]$ and $T$ is trivial on $C_{M_H}(T)$. So $T_0$ is trivial on $M_H$, and $T_0=1$, a contradiction.
+\end{proof}
+
+Call $v\in\pi(L)\setminus\{t\}$ \emph{active} if a Sylow $v$-subgroup of $L$ acts nontrivially on $A_0$. Thus $u$ is active.
+
+For the next four lemmas assume for contradiction that $t$ is the only universal vertex.
+
+\begin{lemma}\label{lem-active}
+Let $G$ be finite and solvable, $H=G/F(G)$, $K=H/F(H)$, with $A_0,u,t$ as above. Suppose that $t$ is the only universal vertex. An active prime $v$ has a nonneighbor, and each nonneighbor $s$ of $v$ satisfies $s\ne t$, $s\in\pi(L)$ and $s\notin\pi(F(H))\cup\pi(F(K))$.
+\end{lemma}
+
+\begin{proof}
+As $v\ne t$, it is not universal, and $s\ne t$ since $t$ is universal. For $S\in\Syl_v(K)$ we have $[T_0,S]\ne1$, since $S$ acts nontrivially on $D_0$. So Lemma~\ref{lem-rule} gives $s\in\pi(K)\setminus\pi(F(H))$. If $s\in\pi(F(K))$, apply Lemma~\ref{lem-one} with $X=H$, $a=s$, $b=v$. Case (i) gives $[K'',S]=1$, which is false. In case (ii), $[K'',S]$ is a 2-group containing the nontrivial $t$-group $[T_0,S]$, so $t=2=s$, also false.
+\end{proof}
+
+\section{A scalar subgroup of large prime order}
+
+\begin{lemma}\label{lem-scalar}
+Let $G$ be finite and solvable, $H=G/F(G)$, $K=H/F(H)$, with $A_0,u,t$ as above. Suppose that $t$ is the only universal vertex. Then there are a normal subgroup $Z$ of $L$ of prime order $z$ and a prime $y\in\pi(L)$, not adjacent to $z$, such that $Z$ acts on $A_0$ without nonzero fixed points, a Sylow $y$-subgroup of $L$ acts faithfully on $Z$, the primes $y,z$ are odd, $t\notin\{y,z\}$, and $y,z\notin\pi(F(H))\cup\pi(F(K))$.
+\end{lemma}
+
+\begin{proof}
+We construct $z$ and $Z$ as in the proofs of \cite[Lemmas~3.8 and 3.9]{CDPS}. Let $s$ be a nonneighbor of $u$. Apply Lemma~\ref{lem-one} with $X=K$, $a=u$, $b=s$. The module $A=[M_K,O_u(L)]$ contains $A_0$. In case (ii), $A$ has order 9, so $t=3=s$, contradicting Lemma~\ref{lem-active}. So case (i) holds, $A$ is irreducible, and $A=A_0$. Let $|A|=t^n$, $J=L/C_L(A)\le\Gamma(A)$ and $C=J\cap\Gamma_0(A)$, and let $d>1$ be the order of a Sylow $s$-subgroup of $J$. By case (i), $s\nmid|C|$, and by Lemma~\ref{lem-one} every vector of $A$ is fixed by a Sylow $s$-subgroup of $J$. So Theorem~\ref{thm-c35} gives
+\[d\mid n,\qquad s\nmid t^n-1,\qquad \frac{t^n-1}{t^{n/d}-1}\ \Big|\ |C|.\]
+If $s=2$, then $t$ is odd since $s\ne t$, so $s\mid t^n-1$, a contradiction. So $s$ is odd and $n\ge3$. If $t^n=2^6$, then $s$ is odd and $s\mid d\mid6$, so $s=3\mid63$, again impossible. So Theorem~\ref{thm-zsig} gives a prime $z$ such that $t$ has order $n$ modulo $z$. Then $z>n\ge3$, $z\ne t$, and $z$ divides $|C|$. Let $\bar Z\le C$ have order $z$. The field automorphisms act on $\bar Z$ by powers of $t$, so every element of $J\setminus C$ acts nontrivially on $\bar Z$.
+
+Let $S\in\Syl_s(L)$. It is trivial on $B=C_{M_K}(O_u(L))$ and faithful on $A$, and its image meets $C$ trivially. Take $1\ne\sigma\in S$ and let $g\in L$ induce a generator of $\bar Z$ on $A$. Then $[g,\sigma]$ is trivial on $B$ and induces a nontrivial element of $\bar Z$ on $A$. As $M_K=A\oplus B$ is faithful, $Z=\langle[g,\sigma]\rangle$ has order $z$. It consists of all elements of $L$ that are trivial on $B$ and act on $A$ as elements of $\bar Z$, so it is normal in $L$. Hence $z$ is active.
+
+Let $y$ be a nonneighbor of $z$, so $y\in\pi(L)$ and $y\ne t$ by Lemma~\ref{lem-active}. Apply Lemma~\ref{lem-one} with $X=K$, $a=z$, $b=y$. Case (ii) needs $z=2$, so case (i) holds. The irreducible module $[M_K,O_z(L)]$ contains $A$, because $Z$ has no nonzero fixed points there, so it equals $A$. Hence a Sylow $y$-subgroup $Y$ of $L$ is faithful on $A$, and each vector of $A$ is fixed by a conjugate of $Y$. If $y$ divided $|C|$, the unique subgroup of order $y$ in the cyclic group $C$ would be normal in $J$. It would lie in every Sylow $y$-subgroup of $J$, hence fix a nonzero vector. This is impossible for a nontrivial scalar subgroup. So $y\nmid|C|$. Therefore $Y$ acts faithfully on $\bar Z$, hence on $Z$. Theorem~\ref{thm-c35}, now for $y$, gives $y\nmid t^n-1$, so $y$ is odd as before. Finally $y$ is active, and Lemma~\ref{lem-active} applied to $y$ and to $z$ gives the last assertion.
+\end{proof}
+
+Similar pairs $y,z$ occur for certain disconnected graphs \cite[Lemma~3.4]{Lewis2001b} and for a quotient in diameter three \cite[Remark~4.4]{CDPS}.
+
+Let $N$ be the preimage of $Z$ in $K$ and $Q\in\Syl_z(N)$. Then $|Q|=z$, $N=F(K)Q$, and $K=F(K)N_K(Q)$ by the Frattini argument. Since $y\nmid|F(K)|$, any $Y\in\Syl_y(N_K(Q))$ is Sylow in $K$ and embeds in $L$. The $N_K(Q)$-equivariant isomorphism $Q\to Z$ makes $Y$ faithful on $Q$, hence cyclic. Thus \emph{every Sylow $y$-subgroup of $K$ is cyclic and acts faithfully on some conjugate of $Q$.}
+
+\section{Lines of characters}
+
+As $C_{D_0}(Q)=0$, $[T_0,Q]$ maps onto $D_0\ne0$, so acts nontrivially on the $r$-part of $M_H$ for some $r\in\pi(F(H))$. Thus $r\notin\{y,z\}$ by Lemma~\ref{lem-scalar}.
+
+\begin{lemma}\label{lem-abelian}
+Let $G$ be finite and solvable, $H=G/F(G)$, $K=H/F(H)$, with $A_0,u,t$ as above. Suppose that $t$ is the only universal vertex, and let $r$ be a prime such that $T_0$ acts nontrivially on the $r$-part of $M_H$. Then $r\ne t$, and $R=O_r(H)$ is abelian.
+\end{lemma}
+
+\begin{proof}
+As $T$ is a normal $t$-subgroup of $K$, it is trivial on the $t$-part, so $r\ne t$. As $r\in\pi(H)\subseteq\rho(G)$, there is a nonneighbor $w$ of $r$. If $w\notin\pi(H)$, use Lemma~\ref{lem-two} with $p=w$, $b=r$. If $w\in\pi(H)$, use Lemma~\ref{lem-one} with $X=G$, $a=r$, $b=w$ (compare \cite[Lemma~2.5]{MZ2012}). Since $H''$ surjects onto $K''$, elements of $T_0$ lift to Sylow $t$-subgroups of $H''$. These centralize $R$ in case (i) and in case (ii), where $r=2\ne t$. So $T_0$ is trivial on the $r$-part of $M_H$, the dual of a quotient of $R$, a contradiction.
+\end{proof}
+
+Hence $F(H)$ centralizes $R$, and $K$ acts on $R_1=\{x\in R:x^r=1\}$ and on $W=\Irr(R_1)$, a vector space over $\mathbb F_r$. For a group $D$ of order prime to $r$ centralizing $R_1$, coprime action gives $R=C_R(D)\times[R,D]$, forcing $[R,D]=1$ since otherwise $[R,D]\cap R_1\ne1$. So $[T_0,Q]$, and therefore $Q$, acts nontrivially on $W$. Fixing a line means stabilizing it setwise.
+
+As a normal $r$-subgroup of $H$, $R_1$ centralizes the $r$-part of $M_G$. On each other prime part, restriction to $R_1$ is completely reducible by Maschke's theorem. On a nontrivial simple constituent the commutative group algebra acts through a finite field. Thus $R_1$ has cyclic scalar image of order $r$, with kernel a hyperplane $\ker\ell$ for a unique line $\ell\le W$.
+
+Hence $M_G$ is the direct sum of $C_{M_G}(R_1)$ and the subgroups
+\[M_\ell=[C_{M_G}(\ker\ell),R_1],\]
+where $\ker\ell$ is the common kernel of the characters in $\ell$. Taking fixed points retains constituents whose kernels contain $\ker\ell$, and commutators discard the trivial ones. Thus each nonzero vector in $M_\ell$ has stabilizer $\ker\ell$ in $R_1$. The action of $H$ sends $M_\ell$ to $M_{\ell^g}$ under any lift of $g\in K$. For $\mathcal L=\{\ell:M_\ell\ne0\}$, faithfulness gives $\bigcap_{\ell\in\mathcal L}\ker\ell=1$, so $\mathcal L$ spans $W$.
+
+\section{Pairs of lines}\label{sec-pairs}
+
+\begin{lemma}\label{lem-pair}
+Let $G$ be finite and solvable, $H=G/F(G)$, $K=H/F(H)$, with $A_0,u,t$ as above. Suppose that $t$ is the only universal vertex, let $Z,y,z$ be as in Lemma~\ref{lem-scalar} and $Q$ as above, and let $r$ be a prime such that $[T_0,Q]$ acts nontrivially on the $r$-part of $M_H$. Let $\ell\in\mathcal L$ and $g\in T$. Then some Sylow $z$-subgroup of $K$ fixes both $\ell$ and $\ell^g$.
+\end{lemma}
+
+\begin{proof}
+We use the sum of two components as in \cite[Lemma~2.1]{MZ2013} and \cite[Lemma~3.9]{CDPS}, now for lines in one $T$-orbit. Let $m\in M_G$ be the sum of a nonzero element of $M_\ell$ and one of $M_{\ell^g}$, or a nonzero element of $M_\ell$ if $\ell=\ell^g$. Then $H_m$ permutes $\{\ell,\ell^g\}$. If $z\nmid|H:H_m|$, the image in $K$ of a Sylow $z$-subgroup of $H_m$ is as required, because $z$ is odd.
+
+Otherwise, by Lemma~\ref{lem-stab}, $H_m$ has a normal subgroup $S\in\Syl_y(H)$. Its image $Y_1$ is a Sylow $y$-subgroup of $K$ and fixes $\ell$ and $\ell^g$, as $y$ is odd. The normal subgroups $S$ and $R_1\cap H_m=\ker\ell\cap\ker\ell^g$ of $H_m$ have coprime orders, so they commute. Therefore $[W,Y_1]$ consists of characters trivial on $\ker\ell\cap\ker\ell^g$, that is,
+\begin{equation}\label{eq-small}
+[W,Y_1]\le\ell+\ell^g.
+\end{equation}
+Let $Y_1=\langle h\rangle$, take $0\ne\mu\in\ell$ and $\nu=\mu g\in\ell^g$, and write $\mu h=\alpha\mu$ and $\nu h=\beta\nu$ with $\alpha,\beta\in\mathbb F_r^\times$. As $T$ is normal in $K$, the element $ghg^{-1}h^{-1}$ lies in $T$. It multiplies $\mu$ by $\beta/\alpha$, which therefore has $t$-power order. But $\alpha$ and $\beta$ have $y$-power order, as $h$ does, and $y\ne t$. So $\alpha=\beta$. By \eqref{eq-small}, $h$ acts on $[W,Y_1]$ as multiplication by $\alpha$, so
+\begin{equation}\label{eq-quad}
+wh^2-wh=\alpha(wh-w)\qquad(w\in W),
+\end{equation}
+also after extending scalars.
+
+Choose $Q_1=\langle q\rangle$ conjugate to $Q$ on which $Y_1$ acts faithfully. Write $hqh^{-1}=q^k$. Since $Q_1$ is nontrivial on $W$ and $z\ne r$, over a splitting field there is an eigenvector $w$ of $q$ with eigenvalue $\omega\ne1$. Then $w,wh,wh^2$ are eigenvectors of $q$ with eigenvalues $\omega,\omega^k,\omega^{k^2}$. The order of $k$ modulo $z$ is $|h|$, a nontrivial power of the odd prime $y$. So $1,k,k^2$ are distinct modulo $z$, and $w,wh,wh^2$ are linearly independent. This contradicts \eqref{eq-quad}.
+\end{proof}
+
+\begin{lemma}\label{lem-double}
+Let $J$ and $C$ be subgroups of a finite nilpotent group $T$ with $T=JCJ$. Then $T=JC$.
+\end{lemma}
+
+\begin{proof}
+Let $J\ne T$ and $M=N_T(J)>J$. By induction on $|T:J|$, $T=MC$. If $n=jcj'\in M$ with $j,j'\in J$ and $c\in C$, then $c\in M$ and $n=j(cj'c^{-1})c\in J(M\cap C)$. So $M=J(M\cap C)$ and $T=JC$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm-main}]
+By Lemma~\ref{lem-tuniv}, $t$ is universal. Suppose that it is the only universal vertex, and let $r$, $W$ and $\mathcal L$ be as above. Fix $\ell\in\mathcal L$, let $F=F(K)$, and let $F_\ell$ be the stabilizer of $\ell$ in $F$. Recall that $N$ is the preimage of $Z$ in $K$. Sylow $z$-subgroups of $K$ meet $N$ in Sylow $z$-subgroups of $N$, so by Lemma~\ref{lem-pair} there is $Q_1\in\Syl_z(N)$ fixing $\ell$. Let $g\in T$. By Lemma~\ref{lem-pair}, some $Q_2\in\Syl_z(N)$ fixes $\ell$ and $\ell^g$. Both $Q_1$ and $Q_2$ are Sylow in the stabilizer $N_\ell=F_\ell Q_1$, so $Q_2=Q_1^f$ with $f\in F_\ell$. Put $x=gf^{-1}$. Then $Q_1$ fixes $\ell^x$, so $xQ_1x^{-1}$ fixes $\ell$ and equals $Q_1^{f'}$ with $f'\in F_\ell$. Since $[N_F(Q_1),Q_1]\le F\cap Q_1=1$, we have $f'x\in N_F(Q_1)=C_F(Q_1)$ and
+\[g=f'^{-1}(f'x)f\in F_\ell\,C_F(Q_1)\,F_\ell.\]
+Since $F$ is nilpotent, projection to $T$ sends each subgroup to its intersection with $T$, giving $T=T_\ell\,C_T(Q_1)\,T_\ell$ with $T_\ell=F_\ell\cap T$. By Lemma~\ref{lem-double}, $T=T_\ell\,C_T(Q_1)$. So $Q_1$ fixes every line in the $T$-orbit of $\ell$, and $[T,Q_1]$ fixes $\ell$.
+
+Both $[T,Q_1]$ and $Q_1$ act on $\ell$ by scalars, and scalars commute, so $[T,Q_1,Q_1]$ acts trivially on $\ell$. As $z\ne t$, coprime action gives $[T,Q_1,Q_1]=[T,Q_1]$. So $[T,Q_1]$ acts trivially on $\ell$. Now $Q_1=Q^f$ with $f\in F$. The group $T$ normalizes $[T,Q]$, and the other Sylow subgroups of $F$ centralize $T$, so $[T,Q_1]=[T,Q]^f=[T,Q]$. Hence $[T,Q]$ acts trivially on every line in $\mathcal L$, and on their span $W$. But $[T_0,Q]\le[T,Q]$ acts nontrivially on $W$, a contradiction. So $\Delta(G)$ has a second universal vertex.
+\end{proof}
+
+\section{Lewis's formulation}
+
+Theorem~\ref{thm-main} and a wreath product construction give an independent proof of Lewis's characterization and hence Corollary~\ref{cor-conj}.
+
+\begin{proposition}\label{prop-lewis}
+Let $G$ be finite and solvable. If $\Delta(G)$ has two universal vertices $p$ and $q$, then for each $n$ there is a solvable group $E$ with $\Delta(E)=\Delta(G)$ and $h(E)>n$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app-tower}.
+
+\begin{theorem}[{Lewis, \cite[Theorem~5.4]{Lewis2008}}]\label{thm-char}
+Let $G$ be a finite solvable group. Then $\Delta(G)$ has bounded Fitting height if and only if it has at most one universal vertex.
+\end{theorem}
+
+\begin{proof}
+With two universal vertices, use Proposition~\ref{prop-lewis}. Otherwise Theorem~\ref{thm-main} gives $h(H)\le4$ whenever $\Delta(H)\cong\Delta(G)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor-conj}]
+Combine Theorems~\ref{thm-main} and \ref{thm-char}.
+\end{proof}
+
+Height 4 does occur when $\Delta(G)$ has exactly one universal vertex $p$, is connected without it, and $p$ divides $|G/F(G)|$. Proposition~\ref{prop-height} gives an example with $p=7$.
+
+\section{Formal verification}\label{sec-formal}
+
+We use Lean~4 \cite{Lean} with Mathlib \cite{Mathlib}. The code is in the \href{https://github.com/6/clank-lab/tree/degree-graph-fitting-height-v1/results/degree-graph-fitting-height}{public repository}. These excerpts omit the ambient variables and hypotheses, including finiteness and solvability of \texttt{G}.
+\begin{verbatim}
+theorem two_universal_vertices (h : ¬ FittingHeightLE 4 G) :
+    (degreeGraph G).universalVerts.Nontrivial
+theorem lewis_conjecture (h : BoundedFittingHeight (degreeGraph G)) :
+    FittingHeightLE 4 G
+\end{verbatim}
+These are Theorem~\ref{thm-main} and Corollary~\ref{cor-conj}, \texttt{bounded\_iff} is Theorem~\ref{thm-char}, and \texttt{Lewis.realize} is Proposition~\ref{prop-lewis}.
+
+Lean proves the lemmas as well as Theorem~\ref{thm-main}, Corollary~\ref{cor-conj} and Theorem~\ref{thm-char}, sometimes by different arguments (Appendix~\ref{app-inputs}). Beyond the four cited inputs, the proofs use only Lean's standard axioms. Proposition~\ref{prop-lewis} uses none of the four. The independent kernel nanoda~\cite{nanoda} accepted the exported proofs.
+
+A Python script checks Proposition~\ref{prop-height} outside Lean by computing the character degrees and Fitting heights of $A,B,C$ exactly.
+
+\begin{appendices}
+\section{The second restriction}\label{app-glauberman}
+
+\begin{proof}[Proof of Lemma~\ref{lem-two}]
+The argument through the semilinear action follows \cite[Lemma~3.14]{CDPS}. For the abelian Sylow subgroups see also \cite[Lemma~2.3]{MZ2013}.
+
+The Sylow $p$-subgroup $P$ of $G$ lies in $F(G)$, so it is normal. By Schur--Zassenhaus write $G=P\rtimes D$. Each $\theta\in\Irr(P)$ extends to $PD_\theta$ by coprime invariant character extension. By Clifford theory the degrees of $G$ are precisely $|D:D_\theta|\,\theta(1)\psi(1)$ for $\theta\in\Irr(P)$ and $\psi\in\Irr(D_\theta)$. Since $\psi(1)$ divides $|D_\theta|$ and $p\nmid |D|$, the condition $p\in\rho(G)$ forces some $\theta$ to be nonlinear. Hence $P$ is nonabelian. For every nonlinear $\theta$ we have $p\mid\theta(1)$. Nonadjacency gives $b\nmid |D:D_\theta|\psi(1)$ for every $\psi$, so Theorem~\ref{thm-ito} shows that $D_\theta$ contains a Sylow $b$-subgroup of $D$ as a normal abelian subgroup.
+
+Nilpotence gives $[P',P]<P'$ since $P'\ne1$, and adjoining $\Phi(P')$ preserves properness. Thus $W=\Irr(P'/[P',P]\Phi(P'))$ is a nonzero elementary abelian $p$-group. For $1\ne\lambda\in W$ we now find a nonlinear $\theta$ with $D_\theta=D_\lambda$.
+
+Put $N=[P',P]\Phi(P')$. Let $C=D_\lambda$ act on $\bar P=P/N$, in which $\bar P'=P'/N$ is central. Choose $\chi\in\Irr(C_{\bar P}(C))$ over the restriction of $\lambda$ to $C_{\bar P'}(C)$. As $C$ is solvable of order prime to $|\bar P|$, the Glauberman correspondence \cite[Chapter~13]{Isaacs} is a bijection from the $C$-invariant characters in $\Irr(\bar P)$ to $\Irr(C_{\bar P}(C))$, and each character lies over its image. Let $\theta\in\Irr(\bar P)$ correspond to $\chi$. Then $\theta$ lies over a $C$-invariant character of $\bar P'$ that agrees with $\lambda$ on $C_{\bar P'}(C)$. Since $\bar P'=C_{\bar P'}(C)\times[\bar P',C]$ and invariant characters are trivial on the second factor, this character is $\lambda$. Inflate $\theta$ to $P$. It is nonlinear since $\lambda\ne1$, and $C\le D_\theta\le D_\lambda$ since $\theta$ determines $\lambda$.
+
+Thus every $D_\lambda$ with $\lambda\ne1$ has a normal abelian Sylow $b$-subgroup $S$ that is Sylow in $D$. Let $E=C_D(W)$. Since $E\le D_\lambda$ and $S\triangleleft D_\lambda$, $E$ normalizes $S$. Thus $E\cap S$ is a normal Sylow subgroup of $E$, so it lies in $O_b(D)$. If $b$ divides $|D/E|$, all hypotheses of Theorem~\ref{thm-c36} hold for $D$ acting on $W$, with $s=b$. As $W$ is a $p$-group and $p\ne b$, the case $|W|=9$, $b=3$ does not occur. So $D/E\le\Gamma(W)$ is metabelian. Then $E\triangleleft D$ and $D''\le E$ give $[D'',S]\le E\cap S$. Thus $D''\cap S$ and $[D'',S]$ lie in $O_b(D)$. If $b\nmid|D/E|$, then $S\le E$ and $S=O_b(D)$, with the same conclusion. Now $D$ maps onto $H$ and $K$, and $O_b(D)$ maps into $F(H)$. Thus $S$ maps onto an abelian Sylow $b$-subgroup of $H$. The map to $K$ kills both the Sylow $b$-subgroup $D''\cap S$ of $D''$ and $[D'',S]$. The conclusions follow by Sylow conjugacy.
+\end{proof}
+
+\section{Groups of large Fitting height}\label{app-tower}
+
+\begin{proof}[Proof of Proposition~\ref{prop-lewis} \textup{(see \cite{Lewis2000} and \cite[Section~2]{Moreto})}]
+Let $E=G\times T$, where $T$ is a $\{p,q\}$-group with $h(T)>n$. The degrees of $E$ are the products $\chi(1)\psi(1)$ with $\chi\in\Irr(G)$ and $\psi\in\Irr(T)$, and $\psi(1)$ is divisible by no prime other than $p$ and $q$. So $\Delta(E)$ has the vertices of $\Delta(G)$, and a new edge would contain the universal vertex $p$ or $q$. It remains to construct $T$.
+
+Let $T_1$ be cyclic of order $p$. Given $T_i$ with $F(T_i)$ a $p$-group, let $T_{i+1}$ be the regular wreath product $C_q\wr T_i$ with base group $B$. As $B$ is normal and abelian, $B\le F(T_{i+1})$. The image of $F(T_{i+1})$ in $T_i$ lies in $F(T_i)$, so it is a $p$-group. If $x\in F(T_{i+1})$ maps to $\bar x\in T_i$, then $[B,x,\dots,x]=1$ for enough terms, so $(\bar x-1)^{q^k}=\bar x^{q^k}-1$ vanishes on $B=\mathbb F_q[T_i]$ for some $k$. Faithfulness of the regular action gives $\bar x^{q^k}=1$, and $\bar x=1$ because $\bar x$ is a $p$-element. Thus $F(T_{i+1})=B$ is a $q$-group and $h(T_{i+1})=h(T_i)+1$. Repeat with $p,q$ exchanged.
+\end{proof}
+
+For the fifth group $G=T_5$ in this tower, we have $H\cong T_4$ and $K\cong T_3$. Let $B$ be the base group of $T_3=C_p\wr T_2$. The derived subgroup $N$ of $T_2$ is a nontrivial $q$-group that acts faithfully on $B$. So $1\ne[B,N]=[B,N,N]\le K''$, and $p$ divides $|K''|$. As $F(H)$ is a $q$-group, $q\in\pi(F(H))$. So Lemma~\ref{lem-rule} applies to $v=p$ and $w=q$.
+
+\section{Height four with one universal vertex}
+
+Lewis showed that a solvable group with disconnected graph and Fitting height four has central quotient $\mathbb F_3^2\rtimes\GL_2(3)$ and character degrees $1,2,3,4,8,16$ (see \cite[Main Theorem and Lemma~3.3]{Lewis2001b}, \cite[Theorem~5.3]{Lewis2008} and \cite{Zhang2006}). The first factor below is this quotient.
+
+\begin{proposition}\label{prop-height}
+Let $G=A\times B\times C$, where $A=\mathbb F_3^2\rtimes\GL_2(3)$, $B$ is the nonabelian group of order $7\cdot29$, and $C$ is the group of all maps $x\mapsto cx^\sigma+e$ of $\mathbb F_{32}$ with $c\ne0$ and $\sigma$ a field automorphism. Then $h(G)=4$, the only universal vertex of $\Delta(G)$ is $7$, the graph without $7$ is a 4-cycle, and $7$ divides $|G/F(G)|$.
+\end{proposition}
+
+\begin{proof}
+The group $\GL_2(3)$ has degrees $1,2,3,4$ and permutes the eight nontrivial characters of $\mathbb F_3^2$ transitively, with stabilizers isomorphic to $S_3$. So $A$ has degrees $1,2,3,4,8,16$. In the same way $C$ has degrees $1,5,31$, where 31 comes from one orbit of 31 characters with stabilizers of order 5. The degrees of $B$ are $1,7$. So $\Delta(G)$ has the vertices $2,3,5,7,31$, and only the edges $\{2,3\}$ and $\{5,31\}$ are missing.
+
+In $A$ and $C$ the translation group is self-centralizing. Thus the Fitting subgroup is a $3$-group in $A$ and a $2$-group in $C$. It equals the translation group since $O_3(\GL_2(3))=1$ by irreducibility and the complement in $C$ has odd order. Using $\GL_2(3)/Q_8\cong S_3$, the successive Fitting factors of $A$ are $C_3^2,Q_8,C_3,C_2$. Those of $B$ and $C$ are $C_{29},C_7$ and $C_2^5,C_{31},C_5$, respectively. Thus $|B/F(B)|=7$ and $h(G)=\max\{4,2,3\}=4$.
+\end{proof}
+
+\section{The Lean definitions and the four assumed theorems}\label{app-inputs}
+
+The file \texttt{Challenge.lean} has the main statements. It defines degrees as dimensions of irreducible complex representations, the graph \texttt{degreeGraph G} on the primes dividing them, and the Fitting subgroup as the join of the nilpotent normal subgroups. \texttt{FittingHeightLE n G} means $h(G)\le n$: dividing by the Fitting subgroup $n$ times gives the trivial group. For a graph $\Gamma$, \texttt{BoundedFittingHeight} means that some $N\in\mathbb N$ satisfies $h(H)\le N$ for every finite solvable group $H$ with $\Delta(H)\cong\Gamma$. \texttt{universalVerts} is Mathlib's set of universal vertices, and \texttt{Nontrivial} means having two distinct elements.
+
+The hypotheses \texttt{ito}, \texttt{cdps36}, \texttt{cdps35} and \texttt{zsigmondy} formalize Theorems~\ref{thm-ito}--\ref{thm-zsig}, respectively.
+
+In \cite{CDPS}, the authors state their Lemma~3.6 for any group $A$, without repeating that $X$ is solvable, which its proof uses. They state their Lemma~3.5 for Hall subgroups, with an equivalence. In Lean, Theorem~\ref{thm-c36} is assumed for solvable $X$ and abelian $A$, and Theorem~\ref{thm-c35} for one prime $s$, with only the direction stated here.
+
+The Lean development proves the same statements by different routes in several places. Here are some examples.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Lean proves the parts of Gaschütz's theorem that it uses. In Lemma~\ref{lem-stab} it takes a supplement $C$ of $F(X)$ in $X$ with $C\cap F(X)\le\Phi(X)\le\ker m$, viewing $m$ on $F(X)$. Thus the trivial extension over the stabilizer in $C$ agrees with $m$ on the intersection.
+\item In Lemma~\ref{lem-two} it constructs the invariant character without the Glauberman correspondence.
+\item In Lemma~\ref{lem-scalar} it constructs $Z$ again from the field structure that Lemma~\ref{lem-one} gives for $a=z$ and $b=y$. So it does not need that $y\nmid|C|$ for the first structure.
+\item In the proof of Theorem~\ref{thm-main} it finds $r$ directly in $H$, not from $M_H$, and constructs one nonzero part of an $M_\ell$, not the whole decomposition of $M_G$.
+\item In Lemma~\ref{lem-pair} it works over the prime field, without a splitting field.
+\item It applies Lemma~\ref{lem-double} to $F(K)$, not to its Sylow subgroup $T$.
+\end{itemize}
+\end{appendices}
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parsep}{1pt}
+\bibitem{CDPS2012} C.~Casolo, S.~Dolfi, E.~Pacifici and L.~Sanus, Groups whose prime graph on conjugacy class sizes has few complete vertices, \emph{J. Algebra} \textbf{364} (2012), 1--12. \href{https://doi.org/10.1016/j.jalgebra.2012.04.013}{doi:10.1016/j.jalgebra.2012.04.013}
+\bibitem{CDPS} C.~Casolo, S.~Dolfi, E.~Pacifici and L.~Sanus, Groups whose character degree graph has diameter three, \emph{Israel J. Math.} \textbf{215} (2016), 523--558. \href{https://doi.org/10.1007/s11856-016-1387-5}{doi:10.1007/s11856-016-1387-5}
+\bibitem{Isaacs} I.~M.~Isaacs, \emph{Character Theory of Finite Groups}, Academic Press, New York, 1976.
+\bibitem{Lewis2000} M.~L.~Lewis, Fitting heights and the character degree graph, \emph{Arch. Math.} \textbf{75} (2000), 338--341. \href{https://doi.org/10.1007/s000130050512}{doi:10.1007/s000130050512}
+\bibitem{Lewis2001} M.~L.~Lewis, Bounding Fitting heights of character degree graphs, \emph{J. Algebra} \textbf{242} (2001), 810--818. \href{https://doi.org/10.1006/jabr.2001.8831}{doi:10.1006/jabr.2001.8831}
+\bibitem{Lewis2001b} M.~L.~Lewis, Solvable groups whose degree graphs have two connected components, \emph{J. Group Theory} \textbf{4} (2001), 255--275. \href{https://doi.org/10.1515/jgth.2001.023}{doi:10.1515/jgth.2001.023}
+\bibitem{Lewis2008} M.~L.~Lewis, An overview of graphs associated with character degrees and conjugacy class sizes in finite groups, \emph{Rocky Mountain J. Math.} \textbf{38} (2008), 175--211. \href{https://doi.org/10.1216/RMJ-2008-38-1-175}{doi:10.1216/RMJ-2008-38-1-175}
+\bibitem{ManzWolf} O.~Manz and T.~R.~Wolf, \emph{Representations of Solvable Groups}, London Math. Soc. Lecture Note Ser. 185, Cambridge University Press, 1993. \href{https://doi.org/10.1017/CBO9780511525971}{doi:10.1017/CBO9780511525971}
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+\bibitem{Moreto} A.~Moretó, Fitting height and character degree graphs, \emph{Algebr. Represent. Theory} \textbf{10} (2007), 333--338. \href{https://doi.org/10.1007/s10468-007-9047-4}{doi:10.1007/s10468-007-9047-4}
+\bibitem{MZ2012} C.~P.~Morresi Zuccari, Character degree graphs with no complete vertices, \emph{J. Algebra} \textbf{353} (2012), 22--30. \href{https://doi.org/10.1016/j.jalgebra.2011.11.029}{doi:10.1016/j.jalgebra.2011.11.029}
+\bibitem{MZ2013} C.~P.~Morresi Zuccari, Fitting height and diameter of character degree graphs, \emph{Comm. Algebra} \textbf{41} (2013), 2869--2878. \href{https://doi.org/10.1080/00927872.2012.665534}{doi:10.1080/00927872.2012.665534}
+\bibitem{Lean} L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+\bibitem{nanoda} nanoda, a type checker for Lean~4 written in Rust. \url{https://github.com/ammkrn/nanoda_lib}
+
+\bibitem{Zhang2006} J.~Zhang, Finite solvable groups whose character degree graphs are not complete, \emph{Algebra Colloq.} \textbf{13} (2006), 541--552. \href{https://doi.org/10.1142/S1005386706000496}{doi:10.1142/S1005386706000496}
+\bibitem{XZ} X.~Zhang, Bounding Fitting heights of several classes of character degree graphs (in Chinese), Master's thesis, Southwest University, 2009. \href{https://www.xueweilunwen.com/doc/513419}{Abstract}
+\bibitem{ZG} X.~Zhang and G.-X.~Zhang, The character degree graph with fifth-order circles, \emph{J. Inner Mongolia Normal Univ. (Nat. Sci. Ed.)} (2013), no.~3, starting at p.~271. \url{https://oversea.cnki.net/kcms/detail/detail.aspx?dbcode=CJFD&filename=NMSB201303007}
+\bibitem{ZZ} X.~Zhang and G.~Zhang, Bounding Fitting heights of two classes of character degree graphs, \emph{Algebra Colloq.} \textbf{21} (2014), 355--360. \href{https://doi.org/10.1142/S1005386714000315}{doi:10.1142/S1005386714000315}
+\bibitem{Zsigmondy} K.~Zsigmondy, Zur Theorie der Potenzreste, \emph{Monatsh. Math. Phys.} \textbf{3} (1892), 265--284. \href{https://doi.org/10.1007/BF01692444}{doi:10.1007/BF01692444}
+\end{thebibliography}
+\end{document}

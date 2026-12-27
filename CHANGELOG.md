@@ -20,6 +20,7 @@ Zenodo records.
 
 - Correction: wording of version 1's changelog entry, which said that both results are checked in Lean without setting the explicit examples apart. The general results are checked in Lean, and the explicit examples for $k = 3, 4, 5$ by a separate C++ program in exact integer arithmetic.
 - The abstract now opens with who considered the question and when: Stone and Tukey, in 1942. The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25686512](https://doi.org/10.5281/zenodo.25686512)
 
 ## volume-preserving-bounded-orbits v2 (December 27, 2026)
 

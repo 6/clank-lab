@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that a continuous universal family of oriented lines in four-dimensional space has trivial type, as Bárány, Kalai and Pór believed. They had proved this in dimensions five and higher.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25687439](https://doi.org/10.5281/zenodo.25687439)
 
 ## degree-graph-fitting-height v1 (December 27, 2026)
 

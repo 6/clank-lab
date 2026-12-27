@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Tiling the plane with two connected polyominoes is undecidable},
+  pdfauthor={Peter Graham}
+}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\newtheorem{theorem}{Theorem}
+\title{Tiling the plane with two connected polyominoes is undecidable}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 25, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that no algorithm decides, given two connected polyominoes, whether
+their copies tile the plane, where copies are placed on the square grid and may
+be turned by quarter turns and reflected. One of the two polyominoes can be
+fixed: it has 14 cells and the shape of the letter~I. This answers a question
+of Demaine and Langerman for this kind of tiling. The proof adapts Stade's
+theorem that tiling with one hexagonal stick under matching rules is
+undecidable. We replace the stick by a rectangle whose matching rules force its
+copies into rows, and then turn the rules into bumps and dents, as Stade and Kim
+did for other tiles. The theorem is proved in the proof assistant Lean, where
+Berger's theorem on Wang tiles comes from a library whose proof uses compiled
+evaluation.
+
+This work has not yet been reviewed by experts. The proofs, the Lean
+formalization, the figure and the text were produced by AI models from
+OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05B45, 52C20, 03D35. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+A \emph{polyomino} is a finite nonempty set of cells of the square grid. It is
+\emph{connected} if any two of its cells are joined by a path of cells in which
+consecutive cells share an edge. A \emph{copy} of a polyomino is its image under
+a symmetry of the grid, that is, a translation by an integer vector, possibly
+combined with a quarter turn, a half turn or a reflection. Copies of $P$ and $Q$
+\emph{tile the plane} if some family of such copies covers every cell exactly
+once. The family may contain any number of copies of each of the two, also none.
+
+Golomb~\cite{golomb} showed that no algorithm decides whether a given finite set
+of polyominoes tiles the plane, by a reduction from the theorem of
+Berger~\cite{berger} on Wang tiles. Ollinger~\cite{ollinger} proved this for sets
+of five connected polyominoes. Kim~\cite{kim} and Stade~\cite{stade} reduced the
+number to three, and Stade also showed that two polygons are enough. For two
+polyominoes undecidability was known if one of them may be
+disconnected~\cite{trominoes}, and Demaine and Langerman~\cite{dl} proved it for
+one disconnected polyomino. They asked whether undecidability still holds for one
+connected polyomino, and likewise for two. We answer the second question for the
+tilings defined above.
+
+\begin{theorem}\label{thm:main}
+Let $I$ be the polyomino with $14$ cells on the left of Figure~\ref{fig:tiles}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item No algorithm decides, given a connected polyomino $P$, whether copies of
+$P$ and $I$ tile the plane.
+\item No algorithm decides, given two connected polyominoes $P$ and $Q$,
+whether copies of $P$ and $Q$ tile the plane.
+\end{enumerate}
+\end{theorem}
+
+Part (ii) follows from part (i), because $I$ is connected. Copies of $I$ alone
+do not tile the plane, so every tiling in part (i) uses~$P$. The case of one
+connected polyomino remains open~\cite{dl}. We do not treat tilings without reflections,
+or tilings with copies that are not aligned with the grid.
+
+Stade's tile is a long stick of hexagons with matching rules on its edges. His
+argument needs rotations by angles other than multiples of $90^\circ$ and
+does not apply to polyominoes~\cite[Section~3.2]{stade}. The main step that we add is a
+rectangle with matching rules that takes over the role of his stick. The passage from
+matching rules to bumps and dents with one additional small tile is known for
+polygons~\cite{stade} and, by a theorem of Kim, for polyominoes and arbitrary
+rules between their edges, when tiles may be translated and rotated~\cite[Theorem~2.4]{kim}.
+Our rules also depend on whether one of two touching copies is a reflection of the
+other, and we give a version of the passage for such rules.
+
+Sections~\ref{sec:rules} and~\ref{sec:poly} outline the proof. They do not state all of the
+matching rules or give every argument. The complete proof is the formal one described in
+Section~\ref{sec:lean}.
+
+\section{A rectangle with matching rules}\label{sec:rules}
+
+Let $m\ge2$. We consider tilings of the plane by copies of one $2\times2m$
+rectangle. Its long sides are called the \emph{back} and the \emph{front}, and
+its short sides are the \emph{ends} $e_1$ and $e_2$. Two copies have the same
+\emph{hand} if one is carried to the other without a reflection. A
+\emph{matching rule} forbids that a given unit edge $a$ of one copy lies on a
+given unit edge $b$ of another, for copies of the same hand or for copies of
+opposite hands. We use the following rules.
+\begin{itemize}[topsep=3pt,itemsep=1pt]
+\item An end never touches an end.
+\item If two long sides touch, then either they are aligned and are not
+both backs, or one is a back and the other a front, the copies have
+the same hand, and the shift between them is odd.
+\item If a whole end lies on a long side at an even distance from its corners,
+then that long side is a back, and the end is $e_2$ if the copies have the
+same hand and $e_1$ if not.
+\end{itemize}
+These rules force rows. Up to a quarter turn, the plane is cut into horizontal
+strips of height $2m$, and each strip is a sequence of $2m\times2m$ blocks of
+flat copies, with gaps between them that are filled by upright copies. All
+contacts between different strips have odd shifts. For these we may add rules
+that depend on the shift, and these additional rules carry the information.
+
+Stade computes from a finite set $T$ of Wang tiles a finite list of conditions on
+the gaps in such rows, which can be met exactly when $T$ tiles the plane. In
+every gap the upright copies with backs to the left stand before those with backs
+to the right, and the two numbers of copies express his conditions. So we can
+compute from $T$ a number $m$ and a set of matching rules under which the
+$2\times2m$ rectangle tiles the plane exactly when $T$ does. This set includes
+one more rule: a front may touch a front only if the copies have the same hand. Hence the rules have
+the following property, which we need because reflections are allowed.
+\begin{equation}\label{eq:mirror}
+\text{No unit edge of a copy may lie on the same edge of a copy of opposite hand.}
+\end{equation}
+
+\section{From matching rules to a polyomino}\label{sec:poly}
+
+A half of $I$ is a stem of two cells with a bar of five cells. A \emph{bump} on a
+straight side is a half of $I$ attached to the side by its stem, and a \emph{dent} is a
+half of $I$ removed from it. A bump fits into a dent, and two dents that face
+each other leave a hole of the shape of $I$ (Figure~\ref{fig:tiles}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.36cm,y=0.36cm]
+\definecolor{tileA}{gray}{0.80}
+\definecolor{tileB}{gray}{0.93}
+\newcommand{\cell}[3]{\fill[#1] (#2,#3) rectangle ++(1,1);
+  \draw[black!35,line width=0.2pt] (#2,#3) rectangle ++(1,1);}
+% (a) the letter I
+\begin{scope}[shift={(0,0)}]
+\foreach \x in {-2,...,2} {\cell{white}{\x}{2}\cell{white}{\x}{-3}}
+\foreach \y in {-2,...,1} {\cell{white}{0}{\y}}
+\draw[line width=0.9pt] (-2,-3) -- (3,-3) -- (3,-2) -- (1,-2) -- (1,2) -- (3,2) --
+  (3,3) -- (-2,3) -- (-2,2) -- (0,2) -- (0,-2) -- (-2,-2) -- cycle;
+\node[below] at (0.5,-5.2) {\small the polyomino $I$};
+\end{scope}
+% (b) a bump in a dent
+\begin{scope}[shift={(13,0)}]
+\foreach \x in {-5,...,5} {\foreach \y in {-4,...,-1} {\cell{tileA}{\x}{\y}}
+  \foreach \y in {0,...,3} {\cell{tileB}{\x}{\y}}}
+\foreach \x in {-2,...,2} {\cell{tileA}{\x}{2}}
+\cell{tileA}{0}{0}\cell{tileA}{0}{1}
+\draw[line width=0.9pt] (-5,0) -- (0,0) -- (0,2) -- (-2,2) -- (-2,3) -- (3,3) --
+  (3,2) -- (1,2) -- (1,0) -- (6,0);
+\node[below] at (0.5,-5.2) {\small a bump in a dent};
+\end{scope}
+% (c) two dents and the letter I
+\begin{scope}[shift={(28,0)}]
+\foreach \x in {-5,...,5} {\foreach \y in {-4,...,-1} {\cell{tileA}{\x}{\y}}
+  \foreach \y in {0,...,3} {\cell{tileB}{\x}{\y}}}
+\foreach \x in {-2,...,2} {\cell{white}{\x}{2}\cell{white}{\x}{-3}}
+\foreach \y in {-2,...,1} {\cell{white}{0}{\y}}
+\draw[line width=0.9pt] (-2,-3) -- (3,-3) -- (3,-2) -- (1,-2) -- (1,2) -- (3,2) --
+  (3,3) -- (-2,3) -- (-2,2) -- (0,2) -- (0,-2) -- (-2,-2) -- cycle;
+\draw[line width=0.9pt] (-5,0) -- (0,0) (1,0) -- (6,0);
+\node[below] at (0.5,-5.2) {\small two dents, filled by $I$};
+\end{scope}
+\end{tikzpicture}
+\caption{The polyomino $I$, and the two ways in which spots of two copies of $P$
+(dark and light) can meet.}
+\label{fig:tiles}
+\end{figure}
+
+Given a rectangle with matching rules as above, scale it by a large factor and
+mark $N$ \emph{spots} on each scaled unit edge, at distances of $20$ cells and
+numbered $0,\dots,N-1$ in the direction of a walk around the rectangle. If two
+unit edges of copies lie on each other, spot $k$ meets spot $N-1-k$ if the copies
+have the same hand, and spot $k$ if they have opposite hands. To each forbidden
+contact of edges $a$ and $b$ we assign its own pair of spots $k$ and $N-1-k$. We
+put a bump on $a$ at spot $k$, and a bump on $b$ at spot $k$ for opposite hands
+and at spot $N-1-k$ for the same hand. All spots without a bump get a dent. The
+result is the connected polyomino~$P$. At a forbidden contact two bumps
+meet. At an allowed contact no two bumps meet. Indeed, besides the forbidden
+contact itself, only an edge lying on its own mirror image could make the two bumps of a pair
+meet, and by~\eqref{eq:mirror} such a contact is forbidden.
+
+If the rectangle tiles the plane under its rules, replace each copy by a copy of
+$P$ and fill the holes between facing dents by copies of $I$. Conversely, consider a tiling by
+copies of $P$ and $I$. It contains a copy of $P$. The main step is the
+following local statement: opposite every spot of a copy of $P$ there is a spot
+of another copy of $P$, exactly in place, and the two are not both bumps. To see this, one
+looks at the cells beside the stem of a bump and at the ends of the bar of a
+dent, where the tiles have little room, and checks the finitely many positions
+of a tile that covers such a cell. Neighboring spots of a unit edge face the same copy of $P$, so unit
+edges face unit edges. It follows that all copies of $P$ are aligned with one coarse grid, and the
+rectangles from which they arise tile the plane. No two bumps meet, so the
+matching rules hold.
+
+Thus we can compute from $T$ a connected polyomino $P$ such that $T$ tiles the
+plane exactly when copies of $P$ and $I$ do. With Berger's theorem this gives
+Theorem~\ref{thm:main}.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with the library Mathlib~\cite{mathlib}.
+Parts (i) and (ii) are the theorems \texttt{oneGiven} and \texttt{bothGiven} in the
+namespace \texttt{TwoPolyominoes}. The second one says
+\begin{quote}\ttfamily\frenchspacing
+$\neg\,\exists$ d : List ($\mathbb{N}\times\mathbb{N}$) $\times$ List ($\mathbb{N}\times\mathbb{N}$) $\to$ Bool, Computable d $\wedge$\\
+\hspace*{1em}$\forall$ P Q, IsPolyomino P $\to$ IsPolyomino Q $\to$\\
+\hspace*{2em}(d (P, Q) = true $\leftrightarrow$ TileThePlane (cells P) (cells Q))
+\end{quote}
+and in the first one, \texttt{d} takes only the list \texttt{P}, and \texttt{Q} is replaced by $I$. A polyomino is given
+as a list of cells with coordinates in $\mathbb{N}$, which is no restriction,
+since it can be translated. \texttt{IsPolyomino} says that the list is nonempty
+and connected, and \texttt{TileThePlane} is the definition of the introduction.
+\texttt{Computable} is Mathlib's notion of a computable function. The function
+\texttt{d} has to be correct only for connected polyominoes.
+
+The reduction uses two further libraries. Stade's formalization~\cite{stadelean} contains
+the reduction from Wang tiles to conditions on gaps, and the library
+\texttt{lean-wang}~\cite{leanwang} contains a proof of Berger's theorem, which is the
+following input.
+\begin{quote}
+\emph{No algorithm decides, given a finite set of Wang tiles, whether it tiles the
+plane}~\cite{berger}.
+\end{quote}
+The theorems \texttt{oneGiven\_of\_wang} and \texttt{bothGiven\_of\_wang} take this statement as a
+hypothesis and use only the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. In \texttt{oneGiven} and
+\texttt{bothGiven} the hypothesis is supplied by \texttt{lean-wang}. Its proof
+evaluates finite checks by compiled code, so these two theorems also rely on the
+Lean compiler. The main steps are the following theorems.
+\begin{center}\small
+\begin{tabular}{ll}
+the rules force rows & \texttt{rows\_forced}\\
+Wang tiles and the rectangle with rules & \texttt{SquareStick.reduction}\\
+opposite every spot there is a spot & \texttt{Prof.Tl.opposite}\\
+two bumps meet exactly at forbidden contacts & \texttt{Grd.bumps\_iff}\\
+the rectangle with rules, and $P$ with $I$ & \texttt{Grd.stick\_iff}\\
+$P$ is connected, and $T$ tiles exactly when $P$ and $I$ do & \texttt{TwoPoly.poly\_iff}\\
+$P$ is computable from $T$ & \texttt{TwoPoly.poly\_computable}
+\end{tabular}
+\end{center}
+In the formal proof every possible contact has its own pair of spots, and those of
+allowed contacts are dents, so the polyomino there is larger.
+The comparison of the formal definitions with those of the introduction is not
+part of the Lean proof. The files and instructions for checking them are at
+\begin{center}\small
+\url{https://github.com/6/clank-lab/tree/two-polyomino-tiling-v1/results/two-polyomino-tiling}
+\end{center}
+
+\begin{thebibliography}{10}
+\small\setlength{\itemsep}{0pt}
+
+\bibitem{trominoes}
+MIT--ULB CompGeom Group, Z.~Abel, H.~Akitaya, L.~Chung, E.~D. Demaine, J.~Diomidova, D.~Hendrickson,
+S.~Langerman, and J.~Lynch,
+\emph{Undecidability of tiling with a tromino},
+\href{https://arxiv.org/abs/2509.07906}{arXiv:2509.07906}, 2025.
+
+\bibitem{berger}
+R.~Berger,
+\emph{The undecidability of the domino problem},
+Mem. Amer. Math. Soc. \textbf{66} (1966).
+\href{https://doi.org/10.1090/memo/0066}{doi:10.1090/memo/0066}.
+
+\bibitem{leanwang}
+E.~D. Demaine and S.~Langerman,
+\emph{lean-wang}, Lean library, 2026.
+\url{https://github.com/edemaine/lean-wang}.
+
+\bibitem{dl}
+E.~D. Demaine and S.~Langerman,
+\emph{Tiling the plane by a single disconnected polyomino is undecidable},
+\href{https://arxiv.org/abs/2612.35666}{arXiv:2612.35666}, 2026.
+
+\bibitem{golomb}
+S.~W. Golomb,
+\emph{Tiling with sets of polyominoes},
+J. Combin. Theory \textbf{9} (1970), no.~1, 60--71.
+\href{https://doi.org/10.1016/S0021-9800(70)80055-2}{doi:10.1016/S0021-9800(70)80055-2}.
+
+\bibitem{kim}
+Y.~Kim,
+\emph{Undecidability of tiling the plane with a set of 5 polyominoes},
+\href{https://arxiv.org/abs/2508.10067}{arXiv:2508.10067}, 2025.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+Proc. 9th ACM SIGPLAN International Conference on Certified Programs and Proofs
+(CPP 2020), ACM, 2020, pp.~367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{ollinger}
+N.~Ollinger,
+\emph{Tiling the plane with a fixed number of polyominoes},
+Language and Automata Theory and Applications (LATA 2009),
+Lecture Notes in Comput. Sci., vol.~5457, Springer, 2009, pp.~638--647.
+\href{https://doi.org/10.1007/978-3-642-00982-2_54}{doi:10.1007/978-3-642-00982-2\_54}.
+
+\bibitem{stade}
+J.~Stade,
+\emph{Two tiling is undecidable},
+\href{https://arxiv.org/abs/2506.11628}{arXiv:2506.11628}, 2025.
+
+\bibitem{stadelean}
+J.~Stade,
+\emph{Stick tiling in Lean}, Lean library, 2026.
+\url{https://github.com/JackStade/stick-tiling-lean}.
+
+\end{thebibliography}
+\end{document}

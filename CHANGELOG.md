@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that for every $n\ge 4$ the star with $n$ edges, each subdivided once, has IC-index $3^n+3$, as Salehi, Lee and Khatirinejad conjectured in 2005.
 - Includes the paper and a Lean proof of the full statement.
+- Zenodo: [10.5281/zenodo.25697037](https://doi.org/10.5281/zenodo.25697037)
 
 ## heawood-family-four-flat v2 (December 27, 2026)
 

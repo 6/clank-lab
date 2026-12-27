@@ -8,6 +8,8 @@ Written proof, with every numbered statement of our own checked in Lean, given p
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25671752](https://doi.org/10.5281/zenodo.25671752)
+
 Three published theorems are used without a Lean proof, two for the counts and one for the random graphs. Each is written out in Lean as an assumption of the results that use it.
 
 Every theorem, proposition, lemma and corollary of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; some supporting results' wording was not separately compared.
@@ -51,6 +53,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Counting graphs of bounded tree-width}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/bounded-treewidth-v1/results/bounded-treewidth}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/bounded-treewidth-v1/results/bounded-treewidth}},
+  doi          = {10.5281/zenodo.25671752}
 }
 ```

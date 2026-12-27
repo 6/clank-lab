@@ -18,6 +18,7 @@ Zenodo records.
 ## volume-preserving-bounded-orbits v2 (December 27, 2026)
 
 - The abstract now says that Marcin Kulczycki reported Greg Kuperberg's question in 2003. The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25686457](https://doi.org/10.5281/zenodo.25686457)
 
 ## two-polyomino-tiling v1 (December 26, 2026)
 

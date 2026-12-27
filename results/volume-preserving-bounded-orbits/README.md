@@ -8,7 +8,7 @@ Checked in Lean from the definitions, for the vector field; not yet reviewed by 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25670154](https://doi.org/10.5281/zenodo.25670154)
+Archived on Zenodo: [doi:10.5281/zenodo.25686457](https://doi.org/10.5281/zenodo.25686457)
 
 Every theorem of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement.
 
@@ -48,6 +48,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{A fixed-point-free volume-preserving flow on 3-space with uniformly bounded orbits}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/volume-preserving-bounded-orbits-v2/results/volume-preserving-bounded-orbits}},
-  doi          = {10.5281/zenodo.25670154}
+  doi          = {10.5281/zenodo.25686457}
 }
 ```

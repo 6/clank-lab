@@ -16,7 +16,7 @@ Lean checks that there is a smooth vector field on 3-space with no zeros and zer
 
 ## Abstract
 
-Answering a question of Greg Kuperberg, we construct a smooth volume-preserving flow on Euclidean 3-space that has no fixed points and whose orbits all have diameter bounded by a single constant. Krystyna Kuperberg and Coke Reed achieved a uniform bound without requiring preservation of volume, and Jeffrey Ford preserved volume with bounds that depend on the orbit. We adapt Greg Kuperberg's volume-preserving plugs, which change a flow only inside a box, and place them at lattice points in a flow along straight lines. An orbit that enters the central part of a box is either trapped in the box or sent back toward the last central part that its incoming line crossed. So from then on the orbit stays within a fixed distance of two boxes. The question allows closed orbits, and our theorem does not exclude them. In Lean we prove the existence of a smooth, nowhere-vanishing, divergence-free vector field on Euclidean 3-space, with an integral curve defined for all time through every point, and of a single constant that bounds the diameters of all such curves.
+Answering a question of Greg Kuperberg, reported by Marcin Kulczycki in 2003, we construct a smooth volume-preserving flow on Euclidean 3-space that has no fixed points and whose orbits all have diameter bounded by a single constant. Krystyna Kuperberg and Coke Reed achieved a uniform bound without requiring preservation of volume, and Jeffrey Ford preserved volume with bounds that depend on the orbit. We adapt Greg Kuperberg's volume-preserving plugs, which change a flow only inside a box, and place them at lattice points in a flow along straight lines. An orbit that enters the central part of a box is either trapped in the box or sent back toward the last central part that its incoming line crossed. So from then on the orbit stays within a fixed distance of two boxes. The question allows closed orbits, and our theorem does not exclude them. In Lean we prove the existence of a smooth, nowhere-vanishing, divergence-free vector field on Euclidean 3-space, with an integral curve defined for all time through every point, and of a single constant that bounds the diameters of all such curves.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
@@ -47,7 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A fixed-point-free volume-preserving flow on 3-space with uniformly bounded orbits}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/volume-preserving-bounded-orbits-v1/results/volume-preserving-bounded-orbits}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/volume-preserving-bounded-orbits-v2/results/volume-preserving-bounded-orbits}},
   doi          = {10.5281/zenodo.25670154}
 }
 ```

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## universal-lines v1 (December 27, 2026)
+
+- Proves that a continuous universal family of oriented lines in four-dimensional space has trivial type, as Bárány, Kalai and Pór believed. They had proved this in dimensions five and higher.
+- Includes the full proof in Lean.
+
 ## degree-graph-fitting-height v1 (December 27, 2026)
 
 - Proves Lewis's conjecture that a finite solvable group has Fitting height at most four when the groups with the same character degree graph have bounded Fitting height.

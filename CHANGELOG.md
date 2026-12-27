@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that no algorithm decides whether copies of two given connected polyominoes tile the plane, for tilings of the square grid with quarter turns and reflections, even if one of the two is a fixed polyomino with 14 cells.
 - Includes the paper and a Lean proof of the full statement.
+- Zenodo: [10.5281/zenodo.25673460](https://doi.org/10.5281/zenodo.25673460)
 
 ## bounded-treewidth v1 (December 26, 2026)
 

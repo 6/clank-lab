@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## volume-preserving-bounded-orbits v2 (December 27, 2026)
+
+- The abstract now says that Marcin Kulczycki reported Greg Kuperberg's question in 2003. The theorem and its checks are unchanged.
+
 ## two-polyomino-tiling v1 (December 26, 2026)
 
 - Proves that no algorithm decides whether copies of two given connected polyominoes tile the plane, for tilings of the square grid with quarter turns and reflections, even if one of the two is a fixed polyomino with 14 cells.

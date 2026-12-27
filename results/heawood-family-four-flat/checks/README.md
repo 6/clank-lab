@@ -107,6 +107,8 @@ from review by a human expert.
 | Published `family.py` and `minor_exclusion.py` | Anthropic Opus 5.5, preceding-result builder |
 | Published `checker_b.py` | Anthropic Opus 5.5, preceding-result independent-checker builder |
 | Preceding-result cold reads and computational acceptance | Anthropic Opus 5.5, cold readers; Anthropic Sonnet 5.5, acceptance reader |
+| Version 2 credit correction, abstract and wording revisions in `paper/paper.tex`, and the appendix wording in `certificate.py` | Anthropic Opus 5.5, paper reviser |
+| Version 2 referee, writing and source reads | Google Gemini models, review readers |
 
 The two new obstruction programs were written in separate helper contexts,
 but use the same model family. Their independence is by implementation and

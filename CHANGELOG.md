@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## heawood-family-four-flat v2 (December 27, 2026)
+
+- Correction: credit. Version 1 said that Georgakopoulos and Winter conjectured that the Heawood family contains every excluded minor for 4-flatness, and called the two-part form of their Conjecture 1.1 their own. They record the whole conjecture as van der Holst's, and the paper now says so. The theorem and its checks are unchanged.
+- The abstract, introduction and notation are revised for clarity, and the Kaluža–Tancer reference now gives its journal publication.
+
 ## universal-lines v1 (December 27, 2026)
 
 - Proves that a continuous universal family of oriented lines in four-dimensional space has trivial type, as Bárány, Kalai and Pór believed. They had proved this in dimensions five and higher.

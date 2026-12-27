@@ -1,0 +1,397 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Counting graphs of bounded tree-width},pdfauthor={Peter Graham}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\G}{\mathcal G_t}
+\newcommand{\Cp}{C^{\bullet}}
+\title{Counting graphs of bounded tree-width}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 26, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed $t\ge1$ we prove that the number of unlabeled graphs on $n$ vertices with tree-width at most $t$ is asymptotic to $c_tn^{-5/2}\gamma_t^n$ for some constants $c_t>0$ and $\gamma_t>1$ depending on $t$, confirming a conjecture stated by Drmota. The number of such labeled graphs is asymptotic to $c_t'n^{-5/2}(\gamma_t')^nn!$ for some constants $c_t'>0$ and $\gamma_t'>1$. We show that both classes are subcritical, which Noy had conjectured for labeled graphs and which roughly means that large blocks (maximal connected parts with at least two vertices and no cut vertex) contribute exponentially little to the generating functions. The formulas then follow from theorems of Drmota, Fusy, Kang, Kraus and Ru\'e. The main step is to cut a large block into two smaller ones; in the unlabeled case, blocks with few orbits of vertices under automorphisms are treated separately, by describing repeated parts only once. Lean checks our theorems, corollary, proposition and lemmas, assuming three published theorems where used.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C30, 05A16, 05C75. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+How many graphs on $n$ vertices have tree-width at most $t$, up to isomorphism? For integers $t\ge1$ let $\G$ be the class of finite simple graphs of tree-width at most $t$. The graphs in $\mathcal G_1$ are the forests and those in $\mathcal G_2$ are the series-parallel graphs (see~\cite{BNS}). Otter~\cite{Otter} determined the asymptotic number of unlabeled trees, Palmer and Schwenk~\cite{PS} extended this to forests, and Drmota, Fusy, Kang, Kraus and Ru\'e~\cite{DFKKR} treated unlabeled series-parallel graphs. For $t\ge3$ the asymptotic enumeration of $\G$ was called ``wide open'' in~\cite{CDNR}. We determine the asymptotic form of the number of unlabeled graphs in $\G$ for every $t\ge1$, up to the values of the constants.
+
+Drmota~\cite{OWR}, reporting on joint work with Castellv\'{\i}, Noy and Requil\'e, wrote: ``It could be therefore conjectured that the number of unlabelled graphs or [sic] tree-width $\le t$ (for any given $t\ge1$) are asymptotically given by as [sic] $c_t\,n^{-5/2}\rho_t^n$ for some $c_t>0$ and some $\rho_t>1$.'' This is part~(a) of the theorem below. We add part~(b), for connected graphs. In asymptotic formulas $n\to\infty$ with $t$ fixed.
+
+\begin{theorem}[using {\cite[Theorem 13]{DFKKR}}]\label{thm:unl}
+Let $t\ge1$.
+\begin{enumerate}
+\item[(a)] There are constants $c_t>0$ and $\gamma_t>1$ such that the number of isomorphism classes of graphs in $\G$ with $n$ vertices is
+\[
+ (c_t+o(1))\,n^{-5/2}\gamma_t^{\,n}.
+\]
+\item[(b)] The same holds for connected graphs, with the same $\gamma_t$ and a positive constant in place of $c_t$.
+\end{enumerate}
+\end{theorem}
+
+A \emph{block} of a graph is maximal among its connected subgraphs that have at least two vertices and no cut vertex, so a single edge can be a block. A class is \emph{block-stable} if it contains the single edge and a graph belongs to it exactly when all its blocks do. The class $\G$ is block-stable (Section~\ref{sec:prelim}). For a labeled block-stable class let $C(x)$ and $B(y)$ be the exponential generating functions of its connected graphs and of its blocks. Then $\Cp(x)=xC'(x)$, which counts connected graphs with a root vertex, satisfies~\cite[Section 2.2]{DFKKR}
+\begin{equation}\label{eq:lab}
+ \Cp(x)=x\exp\bigl(B'(\Cp(x))\bigr).
+\end{equation}
+The class is \emph{subcritical} if $\Cp(\rho)<\rho_B$, where $\rho$ and $\rho_B$ are the radii of convergence of $C$ and $B$, and $\Cp(\rho)=\lim_{x\to\rho^-}\Cp(x)$. Section~\ref{sec:proof} has the analogous condition for unlabeled classes.
+
+Consider the class of graphs from which none of $H_1,\dots,H_m$ can be obtained by deleting vertices and edges and contracting edges, and suppose that it is \emph{addable}, that is, closed under disjoint unions and under adding an edge between two components. Noy~\cite{Noy} conjectured that it is subcritical if and only if some $H_i$ is planar, which by Robertson and Seymour~\cite{RS} is equivalent to bounded tree-width. Noy added that ``it would be very interesting to prove this conjecture for the class $\mathcal G_k$ of graphs with tree-width at most $k$''. Georgakopoulos and Wagner~\cite{GW} disproved the ``only if'' direction. We know of no proof of the ``if'' direction for all addable classes of bounded tree-width. We prove it for the classes $\G$ that Noy named.
+
+\begin{theorem}\label{thm:lab}
+For every $t\ge1$ the class of labeled graphs of tree-width at most $t$ is subcritical. Consequently, by Theorem~8 of~\cite{DFKKR}, the number of labeled graphs on $n$ vertices of tree-width at most $t$ is $(c_t'+o(1))\,n^{-5/2}(\gamma_t')^n n!$ for some $c_t'>0$ and $\gamma_t'>1$.
+\end{theorem}
+
+Panagiotou, Stufler and Weller~\cite{PSW} proved that large random connected labeled graphs from any subcritical block-stable class, with distances multiplied by a suitable constant times $n^{-1/2}$, converge in distribution to the Brownian continuum random tree $\mathcal T_e$, a random compact tree-like metric space.
+
+\begin{corollary}[using {\cite[Theorem 5.1]{PSW}}]\label{cor:crt}
+Let $t\ge1$, and let $\mathsf C_n$ be a uniformly random connected labeled graph on $n$ vertices of tree-width at most $t$, with its graph distance $d$. There is a constant $s>0$ depending on $t$ such that $(\mathsf C_n,s\,n^{-1/2}d)$ converges in distribution to $\mathcal T_e$ in the Gromov--Hausdorff metric as $n\to\infty$.
+\end{corollary}
+\begin{proof}
+The cited theorem says this for the connected graphs of every block-stable class with $\Cp(\rho)<\rho_B$, as $n$ tends to infinity through the orders of these graphs. The class $\G$ satisfies the inequality by Theorem~\ref{thm:lab}, and it contains connected graphs of every positive order.
+\end{proof}
+
+The asymptotic labeled count was known for $t=1$ from R\'enyi~\cite[(1.26)]{Renyi} and for $t=2$ from Bodirsky, Gim\'enez, Kang and Noy~\cite{BGKN}. Tak\'acs~\cite{Takacs} gave an asymptotic expansion for $t=1$. Zou, Wang, Chang, Wang and Ku\v{z}elka~\cite{ZWCWK} give exact counting and sampling algorithms for labeled graphs in $\G$ on $n$ vertices. Baste, Noy and Sau~\cite{BNS} gave explicit upper and lower bounds on the labeled count for $n>t\ge2$. Staggs~\cite{Staggs} announced a lower bound for $1\le t\le n$ with better dependence on~$t$. The earlier asymptotic results for $t\ge3$ that we know of concern subclasses. Unlabeled $k$-trees, the edge-maximal graphs of tree-width at most $k$ on more than $k$ vertices, were counted for $k\ge3$ by Gainer-Dewar~\cite{GD} and more simply by Gainer-Dewar and Gessel~\cite{GDG}. Drmota and Jin~\cite{DJ} determined their asymptotic number. Castellv\'{\i}, Drmota, Noy and Requil\'e~\cite{CDNR} determined the asymptotic number of labeled chordal graphs in $\G$, those without induced cycles of length at least four. For connected unlabeled chordal graphs in $\G$, Castellv\'{\i} and Requil\'e~\cite{CR} gave a system of equations for the generating function, and an asymptotic formula by Castellv\'{\i}, Drmota and Requil\'e is announced in~\cite{OWR}.
+
+\subsection*{Proof overview}
+
+For the classes treated in~\cite{DFKKR}, subcriticality is read off from equations for the generating functions of the blocks. We bound the contribution of the blocks from above instead. Let $b_k=\tau^k\beta_k/k!$, where $\tau=\Cp(\rho)$ and $\beta_k$ is the number of blocks of $\G$ on $k$ labeled vertices. We show in two steps that $b_k$ decays exponentially, so that $B$ converges beyond $\tau$.
+
+First, we show in Section~\ref{sec:lab} that $\tau B''(\tau)\le1$, and therefore the second moment $\sum_k k^2b_k$ is finite. Second, we split a large block into two pieces, each with a positive proportion of the vertices. They overlap in a bag of a tree decomposition, which has at most $t+1$ vertices, and after the bag is completed to a clique both are blocks of $\G$. To glue them back one marks a clique in each, and a graph in $\G$ with $i$ vertices has only $O(i)$ cliques. So $b_k$ is at most a constant times the sum of $(i\,b_i)(j\,b_j)$ over the possible orders $i$ and $j$ of the pieces. This gives a quadratic inequality for $k^2b_k$, and with $\sum_kk^2b_k<\infty$ it forces exponential decay.
+
+For unlabeled graphs we count decorated blocks, that is, blocks with a rooted graph attached to every vertex. The second step is unchanged. In the first step two marked vertices count only up to symmetries that preserve the attached graphs, so we obtain a second moment only for the number of \emph{orbits} of vertices under automorphisms and not for the number of vertices. The main difficulty is blocks with many vertices but few orbits. We state in Section~\ref{sec:orbits} and prove in Appendix~\ref{app:few} that decorated blocks whose underlying block has $k$ vertices and at most $\delta k$ orbits under automorphisms preserving the attached graphs, for a small constant $\delta>0$, contribute exponentially little to the generating function.
+
+\section{Preliminaries}\label{sec:prelim}
+
+A \emph{tree decomposition} of a graph is a tree in which every node is assigned a set of vertices, called a \emph{bag}, such that every edge lies in a bag and the nodes whose bags contain a given vertex form a nonempty subtree. Its width is the largest size of a bag minus one, and the \emph{tree-width} of the graph is the smallest width of a tree decomposition.
+
+Fix $t\ge1$. The constants $L_1,L_2,\dots$ may depend on $t$ and, where indicated, other parameters. All graphs are in $\G$ unless stated otherwise. The following standard facts are proved in Appendix~\ref{app:facts}.
+
+\begin{lemma}\label{lem:facts}
+\begin{enumerate}
+\item[(a)] There is $L_1$ such that at most $L_1^{\,k}$ isomorphism classes of graphs in $\G$ have $k$ vertices.
+\item[(b)] There is $L_2$ such that a graph in $\G$ with $k\ge1$ vertices has at most $L_2k$ ordered nonempty cliques.
+\item[(c)] Let the vertices of a graph in $\G$ carry nonnegative weights of total $W$. There is a set $S$ of at most $t+1$ vertices such that the graph stays in $\G$ if $S$ is completed to a clique, and all components have weight at most $W/2$ after $S$ is removed.
+\end{enumerate}
+\end{lemma}
+
+The class $\G$ is block-stable: it contains the single edge because $t\ge1$, it is closed under taking subgraphs, and decompositions of the blocks can be joined at cut vertices.
+
+A \emph{decorated block} is a block $K$ in $\G$ with a rooted connected graph of $\G$ assigned to each vertex as its \emph{color}. The size of a color is its number of vertices, the size $m(H)$ of a decorated block $H$ is the sum of the sizes of its colors, and its \emph{order} is the number of vertices of $K$. For $0<r<1$ the \emph{weight} of $H$ is $r^{m(H)}$. Isomorphisms preserve colors. Colors are rooted isomorphism classes. Identifying roots with their vertices gives a connected graph on $m(H)$ vertices.
+
+\pagebreak[3]
+\begin{lemma}\label{lem:cut}
+If $\sum_k k^2b_k<\infty$, then $\sum_k b_kz^k<\infty$ for some $z>1$, whenever $b_k$ is defined in one of the following ways.
+\begin{enumerate}
+\item[(i)] $b_k=\tau^k\beta_k/k!$, where $\beta_k$ is the number of blocks of $\G$ on a given set of $k$ labeled vertices and $\tau>0$.
+\item[(ii)] $b_k=\sum_H r^{m(H)}$ over the isomorphism classes of blocks $H$ of $\G$ of order $k$ with a color on each vertex, where $0<r<1$. Here the colors come from any fixed set in which every color has a size in $\{0,1,2,\dots\}$ and some color has size one, and $m(H)$ is the sum of the sizes. We use the case of decorated blocks.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $K$ be a block with $k$ vertices, where $k$ is large. By Lemma~\ref{lem:facts}(c) there is a set $S$ such that all components of $K-S$ have at most $k/2$ vertices. If a component has at least $k/4$ vertices, let $V_1$ be its vertex set. Otherwise add components one at a time until their union $V_1$ has at least $k/4$ vertices. In both cases $k/4\le|V_1|\le k/2$. Put $s=|S|\le t+1$ and $V_2=V(K)\setminus(S\cup V_1)$, so that $|V_2|\ge k/2-s\ge k/4$. There are no edges between $V_1$ and $V_2$, and $s\ge2$ because $K$ has no cut vertex.
+
+For $a\in\{1,2\}$ let $K_a$ be the graph induced by $K$ on $V_a\cup S$ with $S$ completed to a clique. By the choice of $S$ we have $K_a\in\G$. Moreover, $K_a$ is a block. Indeed, delete a vertex $v$ of $K_a$. Two remaining vertices of $K_a$ are joined by a path in $K-v$, and every excursion of the path outside $K_a$ leaves and returns through $S\setminus\{v\}$, so it can be replaced by an edge of the clique. The orders $i=|V_1|+s$ and $j=|V_2|+s$ satisfy
+\begin{equation}\label{eq:range}
+ i+j=k+s,\qquad k/4\le i,j\le 7k/8 .
+\end{equation}
+
+The block $K$ is determined by $K_1$, $K_2$, the set of edges of $K$ inside $S$, and an ordering of $S$ in both pieces. In case (ii) we keep the colors of $S$ in $K_1$ and give the vertices of $S$ in $K_2$ a fixed color of size one. The product of the weights of the pieces is then $r^s$ times the weight of the original, and Lemma~\ref{lem:facts}(b) gives, with a constant $L_3$ that also depends on $r$,
+\begin{equation}\label{eq:bk}
+ b_k\le L_3\sum_{s=2}^{t+1}\ \sum_{i,j\text{ as in }\eqref{eq:range}} (i\,b_i)(j\,b_j).
+\end{equation}
+In case (i) let $\kappa_{i,s}$ be the number of pairs of a labeled block of order $i$ and an ordered $s$-clique in it, so $\kappa_{i,s}\le L_2i\beta_i$. By symmetry $\kappa_{i,s}(i-s)!/i!$ of the blocks on a given vertex set of size $i$ contain a given ordered $s$-clique. There are $k!/((i-s)!\,(j-s)!)$ choices of an ordered set $S$ and of $V_1$, hence
+\[
+ \beta_k\le \sum_{s}2^{\binom s2}\sum_{i,j}\frac{k!}{(i-s)!\,(j-s)!}\cdot\frac{\kappa_{i,s}(i-s)!}{i!}\cdot\frac{\kappa_{j,s}(j-s)!}{j!}
+ \le k!\sum_s 2^{\binom s2}L_2^2\sum_{i,j}\frac{i\beta_i}{i!}\cdot\frac{j\beta_j}{j!},
+\]
+and multiplying by $\tau^k/k!$, where $\tau^k=\tau^{i+j-s}$, gives \eqref{eq:bk} again, with $L_3$ depending on $\tau$.
+
+Put $u_k=k^2b_k$. Since $k^2/(ij)\le16$ in \eqref{eq:range}, taking $L_4=16L_3$ gives, for some $k_0$,
+\begin{equation}\label{eq:quad}
+ u_k\le L_4\sum_{s=2}^{t+1}\ \sum_{i,j\text{ as in }\eqref{eq:range}}u_iu_j\qquad(k\ge k_0).
+\end{equation}
+Choose $m\ge k_0$ such that $4L_4t\sum_{k\ge m}u_k<1$, and then $z>1$ such that $d=\sum_{m\le k<4m}u_kz^k$ satisfies $4L_4td\le1$. Let $T_q=\sum_{m\le k\le q}u_kz^k$. We show that $T_q\le2d$ for all $q$ by induction. This is clear for $q<4m$. If $q\ge4m$, then every pair $i,j$ that occurs in \eqref{eq:quad} for some $k$ with $4m\le k\le q$ satisfies $m\le i,j<q$, and $z^k\le z^iz^j$. For each $s$ a pair $(i,j)$ determines $k$. Hence $T_q\le d+L_4tT_{q-1}^2\le d+4L_4td^2\le2d$.
+\end{proof}
+
+\section{Labeled graphs}\label{sec:lab}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lab}]
+The radius $\rho$ is positive, since by Lemma~\ref{lem:facts}(a) there are at most $L_1^n n!$ labeled graphs in $\G$ on $n$ vertices. For $0<x<\rho$ all series in \eqref{eq:lab} and in its derivative converge, because the coefficients are nonnegative and $\Cp$ is increasing. The single edge contributes $y$ to $B'(y)$, so $\Cp(x)\ge x\exp(\Cp(x))$ and $x\le\Cp(x)e^{-\Cp(x)}$. Therefore $\Cp$ is bounded on $(0,\rho)$ and $\tau=\Cp(\rho)$ is finite. Differentiating the logarithm of \eqref{eq:lab} we get
+\[
+ \frac{(\Cp)'(x)}{\Cp(x)}\bigl(1-\Cp(x)B''(\Cp(x))\bigr)=\frac1x>0 ,
+\]
+so $\Cp(x)B''(\Cp(x))<1$ for $x<\rho$, and $\tau B''(\tau)\le1$ by monotone convergence. With $b_k=\tau^k\beta_k/k!$ this says that
+\[
+ \sum_kk(k-1)b_k=\tau^2B''(\tau)\le\tau .
+\]
+Hence $\sum_k k^2b_k<\infty$. By Lemma~\ref{lem:cut}(i) there is $z>1$ with $B(z\tau)=\sum_kb_kz^k<\infty$, so $\rho_B\ge z\tau>\tau=\Cp(\rho)$. The asymptotic formula is~\cite[Theorem 8]{DFKKR}, which applies because there are connected graphs in $\G$ of every positive order.
+\end{proof}
+
+\section{Unlabeled graphs: the second moment of orbits}\label{sec:unl}
+
+Let $R(x)$ be the ordinary generating function for rooted connected graphs in $\G$ up to isomorphism, with radius of convergence $r$. Then $r>0$ by Lemma~\ref{lem:facts}(a), and $r<1$ because $\G$ contains all trees.
+
+\begin{lemma}\label{lem:second}
+\begin{enumerate}
+\item[(a)] The number $R(r)$ is finite, and the sum of $r^{m(H)}$ over the isomorphism classes of decorated blocks $H$ with an ordered pair of distinct distinguished vertices is at most $R(r)$.
+\item[(b)] If $h(H)$ denotes the number of orbits of the automorphism group of a decorated block $H$ on the vertices of its underlying block, then
+\begin{equation}\label{eq:orbits}
+ \sum_Hh(H)\bigl(h(H)-1\bigr)r^{m(H)}\le R(r) .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $0<x<r$. Adding a new root adjacent to the roots of two rooted connected graphs gives a rooted graph in $\G$ that determines the two graphs up to swapping them. Hence $xR(x)^2\le2R(x)$, so $R(x)\le2/x$, and $R(r)\le2/r$ by monotone convergence.
+
+Let $D(x)$ be the sum of $x^{m(H)}$ over the classes in~(a), and let $M(x)$ be the generating function of the isomorphism classes of rooted connected graphs in $\G$ with a further marked vertex, which may be the root. Then $0<M(x)\le xR'(x)<\infty$. Take a decorated block $H$ with distinguished vertices $a\ne b$ and a rooted graph $Q$ with a marked vertex $u$. Replace the color of $a$ by $Q$, and identify the root of each color with its vertex. The result is a connected graph $J\in\G$, in which we take $b$ as the root and $u$ as the marked vertex. If $c$ is the original color of $a$, then $m(H)+|Q|=|J|+|c|$. The pair $(J,c)$ determines $(H,a,b)$ and $Q$ up to isomorphism. Indeed, the underlying block is the first block on every path from $b$ to $u$, the vertex $a$ is the last vertex of that block on each of these paths, and the graphs attached to the vertices of the block are $Q$ and the colors other than $c$. Therefore $D(x)M(x)\le M(x)R(x)$ and $D(x)\le R(x)$. Letting $x\to r$ we obtain (a).
+
+Pairs taken from different ordered pairs of distinct orbits are not equivalent, so $H$ contributes at least $h(H)(h(H)-1)$ classes to the sum in (a). This proves (b).
+\end{proof}
+
+\section{Blocks with few orbits}\label{sec:orbits}
+
+\begin{proposition}\label{prop:few}
+There are $\delta,\eta>0$ such that the sum of $r^{m(H)}$ over the isomorphism classes of decorated blocks $H$ of order $k$ with $h(H)\le\delta k$ is $O(e^{-\eta k})$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:few}. We outline it here. Before choosing an automorphism, remove a small vertex set to leave components of bounded size. For $H$ with few orbits, averaging then gives an automorphism $\sigma$ moving most vertices between components. Separately, we encode the whole block by recursive splitting. When splitting a large set, we choose distinct parts $A_0,B_0$ maximizing $|B_0\cap\sigma(A_0)|$. We encode this intersection as a copy with boundedly many attachment vertices. After we set aside boundedly many vertices of $A_0$, the subset being copied is a union of remaining components. Tracking when vertices separate from their images shows that a positive fraction are copied. Each contributes a factor at most $r<1$ since colors have positive size. Two lemmas in Appendix~\ref{app:few} give subexponential bounds on the weighted sums over choices of the subset and over the small subgraphs where recursion stops. For a sufficiently large stopping threshold the exponential saving outweighs these costs.
+
+\section{Proof of Theorem~\ref{thm:unl}}\label{sec:proof}
+
+Let $Z$ be the cycle index of the blocks,
+\[
+ Z(s_1,s_2,\dots)=\sum_K\frac1{|\Aut K|}\sum_{\pi\in\Aut K}\prod_{j\ge1}s_j^{c_j(\pi)},
+\]
+where $K$ runs over the isomorphism classes of blocks and $c_j(\pi)$ is the number of $j$-cycles of $\pi$ on the vertices. Put
+\[
+ \Phi(x,y)=Z(y,R(x^2),R(x^3),\dots),\qquad P(x)=\Phi_y(x,R(x)),\qquad A(x)=\sum_{j\ge2}\frac{P(x^j)}j .
+\]
+Here $\Phi_y=\partial\Phi/\partial y$. As $\partial Z/\partial s_1$ is the cycle index of blocks with one distinguished vertex fixed by automorphisms and omitted from the cycle product, $\Phi_y(x,y)$ is the series $g(y,x)$ of~\cite[Section 5.1, (11)--(14) and Definition 10]{DFKKR}. There $R(x)=x\exp(\Phi_y(x,R(x))+A(x))$, and the unlabeled class $\G$ is subcritical if $r>0$ and
+\begin{enumerate}
+\item[(1)] $\Phi_y$ is analytic at $(x,y)=(r,R(r))$,
+\item[(2)] the radius of convergence of $A$ is larger than $r$, and
+\item[(3)] so is that of $Z_C(0,x^2,x^3,\dots)$, where $Z_C$ is the cycle index of the connected graphs in $\G$.
+\end{enumerate}
+
+\emph{Part (a).} We know that $r>0$. By P\'olya's theorem $\Phi(x,R(x))$ counts decorated blocks by size. Let $b_k$ be the sum of $r^{m(H)}$ over the decorated blocks of order $k$. Those with at most $\delta k$ orbits contribute $O(e^{-\eta k})$ to $b_k$, by Proposition~\ref{prop:few}. For the others and large $k$ we have $h(H)(h(H)-1)\ge\delta^2k^2/2$. By \eqref{eq:orbits} it follows that $\sum_k k^2b_k<\infty$, and Lemma~\ref{lem:cut}(ii) gives $z>1$ with
+\begin{equation}\label{eq:z}
+ \sum_kb_kz^k=Z\bigl(zR(r),z^2R(r^2),z^3R(r^3),\dots\bigr)<\infty .
+\end{equation}
+The equality holds since the lengths of the cycles of $\pi$ add up to the order of $K$.
+
+We claim that $\Phi(x,y)$ is analytic for $|x|<r'$ and $|y|<zR(r)$ for some $r'>r$, which gives (1). Choose $u>r$ with $u^2<r$. Since $R(v)=v+O(v^2)$ near zero, $vR'(v)/R(v)$ is bounded on $(0,u^2]$ by some $\Lambda$. Integrating $(\log R)'(v)\le\Lambda/v$ gives $R(r'^j)\le(r'/r)^{\Lambda j}R(r^j)\le z^jR(r^j)$ for all $j\ge2$ if $r'\in(r,u)$ is close enough to $r$, and the claim follows from \eqref{eq:z}. For $|v|<r$, $|R(v)|\le R(|v|)<zR(r)$, so $P$ is analytic there. Since $P(v)=O(v)$ near zero, the series for $A$ converges locally uniformly for $|x|<\sqrt r$, giving (2). An automorphism of a connected graph without fixed vertices maps exactly one block to itself. In Appendix~\ref{app:conn} we deduce that $Z_C(0,x^2,x^3,\dots)\le\Phi(x,0)$ coefficientwise, and $\Phi(x,0)$ is analytic for $|x|<r'$. This is (3). So $\G$ is subcritical. It contains rooted connected graphs of every positive order, and Theorem~13 of~\cite{DFKKR} gives part~(a).
+
+\emph{Part (b).} Appendix~\ref{app:conn} derives the connected count from~(a) by inverting the multiset formula. \qed
+
+\section{Formal verification}\label{sec:verif}
+
+Our theorems, corollary, proposition and lemmas are proved in Lean~4 with Mathlib, assuming three published theorems where used. The code is at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/bounded-treewidth-v1/results/bounded-treewidth}\end{center}
+The file \texttt{Challenge.lean} states the main results, with every definition that Mathlib lacks. Theorem~\ref{thm:unl} is \texttt{unlabelled\_count}. Theorem~\ref{thm:lab} is \texttt{labelled\_count} with \texttt{labelled\_subcritical}, and Corollary~\ref{cor:crt} is \texttt{scaling\_limit}. There graphs have the vertex set $\{0,\dots,n-1\}$, and Theorem~\ref{thm:unl} counts them up to isomorphism. The proofs use only Lean's three standard axioms.
+
+We assume Theorems 8 and 13 of~\cite{DFKKR} and Theorem 5.1 of~\cite{PSW}, each for block-stable classes satisfying its hypotheses. Lean checks without further assumptions, for every $t\ge1$, that $\G$ is block-stable, that the labeled class is subcritical, and that the unlabeled class satisfies every condition of~\cite[Definition 10]{DFKKR} (\texttt{unlabelled\_subcritical}).
+
+In the formal version of Corollary~\ref{cor:crt} the tree $\mathcal T_e$ is the compact metric space coded by the norm of a Brownian bridge in dimension three, a standard description of the normalized Brownian excursion~\cite[Chapter XII]{RY}. The file \texttt{lean/README.md} explains how Lean expresses subcriticality and where the proofs differ.
+
+\begin{appendices}
+\section{Proof of Proposition~\ref{prop:few}}\label{app:few}
+
+We describe each such block by a tree of data and bound the total weight by summing over these trees with auxiliary data. For a decorated block with underlying block $K$ and a nonempty set $U\subseteq V(K)$, let $N(U)$ be the set of vertices outside $U$ with a neighbor in $U$. The \emph{piece} on $U$ consists of the vertices $U\cup N(U)$, the edges of $K$ with at least one end in $U$, and the colors of the vertices of $U$. The vertices of $N(U)$ are its \emph{terminals}. They are ordered, and isomorphisms of pieces fix them one by one. The set $U$ is its \emph{interior}. The \emph{order} of the piece is $|U|$, and its weight is $r^m$, where $m$ is the sum of the sizes of the colors on $U$. The weight of a color of size $j$ is $r^j$. The piece on $V(K)$ is the decorated block itself, with the same order. In this appendix all colors are rooted connected graphs in $\G$.
+
+\begin{lemma}\label{lem:pieces}
+For all $b$ and $\varepsilon>0$ there is $C_{b,\varepsilon}$ such that for every $N\ge1$ and every $q\le b$ the total weight of the isomorphism classes of pieces of order $N$ with $q$ terminals is at most $C_{b,\varepsilon}e^{\varepsilon N}$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:pieces}. Its main point is that $K$ has no cut vertex, so a piece with few terminals is a union of boundedly many paths of blocks and costs little more than a connected graph with boundedly many marked vertices. We also need to know that copying parts of a known piece is cheap.
+
+\begin{lemma}\label{lem:select}
+Let $a>0$ and $q$ be fixed. There are $\alpha<1$ and $L_5$ with the following property. Let $N\ge1$, let $Q$ be a graph in $\G$ with at most $N$ vertices, each of them colored, and let $W$ be a set of at most $q$ further named vertices, each joined to an arbitrary set of vertices of $Q$. Call two components of $Q$ equivalent if they are isomorphic by an isomorphism that preserves the colors and the adjacencies to every vertex of $W$. For a union $X$ of components of $Q$ let $m(X)$ be the sum of the sizes of its colors, and identify two such unions if they contain the same number of components from each equivalence class. Then the sum of $e^{-a m(X)}$ over all $X$ is at most $\exp(L_5N^\alpha)$.
+\end{lemma}
+\begin{proof}
+For a component of total color size $j$ and order $i\le j$, fix one representative of each of the at most $L_1^i$ underlying graph classes by Lemma~\ref{lem:facts}(a). On each representative there are $\binom{j-1}{i-1}$ assignments of positive color sizes summing to $j$, at most $sL_1^s\le(2L_1)^s$ rooted colors of size $s$, and at most $2^{qi}$ choices of adjacencies to $W$. Multiplying and summing over $i$ gives at most $L^j$ component classes for some fixed $L>1$. Choose $\theta>0$ with $L^\theta\le e^{1/2}$ and $a\theta<1$, and let $M=N+1$. The classes with $j\le\theta\log M$ number $O(\sqrt M)$, and each allows at most $M$ multiplicities. At most $N$ classes with $j>\theta\log M$ occur in $Q$, and each contributes a factor at most $\sum_{n\ge0}e^{-ajn}\le(1-M^{-a\theta})^{-1}$. The product of all factors is $\exp\bigl(O(\sqrt M\log M+M^{1-a\theta})\bigr)$. This proves the lemma for every $\alpha<1$ that is larger than $1/2$ and $1-a\theta$.
+\end{proof}
+
+\subsection{Splitting a piece}
+
+Let $c=288(t+1)$, $b=8c+8$ and $p=50$. Fix a decorated block with underlying block $K$ and an automorphism $\sigma$ of it, which preserves colors. Consider the piece of order $N$ on a set $U$, with $T=N(U)$ and $|T|\le b$. Give each vertex of $U$ weight $1/N$, each vertex of $T$ weight $1/b$, and each vertex of $\sigma(T)\cap U$ an additional weight $1/b$. The total is at most $3$. Apply Lemma~\ref{lem:facts}(c) to the induced subgraph $K[U\cup T]$, and then repeatedly to all components of weight greater than $1/16$. Since $3/2^6<1/16$, this stops after at most six rounds, and each round removes fewer than $48$ sets. In total at most $6\cdot48(t+1)=c$ vertices of $U\cup T$ are removed. Let $S$ be the set of those that lie in $U$, so $|S|\le c$. Combine the remaining components greedily into groups of weight at most $1/8$, closing a group when its weight reaches $1/16$. The nonempty intersections of the groups with $U$ partition $U\setminus S$ into at most $p$ \emph{parts}. There are no edges between different parts, and every part $V$ satisfies
+\begin{equation}\label{eq:parts}
+ |V|\le N/8,\qquad |N(V)\cap T|\le c+b/8,\qquad |V\cap\sigma(T)|\le b/8 .
+\end{equation}
+For the second bound, note that a neighbor of $V$ in $T$ either was removed or lies in the same group as $V$.
+
+More generally, let $U\subseteq V(K)$ be any nonempty set and $T=N(U)$. A \emph{splitting} of $U$ consists of a set $S\subseteq U$, a partition of $U\setminus S$ into nonempty parts such that there are no edges between different parts, and an ordered pair $(A_0,B_0)$ of disjoint sets, each of which is a part or empty. We then put $F=T\cup S$ and
+\[
+ Y=B_0\cap\sigma(A_0),\qquad X=\sigma^{-1}(Y)\subseteq A_0,\qquad D=B_0\cap\sigma(F),\qquad E=A_0\cap\sigma^{-1}(F).
+\]
+The set $Y$ will be described as a copy of $X$. The set $E$ consists of the vertices of $A_0$ that $\sigma$ maps into $F$, and $D$ of the vertices of $B_0$ that are images of vertices of $F$. They are set aside so that $X$ is a union of whole components of the rest of $A_0$. The \emph{children} of $U$ are the set $B_0\setminus(Y\cup D)$, if it is not empty, and all parts other than $B_0$, including the \emph{donor} $A_0$ if it is not empty. The value of $b$ is chosen so that the children again have at most $b$ terminals. For the partition constructed above we choose $(A_0,B_0)$ among the ordered pairs of different parts such that $Y$ is largest. If it has fewer than two parts, we take $A_0=B_0=\emptyset$. Then $X=Y=D=E=\emptyset$, there is no donor, and the part, if there is one, is the only child.
+
+\begin{lemma}\label{lem:split}
+Consider a splitting of $U$ with $|S|\le c$ in which every part satisfies the last two bounds in \eqref{eq:parts}.
+\begin{enumerate}
+\item[(a)] $N(Y)\subseteq F\cup D$, and every child $V$ has $N(V)\subseteq F\cup D$ and $|N(V)|\le b$.
+\item[(b)] $X$ is a union of components of $K[A_0\setminus E]$.
+\item[(c)] If $w\in E\cup F$ has a neighbor in $X$, then $\sigma(w)\in F\cup D$. Conversely, if $z\in F\cup D$ has a neighbor in $Y$, then $\sigma^{-1}(z)\in E\cup F$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Every part $V$ has $N(V)\subseteq F$. The sets $Y$ and $D$ are disjoint, because $\sigma^{-1}(Y)\subseteq A_0$ and $\sigma^{-1}(D)\subseteq F$. Also $X\cap E=\emptyset$, because $\sigma(X)=Y\subseteq B_0$ is disjoint from $F$. Let $x\in X$ and let $w$ be a neighbor of $x$. Then $w\in A_0\cup F$ and $\sigma(w)\in B_0\cup F$.
+
+If $w\in F$, then $\sigma(w)$ is in $F$ or in $B_0\cap\sigma(F)=D$. If $w\in E$, then $\sigma(w)\in F$. If $w\in A_0\setminus E$, then $\sigma(w)\notin F$, so $\sigma(w)\in B_0\cap\sigma(A_0)=Y$ and $w\in X$. The last case proves (b). Every neighbor of a vertex of $Y=\sigma(X)$ has the form $\sigma(w)$ with $w$ as above, and it is in $F\cup D$ unless $w\in A_0\setminus E$, when it is in $Y$. This proves (a) for $Y$, and also (c).
+
+A part $V$ has $|N(V)|\le|S|+|N(V)\cap T|\le2c+b/8$. The set $B_0\setminus(Y\cup D)$ has no neighbor in $Y$, by (a) for $Y$, so its neighbors lie in $F\cup D$. Since $|D|\le|S|+|\sigma(T)\cap B_0|\le c+b/8$, it has at most $3c+b/4\le b$ terminals.
+\end{proof}
+
+The bounds were used only to show that $|N(V)|\le b$. The other statements of the lemma hold for every splitting.
+
+\subsection{Descriptions}
+
+Pieces are described recursively. The description of a piece is either its isomorphism class, in which case we call it a \emph{leaf}, or it consists of the following data for a splitting of its interior $U$. Number the vertices of $F\cup D$ from $1$ to $|F\cup D|$ and those of $E\cup F$ from $1$ to $|E\cup F|$. Use the first numbering for the names in (1) and (2) and the second for those in (4).
+\begin{enumerate}
+\item[(1)] the size of $F\cup D$, the numbers of the terminals $T$ in order, the edges within $F\cup D$ with an end in $S\cup D$, and the colors on $S\cup D$;
+\item[(2)] descriptions of the children, with the ordered list of numbers of the terminals of each child;
+\item[(3)] the size of $E\cup F$ and the partial map $E\cup F\to F\cup D$ given by $\sigma$ where its value is in $F\cup D$, from the second numbering to the first;
+\item[(4)] the graph $K[X]$ with its colors and with the adjacencies of its vertices to the numbered vertices of $E\cup F$, up to isomorphism.
+\end{enumerate}
+
+\begin{lemma}\label{lem:decode}
+Every description of a piece determines the isomorphism class of the piece. If the description is a leaf, the weight of the piece is the weight of this class. Otherwise it is the product of the weights of its children, of the colors on $S\cup D$, and of $r^{m(X)}$.
+\end{lemma}
+\begin{proof}
+Both statements are clear for a leaf. Otherwise create the numbered vertices with the edges and colors in (1). By induction we know the classes of the children. Take disjoint representatives and identify their terminals with the numbered vertices listed in (2). Add a representative of the class in (4), and join each of its vertices $x$ to the images under the map in (3) of the neighbors of $x$ in $E\cup F$. The terminals of the piece and their order are given by (1). The original piece arises in this way, with $\sigma$ as the map from $X$ to its copy $Y$. Indeed, $\sigma$ preserves colors and edges, and by Lemma~\ref{lem:split} all neighbors of $Y$ outside $Y$ are images of vertices in $E\cup F$ and lie in $F\cup D$, so no edge joins $Y$ to the interior of a child. Other representatives give an isomorphic result. The formula for the weight follows since $\sigma$ preserves colors.
+\end{proof}
+
+\subsection{Many vertices are copied}
+
+A \emph{recursive splitting} of $V(K)$ along $\sigma$ starts with the set $V(K)$. Repeatedly, a set that has been obtained may be replaced by its children in any splitting of it. We use such a recursion to describe the decorated block. Let $N_0$ be a large constant. We split $V(K)$ and recursively all children of order greater than $N_0$ by the construction above, and call the pieces that are split in this way \emph{large}. By \eqref{eq:parts} the large pieces with orders in $(2^iN_0,2^{i+1}N_0]$ have disjoint interiors, so there are at most $k/(2^iN_0)$ of them. Hence there are $O(k/N_0)$ large pieces, and also $O(k/N_0)$ children of order at most $N_0$, which we call \emph{small}.
+
+A small piece may be split once more. Let $U$ be small with terminals $T$, and divide the components of $K[U]$ into two sets with unions $A_0$ and $B_0$. This is a splitting with $S=\emptyset$ and $F=T$. Its children $A_0$ and $B_0\setminus(Y\cup D)$ have up to $2b$ terminals. They become leaves. If $g>0$ vertices $v\in U$ have $\sigma(v)\in U$ in a different component of $K[U]$, then we can choose the division so that $|Y|\ge g/4$, since this is the average for a random division.
+
+\begin{lemma}\label{lem:many}
+There are $\lambda>0$ and constants $c,b,p$, depending only on $t$, such that for all sufficiently large $N_0$ there is $\delta>0$ with the following property. Every decorated block of order $k$ with at most $\delta k$ orbits has an automorphism $\sigma$ and a recursive splitting along $\sigma$ such that $\sum|Y|\ge\lambda k$, where the sum is over all splittings, and such that
+\begin{enumerate}
+\item[(a)] every set of size $N>N_0$ that occurs is split, with $|S|\le c$ and $|D|\le b$, into at most $p$ parts of size at most $N/4$, and its children have at most $b$ terminals;
+\item[(b)] a set of size at most $N_0$ is split at most once, with $S=\emptyset$ and into at most $p$ parts, and its children are not split.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We take $c$, $b$ and $p$ as above and split as described above, so that (a) and (b) hold. By \eqref{eq:parts} the parts even have size at most $N/8$, but $N/4$ is enough below. It remains to choose $\sigma$. We first choose a partition that does not depend on $\sigma$. Put $M=32(t+1)N_0$ and $\delta=1/(16M)$. Apply Lemma~\ref{lem:facts}(c) recursively to $K$ until all components have at most $M$ vertices. By the dyadic count above this removes a set $Z_0$ of at most $2(t+1)k/M$ vertices. Thus $N_0|Z_0|\le k/16$. Let $\sigma$ be a uniformly random automorphism of the decorated block. For $v\notin Z_0$ the image $\sigma(v)$ is uniform in its orbit $O$, so $\sigma(v)$ lies in the component of $K-Z_0$ that contains $v$ with probability at most $M/|O|$. The expected number of vertices for which this happens is at most $M$ times the number of orbits, so at most $k/16$. Fix $\sigma$ such that at most $k/16$ vertices have this property. Now carry out the recursion with this $\sigma$. A small piece $U$ that is disjoint from $Z_0$ and has $g>0$ is split once more, with $|Y|\ge g/4$ as above. All other small pieces are leaves.
+
+Consider the $k$ pairs $(v,\sigma(v))$, and follow each down the recursion as long as both of its vertices lie in the same child. When a large piece is split, at most $2(|S|+|D|+|Y|)$ pairs with both vertices in it have a vertex in $S\cup D\cup Y$. All others that are separated join two different parts, and by the choice of $(A_0,B_0)$ there are at most $p^2|Y|$ of them. The small pieces that meet $Z_0$ contain at most $N_0|Z_0|\le k/16$ pairs. In a small piece $U$ disjoint from $Z_0$, a component of $K[U]$ is contained in a component of $K-Z_0$. So at most $k/16$ pairs in total lie within a component of such a piece, and the number of the others is at most $4\sum|Y|$. Since $|S|+|D|$ is bounded and there are $O(k/N_0)$ large pieces,
+\[
+ k\le\frac k8+O\Bigl(\frac k{N_0}\Bigr)+(p^2+6)\sum|Y| .
+\]
+The implied constant depends only on $t$. This proves the lemma with $\lambda=\frac1{2(p^2+6)}$.
+\end{proof}
+
+\subsection{The total weight}
+
+\begin{proof}[Proof of Proposition~\ref{prop:few}]
+Use the recursive splittings constructed in the proof of Lemma~\ref{lem:many}. Order the children at each split, listing them in that order in (2). A \emph{skeleton} is the resulting rooted ordered tree with the order and terminal count of each piece. At each split it also records $|S|,|D|,|E|,|Y|$ and the positions of the donor and of $B_0\setminus(Y\cup D)$ among the children, when present.
+
+Call a description and a skeleton compatible if they arise together. We need not recover the skeleton from the description. Count each compatible pair once, however many splittings or automorphisms realize it. Put $a=-\frac12\log r>0$. The \emph{adjusted weight} of the pair is the weight of its piece times $e^{a\sum|Y|}$, where the sum runs over all its splits. As $m(X)\ge|X|=|Y|$, we have
+\begin{equation}\label{eq:adj}
+ r^{m(X)}e^{a|Y|}=e^{-2am(X)+a|Y|}\le e^{-am(X)} .
+\end{equation}
+
+For a fixed skeleton $\mathcal T$ let $w(\mathcal T)$ be the total adjusted weight of its pairs, using the same convention for subtrees. Suppose the root is split, has order $N$ and has child skeletons $\mathcal T_1,\dots,\mathcal T_l$. Fix the child descriptions. They determine the child classes by Lemma~\ref{lem:decode}. The colors on $S\cup D$ contribute at most a factor $R(r)^{|S|+|D|}=O(1)$. The rest of (1), the terminal lists in (2) and the data in (3) have $O(1)$ possibilities, since $|E\cup F|$ and $|F\cup D|$ are bounded. For (4) there is one possibility if there is no donor, since then $X=\emptyset$. Otherwise there are at most $N^{|E|}$ choices for the positions of the named vertices of $E$ in a fixed representative of the donor. There are $O(1)$ ways to assign the names in (3) to $E$ and to the donor terminals in $F$. No other vertex of $F$ has a neighbor in the donor interior. By Lemma~\ref{lem:split}(b) the set $X$ is a union of components of $K[A_0\setminus E]$. Apply Lemma~\ref{lem:select} with $Q=K[A_0\setminus E]$ and $W=E\cup F$. The multiplicities of the component classes in $X$ determine (4), regardless of which identical components are chosen. By \eqref{eq:adj} and that lemma the possible classes contribute at most $\exp(L_5N^\alpha)$, uniformly in the descriptions of the children. The factors $N^{|E|}$ and $O(1)$ are absorbed if we replace $\alpha$ by a larger number less than $1$ and $L_5$ by a larger constant $L_6$. So we obtain
+\begin{equation}\label{eq:rec}
+ w(\mathcal T)\le\exp(L_6N^\alpha)\prod_{i=1}^lw(\mathcal T_i).
+\end{equation}
+The children $A_0$ and $B_0\setminus(Y\cup D)$ of a split small piece have at most $2b$ terminals, and every other leaf has at most $b$. So for a leaf we use Lemma~\ref{lem:pieces} with $2b$ in place of $b$.
+
+Let $k>N_0$. The children of a large piece of order $N$ have orders at most $N/4$ and total order at most $N$. The trees have $O(k/N_0)$ nodes and hence $e^{O(k/N_0)}$ shapes. Fix a shape. The root has order $k$ and no terminals. Proceed from the root down. At each split of order $N$ record the orders and terminal counts of all children, including leaves. The at most $p$ child orders and $|Y|$ have at most $(N+1)^{p+1}$ choices together. All remaining data at this split have boundedly many choices. At each step bound the sum by the number of choices times the largest sum over compatible completions. Thus by \eqref{eq:rec} the total for this shape is bounded by the largest product over compatible skeletons, with a factor $O((N+1)^{p+1})\exp(L_6N^\alpha)$ per split and the bound of Lemma~\ref{lem:pieces} per leaf. Increasing $L_6$ absorbs the polynomial. In every skeleton the large pieces have the dyadic distribution above, so the sum of $N^\alpha$ over them is $O\bigl(\sum_i\frac k{2^iN_0}(2^{i+1}N_0)^\alpha\bigr)=O(kN_0^{\alpha-1})$, and the same bound holds for the $O(k/N_0)$ split small pieces. The interiors of the leaves are disjoint. Thus the total adjusted weight of all such pairs for decorated blocks of order $k$ is, for every $\varepsilon>0$, at most
+\[
+ \exp\Bigl(L_7kN_0^{\alpha-1}+L_7\frac k{N_0}\bigl(1+\log C_{2b,\varepsilon}\bigr)+\varepsilon k\Bigr),
+\]
+where $L_7$ depends only on $t$ (we assume $C_{2b,\varepsilon}\ge1$).
+
+By Lemma~\ref{lem:many} each decorated block of order $k$ with at most $\delta k$ orbits has at least one such pair with $\sum|Y|\ge\lambda k$. Different classes cannot share a pair by Lemma~\ref{lem:decode}. So the sum in the proposition is at most the last expression times $e^{-a\lambda k}$. Now choose the constants in the following order: first $\varepsilon=a\lambda/4$, then $N_0$ so large that Lemma~\ref{lem:many} applies and the first two terms of the exponent are at most $a\lambda k/4$ together, and then $\delta$ as in Lemma~\ref{lem:many}. We may take $\delta<1/N_0$, since the property in that lemma is kept when $\delta$ is decreased. Then for $k\le N_0$ there is no decorated block with $h(H)\le\delta k<1$, and the sum is empty. This proves the proposition with $\eta=a\lambda/2$.
+\end{proof}
+
+\section{The weight of pieces with few terminals}\label{app:pieces}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pieces}]
+For a single edge the pieces of orders one and two have total weights at most $R(r)$ and $R(r)^2$, respectively, by summing over one color or an ordered pair of colors. Now let $K$ have at least three vertices. Consider the piece on $U$ and let $J$ be the graph formed by its vertices and edges. For a connected graph on at least two vertices we use two trees. The nodes of the tree of blocks and cut vertices are the blocks and the cut vertices of the graph, and the nodes of the tree of blocks and vertices are the blocks and all vertices. In both trees a vertex is adjacent to the blocks that contain it.
+
+Suppose first that $U\ne V(K)$. Since $K$ is connected, every component of $J$ contains a terminal, so there are at most $b$ components. Let $J_1$ be any component. Assume that it has at least two blocks, and let $Q$ be a block of $J_1$ that contains only one cut vertex $v$ of $J_1$. If $Q-v$ contained no terminal, then all neighbors in $K$ of its vertices would lie in $Q$, and $v$ would be a cut vertex of $K$. So $Q-v$ contains a terminal. Every block of $J_1$ lies on a path between two leaves of the tree of blocks and cut vertices, and therefore on a path between two terminals in the tree of blocks and vertices. In every component we mark each terminal with its number in the order of the terminals of the piece. If $J_1$ has only one block, put two further marks, different from each other and from these numbers, on two different vertices of it. If $U=V(K)$, then $J_1=J=K$ is a block, and it has only the two further marks.
+
+In all cases $J_1$ is the union of the blocks on the paths between marked vertices. Attach to each vertex of $U$ in $J_1$ its color, by identifying the root of the color with the vertex. The result is a connected graph $\widehat J_1\in\G$ with at most $b+2$ marks. The paths between marked vertices in its tree of blocks and vertices are the same as before, so $\widehat J_1$ and its marks determine $J_1$ and the number of each terminal in it. The other vertices of $J_1$ lie in $U$, and removing the edges of $J_1$ recovers their colors.
+
+Assume first that all colors have size at most $N$. Then $\widehat J_1$ has at most $N^2+b$ vertices, and the sum of $r^{|\widehat J_1|}$ over the isomorphism classes of connected graphs in $\G$ is at most $R(r)$. The subset of terminal numbers and the presence or absence of the pair of extra marks give at most $2^{b+1}$ sets of marks. Each has at most $(N^2+b)^{b+2}$ placements, a polynomial factor in $N$. The at most $b$ terminals count in $|\widehat J_1|$ and not in the weight of the piece, which costs a factor at most $r^{-b}$. So the total weight of the possible components $J_1$ is polynomial in $N$. A piece is determined by its at most $b$ components with the numbers of their terminals, or by its only component if $U=V(K)$. Its weight is the product of the weights of the components. The total weight of these pieces is therefore also polynomial in $N$.
+
+For the general case, replace each color of size greater than $N$ by a single vertex. Fix a numbering of $U$ in one representative of each class so obtained. The original class is determined by the new class together with a set of positions in the numbering and the large colors at these positions. The total weight increases by a factor at most
+\[
+ \Bigl(1+r^{-1}\sum_{j>N}[x^j]R(x)\,r^j\Bigr)^N=e^{o(N)},
+\]
+since $R(r)<\infty$. Here $[x^j]R(x)$ denotes the coefficient of $x^j$ in $R(x)$.
+\end{proof}
+
+\section{Connected graphs}\label{app:conn}
+
+\begin{proof}[Proof that $Z_C(0,x^2,x^3,\dots)\le\Phi(x,0)$ coefficientwise]
+Let $\sigma$ be an automorphism without fixed vertices of a connected graph $G\in\G$. It acts on the tree of blocks and cut vertices of $G$, defined in Appendix~\ref{app:pieces}. An automorphism of a finite tree fixes a node or exchanges the ends of an edge, and the latter is impossible here because every edge joins a block to a cut vertex. As $\sigma$ fixes no cut vertex, it fixes a block. If it fixed two blocks, it would fix all nodes on the path between them, and one of these is a cut vertex. So $\sigma$ maps exactly one block to itself.
+
+For a block $K$ of $G$ let $H$ be the decorated block on $K$ in which the color of a vertex $v$ is the component of $v$ after the edges of $K$ are removed from $G$, with root $v$. Then $m(H)=|G|$, and $H$ determines the pair $(G,K)$ up to isomorphism. The automorphisms of $G$ that map $K$ to itself form a group $N_K$. Restriction to $K$ maps $N_K$ onto the automorphism group of $H$. An element of $N_K$ has no fixed vertex if and only if its restriction has none, because an element that moves every vertex of $K$ maps the component attached at each vertex to a different one. Let $f(H)$ be the proportion of the automorphisms of $H$ that fix no vertex of $K$. It is also the proportion of the elements of $N_K$ without fixed vertices. There are $|\Aut G|/|N_K|$ blocks of $G$ equivalent to $K$ under $\Aut G$. Hence the proportion of the automorphisms of $G$ without fixed vertices is the sum of $f(H)$ over one block $K$ from each equivalence class. Different pairs $(G,K)$ give different $H$, so $Z_C(0,x^2,x^3,\dots)\le\sum_Hf(H)x^{m(H)}$ coefficientwise.
+
+Now let $\pi$ be an automorphism of a block $K$ without fixed vertices. The product of $R(x^j)^{c_j(\pi)}$ over $j\ge2$ counts by size the colorings of $K$ that $\pi$ preserves. A decorated block $H$ on $K$ corresponds to $|\Aut K|/|\Aut H|$ colorings of $K$, and each of them is preserved by $f(H)|\Aut H|$ automorphisms of $K$ without fixed vertices. Summing over $\pi$ and dividing by $|\Aut K|$ we get $\Phi(x,0)=\sum_Hf(H)x^{m(H)}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unl}(b)]
+Let $g_n$ and $c_n$ be the numbers of isomorphism classes of all graphs and of connected graphs in $\G$ with $n$ vertices, where $g_0=1$, and put $w_k=\sum_{d\mid k}d\,c_d$. A graph is a multiset of connected graphs, so $\sum_ng_nx^n=\prod_d(1-x^d)^{-c_d}$, and the logarithmic derivative gives
+\begin{equation}\label{eq:multi}
+ n g_n=\sum_{k=1}^nw_kg_{n-k}.
+\end{equation}
+Put $G_n=g_n\gamma_t^{-n}$ and $W_n=w_n\gamma_t^{-n}$. By (a) we have $G_n\sim c_tn^{-5/2}$, so $\sum_nG_n$ and $\sum_nnG_n$ converge. Let $\sum_nE_nx^n$ be the multiplicative inverse of the power series $\sum_nG_nx^n$, which exists because $G_0=1$. Differentiating it, we get $nE_n=-\sum_{k=1}^nW_kE_{n-k}$ from \eqref{eq:multi}, and $|E_n|\le G_n$ follows by induction. So $\sum_nE_n$ converges absolutely, and its value is $\mu=1/\sum_nG_n>0$. Moreover, \eqref{eq:multi} gives
+\[
+ W_n=\sum_{j=0}^nE_j\,(n-j)G_{n-j}.
+\]
+Here $nG_n\sim c_tn^{-3/2}$. By dominated convergence the terms with $j\le n/2$ add up to $(\mu c_t+o(1))n^{-3/2}$. The others have $E_j=O(n^{-5/2})$ and add up to $O(n^{-5/2})$. Hence $W_n\sim\mu c_tn^{-3/2}$. Finally, the divisors $d\le n/2$ contribute at most $O(n^2\gamma_t^{n/2})$ to $w_n$, because $c_d\le g_d$. Therefore $nc_n\gamma_t^{-n}\sim W_n$ and $c_n\sim\mu c_t\,n^{-5/2}\gamma_t^n$.
+\end{proof}
+
+\section{Standard facts}\label{app:facts}
+
+\begin{proof}[Proof of Lemma~\ref{lem:facts}]
+There is one graph without vertices, so (a) holds for $k=0$, and this graph satisfies (c) with $S=\emptyset$. Now let $k\ge1$. Take a tree decomposition of width at most $t$ in which no bag contains an adjacent bag, and root it. Every bag other than the root contains a vertex that is not in its parent, and by connectedness each vertex is new in at most one bag, so there are at most $k$ bags. Order the children at each node and the vertices in each bag. A depth-first traversal records each edge once down and once up, so there are at most $\sum_{i=0}^{k-1}4^i<4^k$ plane rooted tree shapes. Each bag has boundedly many choices of size, internal edges and partial matching to its parent. These data determine the graph, proving (a). A leaf bag contains a vertex that is in no other bag, or is the only bag, so every nonempty graph in $\G$ has a vertex of degree at most $t$. Removing such vertices one by one gives at most $2^tk$ nonempty cliques, each with at most $(t+1)!$ orders. This is (b). For (c), assign each vertex to one bag containing it, and let $S$ be the bag at a centroid of the resulting weighted tree. A component that remains when $S$ is removed lies in one branch at the centroid, so its weight is at most $W/2$. When $S$ is completed to a clique, the same tree decomposition can be used, so the graph stays in $\G$.
+\end{proof}
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{BNS} J.~Baste, M.~Noy and I.~Sau, On the number of labeled graphs of bounded treewidth, \emph{European J. Combin.} \textbf{71} (2018), 12--21, \href{https://arxiv.org/abs/1604.07273}{arXiv:1604.07273}.
+\bibitem{BGKN} M.~Bodirsky, O.~Gim\'enez, M.~Kang and M.~Noy, Enumeration and limit laws for series-parallel graphs, \emph{European J. Combin.} \textbf{28} (2007), 2091--2105, \href{https://doi.org/10.1016/j.ejc.2007.04.011}{doi:10.1016/j.ejc.2007.04.011}.
+\bibitem{CDNR} J.~Castellv\'{\i}, M.~Drmota, M.~Noy and C.~Requil\'e, Chordal graphs with bounded tree-width, \emph{Adv. in Appl. Math.} \textbf{157} (2024), 102700.
+\bibitem{CR} J.~Castellv\'{\i} and C.~Requil\'e, Enumeration of unlabelled chordal graphs with bounded tree-width, extended abstract, Discrete Mathematics Days, Alcal\'a de Henares, 2024, \url{https://hdl.handle.net/2117/439404}.
+\bibitem{OWR} M.~Drmota, Asymptotic counting of some special unlabelled graph families, in: \emph{Enumerative Combinatorics}, Oberwolfach Report 2/2026, 104--106, \href{https://doi.org/10.4171/OWR/2026/2}{doi:10.4171/OWR/2026/2}.
+\bibitem{DFKKR} M.~Drmota, \'E.~Fusy, M.~Kang, V.~Kraus and J.~Ru\'e, Asymptotic study of subcritical graph classes, \emph{SIAM J. Discrete Math.} \textbf{25} (2011), 1615--1651, \href{https://doi.org/10.1137/100790161}{doi:10.1137/100790161}, \href{https://arxiv.org/abs/1003.4699}{arXiv:1003.4699}. Theorem and equation numbers are those of the arXiv version.
+\bibitem{DJ} M.~Drmota and E.~Y. Jin, An asymptotic analysis of labeled and unlabeled $k$-trees, \emph{Algorithmica} \textbf{75} (2016), 579--605, \href{https://doi.org/10.1007/s00453-015-0039-1}{doi:10.1007/s00453-015-0039-1}.
+\bibitem{GD} A.~Gainer-Dewar, $\Gamma$-species and the enumeration of $k$-trees, \emph{Electron. J. Combin.} \textbf{19}(4) (2012), \#P45, \href{https://doi.org/10.37236/2615}{doi:10.37236/2615}, \href{https://arxiv.org/abs/1208.5993}{arXiv:1208.5993}.
+\bibitem{GDG} A.~Gainer-Dewar and I.~M. Gessel, Counting unlabeled $k$-trees, \emph{J. Combin. Theory Ser. A} \textbf{126} (2014), 177--193, \href{https://arxiv.org/abs/1309.1429}{arXiv:1309.1429}.
+\bibitem{GW} A.~Georgakopoulos and S.~Wagner, Subcritical graph classes containing all planar graphs, \emph{Combin. Probab. Comput.} \textbf{27} (2018), 763--773.
+\bibitem{Noy} M.~Noy, Random planar graphs and beyond, in: \emph{Proceedings of the International Congress of Mathematicians, Seoul 2014}, Vol.~IV, 407--430.
+\bibitem{Otter} R.~Otter, The number of trees, \emph{Ann. of Math.} \textbf{49} (1948), 583--599, \href{https://doi.org/10.2307/1969046}{doi:10.2307/1969046}.
+\bibitem{PS} E.~M. Palmer and A.~J. Schwenk, On the number of trees in a random forest, \emph{J. Combin. Theory Ser. B} \textbf{27} (1979), 109--121, \href{https://doi.org/10.1016/0095-8956(79)90073-X}{doi:10.1016/0095-8956(79)90073-X}.
+\bibitem{PSW} K.~Panagiotou, B.~Stufler and K.~Weller, Scaling limits of random graphs from subcritical classes, \emph{Ann. Probab.} \textbf{44} (2016), 3291--3334, \href{https://arxiv.org/abs/1411.1865}{arXiv:1411.1865}. Theorem numbers are those of the arXiv version.
+\bibitem{Renyi} A.~R\'enyi, \href{https://static.renyi.hu/renyi_cikkek/1959_some_remarks_on_the_theory_of_trees.pdf}{Some remarks on the theory of trees}, \emph{Publ. Math. Inst. Hungar. Acad. Sci.} \textbf{4} (1959), 73--85.
+\bibitem{RY} D.~Revuz and M.~Yor, \emph{Continuous Martingales and Brownian Motion}, third edition, Springer, 1999.
+\bibitem{RS} N.~Robertson and P.~D. Seymour, Graph minors. V. Excluding a planar graph, \emph{J. Combin. Theory Ser. B} \textbf{41} (1986), 92--114, \href{https://doi.org/10.1016/0095-8956(86)90030-4}{doi:10.1016/0095-8956(86)90030-4}.
+\bibitem{Staggs} A.~Staggs, Counting labeled graphs of bounded proper pathwidth: a uniform lower bound matching the conjectured form, preprint (2026), \href{https://doi.org/10.5281/zenodo.25400168}{doi:10.5281/zenodo.25400168}.
+\bibitem{Takacs} L.~Tak\'acs, On the number of distinct forests, \emph{SIAM J. Discrete Math.} \textbf{3} (1990), 574--581, \href{https://doi.org/10.1137/0403050}{doi:10.1137/0403050}.
+\bibitem{ZWCWK} K.~Zou, Y.~Wang, Y.~Chang, Y.~Wang and O.~Ku\v{z}elka, Exact counting and sampling of labeled graphs of bounded treewidth with MSO properties, preprint (2026), \href{https://arxiv.org/abs/2612.00871}{arXiv:2612.00871}.
+\end{thebibliography}
+\end{document}

@@ -8,6 +8,8 @@ Written proof, with a Lean check assuming four published theorems; not yet revie
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25686753](https://doi.org/10.5281/zenodo.25686753)
+
 Every theorem, proposition, lemma and corollary of our own is proved in Lean and replayed by the Lean kernel, or checked by a program run in the build job, `python3 checks/height_four.py` (not covered by the kernel replay). The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; one supporting result's wording was not separately compared.
 
 ## Abstract
@@ -61,6 +63,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Fitting heights bounded by character degree graphs}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/degree-graph-fitting-height-v1/results/degree-graph-fitting-height}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/degree-graph-fitting-height-v1/results/degree-graph-fitting-height}},
+  doi          = {10.5281/zenodo.25686753}
 }
 ```

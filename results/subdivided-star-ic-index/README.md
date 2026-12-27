@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25697037](https://doi.org/10.5281/zenodo.25697037)
+
 Lean proves the whole theorem, for connected subgraphs of the graph itself, and its kernel evaluates the two finite searches in the proof. The comparison of the Lean definitions with those of the 2005 paper is not checked by Lean.
 
 Every theorem and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{The IC-index of the once-subdivided star}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/subdivided-star-ic-index-v1/results/subdivided-star-ic-index}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/subdivided-star-ic-index-v1/results/subdivided-star-ic-index}},
+  doi          = {10.5281/zenodo.25697037}
 }
 ```

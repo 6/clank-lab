@@ -9,6 +9,7 @@ Zenodo records.
 - Proves Drmota's conjecture on the number of unlabeled graphs of tree-width at most $t$, for every $t\ge1$, and the same formula for connected graphs.
 - Proves that labeled graphs of tree-width at most $t\ge1$ form a subcritical class, with the Brownian tree as the limit of large random connected ones.
 - Includes a Lean proof that assumes three published theorems.
+- Zenodo: [10.5281/zenodo.25671752](https://doi.org/10.5281/zenodo.25671752)
 
 ## common-disk v1 (December 26, 2026)
 

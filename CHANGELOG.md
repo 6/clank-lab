@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## common-disk v2 (December 27, 2026)
+
+- Correction: wording of version 1's changelog entry, which said that both results are checked in Lean without setting the explicit examples apart. The general results are checked in Lean, and the explicit examples for $k = 3, 4, 5$ by a separate C++ program in exact integer arithmetic.
+- The abstract now opens with who considered the question and when: Stone and Tukey, in 1942. The theorem and its checks are unchanged.
+
 ## volume-preserving-bounded-orbits v2 (December 27, 2026)
 
 - The abstract now says that Marcin Kulczycki reported Greg Kuperberg's question in 2003. The theorem and its checks are unchanged.

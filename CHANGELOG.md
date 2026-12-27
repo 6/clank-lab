@@ -15,6 +15,7 @@ Zenodo records.
 - Proves Lewis's conjecture that a finite solvable group has Fitting height at most four when the groups with the same character degree graph have bounded Fitting height.
 - Shows that a solvable group of Fitting height at least five has at least two primes joined to all others in this graph.
 - The proof is written. Lean checks the theorem and Lewis's formulation, assuming four published theorems.
+- Zenodo: [10.5281/zenodo.25686753](https://doi.org/10.5281/zenodo.25686753)
 
 ## floating-probe-engine v1 (December 27, 2026)
 

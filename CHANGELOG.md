@@ -8,6 +8,7 @@ Zenodo records.
 
 - Correction: credit. Version 1 said that Georgakopoulos and Winter conjectured that the Heawood family contains every excluded minor for 4-flatness, and called the two-part form of their Conjecture 1.1 their own. They record the whole conjecture as van der Holst's, and the paper now says so. The theorem and its checks are unchanged.
 - The abstract, introduction and notation are revised for clarity, and the Kaluža–Tancer reference now gives its journal publication.
+- Zenodo: [10.5281/zenodo.25696880](https://doi.org/10.5281/zenodo.25696880)
 
 ## universal-lines v1 (December 27, 2026)
 

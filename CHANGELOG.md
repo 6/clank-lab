@@ -20,6 +20,7 @@ Zenodo records.
 - Treats reciprocal Landauer–Büttiker scattering of noninteracting electrons with a single floating probe that brings electrons to thermal equilibrium. The probe draws zero net charge and zero total heat including leaks. All leaks are passive, including the direct hot–cold link.
 - Gives each end of an elastic filter the larger external channel count. The filter matches any attainable positive power at the original bias with no more heat from the hot bath.
 - The theorem is checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25686586](https://doi.org/10.5281/zenodo.25686586)
 
 ## common-disk v2 (December 27, 2026)
 

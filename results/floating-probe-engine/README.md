@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25686586](https://doi.org/10.5281/zenodo.25686586)
+
 ## Abstract
 
 We study thermoelectric generators with reciprocal Landauer–Büttiker scattering of noninteracting electrons and one floating probe that brings electrons to thermal equilibrium. All heat leaks are passive, including the direct hot–cold leak. The probe draws zero net charge and zero total heat, counting the leaks. With the larger external channel count available at each end, an elastic filter can match any attainable positive output power at the original bias using no more heat from the hot bath. We use both balances to fit the current into the channels left by direct transmission. Lean checks the theorem from the definitions.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{An elastic bound for thermoelectric engines with a floating probe}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/floating-probe-engine-v1/results/floating-probe-engine}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/floating-probe-engine-v1/results/floating-probe-engine}},
+  doi          = {10.5281/zenodo.25686586}
 }
 ```

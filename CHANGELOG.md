@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## bounded-treewidth v1 (December 26, 2026)
+
+- Proves Drmota's conjecture on the number of unlabeled graphs of tree-width at most $t$, for every $t\ge1$, and the same formula for connected graphs.
+- Proves that labeled graphs of tree-width at most $t\ge1$ form a subcritical class, with the Brownian tree as the limit of large random connected ones.
+- Includes a Lean proof that assumes three published theorems.
+
 ## common-disk v1 (December 26, 2026)
 
 - Proves that for every fraction strictly between 0 and 1/2 there are two bounded open plane sets such that no disk or half-plane contains exactly that fraction of both.

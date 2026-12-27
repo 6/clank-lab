@@ -10,7 +10,7 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.24146253](https://doi.org/10.5281/zenodo.24146253)
+Archived on Zenodo: [doi:10.5281/zenodo.25696880](https://doi.org/10.5281/zenodo.25696880)
 
 ## Abstract
 
@@ -47,6 +47,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{The Heawood family is not the complete list of excluded minors for 4-flat graphs}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/heawood-family-four-flat-v2/results/heawood-family-four-flat}},
-  doi          = {10.5281/zenodo.24146253}
+  doi          = {10.5281/zenodo.25696880}
 }
 ```

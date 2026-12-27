@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/common-disk.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/common-disk.yml)
 
-The [ham sandwich theorem](https://en.wikipedia.org/wiki/Ham_sandwich_theorem) says that one straight cut can halve two flat shapes at once. What if we want a third of each, and may cut with a circle as well as a line? Arthur Stone and John Tukey considered this in 1942 and thought it plausible that the answer is yes for a third, a quarter, a fifth and so on, but could not prove it. In a commentary on Problem 123 of the [Scottish Book](https://en.wikipedia.org/wiki/Scottish_Book), a famous collection of problems kept by mathematicians in Lwów, Stone wrote that these cases were unsettled. We show that the answer is no for each of them, and for every other fraction strictly between 0 and a half: there are two flat shapes, made of thin rings, such that no circle has exactly that fraction of both inside, and no line has it on one side. For each fraction $1/k$ with $k$ at least 3, and every large enough $n$, there are also two sets of $kn$ points each such that no circle has exactly $n$ points of each inside. We also give explicit sets, such as 60 red points and 30 blue points for which no circle has exactly 20 red and 10 blue points inside.
+The [ham sandwich theorem](https://en.wikipedia.org/wiki/Ham_sandwich_theorem) says that one straight cut can halve two flat shapes at once. What if we want a third of each, and may cut with a circle as well as a line? Arthur Stone and John Tukey considered this in 1942 and thought it plausible that the answer is yes for a third, a quarter, a fifth and so on, but could not prove it. In a commentary on Problem 123 of the [Scottish Book](https://en.wikipedia.org/wiki/Scottish_Book), a famous collection of problems kept by mathematicians in Lwów, Stone wrote that these cases were unsettled. We show that the answer is no for each of them, and for every other fraction strictly between 0 and a half: there are two flat shapes, made of thin rings, such that no circle has exactly that fraction of both inside, and no line has it on one side. For each fraction $1/k$ with $k$ an integer at least 3, and every large enough $n$, there are also two sets of $kn$ points each such that no circle has exactly $n$ points of each inside. We also give explicit sets, such as 60 red points and 30 blue points for which no circle has exactly 20 red and 10 blue points inside.
 
 Checked in Lean from the definitions; not yet reviewed by experts.
 
@@ -10,11 +10,11 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 Archived on Zenodo: [doi:10.5281/zenodo.25671090](https://doi.org/10.5281/zenodo.25671090)
 
-Theorem 1, on areas for every fraction $0 < \alpha < 1/2$, and Corollary 2, on finite sets for every $k \ge 3$, are proved in Lean. The explicit sets in Table 1 are not: a separate C++ program checks them in exact integer arithmetic. That the cases it runs through are enough is proved in Lean, as `CommonDisk.disk_cut` in [Cover.lean](lean/CommonDisk/Cover.lean).
+Theorem 1, on areas for every fraction $0 < \alpha < 1/2$, and Corollary 2, on finite sets for every integer $k \ge 3$, are proved in Lean. The explicit sets in Table 1 are not: a separate C++ program checks them in exact integer arithmetic. That the cases it runs through are enough is proved in Lean, as `CommonDisk.disk_cut` in [Cover.lean](lean/CommonDisk/Cover.lean).
 
 ## Abstract
 
-For every real $\alpha\in(0,1/2)$ we construct two bounded open sets in the plane such that no disk or half-plane contains exactly the fraction $\alpha$ of the area of both. One set is a thin annulus, and the other consists of two thin annuli concentric with it, one slightly smaller and one slightly larger. Stone and Tukey stated that only the fractions $1/k$, for integers $k\ge2$, could always be cut from two sets in this way, and thought it plausible that all of them could. Our examples rule out every $k\ge3$ and leave just $1/2$, which a half-plane always achieves by the ham sandwich theorem. For each integer $k\ge3$ and all sufficiently large $n$, we also construct two sets of $kn$ points each such that no disk contains exactly $n$ points of each. Both results are proved in Lean, and a separate C++ program checks, in exact integer arithmetic, examples for $k=3,4,5$ with sets of unequal sizes $kn_1$ and $kn_2$, where no disk contains exactly $n_1$ points of the first and $n_2$ of the second.
+In 1942 Stone and Tukey considered which fractions can always be cut from each of two plane sets of finite area by one disk or half-plane; they stated that only the fractions $1/k$, for integers $k\ge2$, could always be cut in this way, and thought it plausible that all of them could. For every real $\alpha\in(0,1/2)$ we construct two bounded open sets in the plane such that no disk or half-plane contains exactly the fraction $\alpha$ of the area of both. One set is a thin annulus, and the other consists of two thin annuli concentric with it, one slightly smaller and one slightly larger. Our examples rule out every $k\ge3$ and leave just $1/2$, which a half-plane always achieves by the ham sandwich theorem. For each integer $k\ge3$ and all sufficiently large $n$, we also construct two sets of $kn$ points each such that no disk contains exactly $n$ points of each. Both results are proved in Lean, and a separate C++ program checks, in exact integer arithmetic, examples for $k=3,4,5$ with sets of unequal sizes $kn_1$ and $kn_2$, where no disk contains exactly $n_1$ points of the first and $n_2$ of the second.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization, computations, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
@@ -55,7 +55,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Disks cannot always cut a prescribed fraction from two planar sets}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/common-disk-v1/results/common-disk}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/common-disk-v2/results/common-disk}},
   doi          = {10.5281/zenodo.25671090}
 }
 ```

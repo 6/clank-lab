@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## subdivided-star-ic-index v1 (December 27, 2026)
+
+- Proves that for every $n\ge 4$ the star with $n$ edges, each subdivided once, has IC-index $3^n+3$, as Salehi, Lee and Khatirinejad conjectured in 2005.
+- Includes the paper and a Lean proof of the full statement.
+
 ## heawood-family-four-flat v2 (December 27, 2026)
 
 - Correction: credit. Version 1 said that Georgakopoulos and Winter conjectured that the Heawood family contains every excluded minor for 4-flatness, and called the two-part form of their Conjecture 1.1 their own. They record the whole conjecture as van der Holst's, and the paper now says so. The theorem and its checks are unchanged.

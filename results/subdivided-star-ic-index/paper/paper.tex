@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={The IC-index of the once-subdivided star}
+}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2211}{\ensuremath{\textstyle\sum}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{The IC-index of the once-subdivided star}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 2005 Ebrahim Salehi, Sin-Min Lee and Mahdad Khatirinejad conjectured that for every $n\ge4$ the star with $n$ edges, each subdivided once, has IC-index $3^n+3$. They proved the lower bound, and we prove equality. An IC-coloring of a finite connected graph labels the vertices with positive integers so that every integer from $1$ to the sum $S$ of all labels is the sum of the labels on some connected subgraph, and the IC-index is the largest possible $S$. For $n\ge6$ we show that in any IC-coloring with a larger sum, all but two of the $n$ two-edge arms would have equal labels on their two non-center vertices, namely $1$ on one arm, $3$ on the next, and so on up to $3^{n-3}$. The other two arms could not then bring the sum above $3^n+3$. An exhaustive search settles $n=4$ and $n=5$, and the full theorem is checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization, the review and the text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C78, 05C05. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Let $G$ be a finite connected graph and let $f$ assign a positive integer to each vertex. Write $f(H)$ for the sum of $f$ over the vertices of a subgraph $H$. The labeling $f$ is an \emph{IC-coloring} if every integer from $1$ to $f(G)$ equals $f(H)$ for some connected subgraph $H$, and the \emph{IC-index} $M(G)$ is the maximum of $f(G)$ over all IC-colorings. Salehi, Lee and Khatirinejad \cite[Observation~1.4, Theorem~2.4, Conjecture~2.5]{slk} introduced these names for a graph version of the postage stamp problem, which Penrice \cite{penrice} had studied earlier. They observed that $M(G)$ is at most the number of connected induced subgraphs of $G$, since $f(H)$ depends only on the vertices of $H$. For example, a path with three vertices has six of them, and the labels $1,3,2$ along the path give the sums $1,3,2,4,5,6$, so its IC-index is $6$.
+
+Let $ST(n;3^n)$ be the graph obtained by identifying one end vertex of each of $n$ paths with three vertices, that is, the star with $n$ edges, each subdivided once. We call the identified vertex the \emph{center}. In the notation $ST(n;3^n)$ the superscript is not a power but records $n$ copies of $3$. Salehi, Lee and Khatirinejad proved that $M(ST(n;3^n))\ge 3^n+3$ for $n\ge3$ and conjectured equality for $n\ge4$. Gallian's survey of graph labeling \cite{gallian} still lists the conjecture. We prove it.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge4$, the IC-index of $ST(n;3^n)$ is $3^n+3$.
+\end{theorem}
+
+Xu \cite[Theorem~6]{xu} stated a lower bound for the IC-index of subdivisions of stars with at least two edges, and Chen \cite{chen} improved lower bounds for such graphs. Jiang and Wang \cite{jw} determined the IC-index of a related family of trees of diameter four.
+
+A connected subgraph of $ST(n;3^n)$ that contains the center has none, one or both of the other vertices of each of the $n$ paths, which allows at most $3^n$ sums. Any other connected subgraph lies on one path without its center, which allows at most three sums for each path. So $M(ST(n;3^n))\le3^n+3n$. The difficulty is that the gap $3n-3$ between this bound and the conjectured value grows with $n$. Section~\ref{sec:outline} outlines the proof, and Section~\ref{sec:formal} describes its complete formalization in Lean, including two finite searches.
+
+\section{Outline of the proof}\label{sec:outline}
+
+Call the $n$ paths attached to the center the \emph{arms}. Let $c$ be the label of the center, and on each arm $i$ let $a_i$ be the label next to the center, $b_i$ the label at the far end and $s_i=a_i+b_i$. The \emph{central} sums, those of connected subgraphs containing the center, are $c+\sum_i t_i$ with $t_i\in\{0,a_i,s_i\}$. The other sums are $a_i$, $b_i$ and $s_i$. We call these three numbers the \emph{differences} on arm $i$, since they are the positive differences of the choices of $t_i$.
+
+For the lower bound take $c=4$ and $a_i=b_i=3^{i-1}$ for $1\le i\le n$, as Salehi, Lee and Khatirinejad did. By ternary expansion the central sums are the integers from $4$ to $3^n+3$, and the first two arms give $1$, $2$ and $3$.
+
+For the upper bound, suppose that $S=c+\sum_i s_i\ge3^n+4$. We remove arms one at a time and keep track of the interval of offsets that the removed arms supply. In general let there be $r$ arms left, and let the central sums be $c+u+\sum_i t_i$ with $0\le u<k$, where $i$ runs over the arms left, so that $S=c+k-1+\sum_i s_i$. Then
+\begin{equation}\label{eq:deficit}
+S-\Bigl(c+u+\sum_i t_i\Bigr)=(k-1-u)+\sum_i(s_i-t_i),\qquad s_i-t_i\in\{0,b_i,s_i\}.
+\end{equation}
+So $S-m$ is central exactly when $m=w+\sum_i v_i$ with $0\le w<k$ and $v_i\in\{0,b_i,s_i\}$ for every $i$. Call the state \emph{bad} if $S\ge k\cdot3^r+4$ and every integer from $k$ to $S$ is a central sum or one of the numbers $a_i$, $b_i$, $s_i$ of the remaining arms. We start with $k=1$ and $r=n$. An arm with $a_i,b_i\le k$ can be removed. The three intervals of $k$ integers that start at $0$, $a_i$ and $s_i$ then overlap or touch, so they form one interval of length $k'=k+s_i\le3k$. The state remains bad, because $k'\cdot3^{r-1}\le k\cdot3^r\le S-4$ and $a_i,b_i,s_i<k'$.
+
+\begin{lemma}\label{lem:loss}
+In a bad state, let $L$ be $k\cdot3^r$ minus the number of distinct central sums. Then $L\le3r+c-5$, and $L\le3n-4$ in the initial state. If $d\in\{a_i,b_i,s_i\}$, then $L\ge(k-d)\,3^{r-1}$. If also $e\in\{a_j,b_j,s_j\}$ with $j\ne i$, then $L\ge(k-|d-e|)\,3^{r-2}$.
+\end{lemma}
+
+\begin{proof}
+The integers from $c$ to $c+k-1$ are central, and those from $k$ to $S$ are central or differences, so at most $c-1$ of the integers from $1$ to $S$ are neither central nor one of the $3r$ numbers $a_i,b_i,s_i$. Hence $S\le(c-1)+(k\cdot3^r-L)+3r$, and $S\ge k\cdot3^r+4$ gives the first bound. In the initial state every integer from $1$ to $S$ is a sum, so the term $c-1$ is absent. The number $d$ is the difference of two choices of $t_i$. For fixed choices on the other arms, the two resulting intervals of length $k$ overlap in at least $k-d$ integers. So for each of the $3^{r-1}$ choices on the other arms, at least $k-d$ choices of $u$ and $t_i$ repeat a sum given by another choice, which gives the first lower bound on $L$. For the second lower bound, change $t_i$ by $d$ and $t_j$ by $e$ in opposite directions.
+\end{proof}
+
+So differences much smaller than $k$, and nearly equal differences on two arms, are too expensive when many arms remain. The argument has four steps.
+
+\emph{The first interval, $n\ge6$.} Since $3^{n-3}>3n-4$, Lemma~\ref{lem:loss} shows that no difference occurs on two arms, and the same counting shows that no difference on one arm is the sum of differences on two others. The integers $1,\dots,10$ must be sums. The integers $S-1,\dots,S-10$ must be central, because a connected subgraph without the center misses the center and at least $n-1$ arms, whose labels add up to at least $1+2(n-1)\ge11$. By \eqref{eq:deficit} with $k=1$, each of $1,\dots,10$ then has the form $\sum_i v_i$ with $v_i\in\{0,b_i,s_i\}$. As no difference occurs on two arms, at most ten arms have a difference of at most $10$. Discard the other arms and replace every remaining label above $10$, including $c$, by $11$. This changes no sum or difference that is at most $10$. We keep only the conditions on $1,\dots,10$: each is a sum and has the form $\sum_i v_i$, none is a difference on two arms, and none is a difference on one arm and the sum of differences on two others. Dropping the other conditions can only add solutions. This leaves a finite problem, which we solve by an exhaustive search. In all its solutions $c\le4$ and two of the arms have labels $(a,b)=(1,1)$ and $(3,3)$. Removing them gives a bad state with $k=9$ and $r=n-2$.
+
+\emph{Advancing the interval, $r\ge3$.} Let $k\ge9$ and $c\le4$. By Lemma~\ref{lem:loss} all differences are at least $k$, and differences on two arms are at least $k-2$ apart. The integers $S-k$ and $S-2k$ exceed every difference, so they are central. By \eqref{eq:deficit} with $m=k$, some arm, say the first, has $b_1\le k$, hence $b_1=k$. Every difference on another arm is then at least $2k-2>c+k+1$. Suppose $a_1>k$. Then $c+k$ is not central, which forces $c+k=a_1$. Therefore $c+k+1$ is not a difference and must be central. The smallest central sum above $c+k-1$ is $c+a_1=2c+k$, so $c=1$, $a_1=k+1$ and $s_1=2k+1$. Every difference on another arm is also at least $k-2$ away from $s_1$, and it is at least $2k-2>k+3$, so it is at least $3k-1>2k$. So in \eqref{eq:deficit} the values of $m$ below $2k+1$ are at most $b_1+(k-1)=2k-1$, and $S-2k$ is not central. This contradiction shows that $a_1=b_1=k$, and removing this arm replaces $k$ by $3k$ and $r$ by $r-1$.
+
+\emph{The last two arms.} At $r=2$ we have $k\ge81$ and $L\le c+1\le5$. By Lemma~\ref{lem:loss} every difference is at least $k-1$, and differences on distinct arms are at least $k-5$ apart. If $i$ is one arm and $j$ the other, then $S-2k-s_i=c-1-k+s_j\ge c+k-3>0$, so $S-k$ and $S-2k$ are again central. By \eqref{eq:deficit} with $m=k$, one arm has labels $a$ and $b$ with $k-1\le b\le k$. Every difference on the other arm is then at least $b+k-5\ge2k-6>c+k+1$. If $a>k$, then as before $c+k=a$ and $c=1$. Now $L\le2$, so all differences are at least $k$ and differences on distinct arms are at least $k-2$ apart. Hence $b=k$, and $S-2k$ is not central by the previous argument, a contradiction. So $a,b\in\{k-1,k\}$. Removing this arm leaves one arm and an interval of length $K=k+a+b$ with $3k-2\le K\le3k$.
+
+Let $x$ be the label next to the center and $y$ the label at the far end of the last arm. Lemma~\ref{lem:loss} gives $0\le L\le c-2$, so $c\ge2$ and $x,y\ge K-2$. The integer $S-K=c-1+x+y$ is larger than $x+y$, so it is central, and \eqref{eq:deficit} forces $y\le K$. If $x>K$, then $c+K$ is not central, so $c+K=x$. But then $c+K+1$ is neither central, since $c\ge2$, nor a difference, since $y>1$. Hence $x,y\le K$ and $S=c+K-1+x+y\le3K+3$, which contradicts $S\ge3K+4$.
+
+\emph{The cases $n=4$ and $n=5$.} Again no difference occurs on two arms, since $3^{n-2}>3n-4$, and $S\le3^n+3n$. An exhaustive search goes through $t=1,2,\dots$ and branches on whether $t$ is the far label $b_i$ of a new arm, the sum $s_i$ of an arm whose $b_i$ is already chosen, which fixes $a_i=s_i-b_i$, or neither.
+
+Suppose that $t$ is neither and that $t\ne\sum_i v_i$ for all $v_i\in\{0,b_i,s_i\}$ among the values already chosen. All values chosen later exceed $t$, so this gap is permanent, and by \eqref{eq:deficit} the integer $S-t$ is not central. Then $S-t$ is a difference on some arm $i$, so $c+\sum_{j\ne i}s_j\le t$. Hence $s_i$ is the only one of $s_1,\dots,s_n$ not yet chosen, and the others add up to less than $t$. If either condition fails, the search abandons the branch. It also abandons a branch when the values chosen so far force $S>3^n+3n$ or $L>3n-4$, or when no $c$ makes the smallest integers sums. When only one $s_i$ is missing and $b_i$ is known, it tries all values of $s_i$.
+
+Once every arm is known, each integer below $c$ must be one of the $3n$ differences, so $c\le3n+1$. The search tries every such $c$ with $3^n+4\le S\le3^n+3n$, and each time some integer from $1$ to $S$ is not a sum.
+
+\section{Formal verification}\label{sec:formal}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with its library Mathlib, including the two finite searches (on the integers $1,\dots,10$ for $n\ge6$, and for $n=4,5$), which are evaluated by Lean's kernel. No cited result is assumed, and the proof uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The bound $3^n+3n$ from the introduction is proved there as \texttt{Spider.raw\_count\_one}, which counts the $3^n$ choices of $t_1,\dots,t_n$ and the $3n$ differences, not subgraphs. The formal statement is
+\begin{small}
+\begin{verbatim}
+def IsICColoring {V : Type} [Fintype V] (G : SimpleGraph V) (f : V → ℕ) : Prop :=
+  (∀ v, 0 < f v) ∧ ∀ k, 1 ≤ k → k ≤ ∑ v, f v →
+    ∃ H : G.Subgraph, H.Connected ∧ ∑ v with v ∈ H.verts, f v = k
+
+def HasICIndex {V : Type} [Fintype V] (G : SimpleGraph V) (m : ℕ) : Prop :=
+  IsGreatest {s | ∃ f : V → ℕ, IsICColoring G f ∧ ∑ v, f v = s} m
+
+theorem icIndex_eq : ∀ n, 4 ≤ n → HasICIndex (star n) (3 ^ n + 3)
+\end{verbatim}
+\end{small}
+Here \texttt{SimpleGraph}, \texttt{Subgraph} and \texttt{Connected} are Mathlib's definitions, and \texttt{IsGreatest} says that $m$ belongs to the set and is an upper bound for it. These are the definitions of Salehi, Lee and Khatirinejad. The graph \texttt{star~n} has vertex type \texttt{Option (Fin n × Bool)}. It consists of $n$ paths with three vertices, one for each \texttt{i} in \texttt{Fin n}, which run from the common center \texttt{none} through \texttt{some (i, false)} to \texttt{some (i, true)}. The comparison of these definitions with those of the paper is the one step not checked by Lean.
+
+The Lean proof follows the outline above. The code and instructions for checking it are at
+\begin{center}\footnotesize\url{https://github.com/6/clank-lab/tree/subdivided-star-ic-index-v1/results/subdivided-star-ic-index}\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{chen} J. Chen, IC-coloring of the subdivision of stars (in Chinese), \emph{Journal of Putian University} 19 (2012), no.~2, 11--13.
+
+\bibitem{gallian} J. A. Gallian, A dynamic survey of graph labeling, \emph{Electronic Journal of Combinatorics}, Dynamic Survey DS6, 29th edition, 2026. \url{https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS6}
+
+\bibitem{jw} Z. Jiang and L. Wang, IC-colorings and IC-indices of trees of diameter four (in Chinese), \emph{Mathematics in Practice and Theory} 47 (2017), no.~15, 307--312.
+
+\bibitem{penrice} S. G. Penrice, Some new graph labeling problems: a preliminary report, DIMACS Technical Report 95-29, 1995.
+
+\bibitem{slk} E. Salehi, S.-M. Lee and M. Khatirinejad, IC-colorings and IC-indices of graphs, \emph{Discrete Mathematics} 299 (2005), 297--310. \href{https://doi.org/10.1016/j.disc.2004.02.026}{doi:10.1016/j.disc.2004.02.026}
+
+\bibitem{xu} B. Xu, On IC-colorings of connected graphs (in Chinese), \emph{Journal of East China Jiaotong University} 23 (2006), no.~1, 134--136.
+\end{thebibliography}
+
+\end{document}

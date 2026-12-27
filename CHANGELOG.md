@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## two-polyomino-tiling v1 (December 26, 2026)
+
+- Proves that no algorithm decides whether copies of two given connected polyominoes tile the plane, for tilings of the square grid with quarter turns and reflections, even if one of the two is a fixed polyomino with 14 cells.
+- Includes the paper and a Lean proof of the full statement.
+
 ## bounded-treewidth v1 (December 26, 2026)
 
 - Proves Drmota's conjecture on the number of unlabeled graphs of tree-width at most $t$, for every $t\ge1$, and the same formula for connected graphs.

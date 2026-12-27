@@ -10,6 +10,8 @@ Checked in Lean from the definitions, with compiled evaluation; not yet reviewed
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25673460](https://doi.org/10.5281/zenodo.25673460)
+
 ## Abstract
 
 We prove that no algorithm decides, given two connected polyominoes, whether their copies tile the plane, where copies are placed on the square grid and may be turned by quarter turns and reflected. One of the two polyominoes can be fixed: it has 14 cells and the shape of the letter I. This answers a question of Demaine and Langerman for this kind of tiling. The proof adapts Stade's theorem that tiling with one hexagonal stick under matching rules is undecidable. We replace the stick by a rectangle whose matching rules force its copies into rows, and then turn the rules into bumps and dents, as Stade and Kim did for other tiles. The theorem is proved in the proof assistant Lean, where Berger's theorem on Wang tiles comes from a library whose proof uses compiled evaluation.
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Tiling the plane with two connected polyominoes is undecidable}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/two-polyomino-tiling-v1/results/two-polyomino-tiling}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/two-polyomino-tiling-v1/results/two-polyomino-tiling}},
+  doi          = {10.5281/zenodo.25673460}
 }
 ```

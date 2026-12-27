@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## floating-probe-engine v1 (December 27, 2026)
+
+- Treats reciprocal Landauer–Büttiker scattering of noninteracting electrons with a single floating probe that brings electrons to thermal equilibrium. The probe draws zero net charge and zero total heat including leaks. All leaks are passive, including the direct hot–cold link.
+- Gives each end of an elastic filter the larger external channel count. The filter matches any attainable positive power at the original bias with no more heat from the hot bath.
+- The theorem is checked in Lean. This work has not yet been reviewed by experts.
+
 ## common-disk v2 (December 27, 2026)
 
 - Correction: wording of version 1's changelog entry, which said that both results are checked in Lean without setting the explicit examples apart. The general results are checked in Lean, and the explicit examples for $k = 3, 4, 5$ by a separate C++ program in exact integer arithmetic.

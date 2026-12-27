@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## degree-graph-fitting-height v1 (December 27, 2026)
+
+- Proves Lewis's conjecture that a finite solvable group has Fitting height at most four when the groups with the same character degree graph have bounded Fitting height.
+- Shows that a solvable group of Fitting height at least five has at least two primes joined to all others in this graph.
+- The proof is written. Lean checks the theorem and Lewis's formulation, assuming four published theorems.
+
 ## floating-probe-engine v1 (December 27, 2026)
 
 - Treats reciprocal Landauer–Büttiker scattering of noninteracting electrons with a single floating probe that brings electrons to thermal equilibrium. The probe draws zero net charge and zero total heat including leaks. All leaks are passive, including the direct hot–cold link.

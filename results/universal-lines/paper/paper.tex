@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Continuous universal families of oriented lines in four dimensions have trivial type}
+}
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2228}{\ensuremath{\vee}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2081}{\ensuremath{{}_1}}
+\DeclareUnicodeCharacter{2082}{\ensuremath{{}_2}}
+\DeclareUnicodeCharacter{2083}{\ensuremath{{}_3}}
+\newcommand{\R}{\mathbb{R}}
+\newtheorem{theorem}{Theorem}
+
+\title{Continuous universal families of oriented lines\\ in four dimensions have trivial type}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A continuous one-parameter family of oriented lines in $\R^d$ is universal if any $d-1$ of its lines, taken in the order of the parameter, are arranged according to the same permutation, called the type of the family. Imre B\'ar\'any, Gil Kalai and Attila P\'or proved that for $d\ge5$ the type is always the identity or its reverse, and wrote that they believe the same holds for $d=4$, where their method does not work. We prove the case $d=4$, with the theorem checked in Lean. For any other type, reverse the parameter if necessary and take any two lines at parameters $s<t$. Their affine span is parallel to a linear hyperplane that the direction curve touches at $s$ and crosses at $t$. A dimension count in an exterior power forces tangency at a crossing, where a small tilt would put four directions in one hyperplane, contradicting their independence.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization, the text and the draft reviews were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\noindent\textit{MSC 2020:} 52C35, 52C10. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+B\'ar\'any, Kalai and P\'or \cite[Theorems~3.1 and~3.2]{bkp} proved that long sequences of oriented lines in general position in $\R^4$ have long subsequences whose triples in sequence order all give the same permutation. All six permutations occur. We show that in a continuous universal family only the identity and its reverse can occur as the common type of all triples in parameter order.
+
+An oriented line is given by a point $a\in\R^4$ on it and a direction $v\ne0$. We write $[x_1,x_2,x_3,x_4]$ for the determinant with columns $x_1,\dots,x_4$. Let $I\subseteq\R$ be a nonempty open set (in \cite{bkp}, an open interval) and let $a,v\colon I\to\R^4$ be continuous. For $t_1<t_2<t_3$ in $I$ the \emph{heights} are
+\[
+h_i=[a(t_i),v(t_1),v(t_2),v(t_3)],\qquad i=1,2,3 .
+\]
+For the normal $u$ given by $\langle x,u\rangle=[x,v(t_1),v(t_2),v(t_3)]$, alternation makes $\langle x,u\rangle$ constant on each line. For a permutation $\sigma$ of $\{1,2,3\}$ the family is \emph{universal of type $\sigma$} if
+\[
+h_{\sigma(1)}<h_{\sigma(2)}<h_{\sigma(3)}\qquad\text{for all } t_1<t_2<t_3\text{ in }I .
+\]
+The change $(a,v)\mapsto(a+\alpha v,\beta v)$, $\beta>0$, scales all heights by $\prod_i\beta(t_i)>0$. We write $\sigma$ in one-line notation $\sigma(1)\sigma(2)\sigma(3)$, so $231$ means $h_2<h_3<h_1$. The types $123$ and $321$ are called \emph{trivial}.
+
+\begin{theorem}\label{thm:main}
+Let $I\subseteq\R$ be a nonempty open set, and let $a,v\colon I\to\R^4$ be continuous. If the family of oriented lines through $a(t)$ in direction $v(t)$ is universal of type $\sigma$, then $\sigma$ is trivial.
+\end{theorem}
+
+For continuous universal families in $\R^d$ one uses $d-1$ lines. Triviality is automatic for $d=3$ and follows for $d\ge5$ from B\'ar\'any, Kalai and P\'or \cite[Theorem~10.1]{bkp}. Of $\R^4$ they wrote: ``We believe that the same holds in $\R^4$ but our method does not work in that case.'' They also gave continuous families of type $123$.
+
+For a nontrivial type in $d\ge5$, \cite[Lemma~10.3]{bkp} gives $s<u$ with $v(s)$, $v(u)$, $a(u)-a(s)$ and a tangent direction at $s$ linearly independent. They choose a subsequential limit of $(v(r)-v(s))/\|v(r)-v(s)\|$ for unit $v$ as $r\downarrow s$. They do not assume uniqueness (compare Section~\ref{sec:proof}). Their proof by contradiction uses five independent vectors (three directions and two such limits), impossible in $\R^4$. For $d=4$ we show that, after reversing the parameter if necessary, a nontrivial type makes these four vectors dependent for all $s<u$ such that $v$ has a two-sided tangent at $s$. What we add is a way to transfer this dependence to pairs $u<s$ on a subinterval, where it leads to a contradiction.
+
+\section{Outline of the proof}\label{sec:proof}
+
+The proof for continuous point and direction data is in Lean (Section~\ref{sec:lean}). Suppose $\sigma$ is nontrivial. Restricting $I$ to a bounded open subinterval preserves the hypotheses and type.
+
+\emph{Independence.} Distinct heights force any three directions to be independent. Any four are independent too. As in \cite[Lemma~10.2]{bkp}, suppose $v(t_1),\ldots,v(t_4)$ with $t_1<t_2<t_3<t_4$ have a common nonzero normal $z$. In each triple the heights are a common nonzero multiple of the $c_i=\langle a(t_i),z\rangle$, preserving order up to reversal. If $\sigma$ is $213$ or $312$, the first height in each triple is the median. Thus any two of $c_2,c_3,c_4$ lie on opposite sides of $c_1$, which is impossible for three numbers. For $231$ or $132$ the third is the median, so any two of $c_1,c_2,c_3$ lie on opposite sides of $c_4$.
+
+\emph{Crossing and touching.} For $s<t$ let $\varphi_{s,t}(x)=[a(t)-a(s),v(s),v(t),x]$. It vanishes at $v(s),v(t)$. For $r\ne s,t$, take heights in parameter order. Then $\varphi_{s,t}(v(r))$ equals the height at $t$ minus that at $s$, with sign reversed precisely for $s<r<t$. With $\rho=321$, reversing the parameter gives $\rho\circ\sigma\circ\rho$ and negating $a$ gives $\sigma\circ\rho$. Thus we may take $\sigma=231$, giving
+\begin{equation}\label{eq:star}
+\varphi_{s,t}(v(r))>0\ \text{ for } r<t,\ r\ne s,\qquad \varphi_{s,t}(v(r))<0\ \text{ for } r>t .
+\end{equation}
+So the curve $v$ crosses the hyperplane $\ker\varphi_{s,t}$ at the parameter $t$, but only touches it at $s$.
+
+\emph{Tangents.} We call $s$ \emph{smooth} with \emph{tangent} $k(s)$ if the normalized projection $n(r)$ of $v(r)$ onto $v(s)^\perp$ tends to $k(s)$ as $r\downarrow s$ and to $-k(s)$ as $r\uparrow s$. These are full limits, with no derivative assumed. For unit $v$ the normalized secant differs from $n(r)$ by $o(1)$ since its component along $v(s)$ is $-\|v(r)-v(s)\|/2$.
+
+Smooth parameters are dense. In any open subinterval choose $b_1<b_2<b_3$ and centers $x_i=v(b_i)$. In $\R\mathrm{P}^3$ take their plane at infinity and the centers as coordinate directions. The remaining arc in the subinterval after $b_3$ misses that plane. Each coordinate is strictly monotone by continuity, since equal values would put two points in a plane with two centers. Each projection from a center gives a graph with no collinear triple, since such a triple would be coplanar with the center. By continuity on ordered triples, consecutive chord slopes always increase or always decrease. Thus the graph is convex or concave. Its one-sided slopes exist and differ at only countably many corners because the open jump intervals are disjoint.
+
+Off these corners each planar tangent lifts to a plane through its center containing all limiting secant lines at $v(s)$. Since $x_1,x_2,x_3,v(s)$ form a basis, at least two planes differ. They intersect in a projective line, restricting cluster points of $n(r)$ to $\pm w$. By the same basis property some $D(y)=[x_i,x_j,v(s),y]$, $i<j$, has $D(w)\ne0$. Now $D(n(r))$ has the sign of $D(v(r))$, which switches across $s$ since the determinant has constant sign on increasing quadruples by continuity. Choose $w$ with the right-hand sign. Compactness gives limits $w$ from the right and $-w$ from the left.
+
+If $s$ is smooth and $u>s$, \eqref{eq:star} gives $\varphi_{s,u}(v(r))>0$ on both sides near $s$, so $\varphi_{s,u}(k(s))=0$. Thus
+\begin{equation}\label{eq:tangent}
+[a(u)-a(s),v(u),v(s),k(s)]=0\qquad\text{for } s<u,\ s\text{ smooth}.
+\end{equation}
+
+\emph{From $s<u$ to $u<s$.} Put $A=(1,a)$, $V=(0,v)$ and $K=(0,k)$ in $\R^5$. The left side of \eqref{eq:tangent} is the determinant of $A(u),V(u),A(s),V(s),K(s)$, so for fixed $u$ it is a linear function of
+\[
+S(s)=A(s)\wedge V(s)\wedge K(s)\in\textstyle\bigwedge^3\R^5 .
+\]
+By \eqref{eq:tangent} this function vanishes on $W(u)$, the span of $S(s)$ for smooth $s<u$. These increasing spaces have dimension at most $10$, so $W(u)$ is constant on some $J=(p,\sup I)$. If $s\in J$ is smooth and $u\in J$, we choose $s'\in J$ with $s'>s$ and obtain $S(s)\in W(s')=W(u)$. Hence \eqref{eq:tangent} holds for every $u\in J$ and every smooth $s\in J$, also when $u<s$.
+
+\emph{Conclusion.} Choose a smooth $s\in J$, and $u\in J$ with $u<s$ such that $v(u),v(s),k(s)$ are independent. This excludes at most one $u$, since any three directions $v(t)$ are independent. The form $\varphi=\varphi_{u,s}$ vanishes at $v(u)$ and $v(s)$, and now also at $k(s)$. By \eqref{eq:star} it is positive at $v(r)$ for $u<r<s$ and negative for $r>s$. Let $\psi$ be a linear form with $\psi(v(u))=\psi(v(s))=0$ and $\psi(k(s))=1$, and let $\chi=\varphi+\varepsilon\psi$. Fix $r_1,r_2\in I$ with $u<r_1<s<r_2$. For small $\varepsilon>0$, $\chi$ retains the signs of $\varphi$ at $v(r_1)$ and $v(r_2)$. But $\chi(k(s))=\varepsilon>0$, so very close to $s$ it is negative at $v(r)$ before $s$ and positive after. By continuity $\chi(v(r))$ has a zero in $(u,s)$ and one to the right of $s$. Together with $s$ and $u$ these are four parameters with directions in the hyperplane $\ker\chi$, a contradiction.
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib, with no cited theorem assumed. See the \href{https://github.com/6/clank-lab/tree/universal-lines-v1/results/universal-lines}{files and build instructions}.
+Here are the definitions and theorem statement from \texttt{Challenge.lean}, with proof omitted.
+\begin{small}
+\begin{verbatim}
+noncomputable def height (a v : ℝ → Fin 4 → ℝ) (t₁ t₂ t₃ : ℝ) (i : Fin 3) : ℝ :=
+  Matrix.det (Matrix.of fun j k => ![a (![t₁, t₂, t₃] i), v t₁, v t₂, v t₃] k j)
+
+def IsUniversal (I : Set ℝ) (a v : ℝ → Fin 4 → ℝ) (σ : Equiv.Perm (Fin 3)) : Prop :=
+  ∀ t₁ ∈ I, ∀ t₂ ∈ I, ∀ t₃ ∈ I, t₁ < t₂ → t₂ < t₃ →
+    height a v t₁ t₂ t₃ (σ 0) < height a v t₁ t₂ t₃ (σ 1) ∧
+    height a v t₁ t₂ t₃ (σ 1) < height a v t₁ t₂ t₃ (σ 2)
+
+theorem trivial_type (I : Set ℝ) (hI : IsOpen I) (hne : I.Nonempty)
+    (a v : ℝ → Fin 4 → ℝ) (ha : ContinuousOn a I) (hv : ContinuousOn v I)
+    (σ : Equiv.Perm (Fin 3)) (h : IsUniversal I a v σ) :
+    σ = 1 ∨ σ = Equiv.swap 0 2
+\end{verbatim}
+\end{small}
+Lean numbers the three lines $0,1,2$, so \texttt{1} is the type $123$ and \texttt{Equiv.swap 0 2} is $321$. The condition $v(t)\ne0$ is not needed as a hypothesis, because a zero direction would make all three heights equal. In \cite{bkp} a family is a continuous map from $I$ to the space of oriented lines, with $v(t)$ the unit direction and $a(t)$ the point of the line orthogonal to $v(t)$. As noted there, $a$ and $v$ are then continuous, so Theorem~\ref{thm:main} applies. This passage from lines to pairs $(a,v)$ is not formalized in Lean. The proof uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{1}
+\bibitem{bkp} I. B\'ar\'any, G. Kalai and A. P\'or, Universal sequences of lines in $\R^d$, \emph{Israel J. Math.} \textbf{256} (2023), 35--60, \href{https://doi.org/10.1007/s11856-023-2504-x}{doi:10.1007/s11856-023-2504-x}, \href{https://arxiv.org/abs/2110.12474}{arXiv:2110.12474}.
+\end{thebibliography}
+\end{document}

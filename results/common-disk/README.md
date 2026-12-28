@@ -1,4 +1,4 @@
-# Disks cannot always cut a prescribed fraction from two planar sets
+# Disks cannot always cut a prescribed fraction from two planar sets, answering Stone and Tukey
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/common-disk.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/common-disk.yml)
 
@@ -53,9 +53,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamCommonDisk2026,
   author = {Graham, Peter},
-  title = {{Disks cannot always cut a prescribed fraction from two planar sets}},
+  title = {{Disks cannot always cut a prescribed fraction from two planar sets, answering Stone and Tukey}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/common-disk-v2/results/common-disk}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/common-disk-v3/results/common-disk}},
   doi          = {10.5281/zenodo.25686512}
 }
 ```

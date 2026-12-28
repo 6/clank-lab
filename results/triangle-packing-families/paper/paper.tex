@@ -1,0 +1,683 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\emergencystretch=1.5em
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Triangular disk packings are not tight}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{openquestion}{Open questions}
+
+\title{Triangular disk packings are not tight}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $T(m)=m(m+1)/2$, the number of equal disks in a full triangular packing with $m$ rows. How much must the side of the smallest equilateral triangle around them grow if $c$ more disks are added and all disks may be rearranged? For disks of diameter $1$, we show that this cost tends to zero for growing $m$ exactly when $c/m$ does. Already for one extra disk this disproves a belief of Graham and Lubachevsky (1995), which Chung and Graham made an explicit conjecture in 2009, that the cost stays above a positive constant.
+Explicit packings, checked in exact integer arithmetic, improve on those that Graham and Lubachevsky conjectured to be optimal for $T(2k)+1$ and $T(2k+1)+1$ disks when $k\ge734$, and for $T(3k+1)+2$ disks when $k\ge759$.
+To let the cost tend to zero, we ripple blocks of disks so that a narrow slit between two lattice pieces turns into a wider one, and repeat this until a zigzag chain with one extra disk fits.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 52C15, 05B40. \textit{arXiv subject:} math.MG.
+
+\section{Introduction}
+
+How large must an equilateral triangle be to hold $n$ nonoverlapping equal disks?
+The centers of disks of diameter~$1$ lie in a smaller triangle, whose side is shorter by $\sqrt3$. We measure this one: let $L(n)$ be the least side of an equilateral triangle that contains $n$ points at mutual distances at least $1$, with $L(1)=0$.
+Write $T(j)=j(j+1)/2$. The triangular lattice gives $L(T(m))\le m-1$, and Oler~\cite{Oler} proved equality in 1961.
+He also recorded a question from a conversation with Erd\H os: how much must the side grow for one more point? His inequality, he remarked, gives only a weak estimate.
+
+Suppose that a fixed number $c$ of disks is added and all may be rearranged. Graham and Lubachevsky~\cite[Section~6]{GL} believed that the cost $L(T(m)+c)-(m-1)$ stays above a positive constant, and called the full triangles ``tight''. Chung and Graham~\cite[Section~5]{CG} made this an explicit conjecture for $c=1$: one constant should work ``for all $n$''. We disprove this for every fixed $c$.
+The Erd\H os--Oler conjecture that $L(T(m)-1)=L(T(m))$ for $m\ge2$ is a separate question.
+
+\begin{theorem}\label{thm:tight}
+Let $c(m)\ge1$ be integers. Then $L(T(m)+c(m))-(m-1)\to0$ as $m\to\infty$ if and only if $c(m)/m\to0$.
+\end{theorem}
+
+The construction gives a uniform bound: for every $\varepsilon>0$ there is a number $C$, depending only on $\varepsilon$, such that any $c\ge1$ disks can be added at cost at most $\varepsilon$ whenever $m\ge Cc$.
+
+From simulations Graham and Lubachevsky also proposed optimal patterns for seven infinite families of $n$.
+Three of them add one or two disks to a full triangle:
+\[
+  n=T(2k)+1,\qquad n=T(2k+1)+1,\qquad n=T(3k+1)+2 .
+\]
+For $k=1$, that is, $n=4$, $7$ and $12$, and for $n=11$, Melissen~\cite{M1,M2} proved optimality. For $n=4$ Milano had done so before (see~\cite{MS}).
+Computer-assisted work of 2026 goes further. For $n=16$, Moki and Julio~\cite{MJ} enclosed the optimum in a very short interval, and seshat1789~\cite{Se} announced that both arrangements of Melissen and Schuur~\cite{MS} are optimal, and a proof for $n=17$ and a local one for $n=22$.
+Hernandez~\cite{H1,H2} announced, in two preprints reviewed by AI, that the best packings of~\cite{GL} are optimal for $22\le n\le26$ and $29\le n\le31$.
+Among the packings of Amore's numerical search~\cite{Amore,AmoreC}, which go up to $n=400$, we found none better in the three families.
+Theorem~\ref{thm:tight} implies that all three conjectures fail for large $k$, because the sides of these patterns stay above $m-1$ by more than $\frac2{\sqrt3}-1=0.1547\dots$, where $m$ is the number of rows (Section~\ref{sec:sides}).
+
+\begin{theorem}\label{thm:explicit}
+The packings conjectured in~\cite{GL} are not optimal for $n=T(2k)+1$ and $n=T(2k+1)+1$ with any $k\ge734$, and for $n=T(3k+1)+2$ with any $k\ge759$.
+\end{theorem}
+
+These ranges begin at $1\,078\,247$, $1\,079\,716$ and $2\,595\,783$ disks. Proposition~\ref{prop:single} treats one smaller case, $k=720$ for $T(2k)+1$, with $1\,037\,521$ disks.
+We give no other explicit counterexample below them, and do not treat the families $n=4T(k)$ and $n=2T(k+1)+2T(k)-1$ of~\cite{GL}.
+
+\section{Overview}\label{sec:overview}
+
+In the 1995 pattern for $T(2k)+1$, the top $2k-1$ rows are part of a lattice, lifted slightly off the floor. The bottom row holds $2k+1$ disks instead of $2k$: every second disk rises until it touches the row above, so that its neighbors can move closer together.
+If the side is $2k-1+s$, the $2k$ steps of this row must save $1-s$ together.
+Halfway, the raised disks are almost straight below lattice disks and can hardly rise, so the row hardly shortens.
+
+We avoid the bottleneck by a trade.
+The same ripple works for a layer of $R$ rows, made of upright and inverted triangular blocks in turn, each with $T(R)$ disks, as in the strip packings of Moln\'ar~\cite[Example~1.1]{Furedi}. Raising the inverted blocks then gains one disk in each row.
+We ripple the layer from each corner until shortly before the bottleneck and then lay it flat on the floor.
+The two flat parts are now too close together. A finite \emph{core} joins them, with a few disks fewer than the lattice would have there (Figure~\ref{fig:core}). If fewer than $R$ disks are missing, the layer still gains. With explicit cores this proves Theorem~\ref{thm:explicit}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.78,xtl/.style={gray!70,fill=gray!15},flt/.style={black,fill=white},cor/.style={black,fill=blue!18}]
+\clip (-1.2,-.52) rectangle (17.1,3.3);
+\draw[xtl] (0.583,2.742) circle (.5);
+\draw[xtl] (1.583,2.742) circle (.5);
+\draw[xtl] (2.583,2.742) circle (.5);
+\draw[xtl] (3.583,2.742) circle (.5);
+\draw[xtl] (4.583,2.742) circle (.5);
+\draw[xtl] (5.583,2.742) circle (.5);
+\draw[xtl] (6.583,2.742) circle (.5);
+\draw[xtl] (7.583,2.742) circle (.5);
+\draw[xtl] (8.583,2.742) circle (.5);
+\draw[xtl] (9.583,2.742) circle (.5);
+\draw[xtl] (10.583,2.742) circle (.5);
+\draw[xtl] (11.583,2.742) circle (.5);
+\draw[xtl] (12.583,2.742) circle (.5);
+\draw[xtl] (13.583,2.742) circle (.5);
+\draw[xtl] (14.583,2.742) circle (.5);
+\draw[xtl] (15.583,2.742) circle (.5);
+\draw[xtl] (16.583,2.742) circle (.5);
+\draw[xtl] (17.583,2.742) circle (.5);
+\draw[flt] (-0.345,0.000) circle (.5);
+\draw[flt] (0.655,0.000) circle (.5);
+\draw[flt] (1.655,0.000) circle (.5);
+\draw[flt] (12.511,0.000) circle (.5);
+\draw[flt] (13.511,0.000) circle (.5);
+\draw[flt] (14.511,0.000) circle (.5);
+\draw[flt] (0.155,0.866) circle (.5);
+\draw[flt] (1.155,0.866) circle (.5);
+\draw[flt] (2.155,0.866) circle (.5);
+\draw[flt] (13.011,0.866) circle (.5);
+\draw[flt] (14.011,0.866) circle (.5);
+\draw[flt] (15.011,0.866) circle (.5);
+\draw[flt] (0.655,1.732) circle (.5);
+\draw[flt] (1.655,1.732) circle (.5);
+\draw[flt] (2.655,1.732) circle (.5);
+\draw[flt] (13.511,1.732) circle (.5);
+\draw[flt] (14.511,1.732) circle (.5);
+\draw[flt] (15.511,1.732) circle (.5);
+\draw[cor] (2.655,0.000) circle (.5);
+\draw[cor] (4.583,0.371) circle (.5);
+\draw[cor] (3.655,0.000) circle (.5);
+\draw[cor] (5.512,0.000) circle (.5);
+\draw[cor] (6.512,0.000) circle (.5);
+\draw[cor] (7.512,0.001) circle (.5);
+\draw[cor] (8.512,0.002) circle (.5);
+\draw[cor] (9.512,0.000) circle (.5);
+\draw[cor] (10.512,0.004) circle (.5);
+\draw[cor] (11.008,0.875) circle (.5);
+\draw[cor] (3.158,0.868) circle (.5);
+\draw[cor] (6.510,1.744) circle (.5);
+\draw[cor] (6.001,0.872) circle (.5);
+\draw[cor] (7.001,0.873) circle (.5);
+\draw[cor] (8.003,0.873) circle (.5);
+\draw[cor] (9.510,1.744) circle (.5);
+\draw[cor] (10.004,0.874) circle (.5);
+\draw[cor] (11.512,0.009) circle (.5);
+\draw[cor] (12.010,0.876) circle (.5);
+\draw[cor] (3.654,1.744) circle (.5);
+\draw[cor] (4.582,1.371) circle (.5);
+\draw[cor] (5.510,1.744) circle (.5);
+\draw[cor] (7.510,1.744) circle (.5);
+\draw[cor] (8.510,1.744) circle (.5);
+\draw[cor] (10.510,1.742) circle (.5);
+\draw[cor] (11.510,1.742) circle (.5);
+\draw[cor] (9.003,0.874) circle (.5);
+\draw[cor] (12.510,1.744) circle (.5);
+\draw (-2,-.5)--(18,-.5);
+\end{tikzpicture}
+\caption{A core for $R=3$ rows, under a lattice (gray) lifted by $0.166$ rows. The three rows lie flat on both sides (white). The gap between the two sides is $0.143$ too short for ten lattice columns. The core (blue) fills it with $28$ disks in place of $30$.}
+\label{fig:core}
+\end{figure}
+
+For Theorem~\ref{thm:tight} the lift $\varepsilon$ is small, and we stop both ripples early. The two flat parts then stand apart instead, and bound a slit along a lattice line, of width proportional to $\varepsilon$.
+A wide slit holds an extra disk in a zigzag chain, but this one is narrow. A block of many rows ripples inside it up to a bottleneck of its own, where its two sides bound a slit wider by a factor of at least $1.4$. After finitely many steps a chain fits.
+
+Proofs missing below are in Appendices~\ref{app:proofs} and~\ref{app:cage}.
+
+\section{Adding a small number of disks}\label{sec:tight}
+
+Points are complex numbers. Let $H=\frac{\sqrt3}2$, $\omega=\frac12+iH$ and $\Lambda=\mathbb Z+\mathbb Z\omega$. Row $r$ of $\Lambda$ consists of the sites $j+r\omega$ with $j\in\mathbb Z$.
+Let $v$ have period $1$ with
+\[
+  v(u)=\sqrt{1-(\tfrac12-|u|)^2}-H\qquad(|u|\le\tfrac12).
+\]
+A site of row $r+1$ moved by $u+iz$, with $z\ge0$, has distance at least $1$ from all sites of row $r$ and lower rows exactly when $z\ge v(u)$.
+On $[0,\frac12]$ the function $v$ is concave with $v(0)=0$ and right derivative $v'_+(0)=\frac1{\sqrt3}$. Hence
+\begin{equation}\label{eq:v}
+  0\le v\le 1-H<0.134,\qquad v(u)\le\tfrac{|u|}{\sqrt3},\qquad |v(u)-v(u')|\le\tfrac{|u-u'|}{\sqrt3}.
+\end{equation}
+
+\subsection{Rippled blocks}
+
+A \emph{piece} is a set of sites that are all moved by the same complex number, its \emph{shift}.
+
+\begin{lemma}\label{lem:edge}
+Let $0\le\eta<\frac14$, $|e|\le\frac12$ and $(1-\eta)^2+e^2\ge1$. Let $X$ and $Y$ be pieces with shifts $s$ and $s-\eta+ie$. All distances between $X$ and $Y$ are at least $1$ in each of the following cases, for an integer $k$.
+\begin{enumerate}
+\item[\textup{(a)}] $e\ge0$, the sites $j+r\omega$ of $X$ have $j+r\le k$, and those of $Y$ have $j+r\ge k+1$.
+\item[\textup{(b)}] $e\le0$, the sites of $X$ have $j\le k$, and those of $Y$ have $j\ge k+1$.
+\end{enumerate}
+\end{lemma}
+
+Cut the rows $0\le r<K$ into upright and inverted triangles with $K$ sites on each side,
+\begin{align*}
+  A_i&=\{j\ge i(K+1),\ j+r\le i(K+1)+K-1\},\\
+  B_i&=\{j+r\ge i(K+1)+K,\ j\le i(K+1)+K\},
+\end{align*}
+in the order $\dots,A_0,B_0,A_1,B_1,\dots$.
+Neighbors are separated as in Lemma~\ref{lem:edge}, with case (a) from $A_i$ to $B_i$ and case (b) from $B_i$ to $A_{i+1}$.
+The real parts of the sites of two triangles that are $l\ge2$ places apart differ by at least $l$. If each shift is obtained from the previous one by a step $-\eta+ie$ with $\eta<\frac14$, the triangles stay at distance at least $\frac34l>1$.
+All this remains true if a triangle at the end of the sequence is replaced by a longer piece with the same facing edge.
+
+\subsection{Slits}
+
+Let $o=\tau+iP$ with $P>0$, and let $K\ge1$. Leave the rows $r<0$ of $\Lambda$ in place and move the rows $r\ge K$ by $o$. They bound a \emph{slit} with \emph{opening} $o$ and \emph{width} $P$. We call $o$ \emph{solvable} if for some $K$ one can remove finitely many sites from the $K$ rows between and insert one point more than was removed, so that all distances are at least $1$ and all other sites of these rows stay in place.
+If this is possible for some $K$, it is possible for all larger $K$.
+A slit along a lattice line at $60^\circ$ or $120^\circ$ becomes one of this form by a rotation that preserves $\Lambda$.
+
+A piece in the $K$ rows with shift $u+iz$ has distance at least $1$ from both outer parts if $v(u)\le z\le P-v(u-\tau)$. Let
+\[
+  G(u)=P-v(u)-v(u-\tau),
+\]
+the upper end of this interval minus the lower. If $G(u)\ge0$, the ends are called the low and the high position at $u$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.72,xtl/.style={gray!70,fill=gray!15},flt/.style={black,fill=white},cor/.style={black,fill=blue!18}]
+\clip (-2.3,-.9) rectangle (17.3,1.5);
+\draw[xtl] (-2.500,-0.866) circle (.5);
+\draw[xtl] (-2.500,1.486) circle (.5);
+\draw[xtl] (-1.500,-0.866) circle (.5);
+\draw[xtl] (-1.500,1.486) circle (.5);
+\draw[xtl] (-0.500,-0.866) circle (.5);
+\draw[xtl] (-0.500,1.486) circle (.5);
+\draw[xtl] (0.500,-0.866) circle (.5);
+\draw[xtl] (0.500,1.486) circle (.5);
+\draw[xtl] (1.500,-0.866) circle (.5);
+\draw[xtl] (1.500,1.486) circle (.5);
+\draw[xtl] (2.500,-0.866) circle (.5);
+\draw[xtl] (2.500,1.486) circle (.5);
+\draw[xtl] (3.500,-0.866) circle (.5);
+\draw[xtl] (3.500,1.486) circle (.5);
+\draw[xtl] (4.500,-0.866) circle (.5);
+\draw[xtl] (4.500,1.486) circle (.5);
+\draw[xtl] (5.500,-0.866) circle (.5);
+\draw[xtl] (5.500,1.486) circle (.5);
+\draw[xtl] (6.500,-0.866) circle (.5);
+\draw[xtl] (6.500,1.486) circle (.5);
+\draw[xtl] (7.500,-0.866) circle (.5);
+\draw[xtl] (7.500,1.486) circle (.5);
+\draw[xtl] (8.500,-0.866) circle (.5);
+\draw[xtl] (8.500,1.486) circle (.5);
+\draw[xtl] (9.500,-0.866) circle (.5);
+\draw[xtl] (9.500,1.486) circle (.5);
+\draw[xtl] (10.500,-0.866) circle (.5);
+\draw[xtl] (10.500,1.486) circle (.5);
+\draw[xtl] (11.500,-0.866) circle (.5);
+\draw[xtl] (11.500,1.486) circle (.5);
+\draw[xtl] (12.500,-0.866) circle (.5);
+\draw[xtl] (12.500,1.486) circle (.5);
+\draw[xtl] (13.500,-0.866) circle (.5);
+\draw[xtl] (13.500,1.486) circle (.5);
+\draw[xtl] (14.500,-0.866) circle (.5);
+\draw[xtl] (14.500,1.486) circle (.5);
+\draw[xtl] (15.500,-0.866) circle (.5);
+\draw[xtl] (15.500,1.486) circle (.5);
+\draw[xtl] (16.500,-0.866) circle (.5);
+\draw[xtl] (16.500,1.486) circle (.5);
+\draw[xtl] (17.500,-0.866) circle (.5);
+\draw[xtl] (17.500,1.486) circle (.5);
+\draw[flt] (-2.000,0.000) circle (.5);
+\draw[flt] (-1.000,0.000) circle (.5);
+\draw[flt] (16.000,0.000) circle (.5);
+\draw[flt] (17.000,0.000) circle (.5);
+\draw[cor] (0.000,0.000) circle (.5);
+\draw[cor] (0.938,0.587) circle (.5);
+\draw[cor] (1.875,0.061) circle (.5);
+\draw[cor] (2.812,0.536) circle (.5);
+\draw[cor] (3.750,0.102) circle (.5);
+\draw[cor] (4.688,0.504) circle (.5);
+\draw[cor] (5.625,0.126) circle (.5);
+\draw[cor] (6.562,0.488) circle (.5);
+\draw[cor] (7.500,0.134) circle (.5);
+\draw[cor] (8.438,0.488) circle (.5);
+\draw[cor] (9.375,0.126) circle (.5);
+\draw[cor] (10.312,0.504) circle (.5);
+\draw[cor] (11.250,0.102) circle (.5);
+\draw[cor] (12.188,0.536) circle (.5);
+\draw[cor] (13.125,0.061) circle (.5);
+\draw[cor] (14.062,0.587) circle (.5);
+\draw[cor] (15.000,0.000) circle (.5);
+\end{tikzpicture}
+\caption{The chain of Lemma~\ref{lem:chain} in a slit with $\tau=0$ and $P=0.62$, for $N=8$: seventeen disks (blue) in place of sixteen, at equal horizontal distances $\frac{15}{16}$.}
+\label{fig:chain}
+\end{figure}
+
+\begin{lemma}\label{lem:chain}
+If $G(u)>0$ for all $u$, then $o$ is solvable. In particular $o$ is solvable if $P>2(1-H)=0.2679\ldots$.
+\end{lemma}
+
+\begin{lemma}\label{lem:nest}
+If $P>0$ and $|\tau|<\sqrt3P$, then $\tau+iP$ is solvable.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:chain} we may assume $P<0.27$.
+Let $u_\pm=\frac12(\tau\pm\sqrt3P)$, so $u_-<0<u_+$. For $u_-<u<u_+$ we have $|u|+|u-\tau|<\sqrt3P$, and \eqref{eq:v} gives $G(u)>0$.
+Let $\theta=0.95$, $u_1=\theta u_-$ and $u_2=\theta u_+$. Then $G$ has a positive minimum on $[u_1,u_2]$. We take $K$ large and fill the $K$ rows from left to right as follows.
+\begin{enumerate}
+\item[1.] Far to the left all sites are in place, with shift $0$. Then inverted and upright triangles follow in turn. The real parts of their shifts decrease from $0$ to $u_1$ in small equal steps, whose number is even. Upright triangles are in the low position and inverted ones in the high position.
+\item[2.] A long piece $F_1$ takes the place of an upright triangle. Its shift $s_1$ has real part $u_1$ and is in the low position.
+\item[3.] A long piece $F_2$ takes the place of an inverted triangle. Its shift $s_2$ has real part $u_2$ and is in the high position.
+\item[4.] Upright and inverted triangles follow in turn, with real parts decreasing from $u_2$ to $0$ in small equal steps, whose number is odd. After them all sites are in place again.
+\end{enumerate}
+If the steps are small enough, the heights of neighbors in 1 and 4 differ by at least a fixed positive amount and by at most $P<\frac12$, so Lemma~\ref{lem:edge} applies.
+
+Only the boundary between $F_1$ and $F_2$ remains. Let $D=s_2-s_1$. Its real part is $\theta\sqrt3P>0$.
+If $\operatorname{Im}D\ge0$, let the boundary be a lattice line at $120^\circ$ and let $\rho=\omega$. Otherwise let it be a lattice line at $60^\circ$ and let $\rho=\omega^2$.
+Multiplication by $\rho$ makes the boundary horizontal, with $F_1$ below and $F_2$ above. So $F_1$ and $F_2$ bound a slit with opening $\rho D$.
+The argument of $D$ is in $[0^\circ,90^\circ)$ in the first case and in $(-90^\circ,0^\circ)$ in the second, so the argument of $\rho D$ is in $(30^\circ,150^\circ)$. Hence $\rho D=\tau'+iP'$ with $|\tau'|<\sqrt3P'$, and
+\[
+  P'=H\operatorname{Re}D+\tfrac12|\operatorname{Im}D|\ge\tfrac32\theta P>1.4P .
+\]
+Repeat the construction for $\rho D$. After finitely many repetitions the width exceeds $0.27$, and Lemma~\ref{lem:chain} applies. By induction $\rho D$ is solvable.
+
+This solution removes finitely many sites and inserts finitely many points, and it does not depend on $K$. Its unchanged middle rows belong to $F_1$. Move it along the boundary and choose $K$ so large that all removed sites lie in the $K$ rows and all inserted points are far from the outer parts. Then choose $F_1$ and $F_2$ so long that the removed sites and the inserted points are far from the triangles in 1 and 4.
+All other points between these triangles belong to $F_1$ or $F_2$. So all distances are at least $1$, and one point was added in total.
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:tight}}{Proof of the main theorem}}
+
+Let $X=L(T(m)+c)-(m-1)$, where $c=c(m)$. For points at mutual distances at least $1$, Oler~\cite[(1)]{Oler} bounds their number by the area and the perimeter of their convex hull. These are at most those of the triangle. So a triangle of any real side $x$ contains at most $\frac12(x+1)(x+2)$ such points.
+With $x=m-1+X$ this gives $c\le X(m+\frac12)+\frac12X^2$. So $X\ge0$, and if $X\le1$ then $X\ge\frac c{m+1}$. Hence $X\to0$ implies $c(m)/m\to0$.
+
+For the converse it suffices to show that for every $\varepsilon$ with $0<\varepsilon<0.1$ there is a number $C$ such that $L(T(m)+c)\le m-1+\varepsilon$ whenever $c\ge1$ and $m\ge Cc$.
+
+Let the triangle have corners $0$, $S$ and $S\omega$, where $S=m-1+\varepsilon$. For a large $R$, move the sites $j+r\omega$ with $R\le r\le m-1$ and $0\le j\le m-1-r$ by $\varepsilon\omega$. These rows touch both slanted sides.
+The other $R$ rows form a layer. A piece of the layer with shift $u+iz$ is above the floor and at distance at least $1$ from the rows above if $0\le z\le\varepsilon H-v(u-\frac\varepsilon2)$. By \eqref{eq:v} this interval has positive length for $-\varepsilon<u<2\varepsilon$.
+Let $\theta=0.95$.
+\begin{itemize}
+\item In the left corner we start with an upright triangle with shift $0$. Inverted and upright triangles follow in turn, with real parts decreasing from $0$ to $-\theta\varepsilon$ in a large even number of equal steps, upright ones on the floor and inverted ones in the highest position. Heights are less than $\varepsilon H<\frac12$, so Lemma~\ref{lem:edge} applies as before. Then a long piece $F_1$ lies on the floor with shift $-\theta\varepsilon$.
+\item The right corner is the mirror image. Sites in the right corner have shift $\varepsilon$, and a long piece $F_2$ lies on the floor with shift $\varepsilon+\theta\varepsilon$.
+\end{itemize}
+Only the first and the last upright triangle have sites on the lattice lines along the slanted sides. All other sites are at least one lattice line further in, at distance $H$. Compared with the lattice through their own corner they move by less than $2\varepsilon<H$, so they stay in the triangle.
+
+Let a lattice line at $120^\circ$ be the boundary between $F_1$ and $F_2$. As before, they bound a slit with opening $\omega D$, where $D=(1+2\theta)\varepsilon$ is real and positive. The argument of $\omega D$ is $60^\circ$, so the slit is solvable by Lemma~\ref{lem:nest}.
+This solution changes a bounded part of the slit, whose size depends only on $\varepsilon$. So there is a number $C_1$, depending only on $\varepsilon$, such that $R=\lceil C_1c\rceil$ rows have room for $c$ solutions one after another along the slit, far from each other, from the floor and from the rows above.
+The packing then has $T(m)+c$ points.
+
+The number of triangles also depends only on $\varepsilon$, and each pair takes $R+1$ sites of a row. The boundary and the solutions take at most a constant times $R$ further sites. So there is room if $m\ge Cc$ for a suitable $C$. For larger $m$ we take $F_1$ and $F_2$ longer.\qed
+
+\section{Explicit packings for all large triangles}\label{sec:upper}
+
+For each row of Table~\ref{tab:layers} we build one bottom layer. Inserting flat columns extends it to all larger triangles at the same cost.
+
+Place the triangle with corners $(0,0)$, $(S,0)$ and $(S/2,S\sqrt3/2)$, where $S=m-1+\varepsilon$.
+Write a point as $(x,q\sqrt3)$. It lies in the triangle exactly when $q\ge0$, $x\ge q$ and $S-x\ge q$.
+Call $x-q$ its \emph{column number}. If two points differ by $(\Delta x,\Delta q\sqrt3)$ and their column numbers differ by $\Delta p=\Delta x-\Delta q$, their squared distance is
+\begin{equation}\label{eq:col}
+  (\Delta p+\Delta q)^2+3(\Delta q)^2=\tfrac34(\Delta p)^2+\bigl(\tfrac12\Delta p+2\Delta q\bigr)^2\ge\tfrac34(\Delta p)^2 .
+\end{equation}
+
+Fix $R\ge1$ and $0\le\varepsilon\le1$. Row $r$ of the \emph{lifted lattice}, for $R\le r\le m-1$, consists of the points
+\[
+  \Bigl(i+\tfrac r2+\tfrac\varepsilon2,\;(r+\varepsilon)\tfrac{\sqrt3}2\Bigr),\qquad 0\le i\le m-1-r .
+\]
+Their column numbers are the integers $i$. They lie in the triangle, at mutual distances at least $1$.
+Let $P$ be a finite set of points in the triangle. Suppose that, for some integer $V\ge1$, $V\varepsilon$ and all $2Vx$, $2Vq$ with $(x,q\sqrt3)\in P$ are integers. We call $P$ a \emph{layer} for $(m,R,\varepsilon)$ if
+\begin{enumerate}
+\item[(a)] every point of $P$ is lower than row $R$ of the lifted lattice;
+\item[(b)] the points of $P$ and of rows $R$ and $R+1$ have mutual distances at least $1$;
+\item[(c)] for some real $c$, $P$ contains the points $(c+i+\tfrac r2,\tfrac r2\sqrt3)$ with $0\le i\le7$ and $0\le r\le R-1$, and no other point of $P$ has a column number strictly between $c-1$ and $c+8$.
+\end{enumerate}
+The $8R$ points in (c) form eight flat lattice columns, with column numbers $c,\dots,c+7$.
+The \emph{gain} of $P$ is $g=|P|-\sum_{r=0}^{R-1}(m-r)$, its excess over the bottom $R$ rows of $T(m)$.
+
+\begin{lemma}\label{lem:stretch}
+If a layer for $(M,R,\varepsilon)$ with gain $g\ge0$ exists, then $L(T(m)+g)\le m-1+\varepsilon$ for every $m\ge M$.
+\end{lemma}
+
+\begin{proposition}\label{prop:cert}
+For every row $(M,R,\varepsilon)$ of Table~\ref{tab:layers} there is a layer for $(M,R,\varepsilon)$, with gain $1$ in the left part of the table and gain $2$ in the right part.
+\end{proposition}
+
+\begin{proof}
+The layers are given by a program, with $x$ and $q$ as integer multiples of $10^{-12}$. All conditions are then statements about integers, which a second program checks exactly (Appendix~\ref{app:layers}).
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}[t]{@{}rrrl@{}}
+\toprule
+\multicolumn{4}{c}{$n=T(2k)+1$ and $T(2k+1)+1$}\\
+$k$ & $M$ & $R$ & $\varepsilon$\\
+\midrule
+$734$--$736$ & $1468$ & $9$ & $0.1781$\\
+$737$--$739$ & $1474$ & $11$ & $0.17803$\\
+$740$--$745$ & $1480$ & $9$ & $0.17791$\\
+$746$--$754$ & $1492$ & $9$ & $0.17773$\\
+$755$--$775$ & $1510$ & $11$ & $0.17734$\\
+$776$--$812$ & $1552$ & $11$ & $0.17667$\\
+$813$--$889$ & $1626$ & $11$ & $0.17541$\\
+$890$--$1080$ & $1780$ & $11$ & $0.17296$\\
+$1081$--$1729$ & $2162$ & $11$ & $0.16814$\\
+$1730$--$11005$ & $3460$ & $11$ & $0.15866$\\
+$\ge5450$ & $10900$ & $5$ & $0.1545$\\
+\bottomrule
+\end{tabular}\qquad\qquad
+\begin{tabular}[t]{@{}rrrl@{}}
+\toprule
+\multicolumn{4}{c}{$n=T(3k+1)+2$}\\
+$k$ & $M$ & $R$ & $\varepsilon$\\
+\midrule
+$759$--$762$ & $2278$ & $11$ & $0.17758$\\
+$763$--$769$ & $2290$ & $11$ & $0.17745$\\
+$770$--$775$ & $2311$ & $11$ & $0.17733$\\
+$776$--$789$ & $2329$ & $11$ & $0.17707$\\
+$790$--$809$ & $2371$ & $11$ & $0.17671$\\
+$810$--$845$ & $2431$ & $11$ & $0.17611$\\
+$846$--$910$ & $2539$ & $11$ & $0.1751$\\
+$911$--$1045$ & $2734$ & $11$ & $0.17336$\\
+$1046$--$1347$ & $3139$ & $11$ & $0.17052$\\
+$1348$--$2328$ & $4045$ & $11$ & $0.16576$\\
+$2329$--$15238$ & $6988$ & $11$ & $0.15789$\\
+$\ge5667$ & $17000$ & $8$ & $0.1545$\\
+\bottomrule
+\end{tabular}
+\caption{The layers used for Theorem~\ref{thm:explicit}, and the values of $k$ for which each is used.}
+\label{tab:layers}
+\end{table}
+
+\section{The sides of the 1995 patterns}\label{sec:sides}
+
+We write the side of the triangle of centers as $m-1+s$. By Oler's theorem $s\ge0$.
+
+\subsection{\texorpdfstring{The patterns for $T(2k)+1$ and $T(3k+1)+2$}{The patterns for T(2k)+1 and T(3k+1)+2}}\label{sec:pq}
+
+In~\cite[(3)]{GL} these patterns belong to a two-parameter family.
+Let $p,q\ge1$ and $m=(p+1)(q+1)-2$. The top $m-q$ rows form a triangle of the lattice, lifted by $s$ rows, which touches both slanted sides.
+Below it stand $p+1$ upright triangles $T(q)$ on the floor, the first and the last in the corners. Between them are $p$ inverted triangles $T(q)$, each touching its two neighbors and the lattice.
+There are $T(m)+q$ disks.
+The patterns for $T(2k)+1$ and $T(3k+1)+2$ have $(p,q)=(k,1)$ and $(k,2)$.
+
+The contacts with the lattice are as follows. Number the rows from $0$ upwards and the disks of each row from $0$, from left to right. The top row of inverted triangle $i$, for $0\le i\le p-1$, consists of the disks $i(q+1)+j$ of row $q-1$ with $1\le j\le q$. Each of them touches disk $i(q+1)+j-1$ of row $q$, above it to the left. The first of them is on or to the right of the directed line from its left neighbor, disk $i(q+1)$ of row $q-1$, to disk $i(q+1)$ of row $q$.
+The other $p-1$ disks of row $q$ are loose in~\cite{GL}, and we do not use them.
+
+\begin{proposition}\label{prop:pq}
+For $p\ge1$, the excess $s\ge0$ of this pattern depends only on $p$, and $s>\frac2{\sqrt3}-1$.
+\end{proposition}
+
+Let $z_i$ be the horizontal and $y=(1+s)\frac{\sqrt3}2$ the vertical distance from disk $i(q+1)$ of row $q-1$ to disk $i(q+1)$ of row $q$. The contacts give the recurrence
+\begin{equation}\label{eq:rec}
+  z_0=\frac{1+s}2,\qquad z_{i+1}=2-\sqrt{\frac{4y^2}{z_i^2+y^2}-y^2},
+\end{equation}
+and the pattern closes, that is, its last disk reaches the right corner, when $z_p=\frac{3-s}2$.
+
+As $m\ge pq$, Theorem~\ref{thm:tight} gives a number $p_0$ such that this pattern is not optimal for any $p\ge p_0$ and any $q\ge1$.
+
+\subsection{\texorpdfstring{The pattern for $T(2k+1)+1$}{The pattern for T(2k+1)+1}}
+
+Here Graham and Lubachevsky propose the ``depressed cage'' pattern for $k\ge5$. We use the contacts in their Figures~5.7 and~5.8, for $n=67$ and $92$: a cage of eleven disks in one corner, whose shape depends only on $s$, and the ripple of the previous subsection with $q=1$ and $k-2$ raised disks. Appendix~\ref{app:cage} lists them.
+
+\begin{proposition}\label{prop:odd}
+For every $k\ge3$, a packing of side $2k+s$ with these contacts has $s>\frac2{\sqrt3}-1$.
+\end{proposition}
+
+\subsection{Comparison with the new packings}
+
+\begin{lemma}\label{lem:mono}
+Let $z_0,\dots,z_p$ satisfy \eqref{eq:rec} for some $s\ge0$. Then $z_0\le z_1\le\dots\le z_p$. For every $s'$ with $0\le s'\le s$, the values $z_0',\dots,z_p'$ defined by \eqref{eq:rec} with $s'$ in place of $s$ exist, and $z_i'\le z_i$ for all $i$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit}]
+Take a row of Table~\ref{tab:layers} whose range contains $k$. Let $m=2k$, $2k+1$ or $3k+1$. As $m\ge M$, the $n$ disks fit with side $m-1+\varepsilon$ by Lemma~\ref{lem:stretch} and Proposition~\ref{prop:cert}.
+We show that the pattern of~\cite{GL} has excess greater than $\varepsilon$.
+
+In the last rows of the table $\varepsilon=0.1545<\frac2{\sqrt3}-1$, and this is Proposition~\ref{prop:pq} or~\ref{prop:odd}.
+In the other rows let $k_1$ be the largest $k$ of the range. For $n=T(2k)+1$ and $n=T(3k+1)+2$, interval arithmetic gives $z_{k_1}<\frac{3-\varepsilon}2$ at $s=\varepsilon$. By Lemma~\ref{lem:mono}, $z_k<\frac{3-s}2$ for all $k\le k_1$ and $0\le s\le\varepsilon$, so the pattern does not close at any such $s$.
+For $n=T(2k+1)+1$, interval arithmetic gives $z_{k_1-2}<D(s)-\frac72-\frac s2$ for all $s$ in $[0,\varepsilon]$. By Lemma~\ref{lem:mono} the same holds with $z_{k-2}$ for $k\le k_1$, and again the pattern does not close.
+\end{proof}
+
+\begin{proposition}\label{prop:single}
+Let $n=T(1440)+1=1\,037\,521$. Then $L(n)\le1439.1784368$, while the pattern of~\cite{GL} for this $n$ has side greater than $1439.178437$.
+\end{proposition}
+
+See Appendix~\ref{app:layers}.
+
+\begin{openquestion}
+How fast does $L(T(m)+1)-(m-1)$ tend to zero? By Oler's theorem it is at least $\frac1{m+1}$.
+What is the least $k$ at which each conjecture fails?
+Are the patterns of~\cite{GL} for $n=4T(k)$ and $n=2T(k+1)+2T(k)-1$ always optimal?
+\end{openquestion}
+
+\section{Verification and reproducibility}\label{sec:verify}
+
+\emph{Written proofs only.} Theorem~\ref{thm:tight} and Lemmas~\ref{lem:edge}--\ref{lem:nest} are not checked in Lean or by a program. Independent AI models checked the proof once for fixed~$c$ and twice in its present form.
+
+\emph{Lean.} Lean's kernel checks Lemmas~\ref{lem:stretch} and~\ref{lem:mono} and Proposition~\ref{prop:pq}. For Theorem~\ref{thm:explicit} and Proposition~\ref{prop:odd}, Lean's compiler is trusted as well, for four computations. The theorems \texttt{family\_2k}, \texttt{family\_2k1} and \texttt{family\_3k1} in \texttt{Challenge.lean} each give a side $S$ that suffices for the $n$ disks, and show $S<m-1+s$ for every $s\ge0$ for which the contacts of Section~\ref{sec:sides} are possible. Two facts stay outside Lean: these are the contacts of~\cite{GL}, and $s\ge0$ by Oler's theorem.
+
+\emph{Programs.} Exact integer programs check Propositions~\ref{prop:cert} and~\ref{prop:single}, the latter only in this way.
+
+Appendix~\ref{app:layers} links the files and gives the commands.
+
+\begin{appendices}
+\section{\texorpdfstring{Proofs for Sections~\ref{sec:tight}--\ref{sec:sides}}{Proofs for Sections 3 to 5}}\label{app:proofs}
+
+\begin{proof}[Proof of Lemma~\ref{lem:edge}]
+Complex conjugation maps $j+r\omega$ to $(j+r)-r\omega$, so it exchanges the two cases. Consider (b), and let $f=-e\ge0$.
+Let $g=j+r\omega$ be the difference of a site of $Y$ and a site of $X$. Then $j\ge1$. Let $x=j+\frac r2$ be its real part. As $\eta^2+f^2\ge2\eta$,
+\[
+  |g-\eta-if|^2-1\ge|g|^2-1-2\eta(x-1)-\sqrt3\,fr .
+\]
+If $r\le0$ and $x\le1$, the right side is at least $|g|^2-1\ge0$. If $r\le0$ and $x>1$, it is at least $(x-1)(x+1)-2\eta(x-1)\ge0$.
+If $r\ge1$, then $x-1\ge\frac r2$ and $|g|^2=x^2+\frac34r^2$, so it is at least
+\[
+  \tfrac r2\bigl(\tfrac r2+2-2\eta\bigr)+\tfrac34r^2-\sqrt3\,fr=r\,(1-\eta+r-\sqrt3f)>0 .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:chain}]
+Let $K=1$ and let $\gamma>0$ be the minimum of $G$. Take a large integer $N$ and $\eta=\frac1{2N}$. Replace the $2N$ sites $0,\dots,2N-1$ by the $2N+1$ points $j-j\eta+iz_j$ with $0\le j\le2N$, where $z_j$ is the low position at $-j\eta$ for even $j$ and the high position for odd $j$ (Figure~\ref{fig:chain}).
+As $v$ vanishes at integers, the first point is the site $0$ and the last is the site $2N-1$.
+By \eqref{eq:v}, the heights of neighbors differ by at least $\gamma-\eta$, and $(1-\eta)^2+(\gamma-\eta)^2\ge1$ if $N$ is large. Nonconsecutive new points have horizontal separation at least $2(1-\eta)>1$. Unchanged sites of row $0$ are horizontally at least one unit from the chain.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:stretch}]
+Let $m=M$. Rows $R+2$ and higher of the lifted lattice are more than $\sqrt3$ above every point of $P$ by (a). With (b), all distances are at least $1$, and there are $T(M)+g$ points.
+
+Let $m=M+t$ with $t\ge1$. Cut $P$ between columns $c+3$ and $c+4$ into a left and a right part. Move the right part by $t$ to the right, and insert the points $(c+i+\frac r2,\frac r2\sqrt3)$ with $4\le i\le t+3$ and $0\le r\le R-1$. The new set $P'$ has $tR$ more points, so its gain for $m$ is again $g$.
+Everything in $P'$ lies in the larger triangle: the left wall and the floor are unchanged, and the right wall moves by $t$.
+
+Distances within the left part and within the right part are unchanged. A point on the left and a point on the right had column numbers at least $1$ apart by (c), hence now at least $2$ apart, so \eqref{eq:col} gives distance at least $\sqrt3$.
+An inserted point has column number between $c+4$ and $c+t+3$. The points of $P'$ outside the flat columns have column numbers at most $c-1$ or at least $c+t+8$, so they are at least $5$ away in column number, and the flat columns, old and new, belong to one lattice.
+
+It remains to compare $P'$ with rows $r=R,R+1$ of the new lifted lattice, whose points have column numbers $0,\dots,M+t-1-r$.
+By \eqref{eq:col}, two points are at distance at least $1$ if their column numbers differ by $2$ or more.
+The flat points of row $0$ with $i=0$ and of row $R-1$ with $i=7$ lie in the old triangle, which gives $c\ge0$ and $c+7\le M-R+\varepsilon\le M-R+1$.
+\begin{itemize}
+\item A point of the left part has column number at most $c+3\le M-R-3$. Lattice points with column number at most $M-1-r$ belong to the old packing, and the others have column number at least $M-R-1$.
+\item Move a point of the right part and all lattice points back by $t$. The point returns to its old place, with column number at least $c+4\ge4$. The lattice points with column number at least $0$ belong to the old packing, and the others have column number at most $-1$.
+\item Move an inserted point and all lattice points back by the whole number that takes the point to column $c+3$. As $3\le c+3\le M-R-3$, the two arguments above apply together.
+\end{itemize}
+So all distances are at least $1$, and there are $T(m)+g$ points.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:pq}]
+Compare disk $j$ of row $r<q$ with the point $(j+\frac r2,r\frac{\sqrt3}2)$.
+Upright triangle $i$ is moved from there by some $(u_i,0)$, and inverted triangle $i$ by some $(w_i,e_i)$.
+Row $0$ has $m+1$ disks, so $u_0=0$, and the last disk is in the right corner when $u_p=s-1$.
+Facing disks of neighboring triangles are consecutive disks of a row. So the triangles touch exactly when
+\[
+  (1+w_i-u_i)^2+e_i^2=1\qquad\text{and}\qquad(1+u_{i+1}-w_i)^2+e_i^2=1 .
+\]
+Neighbors are in order from left to right, so $u_{i+1}-w_i=w_i-u_i$.
+
+Row $q$ is moved by $(\frac s2,\frac{\sqrt3}2s)$. So its disk $i(q+1)$ is at height $y=(1+s)\frac{\sqrt3}2$ above row $q-1$, and at horizontal distance $z_i=\frac{1+s}2-u_i$ from disk $i(q+1)$ of that row. The next disk of row $q-1$, at $(1+w_i-u_i,e_i)$ from the latter, has distance $1$ from both and is on the right of the line through them. This gives
+\[
+  1+w_i-u_i=\frac{z_i}2+\frac12\sqrt{\frac{4y^2}{z_i^2+y^2}-y^2} .
+\]
+The other contacts of the same two rows give the same equation. As $z_{i+1}=z_i+2-2(1+w_i-u_i)$, we obtain \eqref{eq:rec}, and $u_p=s-1$ means $z_p=\frac{3-s}2$. Nothing here depends on $q$.
+
+Suppose $0\le s\le\frac2{\sqrt3}-1$. Then $\frac{\sqrt3}2\le y\le1$. Let $z^*=1-\sqrt{1-y^2}\le1$. From $(z^*)^2+y^2=2z^*$ and $y^2=z^*(2-z^*)$ we see that $z^*$ is a fixed point of the recursion.
+Also $z_0=y/\sqrt3\le z^*$, since this is equivalent to $y\ge\frac{\sqrt3}2$.
+For $z_i\ge0$ the right side of the recurrence is nonnegative and increases with $z_i$, so $z_i\le z^*\le1$ for all $i$. But $\frac{3-s}2>1$, so the pattern does not close.
+
+If the pattern closed for two values $s<t$, Lemma~\ref{lem:mono} would give $z_p(s)\le z_p(t)$, but closing means $z_p(s)=\frac{3-s}2>\frac{3-t}2=z_p(t)$. Hence $s$ depends only on $p$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:mono}]
+As $z_{i+1}$ exists, $z_i^2+y^2\le4$ and hence $z_i\le2$. The identity
+\[
+  \bigl((2-z)^2+y^2\bigr)(z^2+y^2)-4y^2=\bigl((z-1)^2+y^2-1\bigr)^2\ge0
+\]
+gives $2-z_i\ge2-z_{i+1}$.
+For the second claim, the right side of \eqref{eq:rec} increases with $z_i\ge0$. Its derivative with respect to $y$ has the sign of $1-4z_i^2/(z_i^2+y^2)^2$, so it does not decrease with $y$ as long as $z_i^2+y^2\ge2z_i$, that is, $(z_i-1)^2+y^2\ge1$.
+Let $y'$ belong to $s'$. If $y'\ge1$ then $(z_i'-1)^2+y'^2\ge1$. If $y'<1$, the same holds because $z_i'\le1-\sqrt{1-y'^2}$, as shown in the proof of Proposition~\ref{prop:pq}. It remains true when $y'$ is raised to $y$. So $z_i'\le z_i$ implies $z_{i+1}'\le z_{i+1}$, and $z_0'\le z_0$.
+\end{proof}
+
+\section{\texorpdfstring{The cage in the pattern for $T(2k+1)+1$}{The cage in the pattern for T(2k+1)+1}}\label{app:cage}
+
+Reflect the triangle so that the cage is at the left corner, and let
+\[
+  C_{r,i}=\Bigl(\tfrac{r+s}2+i,\;(r+s)\tfrac{\sqrt3}2\Bigr)
+\]
+be the lattice positions, lifted by $s$ rows. The cage consists of eleven disks $A_1,\dots,A_{11}$, held in turn by the following contacts of~\cite[Figures~5.7 and~5.8]{GL}. (There is an equivalent variant with the same side, in which four disks are placed differently.) Where two positions satisfy a condition, we mean the one in Figure~\ref{fig:cage}.
+\begin{itemize}
+\item $A_1=(0,0)$ is the corner disk and $A_2=C_{1,0}$. $A_3$ touches $A_1$ and $A_2$. $A_4$ is on the floor and touches $A_3$.
+\item $A_5$ touches $A_2$ and $A_4$, so $A_2A_3A_4A_5$ is a rhombus. $A_6$ touches $C_{2,0}$ and $A_5$. $A_7$ touches $C_{3,1}$ and $A_6$. $A_8$ touches $C_{2,3}$ and $A_7$.
+\item $A_9$ is on the floor and touches $A_4$. $A_{10}$ touches $A_8$ and $A_9$. $A_{11}$ is on the floor and touches $A_{10}$.
+\end{itemize}
+Between $A_{11}$ and the other corner the bottom row is the ripple of Section~\ref{sec:pq}, with $k-2$ raised disks. Some disks of row~$1$ are loose, but none of them is used here.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.25,every node/.style={font=\small},xtl/.style={gray!70,fill=gray!15},cor/.style={black,fill=blue!18}]
+\clip (-.65,-.55) rectangle (7.6,4.1);
+\draw[xtl] (4.751,1.301) circle (.5);
+\draw[xtl] (5.751,1.301) circle (.5);
+\draw[xtl] (6.751,1.301) circle (.5);
+\draw[xtl] (1.251,2.167) circle (.5);
+\node at (1.251,2.167) {$C_{2,0}$};
+\draw[xtl] (4.251,2.167) circle (.5);
+\node at (4.251,2.167) {$C_{2,3}$};
+\draw[xtl] (5.251,2.167) circle (.5);
+\draw[xtl] (6.251,2.167) circle (.5);
+\draw[xtl] (7.251,2.167) circle (.5);
+\draw[xtl] (1.751,3.033) circle (.5);
+\draw[xtl] (2.751,3.033) circle (.5);
+\node at (2.751,3.033) {$C_{3,1}$};
+\draw[xtl] (3.751,3.033) circle (.5);
+\draw[xtl] (4.751,3.033) circle (.5);
+\draw[xtl] (5.751,3.033) circle (.5);
+\draw[xtl] (6.751,3.033) circle (.5);
+\draw[xtl] (2.251,3.899) circle (.5);
+\draw[xtl] (3.251,3.899) circle (.5);
+\draw[xtl] (4.251,3.899) circle (.5);
+\draw[xtl] (5.251,3.899) circle (.5);
+\draw[xtl] (6.251,3.899) circle (.5);
+\draw[xtl] (7.251,3.899) circle (.5);
+\draw[cor] (0.000,0.000) circle (.5);
+\node at (0.000,0.000) {$A_{1}$};
+\draw[cor] (0.751,1.301) circle (.5);
+\node at (0.751,1.301) {$A_{2}$};
+\draw[cor] (0.947,0.320) circle (.5);
+\node at (0.947,0.320) {$A_{3}$};
+\draw[cor] (1.895,0.000) circle (.5);
+\node at (1.895,0.000) {$A_{4}$};
+\draw[cor] (1.698,0.981) circle (.5);
+\node at (1.698,0.981) {$A_{5}$};
+\draw[cor] (2.198,1.847) circle (.5);
+\node at (2.198,1.847) {$A_{6}$};
+\draw[cor] (3.160,2.120) circle (.5);
+\node at (3.160,2.120) {$A_{7}$};
+\draw[cor] (3.741,1.306) circle (.5);
+\node at (3.741,1.306) {$A_{8}$};
+\draw[cor] (2.895,0.000) circle (.5);
+\node at (2.895,0.000) {$A_{9}$};
+\draw[cor] (3.845,0.312) circle (.5);
+\node at (3.845,0.312) {$A_{10}$};
+\draw[cor] (4.795,0.000) circle (.5);
+\node at (4.795,0.000) {$A_{11}$};
+\draw (-1,-.5)--(8,-.5);
+\draw (-.866,-.5)--(1.9,4.29);
+\end{tikzpicture}
+\caption{The corner of the pattern for $T(11)+1=67$ disks, reflected. The disks $A_1,\dots,A_{11}$ (blue) are fixed by contacts with each other, with the floor and with lattice disks (gray). Loose disks of row~$1$ are not drawn.}
+\label{fig:cage}
+\end{figure}
+
+\begin{proof}[Proof of Proposition~\ref{prop:odd}]
+Let the cage be at the left corner, and let $D(s)$ be the distance from this corner to $A_{11}$, the last floor disk of the cage. It does not depend on $k$.
+Apply \eqref{eq:rec} from the right corner, with $k-2$ steps. The last floor disk of this ripple is at distance $2(k-2)+\frac{1+s}2-z_{k-2}$ from the right corner. It is also the last floor disk of the cage, at distance $2k+s-D(s)$. So the pattern closes only if
+\[
+  z_{k-2}=D(s)-\tfrac72-\tfrac s2 .
+\]
+Suppose $0\le s\le\frac2{\sqrt3}-1$. Then $z_{k-2}\le1$, as shown in the proof of Proposition~\ref{prop:pq}. But interval arithmetic on the explicit formula for $D$ gives $D(s)-\frac72-\frac s2>1.37$ for all $s$ in $[0,0.1548]$.
+\end{proof}
+
+The formulas of Section~\ref{sec:sides} reproduce all digits that~\cite{GL} print for $1/(m-1+s)$ at $n=29$, $30$, $37$, $46$, $56$, $57$, $79$, $93$ and $254$. For $n=29$ and $46$ these are the values of the packings t29b63.2 and t46b106.2, which~\cite{GL} ranks second: the depressed cage is the better variant only from $k=5$, that is, $n=67$, on. At $n=67$, $92$, $106$ and $121$ the formulas differ from the printed values by less than $3\cdot10^{-16}$, in the last printed digit.
+
+\section{The layers, the checks and the smaller example}\label{app:layers}
+
+The layers of Table~\ref{tab:layers} are built as follows.
+At each end stand pairs of an upright and an inverted triangle $T(R)$.
+Suppose that an upright triangle stands $u$ to the left of its lattice position. The next inverted triangle stands $u+a$ to the left of its position and is raised by $e$, and the next upright one stands $u+2a$ to the left, on the floor.
+The ideal step has $(1-a)^2+e^2=1$, with $e$ the largest height that the lifted lattice allows at offset $u+a$. The programs then make $e$ and $a$ smaller by about $10^{-10}$ and round to multiples of $10^{-12}$, so that $(1-a)^2+e^2$ is slightly more than $1$.
+In the two layers with $\varepsilon=0.1545$, the steps of the last pair are shortened further, so that the triangles end at a prescribed offset. There $(1-a)^2+e^2$ exceeds $1$ by up to $2\cdot10^{-5}$.
+The program \texttt{make\_layer.py} writes these two layers and \texttt{make\_piece.py} the others, from the data in \texttt{layers.txt}.
+The right end is built in the same way from the right corner. Between the two ends the rows are flat, except for a core in which $R-1$ points are missing for gain $1$ and $R-2$ for gain $2$.
+Most of the cores are chains as in Section~\ref{sec:tight}. All were found by a computer search.
+
+The layers of Proposition~\ref{prop:cert} are written with floating point, which only chooses the points. The checker reads the integers and tests the walls, conditions (a) to (c), the gain and every distance that could be less than~$1$, in exact integer arithmetic. A layer in which one point is moved by $10^{-6}$ is rejected.
+Separately written integer programs gave the same results for all layers and for the packing of Proposition~\ref{prop:single}, and checked every point of nine complete packings with $1468$ to $17002$ rows.
+The bounds in Section~\ref{sec:sides} use interval arithmetic with $60$ digits, and a second implementation confirmed them.
+
+The \href{https://github.com/6/clank-lab/tree/triangle-packing-families-v1/results/triangle-packing-families}{accompanying files} contain the programs, the data and the Lean proof. The command \texttt{python3 checks/check\_all.py} runs all programs, and \texttt{lake build} in the folder \texttt{lean} checks the Lean proof.
+
+The Lean files use Lean~4 with its library Mathlib, and define the patterns of~\cite{GL} by their contacts. \texttt{Challenge.lean} states the three parts of Theorem~\ref{thm:explicit} with all definitions.
+The kernel proofs of Lemma~\ref{lem:stretch}, Proposition~\ref{prop:pq} and Lemma~\ref{lem:mono} use the standard axioms only. Proposition~\ref{prop:cert} uses two compiled table checks, Proposition~\ref{prop:odd} uses the compiled cage bound, and Theorem~\ref{thm:explicit} uses all three and a compiled check of the odd ripple. These four computations, run with \texttt{native\_decide}, trust Lean's compiler.
+
+The independent readers of the proof of Theorem~\ref{thm:tight} were AI models from two families, neither of which wrote it. They found it correct. The file \texttt{checks/README.md} says what each reading covered.
+
+\begin{proof}[Proof of Proposition~\ref{prop:single}]
+The packing has nine rippled rows under a lattice lifted by $0.17843527$ rows, with $70$ pairs of triangles $T(9)$ at each end and a middle part found by a computer search. The check uses a copy scaled up by the factor $1+10^{-9}$, with coordinates rounded to multiples of $10^{-12}$. All its distances and walls are checked exactly, and the bound $1439.1784368$ is the side of this copy, rounded up.
+For the pattern, interval arithmetic gives $z_{720}<\frac{3-s}2$ at $s=0.178437$, and Lemma~\ref{lem:mono} covers all smaller $s$.
+\end{proof}
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{Amore} P. Amore, Circle packing in regular polygons, \emph{Phys. Fluids} \textbf{35} (2023), 027130.
+\bibitem{AmoreC} P. Amore, Coordinates of the packing configurations of arXiv:2212.12287, data set, Zenodo, 2023, \url{https://doi.org/10.5281/zenodo.7574070}.
+\bibitem{CG} F. Chung and R. L. Graham, Packing equal squares into a large square, \emph{J. Combin. Theory Ser. A} \textbf{116} (2009), 1167--1175, \url{https://doi.org/10.1016/j.jcta.2009.02.005}.
+\bibitem{Furedi} Z. F\"uredi, The densest packing of equal circles into a parallel strip, \emph{Discrete Comput. Geom.} \textbf{6} (1991), 95--106.
+\bibitem{GL} R. L. Graham and B. D. Lubachevsky, Dense packings of equal disks in an equilateral triangle: from 22 to 34 and beyond, \emph{Electron. J. Combin.} \textbf{2} (1995), \#A1.
+\bibitem{H1} J. Hernandez, The densest packings of 22 to 26 equal circles in an equilateral triangle, preprint, Zenodo, December 2026, \url{https://doi.org/10.5281/zenodo.25694954}. Joint work with an AI system.
+\bibitem{H2} J. Hernandez, The densest packings of 29, 30 and 31 equal circles in an equilateral triangle, preprint, Zenodo, December 2026, \url{https://doi.org/10.5281/zenodo.25701052}. Joint work with an AI system.
+\bibitem{M1} J. B. M. Melissen, Densest packings of congruent circles in an equilateral triangle, \emph{Amer. Math. Monthly} \textbf{100} (1993), 916--925.
+\bibitem{M2} J. B. M. Melissen, Optimal packings of eleven equal circles in an equilateral triangle, \emph{Acta Math. Hungar.} \textbf{65} (1994), 389--393.
+\bibitem{MS} J. B. M. Melissen and P. C. Schuur, Packing 16, 17 or 18 circles in an equilateral triangle, \emph{Discrete Math.} \textbf{145} (1995), 333--342.
+\bibitem{MJ} Moki and Julio, 16 equal circles in an equilateral triangle: a computer-assisted proof of optimality, GitHub, September 2026, \url{https://github.com/Hashirama1337s/moki-julio-circle-packing/tree/v2.7/proofs/triangle16}.
+\bibitem{Oler} N. Oler, A finite packing problem, \emph{Canad. Math. Bull.} \textbf{4} (1961), 153--155.
+\bibitem{Se} seshat1789, Leaps in Bounds, folders \texttt{circle-in-equilateral-16}, \texttt{-17} and \texttt{-22}, GitHub, December 2026, \url{https://github.com/seshat1789/leaps-in-bounds/tree/a555521cea9d99b2f292b0d30cf6640f100028ac/research}.
+\end{thebibliography}
+\end{document}

@@ -1,4 +1,4 @@
-# First fit decreasing is not monotone at 8/7 times the optimum
+# A counterexample to Huang and Segal-Halevi's monotonicity conjecture for First Fit Decreasing
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/ffd-monotonicity.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/ffd-monotonicity.yml)
 
@@ -43,9 +43,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamFfdMonotonicity2026,
   author = {Graham, Peter},
-  title = {{First fit decreasing is not monotone at 8/7 times the optimum}},
+  title = {{A counterexample to Huang and Segal-Halevi's monotonicity conjecture for First Fit Decreasing}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/ffd-monotonicity-v1/results/ffd-monotonicity}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/ffd-monotonicity-v2/results/ffd-monotonicity}},
   doi          = {10.5281/zenodo.25670738}
 }
 ```

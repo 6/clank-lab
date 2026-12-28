@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## selfish-routing v2 (December 28, 2026)
+
+- Retitled; the paper is otherwise unchanged.
+
 ## ffd-monotonicity v2 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged

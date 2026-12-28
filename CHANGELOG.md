@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## maximal-hyperplane-lp v2 (December 28, 2026)
+
+- Correction: earlier published results already imply that Skrzypek's conjecture is false. Version 1, titled "Skrzypek's maximal hyperplane conjecture is false", did not say so and overstated what was new. Lewicki and Skrzypek's 2016 formula for the constant of the zero-sum hyperplane (Theorem 2.28), with Shekhtman and Skrzypek's 2009 direct-sum formula, implies that the conjecture fails for every $p\ne 2$ in infinitely many dimensions, without naming one.
+- Version 2 has a new title, proves this consequence, credits it to these papers, and claims only the explicit counterexample in $\ell_4^{14}$ and its checks; a remark notes that by duality the same hyperplanes fail in $\ell_{4/3}^{14}$.
+- Corrects the credit for the minimality of centering, which is well known, credits Franchetti's 1990 formula for centering on $L_p[0,1]$ completes the Lean4Lean reference, and adds a Lean check of the infinitely many decreases, assuming the 2016 grid formula and the uniqueness and location of the profile's maximum on [0, 1/2]. The main theorem, its proof and its checks are unchanged.
+
 ## increasing-paths v1 (December 27, 2026)
 
 - Shows that for $n\ge16$ some ordering of the edges of the complete graph $K_n$ has no increasing path longer than $128n\log\log n/\log n$.

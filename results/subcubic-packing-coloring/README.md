@@ -8,6 +8,8 @@ Written proof, with Lean assuming a theorem on critical graphs; not yet reviewed
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25716872](https://doi.org/10.5281/zenodo.25716872)
+
 Every statement of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement.
 
 Not covered: the counts in Appendix G (search steps, search states, marked graphs and their numbers of vertices), which come from the recorded search, steps inside the printed proofs where Lean takes another route, and the theorem of Kostochka and Yancey, which Lean assumes.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Every connected subcubic graph except the Petersen graph is (1,2,2,2,2,2)-packing colorable}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/subcubic-packing-coloring-v1/results/subcubic-packing-coloring}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/subcubic-packing-coloring-v1/results/subcubic-packing-coloring}},
+  doi          = {10.5281/zenodo.25716872}
 }
 ```

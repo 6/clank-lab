@@ -26,6 +26,7 @@ Zenodo records.
 
 - Proves that every connected graph of maximum degree at most three, other than the Petersen graph, has a (1,2,2,2,2,2)-packing coloring, answering a question of Gastineau and Togni.
 - The Lean proof assumes the theorem of Kostochka and Yancey on the edges of critical graphs. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25716872](https://doi.org/10.5281/zenodo.25716872)
 
 ## non-hyperbolic-dimension-two v1 (December 28, 2026)
 

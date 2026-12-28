@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25705848](https://doi.org/10.5281/zenodo.25705848)
+Archived on Zenodo: [doi:10.5281/zenodo.25726848](https://doi.org/10.5281/zenodo.25726848)
 
 ## Abstract
 
@@ -46,6 +46,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{No linear lower bound for increasing paths in edge-ordered complete graphs, answering a question of Bucić, Kwan, Pokrovskiy, Sudakov, Tran and Wagner}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/increasing-paths-v2/results/increasing-paths}},
-  doi          = {10.5281/zenodo.25705848}
+  doi          = {10.5281/zenodo.25726848}
 }
 ```

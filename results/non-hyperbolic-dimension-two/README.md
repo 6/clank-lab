@@ -10,6 +10,8 @@ Written proof, with Lean assuming four published theorems; not yet reviewed by e
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25717577](https://doi.org/10.5281/zenodo.25717577)
+
 Every theorem, proposition and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement; some supporting results' wording was not separately compared. 6 Lean statements are too long to print with our definitions written out in full, so that form of each is left out of the check's output: CdTwo.Paper.count, CdTwo.Paper.level, CdTwo.Paper.group_a, CdTwo.Paper.group_b, CdTwo.Paper.group_c and CdTwo.Paper.group_d. The Lean files state each with the definitions by name.
 
 ## Abstract
@@ -63,6 +65,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A finitely presented non-hyperbolic group of cohomological dimension two without Baumslag--Solitar subgroups}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/non-hyperbolic-dimension-two-v1/results/non-hyperbolic-dimension-two}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/non-hyperbolic-dimension-two-v1/results/non-hyperbolic-dimension-two}},
+  doi          = {10.5281/zenodo.25717577}
 }
 ```

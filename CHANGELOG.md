@@ -19,6 +19,7 @@ Zenodo records.
 
 - Constructs a finitely presented group of cohomological dimension two that is not hyperbolic and contains no Baumslag–Solitar subgroup, answering a question recorded by Linton and Nyberg-Brodda.
 - The Lean proof assumes four published theorems. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25717577](https://doi.org/10.5281/zenodo.25717577)
 
 ## maximal-hyperplane-lp v2 (December 28, 2026)
 

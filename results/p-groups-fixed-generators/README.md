@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25717807](https://doi.org/10.5281/zenodo.25717807)
+
 Every theorem and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement.
 
 No cited theorem is assumed. Lean counts group structures on a fixed set of $p^m$ elements up to isomorphism. Every group of this order can be relabeled on that set. Lean does not check the statements about earlier work.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Counting p-groups with a fixed number of generators}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/p-groups-fixed-generators-v1/results/p-groups-fixed-generators}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/p-groups-fixed-generators-v1/results/p-groups-fixed-generators}},
+  doi          = {10.5281/zenodo.25717807}
 }
 ```

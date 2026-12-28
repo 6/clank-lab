@@ -1,4 +1,4 @@
-# Counting graphs of bounded tree-width
+# Proof of the conjecture stated by Drmota on counting unlabeled graphs of bounded tree-width
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/bounded-treewidth.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/bounded-treewidth.yml)
 
@@ -51,9 +51,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamBoundedTreewidth2026,
   author = {Graham, Peter},
-  title = {{Counting graphs of bounded tree-width}},
+  title = {{Proof of the conjecture stated by Drmota on counting unlabeled graphs of bounded tree-width}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/bounded-treewidth-v1/results/bounded-treewidth}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/bounded-treewidth-v2/results/bounded-treewidth}},
   doi          = {10.5281/zenodo.25671752}
 }
 ```

@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## bounded-treewidth v2 (December 28, 2026)
+
+- The title now names Drmota and the counting conjecture he stated. The theorem and its checks are unchanged.
+
 ## multidimensional-congestion v2 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged

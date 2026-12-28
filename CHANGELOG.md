@@ -7,6 +7,7 @@ Zenodo records.
 ## triangle-packing-families v2 (December 28, 2026)
 
 - Retitled to name the conjecture it disproves; the paper is otherwise unchanged
+- Zenodo: [10.5281/zenodo.25726649](https://doi.org/10.5281/zenodo.25726649)
 
 ## triangle-packing-families v1 (December 28, 2026)
 

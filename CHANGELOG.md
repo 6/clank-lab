@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## selfish-routing v1 (December 28, 2026)
+
+- Shows that when cycles can take zero time, selfish routing with continuing traffic can take arbitrarily many times as long as coordinated routing to deliver the first unit. The case where every cycle takes positive time remains open.
+- Includes Lean proofs of the construction, the equilibrium rates and the comparison with coordinated schedules.
+
 ## staller-speed-trees v1 (December 28, 2026)
 
 - Decides with at most 70n^4 counted operations whether Staller, moving first, wins the Maker-Breaker domination game on a tree with n vertices, given in rooted form, within a given number of moves. The cost of reading the input is not counted. In this cost model it answers the tree case of a question of Bujtás, Dokyeesun and Klavžar.

@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Unbounded makespan ratios for selfish routing with zero-time cycles allowed}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eqtime}{T_{\rm eq}}
+\newcommand{\opttime}{T_{\rm opt}}
+
+\title{Unbounded makespan ratios for selfish routing\\with zero-time cycles allowed}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When traffic keeps entering a network at a constant rate, selfish routing can take arbitrarily many times as long as coordinated routing to deliver the first unit of traffic. We use the fluid-queue equilibrium equations of Correa, Cristi and Oosterwijk on each arc and allow directed cycles whose uncongested (free) travel times sum to zero. We leave open whether the ratio is bounded if every cycle must take positive time. We prescribe arrival times and use Farkas's lemma to find suitable arc capacities. Lean checks the construction, the equilibrium rates and the comparison with coordinated schedules.
+
+An AI model from OpenAI wrote the proofs, the Lean formalization and the text. An AI model from Anthropic checked the Lean statements against the paper. An AI model from Google reviewed this paper, and some of the wording it suggested was adopted.
+
+This work has not yet been reviewed by experts. The paper, the Lean formalization and their reviews were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+
+\section{Introduction}
+
+A road that serves ten cars a minute can draw twenty a minute, even if everyone takes a quickest route. How much sooner could a coordinator finish? At equilibrium, divisible traffic leaves a source at rate $u>0$ forever. Each traveler takes a quickest route to the sink given the queues. Write $\eqtime$ for the completion time (makespan) of the first unit. A coordinator chooses routes and departure rates up to $u$, stopping after sending one unit. Let $\opttime$ be the infimum of these completion times.
+
+Correa, Cristi and Oosterwijk \cite[Section~1.1]{cco} report Martin Skutella's 2006 conjecture that a small constant bounds $\eqtime/\opttime$. They prove the bound $e/(e-1)$ when the fixed path rates used to construct a quickest flow sum to $u$ \cite[Theorem~2 and Corollary~1]{cco}. They also conjectured that faster departures cannot delay completion. For a fixed finite volume of traffic, Correa \cite[Theorem~1]{correa} disproved this in 2026. Synth Laboratories \cite{fe} gave another example.
+
+Koch and Skutella \cite{ks} showed that the ratio of volumes delivered by a fixed deadline can be unbounded. Macko, Larson and Steskal \cite{mls} compared maximum individual travel times before and after deleting roads. Here we compare times to deliver a fixed volume on the same network.
+
+Correa, Cristi and Oosterwijk allow nonnegative free travel times. For equilibrium and earliest arrival times (labels) they follow Cominetti, Correa and Larré \cite[Section~2]{ccl}, who assume positive total free travel time around every cycle. The conjecture under that assumption remains open.
+
+With zero-time cycles allowed, for every $K>0$ some equilibrium has $\eqtime/\opttime>K$ (Corollary~\ref{cor:ratio}). In Theorem~\ref{thm:main} we prescribe arrival times, then find capacities that keep $\eqtime=1$ while making $\opttime$ arbitrarily small. Section~\ref{sec:formal} describes the Lean verification.
+
+\section{Flows and the main theorem}
+
+A network is a finite directed multigraph with distinct source $s$ and sink $t$, no loops, no arcs into $s$ or out of $t$, source rate $u>0$, and capacity $c_e>0$ and free travel time $d_e\ge0$ on each arc $e$. A queue at the entrance serves traffic in order at capacity whenever it is nonempty. Otherwise the service rate is the smaller of the entrance rate and capacity. Traffic then takes time $d_e$ to reach the head.
+
+\paragraph{Cumulative flows.}
+Write $A_e(r)$ and $B_e(r)$ for the volumes entering and leaving $e$ by time $r$. Both curves are defined on the real line, vanish at zero and are nondecreasing and Lipschitz on $[0,\infty)$. We may take both to be zero at negative times. For $r\ge0$ define
+\[
+ D_e(r)=\min_{0\le a\le r}\{A_e(a)+c_e(r-a)\},\qquad
+ E_e(r)=r+d_e+\frac{A_e(r)-D_e(r)}{c_e}.
+\]
+Here $D_e$ counts traffic served, $A_e-D_e$ is the queue and $E_e(r)$ is the exit time for entry at $r$. Service requires $B_e=0$ on $[0,d_e]$ and $B_e(r+d_e)=D_e(r)$. At each vertex other than $t$, total outgoing $A$ minus total incoming $B$ at $r$ equals $ur$ at $s$ and zero elsewhere. Total incoming $B$ at $t$ equals $r$ for $0\le r\le1$.
+
+Index departures by the mass $z\ge0$ sent so far, called the rank. The label $L_v(z)$ is the earliest arrival time at $v$ over finite walks from $s$ starting at $L_s(z)=z/u$. Each walk applies its successive exit maps $E_e$. We require the minimum to be attained and the labels to be continuous and nondecreasing in $z$, with $L_t(z)=z$ for $0\le z\le1$. For each $e=vw$, put $r=L_v(z)$ and require
+\[
+ A_e(r)=B_e(L_w(z)),\qquad
+ L_w(z)<E_e(r)\ \Longrightarrow\
+ A_e\text{ is constant on }[a,r]\text{ for some }a<r.
+\]
+These conditions define a \emph{continuing flow}. The two sink conditions on $[0,1]$ normalize the first unit's completion time to one. All other conditions apply for all $r\ge0$ and $z\ge0$.
+
+\paragraph{Static comparison.}
+We use the static comparison of \cite[equations (3) and (4)]{cco}. A feasible static flow $f$ has $0\le f_e\le c_e$, with net outflow $F$ at $s$, $-F$ at $t$ and zero elsewhere, where $0\le F\le u$. Write $D=\sum_e d_e f_e$.
+
+A continuing flow gives $\eqtime=1$ by Lemma~\ref{lem:rates}, while $HF-D>1$ lets a coordinator deliver one unit before time $H$ by temporal repetition of the static flow (Corollary~\ref{cor:ratio}).
+
+\begin{theorem}\label{thm:main}
+For every real $K>0$ there are a network, a continuing flow, a feasible static flow and a time $H>0$ such that
+\[
+                  KH<1 \qquad\text{and}\qquad HF-D>1.
+\]
+Zero-time cycles are allowed.
+\end{theorem}
+
+The network is not shown to have positive total free travel time around every cycle. The condition $L_t(0)=0$ requires a path with zero free travel time. This by itself says nothing about cycles. We obtain no conclusion for acyclic networks or for networks with strictly positive arc times.
+
+\section{Outline of the construction}
+
+For Theorem~\ref{thm:main} fix $H=1/(2K)$ and $\varepsilon=H/4$. We first prescribe arrival times for the first unit of traffic, then solve for the arcs and their capacities.
+
+\paragraph{Choosing the arcs.}
+Divide $[0,1]$ into $m$ equal intervals. A profile $p$ specifies the slopes $p_i$ of a piecewise linear arrival time $\ell_p$ starting at zero. Each profile on a finite grid of positive slopes gives one internal vertex. The grid contains $1$ and its least value $b$ is small compared with $\varepsilon$. The source and sink are separate vertices with constant profiles $\mathbf b$ and $\mathbf1$, where $b=1/u$.
+
+We allow an arc from $p$ to $q$ with free travel time $d\ge0$ if $\ell_q-\ell_p-d$ never changes sign within an interval. If the difference is nonpositive we may leave the arc idle. If it is nonnegative we may serve at capacity. On interval $i$, mass $\Delta z$ spans time $q_i\Delta z$ at the head, so service at capacity sends $q_i$ times the capacity per unit of departing mass. With these choices fixed, the interval balances and the static comparison give linear constraints on capacities and flows.
+
+Farkas's lemma gives either a network meeting the constraints or a potential $h$ and prices $P_i$ on profiles. In the second case
+\[
+ h(\mathbf b)\le b,\quad h(\mathbf1)\ge H,\quad P_i(\mathbf b)=0,\quad
+ \sum_i P_i(\mathbf1)\le1,
+\]
+and every candidate arc with $d=\ell_q-\ell_p\ge0$ at some interval endpoint satisfies the following inequality for each permitted choice of flow $x_i\in\{0,q_i\}$ per unit of mass and capacity.
+\[
+ \max\{0,h(q)-h(p)-d\}\ \le\ \sum_i x_i(P_i(q)-P_i(p)).
+\]
+In particular, raise just coordinate $i$ of $p$ to get $q$. An arc with $d=0$ can be idle before $i$ and serve from $i$ onward. Its inequality gives, with $\Delta P_j=P_j(q)-P_j(p)$,
+\[
+               h(q)-h(p)\ \le\ q_i\Delta P_i+\sum_{j>i}q_j\Delta P_j .
+\]
+
+\paragraph{Ruling out the prices.}
+Along a chain of single-coordinate raises from $\mathbf b$ to $\mathbf1$, the left side telescopes to $h(\mathbf1)-h(\mathbf b)$. Raising one slope can change every later price. We need one finite average over chains that controls both terms on the right uniformly in $h,P$.
+
+The proof groups consecutive positions into blocks and averages over block sizes that are powers of two. Within each block it orders raises by the rounded logarithm of the new slope, plus a random offset and a linear term in the position. Some raises, including ones near block boundaries, receive reduced or zero weight. Allowing for the starting value, the gaps at the two ends of each chain and the discarded weight, the average gain is at least $h(\mathbf1)-\varepsilon$. The average sums of $q_i\Delta P_i$ and of the later terms are each at most $\varepsilon$. Thus $H\le h(\mathbf1)\le3\varepsilon$, a contradiction.
+
+\paragraph{Recovering arrival times.}
+On each interval we discard flow outside the vertices reachable from $s$ along arcs carrying positive flow. The proposed times stay fixed at reachable vertices. Elsewhere we raise them as needed to obtain earliest arrival times attained by walks.
+
+\paragraph{Continuing the flow.}
+We seek paths with $L_w=E_e(L_v)$ on each arc $e=vw$, reaching each vertex as early as possible. Past rank one we approximate this rule with packets of mass $\delta$. The service bounds use an auxiliary head time $R_e$ with $0\le R_e-L_w\le\delta/c_e$. Each packet follows arcs with $R_e=L_w$ and $L_v+d_e\le L_w$. The vertex times and cumulative arc volumes after each packet satisfy Lipschitz bounds between grid ranks independent of $\delta$.
+
+As $\delta\to0$, a common ultrafilter gives limits at each rank. The bounds persist, as does reachability since finitely many simple paths suffice. We join the flows at rank one. Where $L_v$ is flat, outgoing volumes stay fixed by conservation, so $A_e$ is single-valued in physical time $r=L_v(z)$.
+
+\section{From the theorem to completion times}
+
+Write $a_e$ and $b_e$ for nonnegative, locally integrable entrance and exit rates with integrals $A_e$ and $B_e$ from time zero. They must obey the service rule and, almost everywhere, the vertex balances in rates. With a constant input $u$, a departure at time $\theta$ has rank $z=u\theta$. The equilibrium rule of Correa, Cristi and Oosterwijk \cite[Section~2.2]{cco} requires, for each $e=vw$ and almost every departure,
+\[
+ a_e(L_v(z))>0\quad\Longrightarrow\quad L_w(z)=E_e(L_v(z)).
+\]
+
+\begin{lemma}\label{lem:rates}
+Fix a continuing flow on a network. There are equilibrium edge rates with these curves and labels and completion time $\eqtime=1$ for the first unit.
+\end{lemma}
+\begin{proof}
+Take $a_e=A_e'$ where defined at positive times and zero elsewhere. Define $b_e$ by the service rule, with zero output before $d_e$. At $r>0$ where $A_e'(r)$ and $D_e'(r)$ exist, a positive queue forces a minimizer $x<r$. For every $y\ge x$,
+\[
+ D_e(y)-c_e y\le A_e(x)-c_e x=D_e(r)-c_e r.
+\]
+Thus $D_e(y)-c_e y$ has a local maximum at $r$, giving $D_e'(r)=c_e$. At an empty queue, $A_e-D_e$ has a minimum, so $D_e'(r)=A_e'(r)\le c_e$ since $D_e(y)-c_e y$ is a nonincreasing running minimum. Hence $b_e=B_e'$ almost everywhere. Local absolute continuity recovers the curves by integration. Differentiating the queue and balances gives equations (1) and (2) of \cite{cco} almost everywhere.
+
+Appending $e=vw$ to a minimizing walk gives $L_w\le E_e(L_v)$. The running minimum formula makes $E_e$ nondecreasing. On the last arc of a minimizing walk to $w$, replacing the prefix by a minimizing walk to $v$ therefore gives equality. Strict inequality forces $A_e$ to be constant just to the left of $L_v$, hence $a_e(L_v)=0$ even on flat portions of the label. The sink conditions give $\eqtime=1$.
+\end{proof}
+
+The coordinator may use any routing respecting service and conservation with departure rate in $[0,u]$. A finish by $T$ means one unit sent and received by $T$, with no further departures.
+
+\begin{corollary}\label{cor:ratio}
+With zero-time cycles allowed, for every $K>0$ some equilibrium has $\eqtime/\opttime>K$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:main} gives $F>0$ and $T=(1+D)/F<H$. Decompose the static flow into $s$--$t$ walks $P$ of rates $f_P$ summing to $F$ and a circulation of nonnegative cost. Indeed, while the value is positive, conservation forces $t$ to be reachable from $s$ along positive arcs. Subtract the largest walk rate allowed by the remaining value and arc flows, counting each traversal. This exhausts the value or removes an arc.
+
+By temporal repetition \cite{ff}, send at rate $f_P$ from time zero for $\max(0,T-d_P)$ time, where $d_P$ is the total free travel time along $P$. Shift each pulse by the travel time already incurred. At internal vertices arrivals match departures, and even simultaneous traversals respect capacity. Thus no queues form and the volume delivered by $T$ is
+\[
+      \sum_P f_P\max(0,T-d_P)\ \ge\ TF-\sum_P f_Pd_P\ \ge\ TF-D=1.
+\]
+Scale the pulses to deliver exactly one unit. The departure rate remains at most $F\le u$. Integrating the bound $u$ for any schedule gives $\opttime\ge1/u>0$. Now $\opttime\le T<H$, $\eqtime=1$ by Lemma~\ref{lem:rates} and $KH<1$ give the claim.
+\end{proof}
+
+The corollary concerns equilibrium edge rates. It requires neither uniqueness nor a decomposition of flow around zero-time cycles into individual journeys.
+
+\section{Formal verification}\label{sec:formal}
+
+In \texttt{Challenge.lean}, \texttt{Routing.unbounded} proves Theorem~\ref{thm:main} by applying \texttt{Traffic.eternal} directly. Lemma~\ref{lem:rates} is \texttt{Routing.rates} in \texttt{Rates.lean}. Corollary~\ref{cor:ratio} is \texttt{Routing.ratio} in \texttt{Ratio.lean}. It uses the schedule in \texttt{Repetition.lean} and takes the infimum over schedules with explicit departure rates. All three proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+AI models developed the proofs, wrote the Lean formalization and the text, and checked the correspondence between the printed and formal statements.
+
+The source includes instructions for rebuilding the proof with Lean and Mathlib.
+\begin{center}
+\small\url{https://github.com/6/clank-lab/tree/selfish-routing-v1/results/selfish-routing}
+\end{center}
+
+\begin{thebibliography}{7}
+\bibitem{ccl}
+R.~Cominetti, J.~Correa and O.~Larré.
+\href{https://doi.org/10.1287/opre.2015.1348}{Dynamic equilibria in fluid queueing networks}.
+\emph{Operations Research} \textbf{63} (2015), 21--34.
+
+\bibitem{correa}
+J.~Correa.
+\href{https://www.dii.uchile.cl/~jcorrea/papers/Manuscripts/2022CCOcounterexample.pdf}{A counterexample to the monotonicity conjecture for dynamic equilibria in flows over time}.
+Manuscript, October 4, 2026.
+
+\bibitem{cco}
+J.~Correa, A.~Cristi and T.~Oosterwijk.
+\href{https://doi.org/10.1287/moor.2021.1173}{On the price of anarchy for flows over time}.
+\emph{Mathematics of Operations Research} \textbf{47} (2022), 1394--1411.
+
+\bibitem{ff}
+L.~R.~Ford, Jr. and D.~R.~Fulkerson.
+\href{https://doi.org/10.1287/opre.6.3.419}{Constructing maximal dynamic flows from static flows}.
+\emph{Operations Research} \textbf{6} (1958), 419--433.
+
+\bibitem{ks}
+R.~Koch and M.~Skutella.
+\href{https://doi.org/10.1007/s00224-010-9299-y}{Nash equilibria and the price of anarchy for flows over time}.
+\emph{Theory of Computing Systems} \textbf{49} (2011), 71--97.
+
+\bibitem{mls}
+M.~Macko, K.~Larson and \v{L}.~Steskal.
+\href{https://doi.org/10.1007/s00224-013-9462-3}{Braess's paradox for flows over time}.
+\emph{Theory of Computing Systems} \textbf{53} (2013), 86--106.
+
+\bibitem{fe}
+Synth Laboratories.
+\href{https://github.com/synth-laboratories/econ/blob/2a23798df0de6337417194e5e3be2640c8a9d197/solutions/FE200/v1/manuscript.md}{Faster source inflow can delay equilibrium evacuation}.
+FrontierEcon, FE-200, version 1 (2026).
+\end{thebibliography}
+\end{document}

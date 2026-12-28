@@ -1,4 +1,4 @@
-# Reflection factorizations of Coxeter elements without the classification
+# A classification-free count of reflection factorizations of Coxeter elements, answering Douvropoulos
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/coxeter-factorizations.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/coxeter-factorizations.yml)
 
@@ -43,9 +43,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamCoxeterFactorizations2026,
   author = {Graham, Peter},
-  title = {{Reflection factorizations of Coxeter elements without the classification}},
+  title = {{A classification-free count of reflection factorizations of Coxeter elements, answering Douvropoulos}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/coxeter-factorizations-v1/results/coxeter-factorizations}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/coxeter-factorizations-v2/results/coxeter-factorizations}},
   doi          = {10.5281/zenodo.25664965}
 }
 ```

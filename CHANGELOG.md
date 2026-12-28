@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## coxeter-factorizations v2 (December 28, 2026)
+
+- The title now names Theo Douvropoulos, who asked for a uniform proof of the count. The theorem, proof and checks are unchanged.
+
 ## degree-graph-fitting-height v2 (December 28, 2026)
 
 - The new title names Lewis's conjecture. The rest of the paper is unchanged.

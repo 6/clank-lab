@@ -7,6 +7,7 @@ Zenodo records.
 ## volume-preserving-bounded-orbits v3 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged
+- Zenodo: [10.5281/zenodo.25728638](https://doi.org/10.5281/zenodo.25728638)
 
 ## common-disk v3 (December 28, 2026)
 

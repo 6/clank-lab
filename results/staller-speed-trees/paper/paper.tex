@@ -1,0 +1,479 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Fast wins in the Maker-Breaker domination game on trees},
+  pdfauthor={Peter Graham}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\er}{er}
+\DeclareMathOperator{\val}{val}
+\newcommand{\sg}{\gamma'_{\mathrm{SMB}}}
+\newcommand{\F}{\mathcal F}
+
+\title{Fast wins in the Maker-Breaker domination game on trees}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the Maker-Breaker domination game two players alternately claim vertices of a graph, and one of them, Staller, plays as
+Maker: she wins if she claims some vertex and all its neighbors. We give an algorithm that decides, for a tree on $n$ vertices
+in rooted form and a positive integer $k$, whether Staller, moving first, can win within $k$ of her moves, with at most $70n^4$
+elementary operations on integers at most $2^{n-1}n$, not counting reading the input or capping $k$ at $n$. It extends a rule of Giliberti, Hajiaghayi and Yun for edge rankings, certain edge labelings of a given tree, to trees chosen inside the
+input tree, and, with each operation counted as one, it answers the tree case of a question of Bujt\'as, Dokyeesun and Klav\v{z}ar. We also determine the number of moves she needs on
+subdivided stars whose legs, not counting the center, all have an even number of vertices, including the case of four or more legs that they left open. The paper derives both results
+from an exact description of how fast Maker can claim a whole hyperedge of a finite hypergraph with nonempty hyperedges whose
+vertex-hyperedge incidence graph has no cycle. The results are checked in Lean, with those for the tree algorithm and the
+stars proved there from the published characterization of Bujt\'as, Dokyeesun and Klav\v{z}ar.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, code and
+text were produced by AI models from OpenAI, Anthropic and Google, working under the author's
+direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 05C57, 05C69, 05C85, 91A46. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+In the Maker-Breaker domination game, introduced by Duch\^ene, Gledel, Parreau and Renault
+\cite{DGPR}, Dominator and Staller alternately take free vertices of a graph $G$. Staller wins
+if she takes all of some closed neighborhood $N[v]$, that is, $v$ and its neighbors, and otherwise Dominator does. On trees the winner
+can be found efficiently \cite{DGPR}. Let $\sg(G)$ be the
+least number of moves with which Staller, moving first, can force a win, and put
+$\sg(G)=\infty$ if she cannot \cite{BD}. Bujt\'as, Dokyeesun and Klav\v{z}ar \cite{BDK}
+characterized the trees with $\sg(T)=k$ for each $k$ by the substructures they contain, and
+asked \cite[Open Problem~3.9]{BDK} for the complexity of deciding $\sg(G)\le k$ when $k$ is
+part of the input: ``In particular, what about the same question restricted to the class of
+trees?''
+
+On general graphs, deciding who wins is already $\mathrm{PSPACE}$-complete \cite[Theorem~6]{DGPR}. Bagan, Hilaire,
+Oijid and Parreau \cite[Theorem~3.6]{BHOP} proved that deciding whether Staller can win within $k$ moves, with the starting
+player part of the input, is $\mathrm W[1]$-complete with $k$ as the parameter. By \cite[Theorem~3.13]{BHOP} it is fixed-parameter tractable
+on graphs of bounded treewidth, so on trees. The bounds below hold for all $k$.
+
+The input tree is given in rooted form: as a single vertex, or as two rooted trees $Q$ and $B$ with the root of $B$ joined to the root
+of $Q$, which stays the root. An operation is an addition, a subtraction or a comparison of two integers, or a step that
+inspects and builds a bounded number of list entries and tree nodes. Each counts as one, whatever the size of the integers. Reading the
+input and taking the minimum in $K$ below are not counted.
+
+\begin{theorem}\label{thm:alg}
+Let $T$ be a tree on $n$ vertices, let $k\ge1$ be an integer, and put $K=\min(k-1,n-1)$. The algorithm in
+Section~\ref{sec:trees} has the following properties.
+\begin{enumerate}
+\item[\textup{(i)}] It decides whether $\sg(T)\le k$.
+\item[\textup{(ii)}] It scans at most $n^2(K+1)^2$ list entries, where a scan is one pass through the list of
+numbers that the algorithm keeps for a vertex, and a scan of an empty list counts as one entry.
+\item[\textup{(iii)}] A program for it uses at most $70\,n^2(K+1)^2$ operations on integers of at most $2^Kn$. Running it for
+$k=1,2,\dots,n$ until it succeeds finds $\sg(T)$, or shows that $\sg(T)=\infty$, with at most $80\,n^5$ operations on
+integers of at most $2^{n-1}n$.
+\end{enumerate}
+\end{theorem}
+
+In this cost model this answers the question for trees.
+
+The second result concerns the subdivided star
+$S(n_1,\dots,n_\ell)$, obtained from disjoint paths on $n_1,\dots,n_\ell$ vertices by joining one end
+of each to a new vertex. The value of $\sg$ was found in \cite{BD,BDK} for all of these except when $\ell\ge4$ and
+every $n_i$ is even, where it was left open \cite[Open Problem~4.5]{BDK}.
+
+\begin{theorem}\label{thm:star}
+Let $\ell\ge1$ and let $d_1,\dots,d_\ell$ be positive integers. Then $\sg(S(2d_1,\dots,2d_\ell))=k+1$, where $k$ is the least
+nonnegative integer such that $\{1,2,4,\dots,2^{k-1}\}$ has disjoint subsets $P_1,\dots,P_\ell$ with
+$\sum_{p\in P_i}p\ge d_i$ for each $i$. For $k=0$ this set is empty. For a given $k$ such subsets exist if and only if the following
+procedure ends with zeros only: for $p=2^{k-1},\dots,2,1$ in turn, replace a largest entry
+$d$ of the current list, initially $(d_1,\dots,d_\ell)$, by $\max(d-p,0)$.
+\end{theorem}
+
+Let $D=\sum d_i$. For $j\ge0$ let $f(j)$ be $0$ if the procedure succeeds for $k=j$ and $1$ if not. For $j=0$ it has no
+steps, so $f(0)=1$. It always succeeds
+for $j\ge\ell+1+\lfloor\log_2D\rfloor$, because then there are $\ell$ powers of two exceeding
+$D$, so the theorem gives
+\begin{equation}\label{eq:sum}
+ \sg(S(2d_1,\dots,2d_\ell))=1+\sum_{j=0}^{\ell+\lfloor\log_2D\rfloor}f(j).
+\end{equation}
+For $S(34,4,4,2)$ the list is $(17,2,2,1)$. Here $1+2+4+8=15<17+2+2+1$, while with the fifth power
+$17=16+1$ leaves $8,4,2$ for the other three. So $k=5$ and the value is $6$.
+
+In the Maker-Breaker game on a
+hypergraph $H$, Maker wins by taking all vertices of a hyperedge. Let $w(H)$ be the least
+number of moves with which Maker, moving first, can force this, or $\infty$. Then $\sg(G)=w(H_G)$ \cite{BD}, where
+$H_G$ has the closed neighborhoods of $G$ as hyperedges. The families
+$\F_1,\F_2,\dots$ of \cite{BDK} are defined as follows. Up to isomorphism, the only member of
+$\F_1$ has one vertex $x$ and one hyperedge $\{x\}$. For $k\ge2$, take vertex-disjoint
+$A_1\in\F_{k-1}$ and $A_2\in\F_1\cup\cdots\cup\F_{k-1}$ and a new vertex $u$, and add $u$ to
+one hyperedge of $A_1$ and to one of $A_2$. The hypergraphs obtained in this way that are in no earlier family form
+$\F_k$. For example, the only member of $\F_2$ has the two hyperedges $\{u,x\}$ and $\{u,y\}$. A \emph{subhypergraph} consists of some of the hyperedges, each with all its vertices.
+By \cite[Proposition~3.7]{BDK}, for every hypergraph $H$,
+\begin{equation}\label{eq:suff}
+ \text{if $H$ contains a subhypergraph from $\F_k$, then } w(H)\le k .
+\end{equation}
+We
+prove the converse for finite hypergraphs with nonempty hyperedges whose incidence graph is a forest. The incidence
+graph is the bipartite graph that joins each vertex to the hyperedges containing it.
+
+\begin{theorem}\label{thm:forest}
+Let $H$ be a finite hypergraph with nonempty hyperedges whose incidence graph is a forest,
+and let $k\ge1$. Then $w(H)\le k$ if and only if $H$ contains a subhypergraph from
+$\F_1\cup\cdots\cup\F_k$.
+\end{theorem}
+
+For hyperedges of size at most three this is due to Galliot, Gravier and
+Sivignon \cite[Lemma~5.2]{GGS}, who also allow vertices already owned by Maker and give the exact value $1+\lceil\log_2L\rceil$, where $L$ is
+the length of a shortest path-like winning structure. With larger hyperedges the
+logarithm becomes the edge ranking number of a tree (Section~\ref{sec:rank}).
+
+The next theorem lets us apply this to closed neighborhoods in a tree. For a set $A$ of centers we write
+$w(G,A)$ for the value of $w$ on the hypergraph with hyperedges $N[a]$, $a\in A$.
+
+\begin{theorem}\label{thm:color}
+Let $G$ be a finite forest with a proper coloring by two colors, let $A\subseteq V(G)$, and let $A_0$ and
+$A_1$ be the sets of vertices of $A$ of each color. Then $w(G,A)=\min(w(G,A_0),w(G,A_1))$.
+\end{theorem}
+
+No two vertices of $A_i$ are adjacent, so a center $a\in A_i$ lies in no other set $N[a']$ with $a'\in A_i$. If each hyperedge $N[a]$ is
+identified with $a$, the incidence graph of $\{N[a]:a\in A_i\}$ therefore consists of the edges of $G$ at $A_i$ and one pendant
+edge at each center $a$, for $a$ as a vertex of $N[a]$. It is a forest, and Theorem~\ref{thm:forest} applies.
+
+An edge ranking labels the edges of a tree so that between any two edges with equal labels there is
+a larger label. For a given tree, Giliberti, Hajiaghayi and Yun \cite{GHY} combine the branches at a vertex by allocating powers of two, with one number from each branch. Here the tree is chosen among the substructures of $T$. The new step, in the proof of Theorem~\ref{thm:alg}, is that the least of these numbers over all choices in a branch suffices.
+Section~\ref{sec:lean} describes the Lean verification.
+
+\section{Fast wins on hypergraphs without cycles}
+
+When Maker takes $x$ we delete $x$ from all hyperedges, and when Breaker takes $y$ we discard
+the hyperedges containing $y$. We use that $w$ of a disjoint union is the least of the values
+of its parts \cite[Proposition~2.3]{BD}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:forest}]
+One direction is \eqref{eq:suff}. For the other we use induction on $k$, and may assume
+$w(H)=k$. If $k=1$, some hyperedge has one vertex and forms a member of $\F_1$. Let $k\ge2$. Then every hyperedge has at
+least two vertices. Let $x$ be an optimal first move and let $H'$ be $H$ after $x$ is deleted from its hyperedges.
+Two hyperedges containing $x$ lie in different components of $H'$, since a path between them avoiding
+$x$ would close a cycle.
+
+Let Breaker reply $y$. Maker wins within $k-1$ further moves, so she does so inside one
+component $C$ of $H'$, and by induction the hyperedges of $C$ avoiding $y$ contain a member $W$ of
+$\F_1\cup\cdots\cup\F_{k-1}$. Some hyperedge of $W$ contained $x$ in $H$, since otherwise $W$ is a subhypergraph of $H$ and
+$w(H)\le k-1$ by \eqref{eq:suff}. No other hyperedge of $C$ contained $x$.
+
+Apply this first with any $y$, to get $W_1$ in a component $C_1$ with such a hyperedge $e_1$.
+Then apply it with some $y\in e_1$, to get $W_2$ in a component $C_2$. If $C_2=C_1$, then $W_2$
+would contain $e_1$, which Breaker has destroyed. So $C_2\ne C_1$, and $W_1$ and $W_2$ are
+vertex-disjoint. Restoring $x$ adds it to exactly one hyperedge of each. The result is a
+subhypergraph of $H$ and belongs to $\F_1\cup\cdots\cup\F_k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:color}]
+More hyperedges only help Maker, so it suffices to show by induction on $k$, for all $G$ and $A$, that
+$w(G,A)=k$ implies $w(G,A_i)\le k$ for some $i$. For $k=1$ a single center suffices. Let
+$k\ge2$, let $x$ be an optimal first move, and call the color of $x$ color $0$. We show that Maker wins with
+the centers $A_1$ by the same first move. Let $z$ be Breaker's reply, in the component $C$ of $G-x$. We compare
+$z$ with another reply $y$. If $x$ has a neighbor in $A\cap C$, there is only one, since $G$ is a forest, and we let $y$ be
+that neighbor. Otherwise let $y$ be any neighbor of $x$ if $x\in A$, which exists since
+$w(G,A)>1$, and $y=z$ if $x\notin A$.
+
+After $x$ and $y$ the center $x$ is lost if it was in $A$, and the remaining
+hyperedges are closed neighborhoods in the forest $G-x$ that do not contain $y$. Maker wins within $k-1$ moves, so by
+induction she does so with centers of one color, and hence with a set $B$ of
+centers of one color in one component of $G-x$. Some $b\in B$ is adjacent to $x$, since otherwise the
+sets $N[b]$, $b\in B$, are unchanged and $w(G,A)\le k-1$. So $B\subseteq A_1$. The component is not $C$, since the
+only center in $C$ adjacent to $x$ would be $y$, and $N[y]$ is lost. Therefore $z$ is in none of the sets $N[b]$ with $b\in B$,
+and after the actual reply $z$ Maker still wins within $k-1$ moves with these centers.
+\end{proof}
+
+\section{Edge rankings}\label{sec:rank}
+
+An \emph{edge ranking} of a tree $R$ assigns positive integers to its edges so that the path
+between any two edges of equal rank contains an edge of higher rank. Let $\er(R)$ be the least
+possible value of the largest rank, with $\er(R)=0$ if $R$ has one vertex. The highest rank occurs once, so $\er(R)\le k$ if and
+only if $R$ has one vertex or an edge whose removal leaves two trees with $\er\le k-1$. De la Torre, Greenlaw and Sch\"affer \cite{TGS}
+gave the first polynomial algorithm for $\er(R)$, and Lam and Yue \cite{LY} a linear one.
+
+Call a nonempty connected subhypergraph $W$ \emph{tight} if each of its hyperedges has exactly one
+vertex that lies in no other hyperedge of $W$, and each other vertex of $W$ lies in exactly two. If
+the incidence graph is a forest, the hyperedges of $W$, joined when they share a vertex, form a tree $R(W)$.
+
+\begin{proposition}\label{prop:rank}
+Let $H$ be as in Theorem~\ref{thm:forest}. Then $w(H)=1+\min_W\er(R(W))$ over the tight
+subhypergraphs $W$ of $H$, with $\min\varnothing=\infty$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app}.
+
+
+Let $G$ be a tree and let $A_i$ be one color class of its proper coloring by two colors. A center $a\in A_i$ lies in no other $N[a']$ with $a'\in A_i$, so the tight subhypergraphs of $\{N[a]:a\in A_i\}$ correspond to the sets $S\subseteq A_i$ such that
+\begin{equation}\label{eq:S}
+\begin{gathered}
+ \text{$S$ is nonempty and connected through common neighbors, and}\\
+ \text{every neighbor of a vertex of $S$ has exactly two neighbors in $S$.}
+\end{gathered}
+\end{equation}
+In $R(S)$ two vertices of $S$ are joined when they have a common neighbor.
+
+Now root $R$ at a vertex $r$. A rank is \emph{visible} in a ranking if it is the rank of an edge $e$ such
+that all other edges on the path from $r$ to $e$ have smaller rank. A finite set $M$ of positive integers
+\emph{fits} $R$ if some edge ranking of $R$ has all visible ranks in $M$. Write
+$\val(M)=\sum_{j\in M}2^{j-1}$.
+An edge of highest rank is visible. So if $M\subseteq\{1,\dots,k\}$ fits $R$, then all ranks of that ranking are at most $k$, and $\er(R)\le k$ if and only if some such $M$ fits $R$.
+
+In the next lemma $Q$ and $B$ have no common vertex.
+
+\begin{lemma}\label{lem:attach}
+Let $R$ be obtained from a tree $Q$ with root $r$ and a tree $B$ with root $s$ by adding the edge
+$rs$, with root $r$. Let $k\ge0$ and $M\subseteq\{1,\dots,k\}$. Then $M$ fits $R$ if and only if $M$ is a disjoint union $X\cup Y$ such that $X$ fits
+$Q$ and some $Z\subseteq\{1,\dots,k\}$ with $\val(Z)<\val(Y)$ fits $B$.
+\end{lemma}
+
+This is in substance \cite[Lemma~3.3 and Proposition~4.4]{GHY}, and Onak and Parys \cite{OP} already keep only the least set for each branch. Appendix~\ref{app} has a proof.
+
+For $B$ only the least value of a fitting set matters. This fails for $Q$: the set $\{1,2\}$, of value $3$, fits two single edges at $r$, but $\{3\}$, of value $4$, does not. Applying the lemma to each child of $r$ in turn gives the following
+\emph{branch rule}. Let $r$ have children $s_1,\dots,s_t$, and let the branch $B_i$ be the subtree rooted at $s_i$, without the edge $rs_i$. If $m_i$ is the least
+value of a set fitting $B_i$, then a finite set $M$ of positive integers fits $R$ if and only if $M$ has disjoint
+subsets $Y_1,\dots,Y_t$ with $\val(Y_i)\ge m_i+1$.
+
+We say that the procedure of Theorem~\ref{thm:star} succeeds for $k\ge0$ and a list of integers $d_i\ge0$ if it ends with zeros only. In the next
+lemma the current list is initially $(d_1,\dots,d_t)$. The first part, up to the form of the procedure, is
+\cite[Lemma~4.8]{GHY} and goes back to \cite{TGS,OP}.
+
+\begin{lemma}\label{lem:pack}
+Let $d_1,\dots,d_t\ge0$ be integers. The set $\{1,\dots,k\}$ has disjoint subsets $Y_i$ with
+$\val(Y_i)\ge d_i$ if and only if the procedure of Theorem~\ref{thm:star} succeeds for $k$. If it does, the
+following gives the set $M\subseteq\{1,\dots,k\}$ of least value with such subsets. For $j=k,\dots,1$, omit $j$ if the procedure succeeds for the current list
+and $j-1$. Otherwise put $j$ in $M$ and subtract $2^{j-1}$ from a largest entry, stopping at $0$. For $t=0$ the procedure succeeds and $M=\varnothing$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app}.
+
+\section{Trees and stars}\label{sec:trees}
+
+\paragraph{The algorithm.} Put $K=\min(k-1,n-1)$. For each vertex $r$, reroot $T$ at $r$ and go up from the leaves. For each
+vertex $a$ at even distance from $r$ compute a number $m(a)$, possibly $\infty$, from the list of \emph{demands}
+\[
+ 1+\min\{m(b): b\text{ a child of }u\}\qquad(u\text{ a child of }a),
+\]
+where the minimum over no children is $\infty$. This is the list scanned in Theorem~\ref{thm:alg}(ii). If a demand is infinite, put $m(a)=\infty$. Otherwise run the procedure of
+Theorem~\ref{thm:star} on the demands with the powers $2^{K-1},\dots,2,1$. If it fails, put $m(a)=\infty$. If it
+succeeds, put $m(a)=\val(M)$ with the set $M$ that Lemma~\ref{lem:pack} gives for $k=K$. 
+The answer is yes if and only if $m(r)<\infty$ for some $r$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:alg}]
+If $\sg(T)$ is finite it is at most $n$, since Staller has at most $n$ moves. So $\sg(T)\le k$ if and only if
+$\sg(T)\le K+1$. By Theorems~\ref{thm:forest} and~\ref{thm:color} and
+Proposition~\ref{prop:rank}, this holds if and only if some set $S$ as in \eqref{eq:S} has $\er(R(S))\le K$.
+
+Let $r\in S$ and root $T$ at $r$. If $a\in S$, then by \eqref{eq:S} exactly one child $b$ of each child $u$ of $a$ is in $S$.
+Conversely, choosing such a child each time, down from $r$, gives a set as in \eqref{eq:S}, and the choices below different
+$u$ are independent. For a vertex $a$ at even distance from $r$, let $S_a$ be any set obtained by such choices down from $a$, and root $R(S_a)$ at $a$.
+We claim that $m(a)$ is the least value of a subset of $\{1,\dots,K\}$ that fits $R(S_a)$ for some $S_a$, and $\infty$ if there is none. We use
+induction from the leaves. By the branch rule a set $M\subseteq\{1,\dots,K\}$ fits $R(S_a)$ if and only if it has disjoint subsets of values at
+least $1+m_u$, one for each child $u$ of $a$, where $m_u$ is the least value of a set fitting the branch at the child $b$ chosen below $u$. These
+conditions are weakest when each $m_u$ is least over the possible $b$ and the choices below them, and by induction this least number is
+the minimum of $m(b)$ over the children $b$ of $u$, or too large for a subset of $\{1,\dots,K\}$ if that minimum is $\infty$.
+So Lemma~\ref{lem:pack} gives $m(a)$. Hence $m(r)<\infty$ if and only if some $S$ containing $r$ has $\er(R(S))\le K$, which proves (i).
+
+Parts (ii) and (iii) are proved in Appendix~\ref{app}.
+\end{proof}
+
+\begin{corollary}\label{cor:sub}
+Let $G$ be a tree and let $G'$ be obtained from it by subdividing every edge once. Then
+$\sg(G')=1+\er(G)$.
+\end{corollary}
+
+\begin{proof}
+By Theorems~\ref{thm:forest} and~\ref{thm:color} and Proposition~\ref{prop:rank}, $\sg(G')=1+\min_S\er(R(S))$ over the sets $S$ as in
+\eqref{eq:S} for $G'$. The set $S=V(G)$ is one, with $R(S)=G$, since every subdividing vertex has exactly two neighbors, both in $V(G)$.
+It is the only one. A set $S$ lies in one color class. If it consisted of subdividing vertices, each neighbor of $S$ would have a second neighbor
+in $S$, which has degree $2$ and so another neighbor, and so on along an endless path, which a finite tree does not have. So $S\subseteq V(G)$, and
+each subdividing vertex next to $S$ has both its neighbors in $S$. Hence $S=V(G)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:star}]
+The subdivided star $S(2d_1,\dots,2d_\ell)$ is obtained by subdividing every edge of $G=S(d_1,\dots,d_\ell)$ once.
+For a path with $p$ edges rooted at an end, the least value of a fitting set is $p$, by induction and Lemma~\ref{lem:attach}.
+The $i$-th branch at the center of $G$ is a path with $d_i-1$ edges, so its least value is $d_i-1$. By the branch rule,
+$\er(G)\le k$ if and only if $\{1,\dots,k\}$ has disjoint subsets with values at least
+$d_1,\dots,d_\ell$. Apply Corollary~\ref{cor:sub} and Lemma~\ref{lem:pack}.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The numbered statements are proved in Lean~4 in the
+\href{https://github.com/6/clank-lab/tree/staller-speed-trees-v1/results/staller-speed-trees}{accompanying code}
+and stated in its file \texttt{Challenge.lean}.
+\begin{center}
+\begin{tabular}{lll}
+Statement & Lean & Assumes \\
+\hline
+Theorem~\ref{thm:alg}(i), (iii) & \texttt{treeAlgorithm}, \texttt{treeOperations} & \texttt{BDK35} \\
+Theorem~\ref{thm:alg}(ii) & \texttt{treeCost} & nothing \\
+Theorem~\ref{thm:star}, equation \eqref{eq:sum} & \texttt{star}, \texttt{starSum} & \texttt{BDK35} \\
+Theorem~\ref{thm:forest} & \texttt{speed} & nothing \\
+Theorem~\ref{thm:color} & \texttt{oneColour} & nothing \\
+Proposition~\ref{prop:rank} & \texttt{ranking} & nothing \\
+Lemma~\ref{lem:attach}, Lemma~\ref{lem:pack} & \texttt{attach}, \texttt{packing} & nothing \\
+Corollary~\ref{cor:sub} & \texttt{subdivision} & \texttt{BDK35} \\
+\end{tabular}
+\end{center}
+The algorithms in Appendix~\ref{app:hyper} are proved correct in \texttt{hypergraphAlgorithm} and \texttt{forestAlgorithm}, which do not assume \texttt{BDK35}. Only the standard axioms
+\texttt{Classical.choice}, \texttt{Quot.sound} and \texttt{propext} are used.
+
+The hypothesis \texttt{BDK35} is \cite[Theorem~3.5]{BDK}: for a tree $T$ and a positive integer $k$, $\sg(T)=k$ if and
+only if $T$ contains a substructure from $\mathcal S_k$ and none from $\mathcal S_1\cup\cdots\cup\mathcal S_{k-1}$. Lean does not define $\mathcal S_k$. It states the theorem with the sets $S$ in \eqref{eq:S} that have $\er(R(S))=k-1$, and
+Appendix~\ref{app:cited} shows that this is the same. The text proves the statements that assume \texttt{BDK35} from
+Theorems~\ref{thm:forest} and~\ref{thm:color} instead, a derivation not checked in Lean.
+
+In \texttt{treeOperations} every operation of the program is counted and its largest integer is recorded. In the Lean statements for Theorem~\ref{thm:alg}, \texttt{k} stands for $k-1$ and \texttt{edges t} for $n-1$.
+
+We do not prove in Lean that its recursive definitions agree with the usual notions: trees (\texttt{T}), edge rankings (\texttt{Built}), visible ranks
+(\texttt{Fits}), tight hypergraphs (\texttt{Piece}), the same tree with another root (\texttt{focus}), the sets $S$ in \eqref{eq:S} that contain the
+root, with the trees $R(S)$ (\texttt{Kept}), the subdivision of every edge (\texttt{sd}) and stars with subdivided legs (\texttt{Star.spider}). Nor do we prove there that \texttt{BDK35} agrees with the published theorem.
+
+\begin{appendices}
+\section{Remaining proofs}\label{app}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rank}]
+By induction, every member $W$ of $\F_1\cup\cdots\cup\F_{k+1}$ is tight with $\er(R(W))\le k$, because
+the new vertex $u$ becomes an edge joining the two trees. Conversely, let $W$ be tight with
+$\er(R(W))\le k$. If it has one hyperedge, that hyperedge has one vertex. If not, remove the vertex corresponding to an edge of
+$R(W)$ whose removal leaves two trees with $\er\le k-1$. This leaves two tight hypergraphs with these trees, and induction applies.
+Now use Theorem~\ref{thm:forest}.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:attach}]
+Take a ranking of $R$ with visible ranks in $M$. All its ranks are at most $k$. Let $c$ be the rank of $rs$, let $X$ and $Z$ be the
+visible ranks of $Q$ and $B$ in the restricted rankings, and let $Y=M\setminus X$. The
+edge $rs$ and the edges of $B$ contribute the visible ranks $c$ and all $j\in Z$ with $j>c$. These
+are not in $X$, since equal visible ranks on two edges would have no higher rank between them. So
+they are in $Y$. Also $c\notin Z$ for the same reason. So the largest element in exactly one of $Y$ and $Z$, which is at least
+$c$, is in $Y$, and $\val(Y)>\val(Z)$.
+
+Conversely, take rankings of $Q$ and $B$ with visible ranks in $X$ and in $Z$. Let $c$ be the largest element in
+exactly one of $Y$ and $Z$. Then $c\in Y$, since $\val(Y)>\val(Z)$. Give $rs$ the
+rank $c$. The visible ranks are then in $X\cup\{c\}\cup\{j\in Z:j>c\}\subseteq X\cup Y$. It remains to
+check two edges of equal rank $j$ that are not both in $Q$ or both in $B$. If one of them is
+in $Q$ or $B$ and is not visible from the root there, the path from that root to it has an edge of
+higher rank, by the ranking condition. Otherwise $j\in X$ or $j=c$, and $j\in Z$ or $j=c$. Here $j=c$ is
+impossible, as $c\notin X\cup Z$. If $j>c$, then $j\in Y$, contradicting $X\cap Y=\varnothing$. If $j<c$, then $rs$ has
+higher rank and lies between the two edges.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pack}]
+Suppose suitable subsets of a set $M$ with largest element $k$ exist, and let $d_1$ be a largest entry. We claim that
+they can be chosen with $k\in Y_1$. This is clear if $k$ is in no $Y_i$. If $k\in Y_2$, then
+$\val(Y_1)\ge d_1\ge d_2$ and $\val(Y_2)\ge2^{k-1}>\val(Y_1)\ge d_1$, so we may exchange $Y_1$ and
+$Y_2$. After $k$ is used, the entry $\max(d_1-2^{k-1},0)$ remains to be met by smaller elements, and
+the first claim follows by induction. For the second, every subset of $\{1,\dots,k-1\}$ has value less than $2^{k-1}$. So if the procedure succeeds for $k-1$, a set $M$ of
+least value does not contain $k$. Otherwise $k\in M$. Since the exchange does not change $M$, the value of $M$ is then least when
+$M\setminus\{k\}$ has the least value for the list with $d_1$ replaced by $\max(d_1-2^{k-1},0)$, and induction applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alg}\textup{(ii)} and \textup{(iii)}]
+For fixed $r$, only the vertices $a$ at even distance from $r$, those of the color of $r$, get a value $m(a)$. If all demands at $a$ are finite, computing
+$m(a)$ takes at most $(K+1)^2$ scans of a list with one entry for each child of $a$, and otherwise none. Indeed a test with $j$ powers takes
+$j+1$ scans, one for each power and one to check for zeros, and Lemma~\ref{lem:pack} uses one test with $K$ powers and then, for each $j=K,\dots,1$, one with $j-1$ powers and at most one
+subtraction. That is at most $(K+1)+\sum_{j=1}^K(j+1)\le(K+1)^2$. A scan of an empty list
+counts as one entry. The children of these vertices $a$ are distinct vertices of the other color, and at most one entry
+for each $a$ is added for empty lists. So the lengths add up to at most $n$, and for all $r$ together
+at most $n^2(K+1)^2$ entries are scanned, which is (ii).
+
+For (iii), a scan, with the choice that follows it, takes a bounded number of operations for each entry counted, so by (ii) the
+scans take $O(n^2(K+1)^2)$ operations. For each of the $n$ roots, rerooting the tree, taking the minima and passing on infinite demands take $O(n)$
+further operations. Counting the vertices and computing $1,2,\dots,2^{K-1}$ by doubling take $O(n)$, since $K<n$. The powers and the finite
+demands are at most $2^K$ and the number of vertices is $n$, so all integers are at most $2^Kn$. This gives the order of the first bound. The bound itself, with the constant $70$ and the size $2^Kn$, is
+proved in Lean (\texttt{treeOperations}) for the program \texttt{Cost.decide} in the file \texttt{Speed/Count.lean}. It makes the same decision as the algorithm
+of Section~\ref{sec:trees}, but also computes numbers for the vertices at odd distance from the root, and the bound includes this. It does not depend on \cite[Theorem~3.5]{BDK}.
+
+For $k\le n$ we have $K+1=k\le n$, so each of the at most $n$ runs for $k=1,2,\dots,n$ uses $O(n^4)$ operations. By (i) the first
+success is at $k=\sg(T)$. If there is none, then $\sg(T)=\infty$, because a finite value is at most $n$. The bounds $80\,n^5$ and
+$2^{n-1}n$ for all runs together are proved in the same Lean theorem, for the program \texttt{Cost.speed}.
+\end{proof}
+
+\section{Hypergraphs and forests}\label{app:hyper}
+
+The method of Section~\ref{sec:trees} also works for the hypergraphs of Theorem~\ref{thm:forest}. Start from each hyperedge in turn and try each of its
+vertices as the one in no other hyperedge. In a hyperedge entered through a shared vertex, try each other vertex in this role. Each remaining
+vertex must be continued into exactly one further hyperedge. This decides $w(H)\le k$, and with
+Theorem~\ref{thm:color} it decides $w(G,A)\le k$ for every finite forest $G$ and every set $A$. We do not bound the running time of these generalizations.
+
+\section{The cited theorem}\label{app:cited}
+
+We show that the substructures from $\mathcal S_k$ in a tree $T$ are given by the sets $S$ in \eqref{eq:S} with $\er(R(S))=k-1$.
+In \cite[Definition~3.2]{BDK} the only member of $\mathcal S_1$ is a single vertex, which is fixed. For $k\ge2$ the members of $\mathcal S_k$ arise from vertex-disjoint members of
+$\mathcal S_{k-1}$ and of $\mathcal S_1\cup\cdots\cup\mathcal S_{k-1}$ by joining a new vertex $z$ to one fixed vertex of each, and graphs in
+earlier families are left out. The fixed vertices are those of the two parts. A substructure of $T$ is a subgraph of this kind whose fixed vertices have the same degree in it as in $T$.
+
+By \cite[Proposition~3.4]{BDK} the members of all $\mathcal S_k$ are the graphs $R'$ obtained from trees $R$ by subdividing every edge once, and the fixed vertices are
+those of $R$. We claim that $R'\in\mathcal S_k$ if and only if $\er(R)=k-1$, by induction on $k$. For $k=1$ this is clear. Let $k\ge2$. The vertex $z$ subdivides an edge of $R$ whose
+removal leaves the trees of the two parts. If $R'\in\mathcal S_k$, then these have $\er\le k-2$, so $\er(R)\le k-1$, and equality holds since $R'$ is in no earlier
+family. Conversely, if $\er(R)=k-1$, some edge leaves two trees with $\er\le k-2$, and one of them has $\er=k-2$, since otherwise $\er(R)\le k-2$. So
+$R'$ arises as above, and it is in no earlier family.
+
+Let $R'$ be a substructure of $T$ and let $S$ be the set of its fixed vertices. All edges of $T$ at $S$ belong to $R'$. So every neighbor of $S$ in $T$ is a subdividing vertex and has exactly
+two neighbors in $S$. Hence $S$ is as in \eqref{eq:S}, and $R(S)=R$. Conversely, a set $S$ as in \eqref{eq:S}, with its neighbors and all edges between them, is the graph $R(S)'$, and
+the vertices of $S$ have the same degree in it as in $T$.
+\end{appendices}
+
+\begin{thebibliography}{9}
+
+\bibitem{BHOP}
+G. Bagan, M. Hilaire, N. Oijid and A. Parreau,
+\href{https://arxiv.org/abs/2601.08562v1}{On the parameterized complexity of the Maker-Breaker domination
+game}, arXiv:2601.08562v1, 2026.
+
+\bibitem{BD}
+Cs. Bujt\'as and P. Dokyeesun,
+\href{https://doi.org/10.1016/j.dam.2023.11.015}{Fast winning strategies for Staller in the
+Maker-Breaker domination game}, \emph{Discrete Appl. Math.} \textbf{344} (2024), 10--22. Statement
+numbers refer to \href{https://arxiv.org/abs/2206.12812v1}{arXiv:2206.12812v1}.
+
+\bibitem{BDK}
+Cs. Bujt\'as, P. Dokyeesun and S. Klav\v{z}ar,
+\href{https://doi.org/10.46298/dmtcs.10515}{Maker-Breaker domination game on trees when Staller
+wins}, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{25}:2 (2023), \#12.
+
+\bibitem{DGPR}
+E. Duch\^ene, V. Gledel, A. Parreau and G. Renault,
+\href{https://doi.org/10.1016/j.disc.2020.111955}{Maker-Breaker domination game},
+\emph{Discrete Math.} \textbf{343} (2020), 111955. Statement numbers refer to
+\href{https://arxiv.org/abs/1807.09479v2}{arXiv:1807.09479v2}.
+
+\bibitem{GGS}
+F. Galliot, S. Gravier and I. Sivignon,
+\href{https://arxiv.org/abs/2209.12819v5}{Maker-Breaker is solved in polynomial time on hypergraphs of
+rank 3}, arXiv:2209.12819v5, 2026.
+
+\bibitem{GHY}
+J. Giliberti, M. Hajiaghayi and C. Yun,
+\href{https://arxiv.org/abs/2610.12438v2}{Parallel edge ranking of trees}, arXiv:2610.12438v2, 2026.
+
+\bibitem{LY}
+T. W. Lam and F. L. Yue,
+\href{https://doi.org/10.1007/s004530010076}{Optimal edge ranking of trees in linear time},
+\emph{Algorithmica} \textbf{30} (2001), 12--33.
+
+\bibitem{OP}
+K. Onak and P. Parys,
+\href{https://doi.org/10.1109/FOCS.2006.32}{Generalization of binary search: searching in trees and
+forest-like partial orders}, \emph{Proc. 47th IEEE Symp. Foundations of Computer Science} (2006), 379--388.
+
+\bibitem{TGS}
+P. de la Torre, R. Greenlaw and A. A. Sch\"affer,
+\href{https://doi.org/10.1007/BF01189071}{Optimal edge ranking of trees in polynomial time},
+\emph{Algorithmica} \textbf{13} (1995), 592--618.
+
+\end{thebibliography}
+\end{document}

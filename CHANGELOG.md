@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## staller-speed-trees v1 (December 28, 2026)
+
+- Decides with at most 70n^4 counted operations whether Staller, moving first, wins the Maker-Breaker domination game on a tree with n vertices, given in rooted form, within a given number of moves. The cost of reading the input is not counted. In this cost model it answers the tree case of a question of Bujtás, Dokyeesun and Klavžar.
+- Determines the number of moves on subdivided stars whose legs all have even order, including the case of four or more legs that they left open.
+- Written proof, with the game theorems and algorithms checked in Lean. This work has not yet been reviewed by experts.
+
 ## p-groups-fixed-generators v1 (December 28, 2026)
 
 - Answers Mann’s question. Fix a prime $p$ and an integer $d \ge 2$. Up to isomorphism, the number of groups of order $p^m$ needing exactly $d$ generators is $p^{((d-1)/2+o(1))m^2}$ as $m\to\infty$. The same estimate holds for groups needing at most $d$ generators.

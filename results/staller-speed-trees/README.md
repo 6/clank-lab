@@ -1,4 +1,4 @@
-# Fast wins in the Maker-Breaker domination game on trees
+# Fast Staller wins in the Maker–Breaker domination game on trees, answering the tree case of a question of Bujtás, Dokyeesun and Klavžar
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/staller-speed-trees.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/staller-speed-trees.yml)
 
@@ -46,9 +46,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamStallerSpeedTrees2026,
   author = {Graham, Peter},
-  title = {{Fast wins in the Maker-Breaker domination game on trees}},
+  title = {{Fast Staller wins in the Maker--Breaker domination game on trees, answering the tree case of a question of Bujtás, Dokyeesun and Klavžar}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/staller-speed-trees-v1/results/staller-speed-trees}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/staller-speed-trees-v2/results/staller-speed-trees}},
   doi          = {10.5281/zenodo.25718511}
 }
 ```

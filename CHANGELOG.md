@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## staller-speed-trees v2 (December 28, 2026)
+
+- Retitled; the paper is otherwise unchanged
+
 ## triangle-packing-families v2 (December 28, 2026)
 
 - Retitled to name the conjecture it disproves; the paper is otherwise unchanged

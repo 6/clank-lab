@@ -8,6 +8,7 @@ Zenodo records.
 
 - Shows that when cycles can take zero time, selfish routing with continuing traffic can take arbitrarily many times as long as coordinated routing to deliver the first unit. The case where every cycle takes positive time remains open.
 - Includes Lean proofs of the construction, the equilibrium rates and the comparison with coordinated schedules.
+- Zenodo: [10.5281/zenodo.25719215](https://doi.org/10.5281/zenodo.25719215)
 
 ## staller-speed-trees v1 (December 28, 2026)
 

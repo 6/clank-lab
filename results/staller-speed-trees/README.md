@@ -10,7 +10,7 @@ Written proof, with the game theorems and algorithms checked in Lean; not yet re
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25718511](https://doi.org/10.5281/zenodo.25718511)
+Archived on Zenodo: [doi:10.5281/zenodo.25726789](https://doi.org/10.5281/zenodo.25726789)
 
 ## Abstract
 
@@ -49,6 +49,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Fast Staller wins in the Maker--Breaker domination game on trees, answering the tree case of a question of Bujtás, Dokyeesun and Klavžar}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/staller-speed-trees-v2/results/staller-speed-trees}},
-  doi          = {10.5281/zenodo.25718511}
+  doi          = {10.5281/zenodo.25726789}
 }
 ```

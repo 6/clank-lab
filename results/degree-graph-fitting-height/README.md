@@ -1,4 +1,4 @@
-# Fitting heights bounded by character degree graphs
+# Proof of Lewis's conjecture on Fitting height and character degree graphs of solvable groups
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/degree-graph-fitting-height.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/degree-graph-fitting-height.yml)
 
@@ -61,9 +61,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamDegreeGraphFittingHeight2026,
   author       = {Graham, Peter},
-  title        = {{Fitting heights bounded by character degree graphs}},
+  title        = {{Proof of Lewis's conjecture on Fitting height and character degree graphs of solvable groups}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/degree-graph-fitting-height-v1/results/degree-graph-fitting-height}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/degree-graph-fitting-height-v2/results/degree-graph-fitting-height}},
   doi          = {10.5281/zenodo.25686753}
 }
 ```

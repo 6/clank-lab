@@ -1,4 +1,4 @@
-# Triangular disk packings are not tight
+# Disproof of the Graham–Lubachevsky tightness conjecture for disk packings in triangles
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/triangle-packing-families.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/triangle-packing-families.yml)
 
@@ -61,9 +61,9 @@ We compared Paolo Amore's [numerical packings](https://doi.org/10.5281/zenodo.75
 ```bibtex
 @misc{GrahamTrianglePackingFamilies2026,
   author = {Graham, Peter},
-  title = {{Triangular disk packings are not tight}},
+  title = {{Disproof of the Graham--Lubachevsky tightness conjecture for disk packings in triangles}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-packing-families-v1/results/triangle-packing-families}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-packing-families-v2/results/triangle-packing-families}},
   doi          = {10.5281/zenodo.25722022}
 }
 ```

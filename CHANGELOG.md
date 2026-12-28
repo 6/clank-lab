@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## p-groups-fixed-generators v1 (December 28, 2026)
+
+- Answers Mann’s question. Fix a prime $p$ and an integer $d \ge 2$. Up to isomorphism, the number of groups of order $p^m$ needing exactly $d$ generators is $p^{((d-1)/2+o(1))m^2}$ as $m\to\infty$. The same estimate holds for groups needing at most $d$ generators.
+- The new lower bound comes from counting chains of normal subgroups of a free group. Each chain is determined by its last subgroup.
+- The theorem and both lemmas are checked in Lean. This work has not yet been reviewed by experts.
+
 ## subcubic-packing-coloring v1 (December 28, 2026)
 
 - Proves that every connected graph of maximum degree at most three, other than the Petersen graph, has a (1,2,2,2,2,2)-packing coloring, answering a question of Gastineau and Togni.

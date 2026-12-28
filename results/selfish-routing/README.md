@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25719215](https://doi.org/10.5281/zenodo.25719215)
+Archived on Zenodo: [doi:10.5281/zenodo.25730622](https://doi.org/10.5281/zenodo.25730622)
 
 ## Abstract
 
@@ -48,6 +48,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Selfish routing can be arbitrarily slower than coordinated routing with zero-time cycles}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/selfish-routing-v2/results/selfish-routing}},
-  doi          = {10.5281/zenodo.25719215}
+  doi          = {10.5281/zenodo.25730622}
 }
 ```

@@ -7,6 +7,7 @@ Zenodo records.
 ## selfish-routing v2 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged.
+- Zenodo: [10.5281/zenodo.25730622](https://doi.org/10.5281/zenodo.25730622)
 
 ## ffd-monotonicity v2 (December 28, 2026)
 

@@ -8,7 +8,7 @@ Written proof, with the theorem proved in Lean from two published theorems; not 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25664965](https://doi.org/10.5281/zenodo.25664965)
+Archived on Zenodo: [doi:10.5281/zenodo.25727253](https://doi.org/10.5281/zenodo.25727253)
 
 ## Abstract
 
@@ -46,6 +46,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{A classification-free count of reflection factorizations of Coxeter elements, answering Douvropoulos}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/coxeter-factorizations-v2/results/coxeter-factorizations}},
-  doi          = {10.5281/zenodo.25664965}
+  doi          = {10.5281/zenodo.25727253}
 }
 ```

@@ -7,6 +7,7 @@ Zenodo records.
 ## increasing-paths v2 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged
+- Zenodo: [10.5281/zenodo.25726848](https://doi.org/10.5281/zenodo.25726848)
 
 ## staller-speed-trees v2 (December 28, 2026)
 

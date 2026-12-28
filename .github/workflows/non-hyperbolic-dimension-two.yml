@@ -1,0 +1,99 @@
+name: Check non-hyperbolic-dimension-two
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/non-hyperbolic-dimension-two/**'
+      - '.github/workflows/non-hyperbolic-dimension-two.yml'
+  pull_request:
+    paths:
+      - 'results/non-hyperbolic-dimension-two/**'
+      - '.github/workflows/non-hyperbolic-dimension-two.yml'
+permissions:
+  contents: read
+jobs:
+  lean:
+    name: Lean proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/non-hyperbolic-dimension-two/lean
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Lean through elan (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install Lean through elan (fleet runner)
+        if: runner.environment == 'self-hosted'
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-aarch64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned Lean toolchain
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build proof, statement and axiom checks
+        run: lake build
+
+  check:
+    name: Check non-hyperbolic-dimension-two
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install TinyTeX
+        run: |
+          version=v2026.12
+          # https://github.com/rstudio/tinytex-releases/releases/tag/v2026.12
+          case "$(uname -m)" in
+            x86_64)
+              arch=x86_64
+              tex_bin=x86_64-linux
+              sha256=f47dda250c8152ccd0b6f793daf6c87b6172d5bf23587e31cb299a24594f0d03
+              ;;
+            aarch64|arm64)
+              arch=arm64
+              tex_bin=aarch64-linux
+              sha256=a8aa7df05c7a6a5312abd3e7efe0c7486e35aa616b0f2df3197225a3dd36b423
+              ;;
+            *) echo "Unsupported TinyTeX architecture" >&2; exit 1 ;;
+          esac
+          install_dir=$(mktemp -d "$RUNNER_TEMP/tinytex.XXXXXX")
+          archive="$install_dir/tinytex.tar.xz"
+          curl --fail --location --retry 3 \
+            "https://github.com/rstudio/tinytex-releases/releases/download/$version/TinyTeX-linux-$arch-$version.tar.xz" \
+            --output "$archive"
+          printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check
+          tar -xJf "$archive" -C "$install_dir"
+          printf '%s\n' "$install_dir/.TinyTeX/bin/$tex_bin" >> "$GITHUB_PATH"
+      - name: Check the paper files and rebuild the PDF
+        working-directory: results/non-hyperbolic-dimension-two/paper
+        run: |
+          sha256sum --check <<'HASHES'
+          043ea4cf0ebab296c7e05506fca93b161fb36d34104694c284f4c25d24926a5d  paper.tex
+          d6809ffb213337075a30e1c321aa30ccdcee262cc38a03e11bd9343ab7093df9  paper.pdf
+          HASHES
+          build_dir=$(mktemp -d "$RUNNER_TEMP/non-hyperbolic-dimension-two-paper.XXXXXX")
+          latexmk -norc -pdf -interaction=nonstopmode -halt-on-error -outdir="$build_dir" paper.tex
+          test -s "$build_dir/paper.pdf"
+          if grep -E 'undefined (references|citations)|multiply defined' "$build_dir/paper.log"; then
+            exit 1
+          fi

@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## floating-probe-engine v2 (December 28, 2026)
+
+- Retitled; the paper is otherwise unchanged
+
 ## coxeter-factorizations v2 (December 28, 2026)
 
 - The title now names Theo Douvropoulos, who asked for a uniform proof of the count. The theorem, proof and checks are unchanged.

@@ -1,4 +1,4 @@
-# An elastic bound for thermoelectric engines with a floating probe
+# Floating-probe engines never beat elastic thermoelectric engines at fixed power, answering a question of Whitney
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/floating-probe-engine.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/floating-probe-engine.yml)
 
@@ -43,9 +43,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamFloatingProbeEngine2026,
   author = {Graham, Peter},
-  title = {{An elastic bound for thermoelectric engines with a floating probe}},
+  title = {{Floating-probe engines never beat elastic thermoelectric engines at fixed power, answering a question of Whitney}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/floating-probe-engine-v1/results/floating-probe-engine}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/floating-probe-engine-v2/results/floating-probe-engine}},
   doi          = {10.5281/zenodo.25686586}
 }
 ```

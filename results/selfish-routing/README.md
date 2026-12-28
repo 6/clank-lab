@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25719215](https://doi.org/10.5281/zenodo.25719215)
+
 ## Abstract
 
 When traffic keeps entering a network at a constant rate, selfish routing can take arbitrarily many times as long as coordinated routing to deliver the first unit of traffic. We use the fluid-queue equilibrium equations of Correa, Cristi and Oosterwijk on each arc and allow directed cycles whose uncongested (free) travel times sum to zero. We leave open whether the ratio is bounded if every cycle must take positive time. We prescribe arrival times and use Farkas's lemma to find suitable arc capacities. Lean checks the construction, the equilibrium rates and the comparison with coordinated schedules.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Unbounded makespan ratios for selfish routing with zero-time cycles allowed}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/selfish-routing-v1/results/selfish-routing}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/selfish-routing-v1/results/selfish-routing}},
+  doi          = {10.5281/zenodo.25719215}
 }
 ```

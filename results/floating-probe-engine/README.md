@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25686586](https://doi.org/10.5281/zenodo.25686586)
+Archived on Zenodo: [doi:10.5281/zenodo.25728493](https://doi.org/10.5281/zenodo.25728493)
 
 ## Abstract
 
@@ -46,6 +46,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Floating-probe engines never beat elastic thermoelectric engines at fixed power, answering a question of Whitney}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/floating-probe-engine-v2/results/floating-probe-engine}},
-  doi          = {10.5281/zenodo.25686586}
+  doi          = {10.5281/zenodo.25728493}
 }
 ```

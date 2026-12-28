@@ -7,6 +7,7 @@ Zenodo records.
 ## common-disk v3 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged.
+- Zenodo: [10.5281/zenodo.25728596](https://doi.org/10.5281/zenodo.25728596)
 
 ## floating-probe-engine v2 (December 28, 2026)
 

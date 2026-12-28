@@ -1,4 +1,4 @@
-# Increasing paths in edge-ordered complete graphs can be sublinear
+# No linear lower bound for increasing paths in edge-ordered complete graphs, answering a question of Bucić, Kwan, Pokrovskiy, Sudakov, Tran and Wagner
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/increasing-paths.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/increasing-paths.yml)
 
@@ -43,9 +43,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamIncreasingPaths2026,
   author = {Graham, Peter},
-  title = {{Increasing paths in edge-ordered complete graphs can be sublinear}},
+  title = {{No linear lower bound for increasing paths in edge-ordered complete graphs, answering a question of Bucić, Kwan, Pokrovskiy, Sudakov, Tran and Wagner}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/increasing-paths-v1/results/increasing-paths}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/increasing-paths-v2/results/increasing-paths}},
   doi          = {10.5281/zenodo.25705848}
 }
 ```

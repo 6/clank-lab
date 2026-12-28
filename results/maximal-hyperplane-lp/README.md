@@ -8,7 +8,7 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25059083](https://doi.org/10.5281/zenodo.25059083)
+Archived on Zenodo: [doi:10.5281/zenodo.25706774](https://doi.org/10.5281/zenodo.25706774)
 
 ## Abstract
 
@@ -47,6 +47,6 @@ Apache-2.0 (see the repository's LICENSE).
   title        = {{An explicit counterexample to Skrzypek's maximal hyperplane conjecture in dimension fourteen}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/maximal-hyperplane-lp-v2/results/maximal-hyperplane-lp}},
-  doi          = {10.5281/zenodo.25059083}
+  doi          = {10.5281/zenodo.25706774}
 }
 ```

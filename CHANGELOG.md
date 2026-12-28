@@ -7,6 +7,7 @@ Zenodo records.
 ## multidimensional-congestion v2 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged
+- Zenodo: [10.5281/zenodo.25726951](https://doi.org/10.5281/zenodo.25726951)
 
 ## increasing-paths v2 (December 28, 2026)
 

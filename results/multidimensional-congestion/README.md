@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25666006](https://doi.org/10.5281/zenodo.25666006)
+Archived on Zenodo: [doi:10.5281/zenodo.25726951](https://doi.org/10.5281/zenodo.25726951)
 
 ## Abstract
 
@@ -46,6 +46,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{The exact price of anarchy under presumed costs in multidimensional congestion games with affine costs, proving a conjecture of Bilò, Flammini, Gallotti and Vinci}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/multidimensional-congestion-v2/results/multidimensional-congestion}},
-  doi          = {10.5281/zenodo.25666006}
+  doi          = {10.5281/zenodo.25726951}
 }
 ```

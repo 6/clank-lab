@@ -7,6 +7,7 @@ Zenodo records.
 ## coxeter-factorizations v2 (December 28, 2026)
 
 - The title now names Theo Douvropoulos, who asked for a uniform proof of the count. The theorem, proof and checks are unchanged.
+- Zenodo: [10.5281/zenodo.25727253](https://doi.org/10.5281/zenodo.25727253)
 
 ## degree-graph-fitting-height v2 (December 28, 2026)
 

@@ -1,4 +1,4 @@
-# A fixed-point-free volume-preserving flow on 3-space with uniformly bounded orbits
+# A volume-preserving flow on 3-space with no rest points and uniformly bounded orbits, answering Kuperberg
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/volume-preserving-bounded-orbits.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/volume-preserving-bounded-orbits.yml)
 
@@ -45,9 +45,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamVolumePreservingBoundedOrbits2026,
   author = {Graham, Peter},
-  title = {{A fixed-point-free volume-preserving flow on 3-space with uniformly bounded orbits}},
+  title = {{A volume-preserving flow on 3-space with no rest points and uniformly bounded orbits, answering Kuperberg}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/volume-preserving-bounded-orbits-v2/results/volume-preserving-bounded-orbits}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/volume-preserving-bounded-orbits-v3/results/volume-preserving-bounded-orbits}},
   doi          = {10.5281/zenodo.25686457}
 }
 ```

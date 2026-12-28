@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## volume-preserving-bounded-orbits v3 (December 28, 2026)
+
+- Retitled; the paper is otherwise unchanged
+
 ## common-disk v3 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged.

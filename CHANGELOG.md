@@ -11,6 +11,7 @@ Zenodo records.
 ## staller-speed-trees v2 (December 28, 2026)
 
 - Retitled; the paper is otherwise unchanged
+- Zenodo: [10.5281/zenodo.25726789](https://doi.org/10.5281/zenodo.25726789)
 
 ## triangle-packing-families v2 (December 28, 2026)
 

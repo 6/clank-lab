@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25705848](https://doi.org/10.5281/zenodo.25705848)
+
 ## Abstract
 
 In 1971, Václav Chvátal and János Komlós asked how long a path with increasing edges one can find in every ordering of the edges of the complete graph $K_n$. We show that for every $n\ge16$ some ordering has no increasing path longer than $128n\log\log n/\log n$. So no linear lower bound holds, which answers in the negative a question that Matija Bucić, Matthew Kwan, Alexey Pokrovskiy, Benny Sudakov, Tuan Tran and Adam Zsolt Wagner raised after proving the lower bound $n^{1-o(1)}$. When $n=2m$ is a power of 2, the ordering takes the edges inside each half of the vertices first, by recursion, and then the edges between the halves in the order given by a random labeling of the complete bipartite graph $K_{m,m}$. That labeling is recursive too: it splits each side into halves 0 and 1 and puts the edges between halves with the same number before the edges between halves with different numbers, where the vertices are randomly permuted, so after many edges in the first part a long continuation into the second is unlikely to stay disjoint from the vertices already visited in the first. The theorem is checked in Lean.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Increasing paths in edge-ordered complete graphs can be sublinear}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/increasing-paths-v1/results/increasing-paths}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/increasing-paths-v1/results/increasing-paths}},
+  doi          = {10.5281/zenodo.25705848}
 }
 ```

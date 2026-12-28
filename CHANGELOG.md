@@ -9,6 +9,7 @@ Zenodo records.
 - Shows that for $n\ge16$ some ordering of the edges of the complete graph $K_n$ has no increasing path longer than $128n\log\log n/\log n$.
 - Answers in the negative the question whether every ordering has an increasing path of length at least $cn$ for a fixed $c>0$.
 - Includes the full proof in Lean.
+- Zenodo: [10.5281/zenodo.25705848](https://doi.org/10.5281/zenodo.25705848)
 
 ## subdivided-star-ic-index v1 (December 27, 2026)
 

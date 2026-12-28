@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## subcubic-packing-coloring v1 (December 28, 2026)
+
+- Proves that every connected graph of maximum degree at most three, other than the Petersen graph, has a (1,2,2,2,2,2)-packing coloring, answering a question of Gastineau and Togni.
+- The Lean proof assumes the theorem of Kostochka and Yancey on the edges of critical graphs. This work has not yet been reviewed by experts.
+
 ## non-hyperbolic-dimension-two v1 (December 28, 2026)
 
 - Constructs a finitely presented group of cohomological dimension two that is not hyperbolic and contains no Baumslag–Solitar subgroup, answering a question recorded by Linton and Nyberg-Brodda.

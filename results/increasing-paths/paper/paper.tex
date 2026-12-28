@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{upquote}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Increasing paths in edge-ordered complete graphs can be sublinear}
+}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{Increasing paths in edge-ordered complete graphs can be sublinear}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1971, V\'aclav Chv\'atal and J\'anos Koml\'os asked how long a path with increasing edges one can find in every ordering of the edges of the complete graph $K_n$. We show that for every $n\ge16$ some ordering has no increasing path longer than $128n\log\log n/\log n$. So no linear lower bound holds, which answers in the negative a question that Matija Buci\'c, Matthew Kwan, Alexey Pokrovskiy, Benny Sudakov, Tuan Tran and Adam Zsolt Wagner raised after proving the lower bound $n^{1-o(1)}$. When $n=2m$ is a power of 2, the ordering takes the edges inside each half of the vertices first, by recursion, and then the edges between the halves in the order given by a random labeling of the complete bipartite graph $K_{m,m}$. That labeling is recursive too: it splits each side into halves 0 and 1 and puts the edges between halves with the same number before the edges between halves with different numbers, where the vertices are randomly permuted, so after many edges in the first part a long continuation into the second is unlikely to stay disjoint from the vertices already visited in the first. The theorem is checked in Lean.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization and the text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification:} 05C38, 05C55, 05D40. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Order the edges of the complete graph $K_n$. A path is \emph{increasing} if its edges, in the order of travel, increase in this ordering. Paths repeat no vertex, and their length is their number of edges. Let $f(K_n)$ be the largest $\ell$ such that every ordering of the edges of $K_n$ has an increasing path of length $\ell$. Chv\'atal and Koml\'os \cite{ck1971} asked for the value of $f(K_n)$. Graham and Kleitman \cite{gk1973} proved that $f(K_n)=\Omega(\sqrt n)$, and Milans \cite{milans2017} improved this to $\Omega((n/\log n)^{2/3})$. Buci\'c, Kwan, Pokrovskiy, Sudakov, Tran and Wagner \cite{bkpstw2020} proved
+\[
+f(K_n)\ge \frac{n}{2^{O(\sqrt{\log n\log\log n})}}=n^{1-o(1)} .
+\]
+In the other direction, Calderbank, Chung and Sturtevant \cite{ccs1984} proved that $f(K_n)\le(1/2+o(1))n$. Buci\'c et al.\ call it the prevailing conjecture that $f(K_n)$ is linear in $n$, and they ask whether $f(K_n)=\Omega(n)$, or even $f(K_n)\ge(1/2-o(1))n$, as Calderbank, Chung and Sturtevant had asked. We show that the answer to both questions is no. Throughout, $\log$ denotes the natural logarithm.
+
+\begin{theorem}\label{thm:main}
+\textup{(a)} For every $n\ge16$,
+\[
+f(K_n)\le \frac{128n\log\log n}{\log n}.
+\]
+\textup{(b)} There is no $c>0$ such that $f(K_n)\ge cn$ for all $n\ge2$.
+\end{theorem}
+
+We have not tried to improve the constant. The lower bound of Buci\'c et al.\ \cite{bkpstw2020} and part (a) leave $f(K_n)$ between $n/2^{O(\sqrt{\log n\log\log n})}$ and $O(n\log\log n/\log n)$.
+
+The main step is an ordering of the edges of the complete bipartite graph $K_{m,m}$, where $m=2^k$, whose increasing paths have length $O(m\log k/k)$. It comes from the random labeling of the edges by $0,\dots,m-1$ in Lemma~\ref{lem:count}, which is built by recursion in $k$ steps. Each step splits each side of the graph into two halves, numbered 0 and 1. The edges between halves with the same number come first, labeled as in the previous step. The edges between halves with different numbers come after them, labeled by an independent copy of the previous step whose vertices are permuted at random. If an increasing path has many edges in both parts, then in the second part it keeps returning to a half that it has already visited, and such a continuation is unlikely to stay disjoint from the vertices already visited there. Lemma~\ref{lem:count} bounds the expected number of nondecreasing paths of length $r$ from a given vertex by $\binom mr$, the number of ways to choose $r$ of the $m$ labels, times a factor that collects the small probabilities from all $k$ steps. For long paths this factor outweighs $\binom mr$, so the expected number of long increasing paths is less than 1.
+
+To order the edges of $K_{2m}$, we split the vertices into two halves of size $m$. The edges inside each half come first, ordered by recursion, and the edges between the halves follow in the bipartite ordering.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+We label edges by integers and allow equal labels. A path is \emph{nondecreasing} if its labels never decrease in the order of travel. If we order the edges by their labels, with ties broken arbitrarily, then every increasing path is nondecreasing.
+
+\begin{lemma}\label{lem:count}
+Let $k\ge0$ and $m=2^k$. There is a random labeling of the edges of $K_{m,m}$ with labels in $\{0,\dots,m-1\}$ such that, for every vertex $v$ and every $r\ge0$, the expected number of nondecreasing paths of length $r$ that start at $v$ is at most
+\[
+\binom mr e^{-\psi_k(r)},\qquad\text{where}\quad \psi_k(r)=\frac{r^2(k+1)}{8m}-\Bigl(\frac58-\frac1{2m}\Bigr)r .
+\]
+\end{lemma}
+
+\begin{proof}
+We use induction on $k$. For $k=0$ there is one edge, and $\psi_0(0)=\psi_0(1)=0$. Suppose that the lemma holds for $k$, and let $m=2^k$. Let $T$ and $T'$ be independent random labelings of $K_{m,m}$ as in the lemma, where each side of $K_{m,m}$ is a copy of $\{1,\dots,m\}$, and let $\sigma$ be an independent uniformly random permutation of $\{1,\dots,m\}$. Split each side of $K_{2m,2m}$ into two halves, with indices 0 and 1, and let each half be a copy of $\{1,\dots,m\}$. For $x$ on the first side and $y$ on the second, the edge $xy$ gets the label $T(x,y)$ if $x$ and $y$ lie in halves with the same index, and the label $m+T'(\sigma(x),\sigma(y))$ otherwise.
+
+Let $P$ be a nondecreasing path of length $r$ from $v$. It consists of a path $P_1$ of some length $r_1$ with labels less than $m$, followed by a path $P_2$ of length $r_2=r-r_1$ with labels at least $m$. Let $w$ be the last vertex of $P_1$, and let $X$ be the half that contains $w$. Along $P_1$ the index of the half stays the same, and along $P_2$ both the side and the index change at each step. So $P_2$ alternates between $X$ and a half that $P_1$ does not meet, and $P_1$ and $P_2$ can meet only in $X$. Apart from $w$, the path $P_1$ has $a=\lfloor r_1/2\rfloor$ vertices in $X$, and $P_2$ has $b=\lfloor r_2/2\rfloor$.
+
+Fix $T$, $P_1$ and $T'$. The permutation $\sigma$ maps $P_2$ to a nondecreasing path $Q$ in the labeling $T'$, whose first vertex $q=\sigma(w)$ lies on the same side as $w$. Conversely, let $Q$ be a nondecreasing path of length $r_2$ in $T'$ whose first vertex $q$ lies on the side of $w$. Apart from $q$, it has $b$ vertices on this side. It arises from a path $P_2$ that meets $P_1$ only in $w$ if and only if $\sigma(w)=q$ and the preimages of these $b$ vertices avoid the $a$ vertices of $P_1$ in $X$ other than $w$. The probability of this is
+\[
+\frac1m\binom{m-1-a}{b}\Big/\binom{m-1}{b}\le\frac1m\,e^{-ab/m}.
+\]
+There are $m$ choices of $q$ on the side of $w$, and for each of them the expected number of paths $Q$ is at most $\binom m{r_2}e^{-\psi_k(r_2)}$. So the expected number of nondecreasing paths of length $r$ from $v$ is at most
+\[
+\sum_{r_1+r_2=r}\binom m{r_1}\binom m{r_2}\exp\Bigl(-\psi_k(r_1)-\psi_k(r_2)-\frac{ab}m\Bigr).
+\]
+Since $\lfloor x/2\rfloor\ge(x-1)/2$ for integers $x$, we have $ab\ge(r_1r_2-r_1-r_2)/4$, also if $r_1$ or $r_2$ is 0. A direct computation then gives
+\[
+\psi_k(r_1)+\psi_k(r_2)+\frac{ab}m-\psi_{k+1}(r)\ \ge\ \frac{k(r_1-r_2)^2}{16m}\ \ge\ 0 ,
+\]
+and the lemma for $k+1$ follows from $\sum_{r_1+r_2=r}\binom m{r_1}\binom m{r_2}=\binom{2m}r$.
+\end{proof}
+
+\begin{lemma}\label{lem:bip}
+Let $k\ge3$ and $m=2^k$. The edges of $K_{m,m}$ can be labeled with $\{0,\dots,m-1\}$ so that no nondecreasing path is longer than $16m\log k/k$.
+\end{lemma}
+
+\begin{proof}
+Let $r$ be the least integer greater than $16m\log k/k$. We show that in Lemma~\ref{lem:count} the expected number of nondecreasing paths of length $r$ is less than 1. This is enough, because the first $r$ edges of a longer nondecreasing path form a nondecreasing path. If $r>m$, then $\binom mr=0$. Otherwise let $c=r/m\le1$. There are $2m$ starting vertices and $\binom mr\le(e/c)^{cm}$, so the expected number is at most
+\[
+\exp\Bigl(\log(2m)+cm\Bigl(\log\frac1c+1+\frac58-\frac{(k+1)c}8\Bigr)\Bigr).
+\]
+Since $c\ge16\log k/k$ and $\log k\ge1$, we have $\log\frac1c\le\log k-\log16$ and $\frac{(k+1)c}8\ge2\log k$. So the inner bracket is less than $-\log k$, and the exponent is less than $(k+1)\log2-16\cdot2^k(\log k)^2/k$. This is negative, because $16\cdot2^k>k(k+1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $F(N)$ be the least $L$ such that the edges of $K_N$ can be labeled with no nondecreasing path longer than $L$. Then $f(K_N)\le F(N)$. If the edges of $K_{m,m}$ can be labeled with no nondecreasing path longer than $L$, then
+\[
+F(2m)\le F(m)+L .
+\]
+To see this, split the $2m$ vertices into halves, label the edges inside each half so that no nondecreasing path there is longer than $F(m)$, and label the edges between the halves so that no nondecreasing path there is longer than $L$, with labels larger than all those inside the halves. A nondecreasing path then has a first part inside one half and a second part between the halves.
+
+Let $m=2^k$. By Lemma~\ref{lem:count} with $r=m+1$ we can take $L=2^k$, and for $k\ge3$ we can take $L=16\lambda_k$, where $\lambda_k=2^k\log k/k$, by Lemma~\ref{lem:bip}. We claim that $F(2^k)\le32\lambda_k$ for $k\ge3$. Indeed, $F(8)\le1+2+4=7\le32\lambda_3$. If the claim holds for $k$, then $F(2^{k+1})\le48\lambda_k\le32\lambda_{k+1}$, because $\frac{\log(k+1)}{k+1}\ge\frac34\cdot\frac{\log k}k$ for $k\ge3$.
+
+Let $n\ge16$, and let $k\ge4$ be the integer with $2^{k-1}<n\le2^k$. By restriction to $n$ of the $2^k$ vertices, $f(K_n)\le F(n)\le F(2^k)\le32\lambda_k$. Here $2^k<2n$ and $k\ge\log n$. Also $k\le1+\log n/\log2\le(\log n)^2$, so $\log k\le2\log\log n$. Together, $f(K_n)\le32\cdot2n\cdot2\log\log n/\log n$, which is part (a). Part (b) follows, since $\log\log n/\log n$ tends to 0.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib, with no cited theorem assumed. The files (Lean 4.34.0, Mathlib commit \texttt{5ed2965256}) are at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/increasing-paths-v1/results/increasing-paths}\end{center}
+with build instructions. Running \texttt{lake build} in \texttt{lean/} checks the proof, the statements and the axioms they use. Parts (a) and (b) are stated in \texttt{Challenge.lean} as follows.
+{\footnotesize\begin{verbatim}
+theorem increasing_path_le (n : ℕ) (hn : 16 ≤ n) :
+    ∃ f : Sym2 (Fin n) → ℕ, Function.Injective f ∧
+      ∀ (u v : Fin n) (p : (SimpleGraph.completeGraph (Fin n)).Walk u v),
+        p.IsPath → (p.edges.map f).Pairwise (· < ·) →
+        (p.length : ℝ) ≤ 128 * n * Real.log (Real.log n) / Real.log n
+
+theorem no_linear_bound :
+    ¬ ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → ∀ f : Sym2 (Fin n) → ℕ, Function.Injective f →
+      ∃ (u v : Fin n) (p : (SimpleGraph.completeGraph (Fin n)).Walk u v),
+        p.IsPath ∧ (p.edges.map f).Pairwise (· < ·) ∧ c * n ≤ p.length
+\end{verbatim}}
+Here \texttt{f} gives different numbers to different unordered pairs of vertices, so it orders the edges, and every ordering of the edges arises in this way. The walk \texttt{p} runs from \texttt{u} to \texttt{v}, \texttt{p.length} is its number of edges, \texttt{IsPath} says that it repeats no vertex, and \texttt{Pairwise} says that the numbers of its edges increase in the order of travel. The first statement says that some ordering has only increasing paths of length at most $128n\log\log n/\log n$, which is the bound on $f(K_n)$. The second says that no $c>0$ has the property that, for every $n\ge2$, every ordering has an increasing path of length at least $cn$.
+
+The Lean proof follows the argument above. Lemmas~\ref{lem:count} and~\ref{lem:bip} are \texttt{expected\_paths\_le} and \texttt{bipartite\_labeling} in \texttt{Lemmas.lean}, where a random labeling is a finite nonempty family of labelings with the uniform distribution. The proofs use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{bkpstw2020} M. Buci\'c, M. Kwan, A. Pokrovskiy, B. Sudakov, T. Tran and A. Z. Wagner, Nearly-linear monotone paths in edge-ordered graphs, \emph{Israel J. Math.} \textbf{238} (2020), 663--685, \href{https://doi.org/10.1007/s11856-020-2035-7}{doi:10.1007/s11856-020-2035-7}, \href{https://arxiv.org/abs/1809.01468}{arXiv:1809.01468}.
+\bibitem{ccs1984} A. R. Calderbank, F. R. K. Chung and D. G. Sturtevant, Increasing sequences with nonzero block sums and increasing paths in edge-ordered graphs, \emph{Discrete Math.} \textbf{50} (1984), 15--28, \href{https://doi.org/10.1016/0012-365X(84)90031-1}{doi:10.1016/0012-365X(84)90031-1}.
+\bibitem{ck1971} V. Chv\'atal and J. Koml\'os, Some combinatorial theorems on monotonicity, \emph{Canad. Math. Bull.} \textbf{14} (1971), 151--157, \href{https://doi.org/10.4153/CMB-1971-028-8}{doi:10.4153/CMB-1971-028-8}.
+\bibitem{gk1973} R. L. Graham and D. J. Kleitman, Increasing paths in edge ordered graphs, \emph{Period. Math. Hungar.} \textbf{3} (1973), 141--148, \href{https://doi.org/10.1007/BF02018469}{doi:10.1007/BF02018469}.
+\bibitem{milans2017} K. G. Milans, Monotone paths in dense edge-ordered graphs, \emph{J. Comb.} \textbf{8} (2017), 423--437, \href{https://doi.org/10.4310/joc.2017.v8.n3.a2}{doi:10.4310/joc.2017.v8.n3.a2}, \href{https://arxiv.org/abs/1509.02143}{arXiv:1509.02143}.
+\end{thebibliography}
+\end{document}

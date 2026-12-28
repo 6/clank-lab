@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## increasing-paths v1 (December 27, 2026)
+
+- Shows that for $n\ge16$ some ordering of the edges of the complete graph $K_n$ has no increasing path longer than $128n\log\log n/\log n$.
+- Answers in the negative the question whether every ordering has an increasing path of length at least $cn$ for a fixed $c>0$.
+- Includes the full proof in Lean.
+
 ## subdivided-star-ic-index v1 (December 27, 2026)
 
 - Proves that for every $n\ge 4$ the star with $n$ edges, each subdivided once, has IC-index $3^n+3$, as Salehi, Lee and Khatirinejad conjectured in 2005.

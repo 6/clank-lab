@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## non-hyperbolic-dimension-two v1 (December 28, 2026)
+
+- Constructs a finitely presented group of cohomological dimension two that is not hyperbolic and contains no Baumslag–Solitar subgroup, answering a question recorded by Linton and Nyberg-Brodda.
+- The Lean proof assumes four published theorems. This work has not yet been reviewed by experts.
+
 ## maximal-hyperplane-lp v2 (December 28, 2026)
 
 - Correction: earlier published results already imply that Skrzypek's conjecture is false. Version 1, titled "Skrzypek's maximal hyperplane conjecture is false", did not say so and overstated what was new. Lewicki and Skrzypek's 2016 formula for the constant of the zero-sum hyperplane (Theorem 2.28), with Shekhtman and Skrzypek's 2009 direct-sum formula, implies that the conjecture fails for every $p\ne 2$ in infinitely many dimensions, without naming one.

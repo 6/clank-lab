@@ -10,6 +10,8 @@ Written proof, with the game theorems and algorithms checked in Lean; not yet re
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25718511](https://doi.org/10.5281/zenodo.25718511)
+
 ## Abstract
 
 In the Maker-Breaker domination game two players alternately claim vertices of a graph, and one of them, Staller, plays as Maker: she wins if she claims some vertex and all its neighbors. We give an algorithm that decides, for a tree on $n$ vertices in rooted form and a positive integer $k$, whether Staller, moving first, can win within $k$ of her moves, with at most $70n^4$ elementary operations on integers at most $2^{n-1}n$, not counting reading the input or capping $k$ at $n$. It extends a rule of Giliberti, Hajiaghayi and Yun for edge rankings, certain edge labelings of a given tree, to trees chosen inside the input tree, and, with each operation counted as one, it answers the tree case of a question of Bujtás, Dokyeesun and Klavžar. We also determine the number of moves she needs on subdivided stars whose legs, not counting the center, all have an even number of vertices, including the case of four or more legs that they left open. The paper derives both results from an exact description of how fast Maker can claim a whole hyperedge of a finite hypergraph with nonempty hyperedges whose vertex-hyperedge incidence graph has no cycle. The results are checked in Lean, with those for the tree algorithm and the stars proved there from the published characterization of Bujtás, Dokyeesun and Klavžar.
@@ -46,6 +48,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Fast wins in the Maker-Breaker domination game on trees}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/staller-speed-trees-v1/results/staller-speed-trees}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/staller-speed-trees-v1/results/staller-speed-trees}},
+  doi          = {10.5281/zenodo.25718511}
 }
 ```

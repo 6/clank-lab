@@ -14,6 +14,7 @@ Zenodo records.
 - Decides with at most 70n^4 counted operations whether Staller, moving first, wins the Maker-Breaker domination game on a tree with n vertices, given in rooted form, within a given number of moves. The cost of reading the input is not counted. In this cost model it answers the tree case of a question of Bujtás, Dokyeesun and Klavžar.
 - Determines the number of moves on subdivided stars whose legs all have even order, including the case of four or more legs that they left open.
 - Written proof, with the game theorems and algorithms checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25718511](https://doi.org/10.5281/zenodo.25718511)
 
 ## p-groups-fixed-generators v1 (December 28, 2026)
 

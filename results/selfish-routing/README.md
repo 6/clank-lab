@@ -1,4 +1,4 @@
-# Unbounded makespan ratios for selfish routing with zero-time cycles allowed
+# Selfish routing can be arbitrarily slower than coordinated routing with zero-time cycles
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/selfish-routing.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/selfish-routing.yml)
 
@@ -45,9 +45,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamSelfishRouting2026,
   author = {Graham, Peter},
-  title = {{Unbounded makespan ratios for selfish routing with zero-time cycles allowed}},
+  title = {{Selfish routing can be arbitrarily slower than coordinated routing with zero-time cycles}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/selfish-routing-v1/results/selfish-routing}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/selfish-routing-v2/results/selfish-routing}},
   doi          = {10.5281/zenodo.25719215}
 }
 ```

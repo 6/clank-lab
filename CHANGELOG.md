@@ -9,6 +9,7 @@ Zenodo records.
 - Shows that $c(m)$ disks can be added to a full triangle with $m$ rows at a cost in side that tends to zero exactly when $c(m)/m$ does. Graham and Lubachevsky believed in 1995 that even one disk costs a fixed positive amount.
 - Shows that their conjectured packings for $T(2k)+1$, $T(2k+1)+1$ and $T(3k+1)+2$ disks are not optimal for any $k$ from 734, 734 and 759 on, also proved in Lean.
 - Includes the packings with exact checks, and one more at $T(1440)+1$ disks.
+- Zenodo: [10.5281/zenodo.25722022](https://doi.org/10.5281/zenodo.25722022)
 
 ## selfish-routing v1 (December 28, 2026)
 

@@ -15,6 +15,7 @@ Zenodo records.
 ## bounded-treewidth v2 (December 28, 2026)
 
 - The title now names Drmota and the counting conjecture he stated. The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25727191](https://doi.org/10.5281/zenodo.25727191)
 
 ## multidimensional-congestion v2 (December 28, 2026)
 

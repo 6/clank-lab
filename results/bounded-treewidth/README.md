@@ -8,7 +8,7 @@ Written proof, with every numbered statement of our own checked in Lean, given p
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25671752](https://doi.org/10.5281/zenodo.25671752)
+Archived on Zenodo: [doi:10.5281/zenodo.25727191](https://doi.org/10.5281/zenodo.25727191)
 
 Three published theorems are used without a Lean proof, two for the counts and one for the random graphs. Each is written out in Lean as an assumption of the results that use it.
 
@@ -54,6 +54,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Proof of the conjecture stated by Drmota on counting unlabeled graphs of bounded tree-width}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/bounded-treewidth-v2/results/bounded-treewidth}},
-  doi          = {10.5281/zenodo.25671752}
+  doi          = {10.5281/zenodo.25727191}
 }
 ```

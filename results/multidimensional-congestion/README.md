@@ -1,4 +1,4 @@
-# The price of anarchy of multidimensional congestion games
+# The exact price of anarchy under presumed costs in multidimensional congestion games with affine costs, proving a conjecture of Bilò, Flammini, Gallotti and Vinci
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/multidimensional-congestion.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/multidimensional-congestion.yml)
 
@@ -43,9 +43,9 @@ Apache-2.0 (see the repository's LICENSE).
 ```bibtex
 @misc{GrahamMultidimensionalCongestion2026,
   author = {Graham, Peter},
-  title = {{The price of anarchy of multidimensional congestion games}},
+  title = {{The exact price of anarchy under presumed costs in multidimensional congestion games with affine costs, proving a conjecture of Bilò, Flammini, Gallotti and Vinci}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/multidimensional-congestion-v1/results/multidimensional-congestion}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/multidimensional-congestion-v2/results/multidimensional-congestion}},
   doi          = {10.5281/zenodo.25666006}
 }
 ```

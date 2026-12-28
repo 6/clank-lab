@@ -10,7 +10,7 @@ Written proof; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25670738](https://doi.org/10.5281/zenodo.25670738)
+Archived on Zenodo: [doi:10.5281/zenodo.25729426](https://doi.org/10.5281/zenodo.25729426)
 
 ## Abstract
 
@@ -46,6 +46,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{A counterexample to Huang and Segal-Halevi's monotonicity conjecture for First Fit Decreasing}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/ffd-monotonicity-v2/results/ffd-monotonicity}},
-  doi          = {10.5281/zenodo.25670738}
+  doi          = {10.5281/zenodo.25729426}
 }
 ```

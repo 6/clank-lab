@@ -1,0 +1,1164 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[title]{appendix}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdftitle={Every connected subcubic graph except the Petersen graph is (1,2,2,2,2,2)-packing colorable},pdfauthor={Peter Graham},pdfsubject={Packing colorings of subcubic graphs},pdfkeywords={packing coloring, subcubic graph, Petersen graph, square of a graph}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\sq}{G^{2}}
+\newcommand{\tE}{\mathsf{E}}
+\newcommand{\tZ}{\mathsf{Z}}
+\newcommand{\tP}{\mathsf{P}}
+\newcommand{\tM}{\mathsf{M}}
+\newcommand{\tT}{\mathsf{T}}
+\newcommand{\tX}{\mathsf{X}}
+\setlist{nosep}
+\title{Every connected subcubic graph except the Petersen graph\texorpdfstring{\\}{ }is \texorpdfstring{$(1,2,2,2,2,2)$}{(1,2,2,2,2,2)}-packing colorable}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that the vertices of every finite simple connected graph of maximum degree at
+most three, other than the Petersen graph, can be partitioned into an
+independent set and five sets, some possibly empty, in each of which any two distinct vertices are at distance at
+least three; that is, the graph is $(1,2,2,2,2,2)$-packing colorable. This answers a question of Gastineau and Togni, who proved the
+statement with six such sets, and proves, for connected graphs, a conjecture made by Liu and Wang and by
+El Zein and Mortada, who settled special cases. In a smallest counterexample, we choose a maximal independent set whose removal leaves the most vertices of degree one,
+join any two distinct remaining vertices at distance at most two in the original graph, and take a minimal set of them whose induced subgraph is not $5$-colorable.
+Exchange arguments and the density bound of Kostochka and Yancey for color-critical graphs
+leave finitely many possibilities for this subgraph, each with at most $26$ vertices. In each, a computer search finds a nonempty set of vertices that can always be colored last, a contradiction.
+The proof is checked in Lean, assuming the theorem of Kostochka and Yancey.
+
+This work has not yet been reviewed by experts. The ideas, proofs, computations, code, Lean formalization and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C15, 05C12. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+In a 2016 paper, Gastineau and Togni proved that the vertices of every graph of maximum degree at most three can be split into an
+independent set and six sets, some possibly empty, in each of which any two distinct vertices are at distance at least three, and asked
+whether five suffice except for the Petersen graph~\cite{gt}. We prove that five
+such sets suffice if the graph is connected and not the Petersen graph. This answers their question, which Mortada and Togni in December 2026 still listed, for cubic graphs, among ``the main open problems''~\cite{mtk}. The difficulty is the choice of the independent set. A largest one can fail: the other vertices may not split into five such sets~\cite{zmone}.
+Among the independent sets that no further vertex can join, we take one whose removal leaves the most vertices of degree one.
+
+Graphs are finite and simple. In a \emph{cubic} graph every vertex has degree three, in a \emph{subcubic} graph at most three. For a nondecreasing sequence $S=(s_1,\dots,s_k)$ of
+positive integers, an \emph{$S$-packing coloring} of $G$ is a partition of
+$V(G)$ into sets $V_1,\dots,V_k$, possibly empty, such that distinct vertices
+of $V_i$ are at distance greater than $s_i$ in $G$. This notion is due to Goddard and Xu~\cite{gx}.
+We write $(1,2^k)$ for the sequence with one $1$ and $k$ twos. The \emph{square} of a graph
+joins distinct vertices
+at distance at most two.
+
+The Petersen graph is an exception (Proposition~\ref{prop:petersen}), and the
+computations of Gastineau and Togni found no other among connected cubic graphs with at most $22$ vertices~\cite[Theorem 1 and Table 1]{gt}. The question appears in~\cite[Problem 15]{survey} and~\cite[Problem 1(2)]{mt}. Liu and
+Wang~\cite[Conjecture 29]{lw} and El Zein and Mortada~\cite[Conjecture 1]{zmone}
+conjectured that there is no other exception.
+
+\begin{theorem}\label{thm:main}
+Every finite simple connected subcubic graph other than the Petersen graph is
+$(1,2,2,2,2,2)$-packing colorable. The proof uses the published theorem of Kostochka and Yancey~\cite[Theorem 6]{ky}.
+\end{theorem}
+
+The last step is a computer search (Section~\ref{sec:finite}). The proof is checked in Lean, assuming that theorem (Section~\ref{sec:verify}).
+
+Several cases of Theorem~\ref{thm:main} were known. Liu and Wang settled planar
+graphs~\cite[Theorem 3]{lw}, Tarhini and Togni cubic Halin graphs~\cite[Theorem 3.2]{tt}, and El Zein and Mortada those with every vertex
+of degree three on a triangle or a $4$-cycle~\cite[Theorem 1]{zmone}. Cubic Halin graphs are even $(1,2^4)$-packing colorable, by a
+theorem of Yang and Wu~\cite{yw}. So are claw-free subcubic graphs (without an induced $K_{1,3}$), as Mortada, El Zein and Al Hajjar conjectured~\cite[Conjecture 1]{mza}
+and Romaniello proved~\cite[Theorem 1.1]{ro}. Call a vertex
+\emph{heavy} if it and its three neighbors have degree three. Mortada and Togni
+settled the case where no two heavy vertices are adjacent~\cite[Theorem 3]{mt}, and El Zein and Mortada two further cases~\cite[Theorems 1 and 2]{zmtwo}. In the first, each heavy vertex has at most one heavy neighbor. In the second, each has at most two, and every vertex of degree two has a neighbor of degree at most two.
+
+For
+$(1,1,2,2)$, Hou, Liu and Wang proved that the Petersen graph is the only
+connected exception~\cite[Theorem 5]{hlw}. Cranston and Kim proved that the square of every connected subcubic
+graph other than the Petersen graph can be colored even if each vertex has its own list of eight colors~\cite[Theorem 1]{ck}. Choi and Liu proved the list version of the theorem on $(1,2^6)$~\cite[Theorem 4.1]{cl}.
+
+\section{Outline of the proof}\label{sec:outline}
+Fix an independent set $I$, whose vertices we call \emph{white}. The other vertices
+must be properly colored with five colors in the square $\sq$. Let $H$ be the subgraph of $\sq$ induced by $V(G)\setminus I$. We choose $I$ maximal. Then every other vertex has a white neighbor, so each neighbor in $G$ of a vertex of $H$ gives it at most two neighbors in $H$, and $H$ has maximum degree at most six.
+A neighbor of degree one in $G-I$ gives only itself. So we first maximize the number of such vertices.
+
+In a smallest counterexample, let $K$ be a minimal set of $n$ vertices whose induced subgraph $H[K]$ is not $5$-colorable. Its vertices have degree five or six in $H[K]$. A graph is \emph{$6$-critical} if it is not $5$-colorable but
+every proper subgraph is. By
+the bound of Kostochka and Yancey~\cite{ky}, applied to a $6$-critical spanning subgraph of $H[K]$, these degrees fall short of six by at most $(2n+8)/5$ in total.
+We call each missing unit a loss. Each vertex of $K$ of degree one in $G-I$ accounts for a loss, at its only neighbor in $G-I$ if that is in $K$ and otherwise at itself. The exchanges of Section~\ref{sec:exchange} show that such vertices are numerous: for $n>26$ there would be too many losses.
+So $n\le26$, and counting determines how $K$ is built, up to finitely many configurations. In each of them a computer search finds a nonempty set $R$ such that every $5$-coloring of $H[K\setminus R]$ extends to $H[K]$, contrary to the minimality of $K$.
+
+Gastineau and Togni~\cite{gt} colored greedily, using white as often as possible.
+El Zein and Mortada~\cite{zmone} took $I$ maximum. For $(1,1,3,3)$, Mortada and Togni maximized a weight; for $(1,2^5)$ they made the heavy vertices and those of degree two white~\cite[proofs of Theorems 1 and 3]{mt}.
+Choosing independent sets extremally and exchanging vertices is also the method of Hou, Liu and
+Wang~\cite{hlw}, who follow Liu, Zhang and Zhang~\cite{lzz}.
+
+\section{The independent set}\label{sec:setup}
+Let $G$ be a \emph{smallest counterexample} to Theorem~\ref{thm:main}: one with the fewest vertices.
+
+\begin{lemma}\label{lem:clean}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none). \textup{(a)} The graph $G$ is cubic. \textup{(b)} It has no $4$-cycle. \textup{(c)} Its triangles are pairwise
+disjoint, and no edge joins two of them.
+\end{lemma}
+
+Appendix~\ref{app:clean} proves this.
+
+Call a maximal independent set $I$ of $G$ \emph{optimal} if among these sets it maximizes,
+lexicographically,
+\begin{enumerate}[label=(\roman*)]
+\item the number of vertices of degree one in $F=G-I$,
+\item the size of $I$,
+\item the number of edges of $F$ whose two ends both have degree two in $F$.
+\end{enumerate}
+Fix an optimal $I$. Let $H=\sq-I$. Since $I$ is maximal, every nonwhite vertex
+has degree at most two in $F$. So the components of $F$ are paths and cycles.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\emph{types} $\tZ$, $\tE$, $\tP$ & (zero, end, path) nonwhite, with zero, one, two neighbors in $F$\\
+$\tM$, $\tT$, $\tX$ & a $\tP$ with zero, one, two neighbors of type $\tP$\\
+\emph{owner} & a white neighbor of a nonwhite vertex\\
+\emph{mate} & of an $\tE$: its only neighbor in $F$; of a $\tT$: its neighbor of type $\tE$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Figure~\ref{fig:names} shows an example.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\draw (0,2) -- (2,2);
+\draw (2,2) -- (4,2);
+\draw (4,2) -- (6,2);
+\draw (6,2) -- (8,2);
+\draw (2,2) -- (2,1.09);
+\draw (4,2) -- (4,1.09);
+\draw (6,2) -- (6,1.09);
+\draw (1.954,0.923) -- (1.4,0);
+\draw (2.046,0.923) -- (2.6,0);
+\draw (3.954,0.923) -- (3.4,0);
+\draw (4.046,0.923) -- (4.6,0);
+\draw (5.954,0.923) -- (5.4,0);
+\draw (6.046,0.923) -- (6.6,0);
+\fill (0,2) circle (0.07);
+\fill (2,2) circle (0.07);
+\fill (4,2) circle (0.07);
+\fill (6,2) circle (0.07);
+\fill (8,2) circle (0.07);
+\draw (2,1) circle (0.09);
+\draw (4,1) circle (0.09);
+\draw (6,1) circle (0.09);
+\fill (1.4,0) circle (0.07);
+\fill (2.6,0) circle (0.07);
+\fill (3.4,0) circle (0.07);
+\fill (4.6,0) circle (0.07);
+\fill (5.4,0) circle (0.07);
+\fill (6.6,0) circle (0.07);
+\node at (0,2.35) {$\tE$};
+\node at (2,2.35) {$\tT$};
+\node at (4,2.35) {$\tX$};
+\node at (6,2.35) {$\tT$};
+\node at (8,2.35) {$\tE$};
+\node at (1.4,-0.35) {$\tE$};
+\node at (2.6,-0.35) {$\tZ$};
+\node at (3.4,-0.35) {$\tE$};
+\node at (4.6,-0.35) {$\tE$};
+\node at (5.4,-0.35) {$\tE$};
+\node at (6.6,-0.35) {$\tE$};
+\end{tikzpicture}
+\caption{A path of $F$, drawn on top, with the owners of its three $\tP$'s as open circles and the other neighbors of these owners below. Other vertices and edges are left out. Each $\tE$ at an end of the path is the mate of the $\tT$ next to it. In the names given after Lemma~\ref{lem:core}, for a core $K$ containing the vertices shown in black, the $\tE$'s below are the targets of the $\tP$ above them, so the left $\tT$ is tight and the right one is loose.}\label{fig:names}
+\end{figure}
+
+Lemmas~\ref{lem:basic}--\ref{lem:share} and~\ref{lem:reducible} hold for every cubic graph without $4$-cycles, so by
+Lemma~\ref{lem:clean} for a smallest counterexample.
+
+\begin{lemma}\label{lem:basic}
+In the cubic graph $G$ without $4$-cycles, let $I$ be optimal. \textup{(a)} A nonwhite vertex $v$ with $\varepsilon$ neighbors of type $\tE$
+satisfies $\deg_H(v)\le 6-\varepsilon$, with equality when $v$ is on no
+triangle. If $v$ is on a triangle, then $\deg_H(v)\le 5-\varepsilon$.
+
+\textup{(b)} Let $W$ be a white vertex on no triangle, with $p\ge1$ neighbors of
+type $\tP$ and $\varepsilon$ of type $\tE$, and let $D$ be the sum, over its
+$\tP$-neighbors, of their numbers of $\tP$-neighbors. If $p\in\{1,2\}$ then
+$D\le\varepsilon$, and if $p=3$ then $D\le2$. This holds with any maximal
+independent set $J$ in place of $I$ if $|J|=|I|$ and $G-J$ has as many vertices of degree one as $G-I$.
+\end{lemma}
+
+Part (b) holds because replacing $W$ by its $\tP$-neighbors cannot improve (i) or (ii). Appendix~\ref{app:exceptional} proves this lemma and the next.
+
+Call a set $K\subseteq V(H)$ a \emph{core} if $H[K]$ has minimum degree at least
+five. Degrees in $H$ are at most six, and each unit of $6-\deg_{H[K]}(v)$ is a \emph{loss} at $v$. A vertex of $K$ \emph{misses} its $H$-neighbors outside $K$. 
+
+\begin{lemma}\label{lem:core}
+In the cubic graph $G$ without $4$-cycles, let $K$ be a core.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item No $\tM$ is in $K$. A $\tT$ in $K$ is on no triangle, and all its
+$H$-neighbors are in $K$.
+\item If a $\tP$ in $K$ has an owner $W$ on no triangle, it is the only
+$\tP$-neighbor of $W$. An $\tX$ then has two $\tE$'s as the other neighbors of
+$W$, and a $\tT$ has at least one.
+\item If a white vertex on a triangle has a neighbor in $K$, then its three
+neighbors are in $K$: two adjacent vertices of type $\tX$ on the triangle and an
+$\tE$. The other $F$-neighbors of these two $\tX$'s are $\tP$'s in $K$.
+\end{enumerate}
+\end{lemma}
+
+Further names:
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\emph{exceptional pair} & the two $\tX$'s in (c)\\
+\emph{normal} & a $\tP$ in $K$ that is in no exceptional pair\\
+\emph{active} & the owner of a normal vertex\\
+\emph{target} & of a normal vertex: a neighbor of type $\tE$ of its owner\\
+\emph{tight}, \emph{loose} & a normal $\tT$ with one target, with two targets\\
+\emph{exchangeable} & a tight $\tT$ or a normal $\tX$\\
+\midrule
+\emph{mixed} & a white vertex with neighbors both in $K$ and in $V(H)\setminus K$\\
+\emph{full} & a white vertex whose neighbors are all in $K$\\
+$\tE\tE\tE$, $\tE\tE\tZ$, $\tE\tZ\tZ$, $\tZ\tZ\tZ$ & a full owner whose neighbors have these types\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A vertex on a triangle without white
+vertices has degree at most four in $H$. So, by (c), a normal $\tP$ is on no triangle. For the owner of an
+exchangeable vertex, $p=1$ and $D=\varepsilon$ in Lemma~\ref{lem:basic}(b), and replacing the owner
+by the vertex keeps (i) and (ii) unchanged.
+
+\section{Exchanges}\label{sec:exchange}
+An \emph{exchange} replaces a few white vertices by nearby nonwhite ones, to contradict the choice of $I$ or apply Lemma~\ref{lem:basic}(b).
+The proof of Lemma~\ref{lem:pp} is an example; Appendix~\ref{app:lists} has the others.
+
+\begin{lemma}\label{lem:inactive}
+In the cubic graph $G$ without $4$-cycles, let $K$ be a core. \textup{(a)} Let $h$ be the $\tE$ at an owner $W$ of type $\tE\tZ\tZ$, and $U$
+its other owner. Then $U$ is neither of type $\tE\tZ\tZ$ nor the owner of an
+exchangeable vertex. If the mate of $h$ is a $\tP$, then $U$ is also neither of
+type $\tE\tE\tZ$ nor the owner of a loose $\tT$.
+
+\textup{(b)} No $\tZ$ in $K$ has two owners of type $\tZ\tZ\tZ$.
+\end{lemma}
+
+\begin{lemma}\label{lem:pp}
+In the cubic graph $G$ without $4$-cycles, let $K$ be a core. For an exchangeable vertex $V$, the number of its targets whose mates are $\tP$'s is at
+most the number of its $\tX$-neighbors.
+\end{lemma}
+
+\begin{proof}
+Replace the owner $W$ of $V$ by $V$. This keeps (i) and (ii), so by (iii) the number of edges of $F$ joining two $\tP$'s does not grow. Now $W$ and the former targets of $V$ are $\tP$'s. Since $V$ had as many $\tP$-neighbors as targets, the new edges at $W$ replace those lost at $V$. Each former
+$\tP$-neighbor of $V$ becomes an $\tE$, costing one more edge exactly when
+it was an $\tX$, and each target with a $\tP$ as mate gains one. Neither kind
+of edge is counted twice, since $G$ has no $4$-cycle and $V$ is on no triangle.
+\end{proof}
+
+An $\tE$ is \emph{bad} if its mate is a $\tT$ in $K$, and \emph{good} otherwise.
+By Lemma~\ref{lem:core}(a), bad $\tE$'s lie in $K$. Two normal vertices
+\emph{share} $h$ if $h$ is a target of both.
+
+\begin{lemma}\label{lem:share}
+In the cubic graph $G$ without $4$-cycles, let $K$ be a core. Let $V$ be exchangeable with target $h$, and $U$ the other owner of $h$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $V$ shares $h$ with a normal $V'$ not adjacent to $V$, then $V'$ is
+loose, $V$ and $V'$ have a common neighbor that is a normal $\tX$ in $K$, and the
+mate of $h$ is an $\tE$.
+\item If $h$ is bad and $U$ is neither active nor mixed, then the neighbors of
+$U$ are three $\tE$'s or include an exceptional pair.
+\item If the mate of a tight $\tT$ is a target of a normal $\tX$, then these two
+$\tP$'s have a common neighbor. Consequently two adjacent normal $\tX$'s never
+share the mate of a tight $\tT$.
+\end{enumerate}
+\end{lemma}
+
+Since $G$ is a counterexample, $H$ is not $5$-colorable. Let $K$ be a minimal set such that $H[K]$ is not $5$-colorable. It is a core, since
+a vertex of degree at most four could be colored last.
+
+\begin{lemma}\label{lem:adjacent}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none). Let $K$ be a minimal set with $H[K]$ not $5$-colorable. Let $V$ and $V'$ be adjacent normal vertices sharing $h$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If one of them is tight, then $h$ is good.
+\item Suppose that $h$ is good. Then $V$ and $V'$ are not both $\tT$'s. If only $V'$ is an $\tX$,
+then its other $F$-neighbor is an $\tX$ in $K$ and its other target is bad.
+\item If both are $\tX$'s and $h$ is bad, then neither shares its other target
+with an exchangeable vertex.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}\label{lem:zzz}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none). Let $K$ be a minimal set with $H[K]$ not $5$-colorable. If a $\tZ$ in $K$ has an owner of type $\tZ\tZ\tZ$ and neither of its other
+owners is mixed or of type $\tE\tE\tZ$, then these two are the owners of two
+tight $\tT$'s with a common neighbor, a normal $\tX$ in $K$.
+\end{lemma}
+
+\section{Six-cliques}\label{sec:cliques}
+\begin{lemma}\label{lem:cliques}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none). Then the graph $H$ contains no $K_6$.
+\end{lemma}
+This excludes the exceptions to the density bound below. By Appendix~\ref{app:cliques}, a $K_6$ and the four white vertices with three neighbors in it form the Petersen graph, or we delete them, color the rest and extend.
+
+\section{Counting}\label{sec:count}
+For the minimal set $K$ of Section~\ref{sec:exchange}, let $n=|K|$ and
+$d=\sum_{v\in K}\bigl(6-\deg_{H[K]}(v)\bigr)$ be the number of losses in $K$. By the theorem of Kostochka and Yancey~\cite[Theorem 6]{ky}, a $6$-critical graph on $n$ vertices has
+at least $(28n-8)/10$ edges unless it is a $6$-Ore graph, built from copies of $K_6$. Appendix~\ref{app:system} describes them and proves the next lemma.
+
+\begin{lemma}\label{lem:density}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none) and $K$ a minimal set with $H[K]$ not $5$-colorable. Then $n\ge9$ and $5d\le2n+8$, and $d$ is even.
+\end{lemma}
+
+Let $e,t,\ell,x,z$ count the $\tE$'s, tight and loose $\tT$'s, normal $\tX$'s
+and $\tZ$'s in $K$, and let $r$ count exceptional pairs. Let $m$ count mixed
+vertices, and let $q$ count edges of $F$ from a normal $\tX$ in $K$ to an $\tX$
+outside $K$. Then
+\begin{equation}\label{eq:loss}
+ n=e+t+\ell+x+z+2r,\qquad d\ge e+2m+q+2r.
+\end{equation}
+Each $\tE$ in $K$ accounts for one loss, and so does each edge counted by $q$. Each mixed vertex and exceptional pair accounts for two (Appendix~\ref{app:system}).
+
+Let $A$, $B$, $C$ and $S$ count the full owners of types $\tE\tE\tZ$, $\tE\tZ\tZ$, $\tZ\tZ\tZ$ and $\tE\tE\tE$. In
+Appendix~\ref{app:system} the lemmas of Section~\ref{sec:exchange} become linear inequalities between these
+numbers and some counts of shared targets. With Lemma~\ref{lem:density} and some congruences they give the next proposition.
+
+\begin{proposition}\label{prop:rows}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none) and $K$ a minimal set with $H[K]$ not $5$-colorable. Then $d=e$ and $m=q=r=0$, and $(e,t,\ell,x,z;A,B,C,S)$ is one of the $80$ rows of
+Table~\ref{tab:rows}. In particular $n\le26$.
+\end{proposition}
+
+\section{The remaining configurations}\label{sec:finite}
+By Proposition~\ref{prop:rows}, each $\tE$ in $K$ accounts for exactly one loss, and there are no other losses, mixed vertices or
+exceptional pairs. The $\tP$'s in $K$
+form paths with ends of type $\tT$, and cycles. The $\tP$'s that are not path ends, of type $\tX$, are \emph{inner}. Every owner of a vertex in $K$ is full. The
+$\tE$'s that are not mates of $\tT$'s come in pairs. The two $\tE$'s of a pair are adjacent in $G$ or have a common neighbor of type $\tM$ outside $K$.
+
+A \emph{configuration} records the paths and cycles formed by the $\tP$'s, which vertices share an owner, which $\tE$ is the mate of which path end, and how
+the other $\tE$'s are paired. These data determine $H[K]$. Appendix~\ref{app:finite} gives the exact conditions and proves Lemmas~\ref{lem:config} and~\ref{lem:reducible}.
+
+\begin{lemma}\label{lem:config}
+Let $G$ be a smallest counterexample (the proof shows in the end that there is none) and $K$ a minimal set with $H[K]$ not $5$-colorable. Then $H[K]$ is the graph of a configuration whose counts form a row of
+Table~\ref{tab:rows}. In it, inner $\tP$'s, bad $\tE$'s and $\tZ$'s have degree at most six, and the other vertices have degree at most five.
+\end{lemma}
+
+Let $\Gamma$ be the graph of a configuration. A vertex $v$ of $\Gamma$ has degree at most $5+b(v)$, where $b(v)=1$ if $v$ is an inner $\tP$, a bad $\tE$ or a $\tZ$, and $b(v)=0$ otherwise.
+So once the vertices outside a set $R\subseteq V(\Gamma)$ are colored, at least $\deg_{\Gamma[R]}(v)-b(v)$ of the five colors remain at each $v\in R$. We call a nonempty
+$R$ \emph{reducible} if, whenever each $v\in R$ is given a list of at least $\deg_{\Gamma[R]}(v)-b(v)$ of the colors $1,\dots,5$, the graph $\Gamma[R]$ has a proper coloring from these lists.
+
+\begin{lemma}\label{lem:reducible}
+In the cubic graph $G$ without $4$-cycles, let $K$ be a minimal set with $H[K]$ not $5$-colorable. If $H[K]$ is the graph of a configuration, then it has no reducible set.
+\end{lemma}
+
+\begin{proposition}\label{prop:finite}
+Every configuration whose counts form a row of Table~\ref{tab:rows} has a reducible set in its graph.
+\end{proposition}
+
+By the theorem of Alon and Tarsi~\cite[Theorem 1.1 and Corollary 2.3]{at}, a nonempty set $R$ is reducible if the polynomial
+$\prod(x_u-x_v)$, over the edges $uv$ of $\Gamma[R]$ in any orientation, has a monomial with nonzero coefficient in which the exponent of each $x_v$ is less than
+$\deg_{\Gamma[R]}(v)-b(v)$. The proof of Proposition~\ref{prop:finite} is a search that starts from the $\tP$'s, adds the other vertices one at a time in all ways that
+the restrictions allow, and stops when it finds such a set among the known vertices (Appendix~\ref{app:search}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The set $K$ of Section~\ref{sec:exchange} exists if Theorem~\ref{thm:main} fails. By
+Lemma~\ref{lem:config} and Proposition~\ref{prop:finite} it contains a reducible set, contrary to Lemma~\ref{lem:reducible}.
+\end{proof}
+
+\begin{proposition}\label{prop:petersen}
+The Petersen graph is not $(1,2,2,2,2,2)$-packing colorable.
+\end{proposition}
+\begin{proof}
+It has ten vertices, diameter two and independence number four. So at least six vertices lie outside any independent set, and
+need different colors.
+\end{proof}
+
+\section{Formal verification}\label{sec:verify}
+The proof is formalized in Lean~4 with Mathlib. The theorem \texttt{SubcubicPacking.packing\_coloring} gives the map to six colors in Theorem~\ref{thm:main}, assuming the theorem of Kostochka and Yancey (Appendix~\ref{app:formal}).
+
+Lean proves every numbered theorem, lemma and proposition of ours, not always by the printed route. It also checks the colorings printed in
+Table~\ref{tab:restore} and the case of the Alon--Tarsi criterion that we use. The search records its choices. Lean proves that such a record implies Proposition~\ref{prop:finite} if it covers every allowed extension and all its sets are reducible, and checks this for our record. The step, state and graph counts in Appendix~\ref{app:search} come from the record, not from Lean. The \href{https://github.com/6/clank-lab/tree/subcubic-packing-coloring-v1/results/subcubic-packing-coloring}{Lean files}
+come with a guide
+naming the theorem behind each statement.
+
+\begin{thebibliography}{99}
+\bibitem{at} N.~Alon and M.~Tarsi, Colorings and orientations of graphs,
+\emph{Combinatorica} 12 (1992), 125--134.
+\href{https://doi.org/10.1007/BF01204715}{doi:10.1007/BF01204715}.
+\bibitem{survey} B.~Bre\v{s}ar, J.~Ferme, S.~Klav\v{z}ar and D.~F. Rall, A survey on
+packing colorings, \emph{Discuss. Math. Graph Theory} 40 (2020), 923--970.
+\href{https://doi.org/10.7151/dmgt.2320}{doi:10.7151/dmgt.2320}.
+\bibitem{cl} I.~Choi and X.~Liu, \emph{Between proper and square colorings of sparse graphs}, preprint, 2025.
+\href{https://arxiv.org/abs/2509.03080}{arXiv:2509.03080}.
+\bibitem{ck} D.~W. Cranston and S.-J. Kim, List-coloring the square of a subcubic
+graph, \emph{J. Graph Theory} 57 (2008), 65--87.
+\href{https://doi.org/10.1002/jgt.20273}{doi:10.1002/jgt.20273}.
+\href{https://arxiv.org/abs/1503.00157}{arXiv:1503.00157}.
+\bibitem{zmone} A.~El Zein and M.~Mortada, A step toward an $S$-packing coloring
+conjecture for subcubic graphs, \emph{Australas. J. Combin.} 95 (2026), 459--467.
+\url{https://ajc.maths.uq.edu.au/pdf/95/ajc_v95_p459.pdf}.
+\bibitem{zmtwo} A.~El Zein and M.~Mortada, \emph{On the $(1,2^k)$-packing coloring of
+subcubic graphs}, preprint, 2026.
+\href{https://doi.org/10.2139/ssrn.6642108}{doi:10.2139/ssrn.6642108}.
+\bibitem{gt} N.~Gastineau and O.~Togni, $S$-packing colorings of cubic graphs,
+\emph{Discrete Math.} 339 (2016), 2461--2470.
+\href{https://doi.org/10.1016/j.disc.2016.04.017}{doi:10.1016/j.disc.2016.04.017}.
+\href{https://arxiv.org/abs/1403.7495}{arXiv:1403.7495}.
+\bibitem{gx} W.~Goddard and H.~Xu, The $S$-packing chromatic number of a graph,
+\emph{Discuss. Math. Graph Theory} 32 (2012), 795--806.
+\href{https://doi.org/10.7151/dmgt.1642}{doi:10.7151/dmgt.1642}.
+\bibitem{hlw} X.~Hou, X.~Liu and X.~Wang, \emph{Every connected subcubic graph except the
+Petersen graph is packing $(1,1,2,2)$-colorable}, preprint, 2026.
+\href{https://arxiv.org/abs/2603.23434}{arXiv:2603.23434}.
+\bibitem{ky} A.~V. Kostochka and M.~Yancey, A Brooks-type result for sparse critical
+graphs, \emph{Combinatorica} 38 (2018), 887--934.
+\href{https://doi.org/10.1007/s00493-017-3068-3}{doi:10.1007/s00493-017-3068-3}.
+\href{https://arxiv.org/abs/1408.0846}{arXiv:1408.0846}.
+\bibitem{lw} X.~Liu and Y.~Wang, \emph{Partition subcubic planar graphs into independent
+sets}, preprint, 2024. \href{https://arxiv.org/abs/2408.12189}{arXiv:2408.12189}.
+\bibitem{lzz} X.~Liu, X.~Zhang and Y.~Zhang, Every subcubic graph is packing
+$(1,1,2,2,3)$-colorable, \emph{Discrete Math.} 348 (2025), 114610.
+\href{https://doi.org/10.1016/j.disc.2025.114610}{doi:10.1016/j.disc.2025.114610}.
+\href{https://arxiv.org/abs/2404.09337}{arXiv:2404.09337}.
+\bibitem{mza} M.~Mortada, A.~El Zein and S.~Al Hajjar, \emph{On $(1,1,2,3)$- and
+$(1,1,3,3,3)$-packing colorings of claw-free subcubic graphs}, preprint, 2026.
+\href{https://arxiv.org/abs/2608.02566}{arXiv:2608.02566}.
+\bibitem{mt} M.~Mortada and O.~Togni, Further results and questions on $S$-packing
+coloring of subcubic graphs, \emph{Discrete Math.} 348 (2025), 114376.
+\href{https://doi.org/10.1016/j.disc.2024.114376}{doi:10.1016/j.disc.2024.114376}.
+\href{https://arxiv.org/abs/2407.07424}{arXiv:2407.07424}.
+\bibitem{mtk} M.~Mortada and O.~Togni, On $S$-packing coloring of bounded degree graphs,
+\emph{Ars Math. Contemp.}, published online December 10, 2026.
+\href{https://doi.org/10.26493/1855-3974.3647.5d6}{doi:10.26493/1855-3974.3647.5d6}.
+\bibitem{ro} F.~Romaniello, \emph{Packing colourings of claw-free subcubic graphs}, preprint, 2026.
+\href{https://arxiv.org/abs/2610.33803}{arXiv:2610.33803}.
+\bibitem{tt} B.~Tarhini and O.~Togni, $S$-packing coloring of cubic Halin graphs,
+\emph{Discrete Appl. Math.} 349 (2024), 53--58.
+\href{https://doi.org/10.1016/j.dam.2024.02.002}{doi:10.1016/j.dam.2024.02.002}.
+\href{https://arxiv.org/abs/2209.09135}{arXiv:2209.09135}.
+\bibitem{yw} W.~Yang and B.~Wu, On packing $S$-colorings of cubic Halin graphs,
+\emph{Indian J. Pure Appl. Math.}, published online May 16, 2026.
+\href{https://doi.org/10.1007/s13226-026-00965-z}{doi:10.1007/s13226-026-00965-z}.
+\end{thebibliography}
+
+\begin{appendices}
+\section{Proof of Lemma~\ref{lem:clean}}\label{app:clean}
+Write $0$ for white and $1,\dots,5$ for the other colors, called positive. A
+\emph{coloring} of a graph is a $(1,2^5)$-packing coloring with these names. We
+may always turn a positive vertex without white neighbors white, so a coloring
+can be made \emph{maximal}: every positive vertex has a white neighbor. Every
+connected subcubic graph with fewer vertices than $G$, other than the Petersen
+graph, has a coloring. The reductions below lead to smaller subcubic graphs, which need not be cubic. Where one of them can be
+the Petersen graph, we give a coloring directly.
+
+\paragraph{$G$ is cubic.}
+A one-vertex graph is colorable. Suppose $v$ has degree one or two. Delete $v$
+and, if it has two nonadjacent neighbors, join them. The result $G'$ is
+connected and subcubic. If it has a coloring, discard the added edge and make
+the coloring maximal in $G-v$. A neighbor of $v$ and its at most two other
+neighbors carry at most two positive colors, since one of these vertices is
+white. So at most four positive colors are within distance two of $v$, and $v$
+can take the fifth. The two neighbors of $v$ still have distinct colors or
+include a white vertex, as they were adjacent in $G'$.
+
+If $G'$ is the Petersen graph, then, being cubic, it contains the added edge.
+Represent its vertices by the pairs from $\{1,\dots,5\}$, adjacent when
+disjoint, with added edge $\{12,34\}$. Make $12,13,14,15$ white, give $34,35$
+color $1$, give $23,24,25,45$ colors $2,3,4,5$, and give $v$ color $2$. This is a
+coloring of $G$: the only common neighbor of $34$ and $35$ in the Petersen graph
+is $12$, no longer adjacent to $34$, and $23$ is adjacent to neither $12$ nor
+$34$.
+
+\paragraph{Triangles.}
+Let $T=\{t_1,t_2,t_3\}$ be a triangle. We may assume $G\ne K_4$, which is
+colorable, and let $x_i$ be the neighbor of $t_i$ outside $T$. Put $G'=G-T$. Each
+component of $G'$ contains some $x_i$, of degree at most two in $G'$, so it is not
+the Petersen graph and has a coloring. No path of length two between vertices of
+$G'$ passes through $T$. Take a maximal coloring of $G'$. We claim that the $x_i$ have
+three distinct positive colors and that the neighbors of each $x_i$ in $G'$ are a
+white $u_i$ and a positive $v_i$ whose color is not used on $x_1,x_2,x_3$.
+
+Let $\Sigma$ be the set of positive colors on the $x_i$, and $L_i$ the set of positive
+colors outside $\Sigma$ and not on $G'$-neighbors of $x_i$. Distinct colors from the
+$L_i$ may be put on the $t_i$, and one $t_i$ with $x_i$ positive may instead be
+white. If $x_i$ is positive, it has a white neighbor, so $|L_i|\ge4-|\Sigma|$; if it
+is white, $|L_i|\ge3-|\Sigma|$. If all $x_i$ are white, the lists have size at least
+three. If two are, make the third $t_i$ white and use two lists of size at least
+two. If one is, make another $t_i$ white and use lists of sizes at least one and
+two. If none is and $|\Sigma|\le2$, make one $t_i$ white and use two lists of size at
+least two. Each case would color $G$. So $|\Sigma|=3$ and no two lists have distinct
+representatives. The lists are then one common singleton, which gives the claim.
+
+By the claim the $x_i$ are distinct and pairwise nonadjacent. Hence no other
+triangle shares an edge with $T$, and since $G$ is cubic no other triangle meets
+$T$. A $4$-cycle meeting $T$ would use an edge of $T$, and would give two equal or
+two adjacent $x_i$. Suppose some $x_i$ is on a triangle or a $4$-cycle. That
+cycle avoids $t_i$, so $u_i$ and $v_i$ are adjacent or have a common neighbor
+other than $x_i$. Uncolor $u_i$, make $x_i$ white and make the coloring of
+$G'-u_i$ maximal, still separating the neighbors of $u_i$. Each of the two
+neighbors of $u_i$ other than $x_i$ carries, with its other neighbors, at most
+two positive colors, because it is white or has a white neighbor. The only
+positive color reached through $x_i$ is that of $v_i$, which is already counted. So a
+positive color is free for $u_i$. This coloring of $G'$ has $x_i$ white, contrary
+to the claim. So no edge joins two triangles, and neither a vertex of a
+$4$-cycle nor a neighbor of one is on a triangle.
+
+\paragraph{$4$-cycles.}
+Let $v_0v_1v_2v_3$ be a $4$-cycle, with indices modulo four. It has no chord. Let
+$x_i$ be the third neighbor of $v_i$. By the last paragraph, neither $v_i$ nor
+$x_i$ is on a triangle; in particular $x_i\ne x_{i+1}$. Let $G'$ be the graph
+obtained by deleting the cycle. For $i=0,1$ add the edge $x_ix_{i+2}$ if its ends are
+distinct and nonadjacent. The result $G''$ is subcubic, and each component of
+$G''$ that is not the Petersen graph has a coloring. A Petersen component
+contains an added edge, because each component of $G'$ has a vertex of degree less
+than three. From such a component omit one added edge, say $\{12,34\}$ in the
+notation above. Make $15,25,35,45$ white, give $12$ and $34$ one color and the
+other four vertices the other four colors. The ends of an omitted edge are then
+positive with only white neighbors. Make the coloring maximal in $G''$ minus the
+omitted edges, and then discard the remaining added edges.
+
+Let $L_i$ be the set of positive colors that are on none of $x_i$, its neighbors
+in $G'$, and $x_{i\pm1}$. A coloring of $G$ results if we color the cycle so that
+its positive colors are distinct and chosen from the lists, its white vertices are
+nonadjacent, and $x_i$ is positive whenever $v_i$ is white. Distinct opposite ends
+$x_i,x_{i+2}$ are not both white. A positive $x_i$ with a positive opposite $x_{i+2}\ne x_i$ has at most
+one positive neighbor in $G'$.
+
+\emph{Coinciding ends.} Let $x_0=x_2$. This vertex has one neighbor in $G'$, and by
+maximality one of the two is white. So $|L_0|=|L_2|\ge2$, and
+$|L_0|\ge3$ if one of $x_1,x_3$ is white. If $x_1\ne x_3$ are both positive, make
+$v_1,v_3$ white. If $x_1$ is white and $x_3\neq x_1$, make $v_3$ white and color
+$v_1$ from $L_1$, of size at least two, and then $v_0,v_2$. If $x_1=x_3$, all
+lists have size at least three. If one of the two vertices $x_0,x_1$ is positive,
+make its two neighbors on the cycle white. Otherwise all lists have size at least four.
+
+From now on the $x_i$ are distinct. Call the pair $\{i,i+2\}$ \emph{usable} if
+$L_i$ and $L_{i+2}$ have distinct representatives.
+
+\emph{Positive pairs.} Suppose $x_i$ and $x_{i+2}$ are positive, each with at
+most one positive neighbor in $G'$. Both lists are nonempty, so if the pair is not
+usable the lists are equal singletons. Then the colors of $x_{i-1},x_{i+1}$ are
+distinct, positive and different from those of $x_i,x_{i+2}$. If $x_ix_{i+2}$ was
+an added edge that was kept, the color of $x_{i+2}$ is on neither $x_i$ nor
+its neighbors, so it is the element of $L_i$, but it is not in $L_{i+2}$. If the
+edge was omitted, both lists have at least two elements. So $x_ix_{i+2}$ is an
+edge of $G'$, the four colors are distinct, and the other $G'$-neighbor of each of
+$x_i,x_{i+2}$ is white.
+
+\emph{No white $x_i$.} If a pair is usable, make the other two cycle vertices white.
+Otherwise the four $x_i$ have distinct colors, $x_0x_2$ and $x_1x_3$ are edges,
+and the third neighbor $y_i$ of $x_i$ is white. We may recolor $x_i$ with any
+positive color not on $x_{i+2}$ or on the two other neighbors of $y_i$. If $x_i$
+can take a color of $x_{i\pm1}$, that color is excluded twice from $L_i$ and
+$L_{i+2}$, which then have at least two elements, and the pair is usable. If not,
+the two other neighbors of each $y_i$ have the colors of $x_{i+1}$ and $x_{i-1}$.
+Then the $y_i$ are distinct: $y_i\ne y_{i+2}$ as $x_i$ is on no triangle, and if
+$y_i=y_{i+1}$, its third neighbor would need the colors of both $x_{i-1}$ and
+$x_{i+2}$. So $x_0$ and $x_1$ are at distance at least three in $G'$, and both can
+take the fifth color. The pair $\{0,2\}$ is then usable.
+
+\emph{One white $x_i$, say $x_0$.} Let $a,b,c$ be the colors of $x_1,x_2,x_3$. The
+list $L_0$ is nonempty. If $\{0,2\}$ is usable, make $v_1,v_3$ white. Otherwise one of
+the following holds.
+\begin{enumerate}[label=(\arabic*)]
+\item $L_2=\emptyset$. Then $a,b,c$ are distinct, and the neighbors of $x_2$ in $G'$
+have the two remaining colors $f,f'$. So $x_0x_2$ was added. If we make $x_2$
+white, then $L_2=\{b\}$, and we are done unless $L_0=\{b\}$. In that case the
+neighbors of $x_0$ also have colors $f,f'$. Return $x_2$ to $b$.
+\item $L_0=L_2$ is a singleton and $x_0x_2$ was added. Then $a\ne c$,
+and the two neighbors of $x_0$ have two further colors. Moreover $b\in\{a,c\}$, since
+otherwise $b$ would be in $L_0$ but not in $L_2$.
+\item $L_0=L_2$ is a singleton and $x_0x_2$ is an edge of $G'$. Then $a,b,c$ are distinct,
+and the other neighbors of $x_0$ and $x_2$ have the same fourth color $f'$. Let
+$f$ be the fifth.
+\end{enumerate}
+In all three cases $x_0$ is adjacent to neither $x_1$ nor $x_3$.
+
+In case (2), turn
+each neighbor of $x_0$ without another white neighbor white. They are
+nonadjacent. Each of the two neighbors now accounts for at most two positive
+colors within distance two of $x_0$, so $x_0$ can be given a positive color. Both
+$x_1$ and $x_3$ still have at most one positive neighbor, and one of them has the
+same color as $x_2$. So $L_1,L_3$ have sizes at least one and two in some order, and
+we make $v_0,v_2$ white.
+
+In case (1), change $x_0$ and its neighbors in the same way. In case (3), give $x_0$ a
+positive color directly: it sees $b$, $f'$ and at most two more.
+In both cases the pair $\{1,3\}$ is usable, by the discussion of positive pairs, unless
+$x_1x_3$ is an edge of $G'$ and the four colors are distinct. (Recoloring $x_0$
+has not enlarged the sets of positive neighbors of $x_1,x_3$.) In that case the color
+of $x_0$ is one of $f,f'$; call it $f$, which agrees with (3). The other
+neighbor $y_1$ of $x_1$ is white, so $x_1$ can take one of the colors $b,f,f'$,
+as it must avoid $c$ and at most two colors beyond $y_1$. If it takes $b$ or $f$,
+the pair $\{1,3\}$ becomes usable. If it takes $f'$, undo the change at $x_0$ and
+its neighbors. This is safe: a neighbor of $x_0$ that had been turned white had no
+white neighbor other than $x_0$, so it is not adjacent to $y_1$. It is not
+adjacent to $x_1$ or $x_3$ either, since the neighbors of these in $G'$ are each
+other and a vertex that was white from the start. In case (1) make $x_2$ white. Now $f'$ is excluded twice from $L_0$ and
+from $L_2$. Both lists have at least two elements, and we make $v_1,v_3$ white.
+
+\emph{Two white $x_i$.} They are not opposite; let them be $x_0,x_1$, and let
+$a,b$ be the colors of $x_2,x_3$. Then $|L_0|,|L_1|\ge2$ and $L_2,L_3\neq\emptyset$. It
+suffices to find distinct representatives of $L_0,L_1$ and one of $L_2,L_3$, making the
+remaining vertex white. If this fails, $L_0=L_1$ has two elements and contains
+$L_2$ and $L_3$.
+
+If $a=b$, then $|L_2|,|L_3|\ge2$, so $L_3=L_0$ and $x_3$ has two positive neighbors in
+$G'$. Make $x_3$ white. Now $|L_0|\ge3$ and $|L_1|,|L_3|\ge2$, and we make $v_2$ white.
+
+If $a\neq b$, neither $a$ nor $b$ is in $L_0=L_1$. If $x_0x_2$ had been added,
+then $a$ would be on no neighbor of $x_0$, giving $a\in L_0$. So $x_0x_2$, and likewise
+$x_1x_3$, is an edge of $G'$. Comparing sizes, the third neighbor $u_i$ of
+each $x_i$ has the same positive color $f$, different from $a$ and $b$. As $x_i$ is on
+no triangle, $u_0\ne u_2$ and $u_1\neq u_3$.
+
+Suppose $u_2\ne u_3$. If $u_3$ has no white neighbor, make it white. Then
+$|L_3|\ge3$ and $|L_0|,|L_1|\ge2$, and we make $v_2$ white. If $u_3$ has a white neighbor,
+then $x_2$ and $x_3$ are at distance at least three in $G'$ and together see at
+most $f$, two colors beyond $u_2$ and one beyond $u_3$. Give both the same free color. Then
+$L_0,L_1,L_2$ have at least three elements, and we make $v_3$ white.
+
+Suppose $u_2=u_3$. Give $x_0$ a positive color different from $a$, $f$ and the at most two
+colors beyond $u_0$, and make $x_2$ white. After exchanging the names of $x_0$ and
+$x_2$, the hypotheses of the previous paragraph hold: now $u_2\ne u_3$, since
+$u_0\neq u_2$ held before, and $u_3$ has the white neighbor $x_0$. The new color may equal $b$, but the previous paragraph does not use $a\ne b$. This completes the proof
+of Lemma~\ref{lem:clean}.
+
+\section{Proofs of Lemmas~\ref{lem:basic} and~\ref{lem:core}}\label{app:exceptional}
+\begin{proof}[Proof of Lemma~\ref{lem:basic}]
+(a) Each neighbor of $v$ contributes itself, if nonwhite, and its other
+nonwhite neighbors. A white neighbor contributes two vertices, since its neighbors are all nonwhite, a
+$\tP$ two and an $\tE$ one. These are distinct when $v$ is on no triangle, as
+there are no $4$-cycles, and a triangle through $v$ causes a repetition.
+
+(b) Replace $W$ in $I$ by its $\tP$-neighbors. They are pairwise nonadjacent and
+had no other white neighbor, and each other neighbor of $W$ keeps a white
+neighbor, so the new set is a maximal independent set. Each new white vertex
+$u$ lowers the $F$-degree of its two $F$-neighbors, turning a $\tP$ into an
+$\tE$ and an $\tE$ into a $\tZ$. No vertex is affected twice, as $G$ has no
+$4$-cycle and $W$ is on no triangle. The $\tE$-neighbors of $W$ become $\tP$,
+its $3-p-\varepsilon$ neighbors of type $\tZ$ become $\tE$, and $W$ has
+$F$-degree $3-p$. The number of vertices of type $\tE$ therefore grows by
+\[
+ D-(2p-D)-\varepsilon+(3-p-\varepsilon)+[p=2]
+ =2D-3p+3-2\varepsilon+[p=2].
+\]
+Here $[p=2]$ is $1$ if $p=2$ and $0$ otherwise. The growth is at most zero by (i), and if $p\ge2$ it is negative by (ii), because the
+new set is larger. The three cases give the stated bounds.
+\end{proof}
+
+By Lemma~\ref{lem:basic}(a), a vertex of a core has at most one $H$-neighbor outside $K$, and none if it has an $\tE$-neighbor or lies on a triangle.
+The rest of this section proves Lemma~\ref{lem:core}.
+\paragraph{Parts (a) and (b).}
+Part (a) is immediate from Lemma~\ref{lem:basic}(a). For (b) let $u\in K$ have
+owner $W$, and suppose $W$ has $p\ge2$ neighbors of type $\tP$. If $p=2$, then
+$D\le\varepsilon\le1$, so $u$ is a $\tT$ and the other $\tP$-neighbor is an $\tM$. By (a), all
+$H$-neighbors of $u$, a $\tT$, are in $K$, among them this $\tM$, but no $\tM$ is in $K$, a contradiction. If $p=3$, then $D\le2$; either
+$u$ is a $\tT$ and some other neighbor is an $\tM$, with the same contradiction, or $u$ is an
+$\tX$ and both others are $\tM$'s outside $K$, too many losses. So $p=1$, and
+$D\le\varepsilon$ gives the rest.
+
+\paragraph{Part (c).}
+Let $W$ be a white vertex on a triangle $WY_1Y_2$, with third neighbor $v$. If $v\in K$
+and $Y_1\notin K$, then $Y_2\notin K$ too, since $Y_2\in K$ would have an $H$-neighbor
+outside $K$ although it lies on a triangle; so $v$ would miss two $H$-neighbors. Hence, if
+$W$ has a neighbor in $K$, then $Y_1$ or $Y_2$ is in $K$. By Lemma~\ref{lem:basic}(a) this vertex has
+no $\tE$-neighbor and all its $H$-neighbors are in $K$. So all of $Y_1,Y_2,v$ are in
+$K$, and neither $Y_1$ nor $Y_2$ has an $\tE$-neighbor. Thus $Y_1$ and $Y_2$ are $\tP$'s,
+and their other $F$-neighbors $Y_1',Y_2'$ are $\tP$'s in $K$. So $Y_1$ and $Y_2$ are $\tX$'s.
+
+If $v$ is a $\tZ$, replace $W$ by $Y_1$ in $I$. The new set is a maximal
+independent set of the same size, $v$ and $Y_1'$ become $\tE$'s and no $\tE$ is
+lost, contradicting (i). If $v$ is a $\tP$, replace $W$ by $Y_1$ and $v$, which are
+nonadjacent. Then $W$ and $Y_1'$ become $\tE$'s, and the two $F$-neighbors of $v$
+lower the number of $\tE$'s by at most two. These changes concern different vertices,
+as there are no $4$-cycles and no two triangles share an edge. The new set is
+larger and (i) has not decreased, contradicting (ii). So $v$ is an $\tE$. \qed
+
+\section{Proofs for Section~\ref{sec:exchange}}\label{app:lists}
+By Lemma~\ref{lem:core}(b), the third neighbor of the owner of a tight $\tT$ is a $\tZ$. By Lemma~\ref{lem:core}(c), no owner of a $\tZ$ in $K$ is on a triangle.
+A mixed vertex has exactly two neighbors in $K$, since a single one would miss two $H$-neighbors.
+
+\begin{proof}[Proof of Lemma~\ref{lem:inactive}]
+(a) Suppose that $U$ is as in one of the excluded cases. An owner of type $\tE\tZ\tZ$ or
+$\tE\tE\tZ$ has no $\tP$-neighbor, and a normal $\tP$ is the only one at its
+owner, which is on no triangle, by Lemma~\ref{lem:core}(b) and (c). So all neighbors of $U$ are $\tE$'s and
+$\tZ$'s, except for at most one normal $\tP$. Remove $W$ and $U$ from $I$, and insert $h$ and this $\tP$, if
+there is one. The new set is independent, since $h$ and the $\tP$ are not adjacent and
+have no white neighbors besides $W$ and $U$. It is maximal, since $W$ and $U$ are
+adjacent to $h$, and since $W$ and $U$ have no common neighbor besides $h$, so every other $\tE$ or $\tZ$ at
+one of them keeps a white neighbor. The absence of
+$4$-cycles and the position of $h$ off triangles keep the changes below
+disjoint. The vertex $h$ is lost as an $\tE$, the two $\tZ$'s at $W$ become
+$\tE$'s, and the mate of $h$ changes from $\tP$ to $\tE$ or from $\tE$ to
+$\tZ$. These changes add $2$ or $0$ in the two cases. At $U$, a second
+$\tE\tZ\tZ$ adds $2$ and an $\tE\tE\tZ$ adds $0$. If a $\tP$ at $U$ was
+inserted, then $U$ becomes an $\tE$, the third neighbor of $U$ adds $1$ if it
+was a $\tZ$ and $-1$ if it was an $\tE$, and the two $F$-neighbors of the $\tP$
+add $2$ if it was an $\tX$ and $0$ if it was a $\tT$. This totals $2$ for an
+exchangeable vertex and $0$ for a loose one. Every excluded case increases (i).
+
+(b) Suppose $v$ has owners $W_1,W_2$, both of type $\tZ\tZ\tZ$, and a third owner $W_3$. At most one
+$\tP$ is adjacent to $W_3$: one in $K$ is the only one, and two outside $K$
+would be two losses at $v$. Remove $W_1,W_2,W_3$ and insert $v$ and that $\tP$,
+if any. The four other $\tZ$'s at $W_1,W_2$ become $\tE$'s. If there is no
+$\tP$, the two other neighbors of $W_3$ cost at most one each. If there is one,
+$W_3$ becomes an $\tE$, its remaining neighbor costs at most one, and the
+$F$-neighbors of the $\tP$ cost at most two. So (i) increases by at least two.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:share}]
+Replace the owner $W$ of $V$ by $V$. Criteria (i) and (ii) are unchanged, so
+Lemma~\ref{lem:basic}(b) still applies.
+
+(a) Now $h$ is a $\tP$ adjacent to $W$, also a $\tP$. The third neighbor of $U$ does not become a $\tP$, since it is not adjacent to $W$. So $U$ has the two
+$\tP$-neighbors $h$ and $V'$, and $1\le D\le\varepsilon\le1$. Hence the third
+neighbor of $U$ is an $\tE$, the mate of $h$ is not a $\tP$, and $V'$ has no
+$\tP$-neighbor left. Every $\tP$-neighbor of $V'$ was therefore a neighbor of
+$V$. There is at most one, so $V'$ is a $\tT$, and it is loose. The common
+neighbor has the $\tP$-neighbors $V$ and $V'$. It is in $K$ by
+Lemma~\ref{lem:core}(a) and normal because neither of them is exceptional.
+
+(b) Suppose $U$ is on no triangle. Its two other neighbors are in $K$, and neither
+was a $\tP$. As $U$ and $W$ share $h$ and there is no $4$-cycle, neither is adjacent to $W$, so
+neither has gained an $F$-neighbor. Now $h$ is the only $\tP$ at $U$ and has two
+$\tP$-neighbors, so $\varepsilon=2$. So the two others are $\tE$'s now, and they were $\tE$'s before. If $U$ is on a triangle, use Lemma~\ref{lem:core}(c).
+
+(c) Let $V$ be tight with mate $N$, and $V'$ the $\tX$, with owner $U$. Then $N$
+becomes a $\tZ$, while $V'$ stays a $\tP$. The third neighbor of $U$ cannot have
+become a $\tP$, since it would see $W$ and give $D\ge1>0=\varepsilon$. So $V'$ is
+the only $\tP$ at $U$, now with $\varepsilon\le1$, and it lost a
+$\tP$-neighbor, which was adjacent to $V$. If two adjacent $\tX$'s shared $N$,
+each would be adjacent to the only $\tP$-neighbor of $V$, giving a triangle that
+no normal vertex lies on.
+\end{proof}
+
+In the remaining proofs $K$ is minimal with $H[K]$ not $5$-colorable. For $Q\subseteq K$, a coloring of
+$H[K\setminus Q]$ leaves at each $v\in Q$ a list of at least
+$5-\deg_{H[K]}(v)+\deg_{H[Q]}(v)$ colors.
+
+\begin{proof}[Proof of Lemma~\ref{lem:adjacent}]
+(a) If $V$ is a tight $\tT$ and $V'$ is an $\tX$, replace the owner $U$ of $V'$ by
+$V'$. Then $V$ becomes an $\tE$ and $h$ a $\tP$, and the third neighbor of the owner
+of $V$ is still a $\tZ$. By Lemma~\ref{lem:basic}(b), $h$ has at most one $\tP$-neighbor,
+which is $U$. So the mate of $h$ is an $\tE$. If both are $\tT$'s and $V$ is
+tight, then $V$ has no $\tX$-neighbor, and Lemma~\ref{lem:pp} applies.
+
+(b) Let $V$ be a $\tT$ with mate $N$, let $Y$ be the other $F$-neighbor of $V'$, and let
+$R$ and $R'$ be the third neighbors of the owners of $V$ and $V'$. As $h$ is good,
+its mate is an $\tE$ or a $\tP$ outside $K$. Let $N'$ be the mate in the first
+case and the other $F$-neighbor of the mate in the second. In both cases $h$ and
+$V$ have degree five in $H[K]$, and their possible neighbors outside the triangle
+$Q=\{V,h,V'\}$ are $R,R',N'$ and $N,Y,R$. Color $H[K\setminus Q]$. The lists of $V,h,V'$ have sizes at least
+$2,2,1$. They have no distinct representatives, so the first two are equal, of size
+two, and contain the third. Hence $N,Y,R$ are in $K$ with distinct colors, as are $R,R',N'$, and
+$\{N,Y\}$ and $\{R',N'\}$ carry the same two colors.
+
+If $V'$ is a $\tT$, its neighbors outside $Q$ are $N,Y,R'$, with two colors, and its
+list has size three, a contradiction. So $V'$ is an $\tX$ and $Y$ a $\tP$. The
+other $F$-neighbor of $Y$ must also be in $K$, or the list of $V'$ would again have
+size three. The vertex $R'$ is an $\tE$ and differs from $N,Y,R$, as there are no $4$-cycles
+or triangles at $V$ and $V'$. If $R'$ had degree at most five in $H[K]$, then, being
+adjacent to $h$ and $V'$, it would have at most three neighbors in $K\setminus Q$ and
+could change color there. This destroys the equality of the two color pairs, so
+$H[K]$ would be $5$-colorable. So $R'$ has degree six. Its mate is therefore a
+$\tP$ in $K$, necessarily a $\tT$, and $R'$ is bad. If $Y$ were a $\tT$, it would
+have degree five and be adjacent to $V$ and $V'$, and it could change color in the same way unless
+$Y=N'$. But if $Y=N'$ then $Y$ is a $\tP$ adjacent to the mate of $h$, a $\tP$
+outside $K$, while a $\tT$ in $K$ keeps all its neighbors. So $Y$ is an $\tX$.
+
+(c) Let $W$ and $U$ be the owners of $V$ and $V'$, and suppose that $V'$ shares its other
+target $g$ with an exchangeable vertex $Y$, whose owner is $W'$. By Lemma~\ref{lem:share}(a), $Y$ is adjacent to $V'$, since neither
+is loose. By the absence of
+triangles and $4$-cycles at these vertices, $Y\neq V$ and $W'\ne W,U$. Let $s$ be the third neighbor of $W'$.
+
+First replace $W$ by $V$. At $U$ the only $\tP$ is now $h$. Its $\tP$-neighbors are
+$W$ and its mate, and $V'$ and $g$ are $\tE$'s. So we may replace $U$ by $h$,
+again without changing (i) and (ii). Now $V'$ and $g$ see $U$, now a $\tP$, and $Y$ and $g$ are
+$\tP$'s at $W'$ with a $\tP$-neighbor each. By Lemma~\ref{lem:basic}(b), $W'$ cannot
+have exactly two $\tP$-neighbors, so $s$ is now a $\tP$. The only
+vertices that became nonwhite are $W$ and $U$, and the neighbors of $U$ are $V',g,h$. So $s$
+is adjacent to $W$, and it was an $\tE$. Thus $V$ and $Y$, which are nonadjacent,
+share $s$. By Lemma~\ref{lem:share}(a), one of them is loose, a contradiction. The case in which $V$ shares its other target is the same.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:zzz}]
+Let $v$ be the $\tZ$ and $W_0$ its owner of type $\tZ\tZ\tZ$. Each other owner is
+full. By Lemmas~\ref{lem:core} and~\ref{lem:inactive}(b) it is of type $\tE\tZ\tZ$ or owns a tight
+$\tT$. Suppose first that there are no two adjacent tight $\tT$'s among these.
+Remove the three owners of $v$ from $I$ and insert $v$ and the tight $\tT$'s at them. As in Lemma~\ref{lem:inactive},
+this gives a maximal independent set. The two other $\tZ$'s at $W_0$ become $\tE$'s. At an owner
+of type $\tE\tZ\tZ$ one $\tZ$ becomes an $\tE$ and one $\tE$ becomes a $\tP$. At the owner
+of a tight $\tT$, the owner and the $\tP$-neighbor of the $\tT$ become $\tE$'s, while
+its target and its mate stop being $\tE$'s. So (i) increases by two unless some of these
+changes affect a common vertex. If the mate of a $\tT$ is the target of the other, or the $\tE$ at an owner of type $\tE\tZ\tZ$, it stays an $\tE$, and the
+increase is larger. The $\tE$'s and $\tP$'s involved are otherwise distinct, except that two tight
+$\tT$'s may have a common $\tP$-neighbor. This must therefore occur. The common neighbor
+is an $\tX$, in $K$ by Lemma~\ref{lem:core}(a), and normal because its $\tP$-neighbors are normal.
+
+Now let the two $\tT$'s be adjacent, $V$ and $V'$, with targets $h$ and $h'$. By
+Lemma~\ref{lem:adjacent}(a) and (b) these are distinct. By Lemma~\ref{lem:pp} their mates are $\tE$'s. So $h,V,V',h'$
+are in $K$ and have degree five in $H[K]$. They are all adjacent to $v$ in $H$, and they induce the
+path $hVV'h'$ or, if $h$ and $h'$ are adjacent in $H$, a $4$-cycle; other pairs are
+excluded by the absence of $4$-cycles. Color $K$ without these five vertices. The
+list of $v$ has at least three colors, and each of the other four has at least one more than its degree in
+the path or cycle. In the case of a $4$-cycle, color $v$; lists of size two remain, and an even cycle is
+colorable from lists of size two. In the case of a path, $h$ has at least two colors. Color $v$ so that
+two remain at $h$, and then color $h',V',V,h$ in this order. So $H[K]$ is
+$5$-colorable, a contradiction.
+\end{proof}
+
+\section{Proof of Lemma~\ref{lem:cliques}}\label{app:cliques}
+We show that a six-clique consists of $\tE$'s and
+$\tZ$'s, any two of which are joined through one of four full owners or through
+one of three further links. If all three links are edges of $G$, these ten
+vertices form the Petersen graph, which is excluded. Otherwise we delete the ten vertices from $G$, white ones included.
+By the minimality of $G$ the rest has a coloring, with its own white vertices. We extend it to the ten
+vertices, making some of them white. This colors $G$, a contradiction.
+
+Let $H[K]=K_6$. Then $K$ is a core.
+
+\paragraph{No exceptional pair.}
+Suppose $Y_1,Y_2$ is an exceptional pair with owner $W$, third neighbor $v$ of $W$, and other
+$F$-neighbors $Y_1',Y_2'$. All $H$-neighbors of $Y_1$ and $Y_2$ are in $K$, so
+$K=\{Y_1,Y_2,v,Y_1',Y_2',u\}$, where $u$ is the other $F$-neighbor of both $Y_1'$ and $Y_2'$.
+This lists all $F$-neighbors of $Y_1'$, $Y_2'$ and $u$, and $v$ is not among them. Neither $Y_1'$ nor
+$Y_2'$ is adjacent to $W$. Since $v$ is adjacent in $H$ to both, its second owner is adjacent to both,
+giving a $4$-cycle with $u$.
+
+\paragraph{No $\tT$.}
+Suppose $v\in K$ is a $\tT$, with mate $N$, other $F$-neighbor $w$, and owner with further
+neighbors $R,S$. Let $Y$ be the other $F$-neighbor of $w$. Then $K=\{v,N,w,Y,R,S\}$. By
+Lemma~\ref{lem:core}(b), $R$ and $S$ are not $\tP$'s. The owner of $w$ is adjacent to at most one of
+$R,S$, so $w$ reaches the other, say $R$, through $Y$, and $S$ through its owner. So $R$ is an $\tE$ with mate $Y$, and
+$Y$ is a $\tT$, and $w$ is an $\tX$. Since $w$ is an $\tX$, the vertex $S$ is an $\tE$. Now $Y$ can reach $N$ and $S$ only
+through its owner. So $S$ is adjacent to the three owners of $v,w,Y$, impossible for an
+$\tE$.
+
+\paragraph{No $\tX$.}
+The mate of an $\tE$ in $K$ is now an $\tE$ or a $\tP$ outside $K$. So at most one of its five
+$H$-neighbors in $K$ is reached through the mate, and both its owners are full. Let there be $c$
+vertices of type $\tX$ in $K$. Each has a target in $K$, so its owner is full with two
+$\tE$'s. Hence $2c\le2(6-c)$ and $c\le3$. Let $c>0$. An $\tX$ in $K$ misses at most one of the four vertices
+it reaches through $F$, so it has an $\tX$ of $K$ as neighbor. If two adjacent $\tX$'s have no further
+$F$-neighbors in $K$, each misses two vertices. Otherwise three $\tX$'s form a path. The other neighbors of its ends
+would be $\tX$'s if they were in $K$, so the middle vertex misses both. So $c=0$.
+
+\paragraph{Structure.}
+So $K$ consists of $\tE$'s and $\tZ$'s. An $\tE$ has two full owners. A $\tZ$ has exactly two
+full owners and an owner with exactly one more vertex of $K$; this vertex is also a $\tZ$, since both owners of an $\tE$ are
+full. Therefore there are $6\cdot2/3=4$ full owners, say $1,2,3,4$, and the six vertices
+correspond to the pairs $ij$ of their owners. The pairs $12,34$; $13,24$; $14,23$ must be joined in another way: by an edge
+between two $\tE$'s, by an $\tM$ outside $K$ that is the mate of two $\tE$'s, or by a white vertex adjacent
+to two $\tZ$'s and to a third vertex $u\notin K$. We call a link of the last two kinds \emph{subdivided}. Let $p$ be the vertex on it and $w$ the third neighbor of $p$,
+which is white in the second case and $u$ in the third.
+
+\paragraph{Recoloring.}
+Let $Y$ be the set of the ten vertices consisting of $K$ and its four full owners. If the three links are edges, then $Y$ induces the Petersen graph, which is then all of $G$, a contradiction. Otherwise
+let the first $s\ge1$ links be the subdivided ones, with vertices $p_i$ and $w_i$ for $i\le s$. These are not in $Y$: in both cases one of $p_i$ and $w_i$ is a nonwhite vertex outside $K$, and
+the other is a white vertex adjacent to it. Each vertex of $Y$ has at most one neighbor outside $Y$, so vertices outside $Y$ that are at distance at most two in $G$ are also at distance at most two in $G-Y$.
+Each component of $G-Y$ has a vertex of degree less than three, so it is not the Petersen graph, and by the minimality of $G$ it
+has a coloring. Take a maximal coloring of $G-Y$, in the sense of Appendix~\ref{app:clean}. The only neighbor of $p_i$ outside $Y$ is $w_i$, so exactly one of $p_i$ and $w_i$ is white. If $s=3$ and all $p_i$ are white, change the
+color of $p_1$ to a positive color that is on neither $w_1$ nor a neighbor of $w_1$.
+
+It remains to color $Y$. A positive color on $p_i$ is forbidden on the two ends of the $i$th link
+and on all four full owners. A positive color on $w_i$ is forbidden on the two ends, and if $p_i$ is white, the ends must be positive. There are no other conditions from outside. Table~\ref{tab:restore} gives a coloring of $Y$ for
+each pattern, up to the names of the positive colors and the order of the subdivided links. So $G$ is $(1,2^5)$-packing colorable, a contradiction. \qed
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ll@{\hspace{3em}}ll@{}}
+\toprule
+colors of $p_iw_i$ & coloring of $Y$ & colors of $p_iw_i$ & coloring of $Y$\\
+\midrule
+$01$&3025230104&$01\;10\;20$&3045230401\\
+$10$&2450020130&$01\;20\;20$&1345230000\\
+$01\;01$&3002234501&$01\;20\;30$&1054230104\\
+$01\;02$&3001231405&$10\;10\;10$&2345000000\\
+$01\;10$&3425230001&$10\;10\;20$&3450020310\\
+$01\;20$&3015230104&$10\;20\;30$&5400021345\\
+$10\;10$&2345000001&$12\;01\;01$&3245002345\\
+$10\;20$&3450020310&$12\;01\;02$&3254002314\\
+$01\;01\;10$&3452234500&$12\;01\;03$&3254002314\\
+$01\;01\;20$&1354234500&$12\;02\;02$&2435001345\\
+$01\;02\;10$&3542231400&$12\;02\;03$&3254001324\\
+$01\;02\;30$&4125231400&$12\;03\;03$&2345001245\\
+$01\;10\;10$&3425230000&$12\;03\;04$&2345001235\\
+\bottomrule
+\end{tabular}
+\caption{Colorings for a six-clique with subdivided links. For each subdivided link the table lists the colors of $p_i$ and $w_i$, with $0$ for
+white. The other columns give the colors of the vertices
+$1,2,3,4,12,34,13,24,14,23$ in this order, where the links are $12$--$34$, $13$--$24$ and $14$--$23$.}\label{tab:restore}
+\end{table}
+
+\section{The integer system}\label{app:system}
+\begin{proof}[Proof of Lemma~\ref{lem:density}]
+We apply the theorem of Kostochka and Yancey~\cite[Theorem 6]{ky} to a critical spanning subgraph of $H[K]$.
+The minimum degree of $H[K]$ is at least five and the maximum at most six. Delete
+edges from $H[K]$ as long as it stays non-$5$-colorable. By the minimality of $K$, the resulting spanning
+subgraph $\Gamma_0$ is $6$-critical. If
+$\Gamma_0$ is not a $6$-Ore graph, then $10|E(\Gamma_0)|\ge28n-8$ by that theorem. As $d=6n-2|E(H[K])|\le6n-2|E(\Gamma_0)|$, this gives
+the second bound. A $6$-Ore graph other than $K_6$ arises by deleting an edge
+$xy$ of one $6$-Ore graph, splitting a vertex of another into two vertices of
+positive degree and identifying these with $x$ and $y$. The two identified
+vertices then have degree sum at least $4+4+5=13$, but degrees in $\Gamma_0$ are
+at most six. So $\Gamma_0$, which is not $K_6$ by Lemma~\ref{lem:cliques}, is not a $6$-Ore graph. The number $d$ is even by the handshake lemma.
+
+It remains to exclude $n\le8$. The minimum degree excludes $n<6$. If $n=6$, then $H[K]=K_6$, contrary to Lemma~\ref{lem:cliques}. If $n=7$, the complement of $H[K]$ has maximum degree
+at most one, so either two disjoint nonadjacent pairs give a $5$-coloring or
+there is a $K_6$. If $n=8$, the complement has all degrees one or two. Each of
+its components is a path or cycle with a matching covering at least two thirds
+of its vertices, so there are three disjoint nonadjacent pairs and again a
+$5$-coloring.
+\end{proof}
+
+\begin{table}[p]
+\centering\footnotesize\renewcommand{\arraystretch}{0.93}
+\begin{tabular}{@{}rrrrrrrrrr@{\hspace{2.5em}}rrrrrrrrrr@{}}
+\toprule
+\#&$e$&$t$&$\ell$&$x$&$z$&$A$&$B$&$C$&$S$&\#&$e$&$t$&$\ell$&$x$&$z$&$A$&$B$&$C$&$S$\\
+\midrule
+1&6&0&0&0&5&3&6&0&0&41&8&2&0&3&3&2&1&1&1\\
+2&6&0&0&0&5&4&4&1&0&42&8&2&0&3&3&4&0&1&0\\
+3&6&0&0&0&6&3&6&1&0&43&8&2&2&1&3&1&3&0&1\\
+4&6&0&0&3&2&0&3&0&1&44&8&2&2&1&3&2&1&1&1\\
+5&6&0&0&3&2&2&2&0&0&45&8&2&2&1&3&4&0&1&0\\
+6&6&0&0&6&0&0&0&0&0&46&8&2&2&4&1&1&0&0&0\\
+7&6&0&2&1&2&0&3&0&1&47&8&3&1&1&3&0&3&0&2\\
+8&6&0&2&1&2&2&2&0&0&48&8&3&1&1&3&2&2&0&1\\
+9&6&0&2&4&0&0&0&0&0&49&8&3&1&1&3&3&0&1&1\\
+10&6&0&4&2&0&0&0&0&0&50&8&3&1&1&4&2&2&1&1\\
+11&6&0&6&0&0&0&0&0&0&51&8&3&1&4&1&0&0&0&1\\
+12&6&1&1&1&2&1&2&0&1&52&8&4&0&1&3&1&2&0&2\\
+13&6&1&1&1&2&3&1&0&0&53&8&4&0&1&3&2&0&1&2\\
+14&6&1&1&1&3&0&4&0&1&54&8&4&0&1&3&3&1&0&1\\
+15&6&1&1&1&3&3&1&1&0&55&8&4&0&1&4&3&1&1&1\\
+16&6&2&0&1&2&0&2&0&2&56&10&1&3&6&1&0&1&0&0\\
+17&6&2&0&1&2&2&1&0&1&57&10&1&5&4&1&0&1&0&0\\
+18&6&2&0&1&2&4&0&0&0&58&10&2&2&3&4&0&5&0&1\\
+19&6&2&0&1&3&1&3&0&1&59&10&2&2&3&4&3&2&1&0\\
+20&6&2&0&1&3&2&1&1&1&60&10&2&2&6&1&1&0&0&0\\
+21&6&2&0&1&3&4&0&1&0&61&10&2&4&4&1&1&0&0&0\\
+22&8&0&0&2&6&3&6&1&0&62&10&3&1&0&7&3&6&1&1\\
+23&8&0&0&8&0&0&0&0&0&63&10&3&1&0&7&6&3&2&0\\
+24&8&0&2&0&6&3&6&1&0&64&10&3&1&3&4&1&4&0&1\\
+25&8&0&2&3&3&1&4&0&0&65&10&3&1&3&4&2&2&1&1\\
+26&8&0&2&6&0&0&0&0&0&66&10&3&1&3&4&4&1&1&0\\
+27&8&0&4&4&0&0&0&0&0&67&10&3&1&6&1&0&0&0&1\\
+28&8&0&6&2&0&0&0&0&0&68&10&3&3&1&4&2&2&1&1\\
+29&8&0&8&0&0&0&0&0&0&69&10&3&3&4&1&0&0&0&1\\
+30&8&1&1&0&6&4&5&1&0&70&10&4&0&0&7&4&5&1&1\\
+31&8&1&1&3&3&0&4&0&1&71&10&4&0&0&7&7&2&2&0\\
+32&8&1&1&3&3&2&3&0&0&72&10&4&0&3&4&3&1&1&1\\
+33&8&1&1&3&3&3&1&1&0&73&10&4&2&1&4&0&4&0&2\\
+34&8&1&3&1&3&0&4&0&1&74&10&4&2&1&4&3&1&1&1\\
+35&8&1&3&1&3&3&1&1&0&75&12&4&2&6&2&0&1&0&1\\
+36&8&1&3&4&1&0&1&0&0&76&12&5&1&3&5&3&2&1&1\\
+37&8&2&0&0&6&3&5&1&1&77&12&6&0&0&8&3&6&1&2\\
+38&8&2&0&0&6&5&4&1&0&78&12&6&0&0&8&6&3&2&1\\
+39&8&2&0&0&6&6&2&2&0&79&12&6&0&3&5&2&2&1&2\\
+40&8&2&0&3&3&1&3&0&1&80&12&6&0&6&2&0&0&0&2\\
+\bottomrule
+\end{tabular}
+\caption{The possible counts. The columns $e,t,\ell,x,z$ count the $\tE$'s, tight $\tT$'s, loose $\tT$'s, normal $\tX$'s and $\tZ$'s in $K$, and $A,B,C,S$ the full owners of types $\tE\tE\tZ$, $\tE\tZ\tZ$, $\tZ\tZ\tZ$, $\tE\tE\tE$. In all rows $d=e$, $m=q=r=0$ and $n=e+t+\ell+x+z$.}\label{tab:rows}
+\end{table}
+
+\begin{proof}[Proof of the second relation in \eqref{eq:loss}]
+The number $d$ counts the $\tE$-neighbors and triangle repetitions in
+Lemma~\ref{lem:basic}(a) and the $H$-neighbors outside $K$. Each $\tE$ in $K$
+accounts for one unit at its mate if the mate is in $K$, and otherwise misses its
+mate. A mixed vertex accounts for two missing neighbors, each edge counted by $q$
+for one, and an exceptional pair for two repetitions.
+\end{proof}
+
+As before, $K$ is the minimal set of Section~\ref{sec:exchange}. A \emph{slot} is a pair of a normal vertex and one of its targets that lies in $K$. All counts below are of vertices in $K$.
+
+\paragraph{Counts of targets.}
+Let $a$ be the number of good $\tE$'s shared by two normal $\tX$'s, $b$ the number shared by a normal $\tX$ and a tight $\tT$, $j$ the number of bad $\tE$'s
+shared by two normal $\tX$'s, and $k$ the number of bad $\tE$'s shared by a normal $\tX$ and a loose $\tT$. By Lemmas~\ref{lem:share}(a) and~\ref{lem:adjacent}(a), the
+$\tE$'s counted by $b$ are good and the vertices sharing an $\tE$ counted by $a$, $b$, $j$ or $k$ are adjacent. Let $s_{\tX}$, $s_{\mathrm t}$ and $s_{\ell}$ be the numbers of slots of the normal $\tX$'s, tight $\tT$'s and
+loose $\tT$'s, and let $\beta_{\tX}$ and $\beta_{\mathrm t}$ be the numbers of slots of normal $\tX$'s and tight $\tT$'s with a bad target. Let $m_{\tX},m_{\mathrm t},m_{\ell}$ be the numbers of normal $\tX$'s, tight and loose
+$\tT$'s whose owner is mixed. A mixed owner has one neighbor in $V(H)\setminus K$, so
+\begin{align}
+&m_{\tX}+m_{\mathrm t}+m_{\ell}\le m,\quad s_{\tX}\ge2x-m_{\tX},\quad s_{\mathrm t}\ge t-m_{\mathrm t},\quad s_{\ell}\ge2\ell-m_{\ell}.\label{s1}
+\end{align}
+By Lemma~\ref{lem:core}(a) each $\tT$ in $K$ has its mate in $K$, and different $\tT$'s have different mates, so there are $t+\ell\le e$ bad $\tE$'s.
+
+\paragraph{Sums over the $\tE$'s.}
+For a vertex $h\in K$ of type $\tE$ let $\xi$ and $\lambda$ be the numbers of its owners that own an exchangeable, respectively a loose, vertex of $K$. Let $A_h$ and $B_h$ be the numbers of its owners of types $\tE\tE\tZ$ and
+$\tE\tZ\tZ$, and let $\mu$ be $1$ if $h$ is bad and $0$ otherwise. We write $[a]$ for the indicator of $h$ being counted by $a$, and similarly for $b,j,k$. Then
+\begin{align*}
+&\xi+\lambda+A_h+B_h\le2, && \mu+\xi\le1+\mu\xi+[a]+[b],\\
+&B_h+\xi\le1+[a]+[b]+[j], && 2[j]+[k]\le\mu\xi,\\
+&2B_h+\mu+2\xi+\lambda+A_h\le3+[a]+[b]+2[j]+[k].
+\end{align*}
+Two exchangeable vertices sharing $h$ are adjacent by Lemma~\ref{lem:share}(a), and they are not both tight by Lemma~\ref{lem:adjacent}(a) and (b). So $\xi=2$ implies that $h$ is counted by $a$, $b$ or $j$. If $B_h\ge1$, then $B_h=1$ and $\xi=0$, and if also $\mu=1$ then $\lambda=A_h=0$, by
+Lemma~\ref{lem:inactive}(a). Let $\xi=1$ and $\mu=1$. Then $A_h=0$ by Lemma~\ref{lem:share}(b), and if $\lambda=1$, then $h$ is counted by $k$ by Lemmas~\ref{lem:share}(a) and~\ref{lem:adjacent}(a). These facts give the five inequalities.
+Summing them over all $\tE$'s in $K$ gives
+\begin{align}
+&s_{\tX}+s_{\mathrm t}+s_{\ell}+2A+B\le2e,\quad t+\ell+s_{\tX}+s_{\mathrm t}\le e+\beta_{\tX}+\beta_{\mathrm t}+a+b,\label{s2}\\
+&B+s_{\tX}+s_{\mathrm t}\le e+a+b+j,\quad 2j+k\le\beta_{\tX}+\beta_{\mathrm t},\label{s3}\\
+&2B+t+\ell+2(s_{\tX}+s_{\mathrm t})+s_{\ell}+2A\le3e+a+b+2j+k.\label{s4}
+\end{align}
+
+\paragraph{Sums over the $\tP$'s.}
+Let $y$ and $w$ be the numbers of edges of $F$ in $K$ joining an $\tX$ to a tight, respectively a loose, $\tT$, so that $y\le t$ and $w\le\ell$. Let $\delta$ be the number of normal $\tX$'s with two tight neighbors.
+For a normal vertex $v\in K$ of type $\tX$ let $y_v$ and $w_v$ be the numbers of its tight and loose neighbors, let $\beta_v$ be the number of its bad targets, let $\delta_v$ be $1$ if $y_v=2$ and $0$ otherwise, and let $a_v,b_v,j_v,k_v$ be the numbers of its targets counted by
+$a,b,j,k$. Then
+\begin{align*}
+&a_v+j_v+y_v+w_v\le2, && \beta_v+y_v+w_v\le2, && \beta_v+a_v+b_v\le2,\\
+&a_v+2b_v+2j_v+2\delta_v\le2, && b_v+k_v+j_v+\delta_v\le1.
+\end{align*}
+For the first, two owners have at most one common neighbor, so different shares of $v$ are with different neighbors. The second is Lemma~\ref{lem:pp}, and the third holds because $v$ has two targets. For the fourth, let $b_v\ge1$. By
+Lemma~\ref{lem:adjacent}(b) the other $F$-neighbor of $v$ is an $\tX$ and the other target is bad. Hence $\delta_v=0$, $b_v=1$ and $a_v=0$, and $j_v=0$ by Lemma~\ref{lem:adjacent}(c). If $j_v\ge1$, then $j_v=1$ and $a_v=0$ by the same lemma, and $\delta_v=0$ because $v$ has
+an $\tX$-neighbor. If $\delta_v=1$, then $a_v=0$. For the fifth, it remains to consider $k_v\ge1$. Then $v$ has a loose neighbor and a bad target. By Lemma~\ref{lem:pp} the other neighbor is an $\tX$ and $\beta_v=1$. So $k_v=1$ and $j_v=0$, and $b_v=\delta_v=0$ because $v$ has no tight neighbor.
+
+For a tight $v\in K$, the target of $v$ is bad or counted by $b$ only if the $F$-neighbor of $v$ of type $\tP$ is an $\tX$, by Lemma~\ref{lem:pp} in the first case. For a loose $v$, at most one target is counted by $k$, and only if $v$ has an $\tX$-neighbor. An exceptional vertex has at most one
+$\tT$-neighbor. Summing over all $\tP$'s gives
+\begin{align}
+&2a+2j+y+w\le2x+2r,\quad \beta_{\tX}+y+w\le2x+2r,\quad \beta_{\tX}+2a+b\le2x,\label{s5}\\
+&a+b+2j+\delta\le x,\quad b+k+2j+\delta\le x,\quad \beta_{\mathrm t}+b\le y,\quad k\le w,\quad 2\delta\le y.\label{s6}
+\end{align}
+
+\paragraph{Sums over the $\tZ$'s.}
+By Lemma~\ref{lem:inactive}(b) the $3C$ neighbors of the owners of type $\tZ\tZ\tZ$ are distinct. By Lemma~\ref{lem:zzz} each of them has a mixed owner or an owner of type $\tE\tE\tZ$, or its two other owners are those of two tight $\tT$'s with a common neighbor, a normal $\tX$. A mixed owner serves at most two of them, an owner of type $\tE\tE\tZ$ one, and such an $\tX$ one, because the owner of a tight $\tT$ has one $\tZ$. Every owner of a $\tZ$ in $K$ is mixed, or owns a tight $\tT$, or is of type $\tE\tE\tZ$, $\tE\tZ\tZ$ or $\tZ\tZ\tZ$. So
+\begin{align}
+&3C\le z,\quad 3C\le A+2m+\delta,\quad 3z\le2m+t+A+2B+3C.\label{s7}
+\end{align}
+
+\paragraph{Parity and incidences.}
+We also use the following.
+\begin{enumerate}[label=(\alph*)]
+\item If $d=e+q$, then $q\ne1$.
+\item If $d=e+2m+2r$, then $t+\ell$ is even.
+\item $2e+t+\ell+x+2r+3z\equiv2m\pmod3$.
+\item If $m=r=0$, then $2e=t+2\ell+2x+2A+B+3S$ and $3z=t+A+2B+3C$.
+\end{enumerate}
+For (a), let $d=e+q$ and $q=1$, and let the edge counted by $q$ join $v\in K$ to $v'\notin K$. Then $v$ misses only
+$v'$, so the other $F$-neighbor $v''$ of $v'$ is in $K$. It is a $\tP$, and it is neither a $\tT$ nor exceptional,
+since those miss no neighbor. So it is a normal $\tX$ and $v''v'$ is a second edge counted by $q$. For (b), let $d=e+2m+2r$. Then \eqref{eq:loss} gives $q=0$ and no other losses. So all $\tP$-neighbors of $\tP$'s in $K$ are in
+$K$. The $\tP$'s in $K$ therefore induce paths and cycles in $F$, and the $\tT$'s are the ends of the paths.
+Relation (c) counts all incidences between $K$ and white vertices: a mixed vertex has two and every other owner of a vertex in $K$ three. If $m=r=0$, every owner of a vertex in $K$ is full and on no triangle, and (d) counts the incidences of the $\tE$'s and of the $\tZ$'s with their owners.
+
+\begin{proof}[Proof of Proposition~\ref{prop:rows}]
+The proof uses the theorem of Kostochka and Yancey~\cite[Theorem 6]{ky} through Lemma~\ref{lem:density}.
+All numbers are nonnegative integers. By \eqref{eq:loss}, Lemma~\ref{lem:density} and \eqref{s1}--\eqref{s7}, the numbers $e,d$ are at most $13$, the numbers $t,\ell,x,z,B$ at most $8$, $A$ at most $9$, $C$ at most $3$, and $r,m,q$ at most
+$1$. Eliminating the auxiliary counts leaves linear inequalities between $e,t,\ell,x,z,A,B,C,r$ and $m$. The finitely many remaining cases are checked in Lean, together with this elimination. First, no solution of \eqref{eq:loss}, Lemma~\ref{lem:density}, (a), (b), (c) and the linear inequalities has $(r,m,q)\ne(0,0,0)$ or $d\ne e$. Then (d)
+applies, and the solutions are the rows of Table~\ref{tab:rows}.
+\end{proof}
+
+\section{Configurations}\label{app:finite}
+In the next definition, path ends stand for the $\tT$'s in $K$ and inner vertices for the normal $\tX$'s. So an exchangeable vertex is a tight path end or an inner vertex.
+\begin{definition}\label{def:config}
+Let $e,t,\ell,x,z,A,B,C,S$ be nonnegative integers. A \emph{configuration} with these counts consists of the following data.
+\begin{itemize}
+\item A graph $\Pi$ on $t+\ell+x$ vertices without $3$-cycles and $4$-cycles, with $t+\ell$ vertices of degree one and $x$ of degree two. So its components are paths with
+at least two vertices and cycles with at least five. Of the $t+\ell$ path ends, $t$ are called tight and $\ell$ loose. The other $x$ vertices are called \emph{inner}.
+\item One owner for each vertex of $\Pi$, and $A$, $B$, $C$ and $S$ further owners of types
+$\tE\tE\tZ$, $\tE\tZ\tZ$, $\tZ\tZ\tZ$ and $\tE\tE\tE$.
+\item A set of $e$ vertices of type $\tE$, each with two owners, and a set of $z$ vertices of type $\tZ$, each with three
+owners. The owner of an inner or loose vertex has two $\tE$'s, that of a tight vertex an $\tE$ and a $\tZ$, and the other
+owners have the vertices that their types prescribe. Two owners have at most one common vertex.
+\item An injective map assigning to each path end a \emph{mate} of type $\tE$. The mates are called \emph{bad} and the other
+$\tE$'s \emph{good}. The good $\tE$'s are partitioned into pairs.
+\end{itemize}
+The mate of a path end belongs neither to its owner nor to the owner of its neighbor in $\Pi$, and paired $\tE$'s have
+no common owner. In addition, with targets, shares and exchangeable vertices defined as before, the following hold.
+\begin{enumerate}[label=(F\arabic*)]
+\item The other owner of an $\tE$ at an owner of type $\tE\tZ\tZ$ is not of type $\tE\tZ\tZ$ and does not own an
+exchangeable vertex. If the $\tE$ is bad, the other owner is of type $\tE\tE\tE$.
+\item If two vertices of $\Pi$ share an $\tE$, then both are loose, or they are adjacent and one is inner, or they have
+a common neighbor and one is loose. If the $\tE$ is bad and they are not both loose, they are adjacent and neither is tight.
+\item If a bad target of an exchangeable vertex has an owner that owns no vertex of $\Pi$, that owner is of type $\tE\tE\tE$.
+\item The number of bad targets of an exchangeable vertex is at most the number of its inner neighbors.
+\item If the mate of a tight end is a target of an inner vertex, these two vertices have a common neighbor.
+\item A $\tZ$ at an owner of type $\tZ\tZ\tZ$ has no second owner of this type, and its other owners include one of type $\tE\tE\tZ$
+or are those of two tight ends with a common neighbor.
+\end{enumerate}
+The vertices of the \emph{graph of the configuration} are the vertices of $\Pi$, which we call $\tP$'s, the $\tE$'s and the $\tZ$'s. Two of them are
+adjacent if they have a common owner, are at distance one or two in $\Pi$, or are paired $\tE$'s. The mate of a path end is also adjacent to that end
+and to the neighbor of that end in $\Pi$.
+\end{definition}
+
+\begin{proof}[Proof of Lemma~\ref{lem:config}]
+By Proposition~\ref{prop:rows}, which uses the theorem of Kostochka and Yancey~\cite[Theorem 6]{ky}, $d=e$ and $m=q=r=0$. So the only losses in $K$ are the $e$ losses described in the proof of \eqref{eq:loss},
+one for each $\tE$. The $\tP$'s in $K$ are normal, and by the proof of (b) in Appendix~\ref{app:system} they induce in $F$ a graph $\Pi$ whose
+components are paths with ends of type $\tT$ and cycles. The paths have at least two vertices, since there is no $\tM$, and the
+cycles at least five, since $G$ has no $4$-cycle and a normal vertex is on no triangle. All owners of vertices in $K$ are full.
+
+The mate of a $\tT$ is in $K$. Consider a vertex $v\in K$ of type $\tE$ that is not the mate of a $\tT$ in $K$. If its mate is an $\tE$, that is the
+only $H$-neighbor reached through it, and it is in $K$ because $v$ has degree five in $H$. Otherwise its mate is a $\tP$ outside $K$. This accounts
+for the loss of $v$, so the other $F$-neighbor $v'$ of the mate is in $K$. If $v'$ were a $\tP$, it would miss a $\tP$-neighbor, a further loss. So $v'$ is an $\tE$ and the mate an $\tM$. In both cases this pairs the good $\tE$'s.
+
+The conditions on mates and pairs and the bound of one common vertex for two owners express that there are no $4$-cycles
+and that the owners concerned are on no triangle. Conditions (F1) and (F6) are Lemmas~\ref{lem:inactive} and~\ref{lem:zzz}. For the second
+part of (F1), the other owner is full, is not active and is not of type $\tE\tE\tZ$, $\tE\tZ\tZ$. Conditions (F2)--(F5)
+follow from Lemmas~\ref{lem:share}, \ref{lem:adjacent} and~\ref{lem:pp}. The counts are those of Proposition~\ref{prop:rows}.
+
+Two vertices of $K$ are adjacent in $H$ if they are adjacent in $F$ or have a common neighbor in $G$. A white common neighbor is a common owner. An
+$F$-edge inside $K$ joins two $\tP$'s, a $\tT$ and its mate, or two paired $\tE$'s. A nonwhite common neighbor has $F$-degree two. If it is in $K$, it is a vertex of $\Pi$, and its
+two $F$-neighbors are at distance two in $\Pi$ or are the neighbor in $\Pi$ and the mate of a path end. If it is a $\tP$ outside $K$, neither of its neighbors in $K$ is a $\tP$, so it
+is the common mate of two paired $\tE$'s. So $H[K]$ is the graph of the configuration. By Lemma~\ref{lem:basic}(a), a vertex with an $\tE$-neighbor has degree at most five in $H$. Path ends
+have one. A good $\tE$ is adjacent to an $\tE$, or it misses the neighbor in $H$ that is its mate.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:reducible}]
+Let $R$ be reducible. In the graph of a configuration, a vertex $v$ has at most two neighbors through each owner, and at most four others if it is an inner $\tP$, three if a path end, two if a bad $\tE$, one if a good $\tE$ and none if a $\tZ$. So its degree is at most $5+b(v)$.
+By minimality $H[K\setminus R]$ has a $5$-coloring. A vertex $v\in R$ has at most
+$5+b(v)-\deg_{H[R]}(v)$ neighbors outside $R$, so at least $\deg_{H[R]}(v)-b(v)$ colors remain for it. Hence the coloring extends to $H[K]$, a contradiction.
+\end{proof}
+
+\section{The search}\label{app:search}
+\begin{proof}[Computer proof of Proposition~\ref{prop:finite}]
+A \emph{state} describes a part of a configuration whose counts form a given row of Table~\ref{tab:rows}. It consists of the graph $\Pi$ with its tight and loose ends, some of the further owners with their types, some of the $\tE$'s and $\tZ$'s, each given by its set of owners, and
+the following information about the mates of these $\tE$'s. For each known $\tE$ the state says of which path end it is the mate, or with which known $\tE$ it is paired, or that its partner is an $\tE$ not yet known. A path end to which no known $\tE$ is assigned still lacks its mate. So the state determines which of
+its vertices are adjacent in the graph $\Gamma$ of the configuration, and the value $b(v)$ at each of them.
+
+The search begins with the states that contain $\Pi$ and nothing else. For the $80$ rows the search lists $539$ of them, $267$ up to isomorphism within each row. Rows $4$, $5$ and $22$ have none, since a cycle of $\Pi$ has at least five vertices. A state is treated in one of four ways.
+\begin{enumerate}[label=(\arabic*)]
+\item If the search has found a reducible set in it, it is finished.
+\item Choose an owner with fewer known $\tE$'s than its type prescribes, and add one more $\tE$ there. Its second owner is a known owner that lacks an $\tE$, or a further owner not yet known. The new $\tE$ is the mate of a path end whose mate was not known, or it is
+paired with a known $\tE$ whose partner was not known, or its partner is still unknown. All possibilities that satisfy the conditions of Definition~\ref{def:config} with the counts of the given row are considered. The partner of each $\tE$ whose partner is unknown, and the mate of each path end whose mate is unknown, are different $\tE$'s that are still to be added. If these and the known $\tE$'s are together more than $e$, the possibility is dropped.
+\item If not all owners of some type are known, add one.
+\item If all owners are known, choose one with fewer known $\tZ$'s than its type prescribes, and add a $\tZ$ there with any two other owners that the conditions allow.
+\end{enumerate}
+The search need not notice a reducible set at once, and may first extend the state. In (2)--(4), every configuration with the counts of the given row that contains the state contains one of the new states. If there is no new state, no such configuration contains the state. The search treats every new state in turn, and
+for each of the $539$ states it comes to an end. So every configuration whose counts form a row of Table~\ref{tab:rows} contains a finished state, and has a reducible set. The search uses $10{,}066$ steps of the kinds (2)--(4)
+and $72{,}322$ finished states. Kind (4) is used only in row 2, where there are no $\tP$'s.
+
+The reducible sets are recognized by comparing the graph $\Gamma[R]$, with the marks $b(v)$, with $218$ marked graphs on four to nine vertices. For each of these the polynomial of Section~\ref{sec:finite} is
+expanded once, and a monomial with nonzero coefficient and exponents as small as Section~\ref{sec:finite} requires is found.
+
+The choices made in the search, that is, the owner in each step and the set $R$ in each finished state, are recorded. Lean generates the possibilities in (2) and (4) again from these records and compares each set with the list.
+\end{proof}
+\section{The formal statement}\label{app:formal}
+The main theorem is
+
+\begin{verbatim}
+theorem packing_coloring (kostochka_yancey : KostochkaYanceyStatement) :
+    MainStatement
+\end{verbatim}
+\texttt{MainStatement} says that for every finite type \texttt{V} and every \texttt{SimpleGraph} on it that is connected, has
+\texttt{maxDegree} at most three and is not isomorphic to the Petersen graph, there is a map \texttt{c} from \texttt{V} to
+$\{0,\dots,5\}$ such that distinct vertices of color $i$ are at extended distance (infinite between components) greater than $s_i$, where $(s_0,\dots,s_5)=(1,2,2,2,2,2)$. The Petersen graph is defined on the
+two-element subsets of a five-element set, with disjoint sets adjacent. This is Theorem~\ref{thm:main}. A second theorem, \texttt{packing\_coloring\_iff},
+adds Proposition~\ref{prop:petersen}.
+
+The hypothesis \texttt{KostochkaYanceyStatement} is~\cite[Theorem 6]{ky}. A graph is \emph{$k$-critical} if its chromatic number is $k$ and
+every proper subgraph is $(k-1)$-colorable. The \emph{$k$-Ore graphs} are those obtained from copies of $K_k$ by repeatedly deleting an edge $xy$ of one graph, splitting a vertex
+of another into two vertices of positive degree, and identifying these with $x$ and $y$. For $k\ge4$, the theorem says that a $k$-critical graph on $n$ vertices that is not
+a $k$-Ore graph has at least
+\[
+ \frac{(k+1)(k-2)n-\max\{2k-6,k^2-5k+2\}}{2k-2}
+\]
+edges. We use it for $k=6$. The axioms used are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{appendices}
+\end{document}

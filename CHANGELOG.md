@@ -12,6 +12,7 @@ Zenodo records.
 ## degree-graph-fitting-height v2 (December 28, 2026)
 
 - The new title names Lewis's conjecture. The rest of the paper is unchanged.
+- Zenodo: [10.5281/zenodo.25727224](https://doi.org/10.5281/zenodo.25727224)
 
 ## bounded-treewidth v2 (December 28, 2026)
 

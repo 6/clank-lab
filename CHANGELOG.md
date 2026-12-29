@@ -8,6 +8,7 @@ Zenodo records.
 
 - The December 28, 2026 paper proves the Pasotti–Pellegrini conjecture for every odd order, including Bacher's case of lengths coprime to the order.
 - Includes Lean proofs of both directions for a prescribed hole and for unordered edges.
+- Zenodo: [10.5281/zenodo.25761547](https://doi.org/10.5281/zenodo.25761547)
 
 ## veronese-syzygies v1 (December 29, 2026)
 

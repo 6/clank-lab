@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25737348](https://doi.org/10.5281/zenodo.25737348)
+
 ## Abstract
 
 In the Scottish Book (1935–1941) Stanisław Ulam asked whether a homeomorphism of Euclidean space can have a dense orbit from every point but one. He did not specify whether to iterate only forward or in both directions. For forward orbits the answer is no, as John Oxtoby noted. We construct homeomorphisms of three-space and of three-space minus a point with every full orbit (in both directions) dense, settling the three-dimensional case of both questions John Franks listed as open in 2015. The second map extends to fix the missing point, the only point whose full orbit is then not dense. Our proof, formalized in Lean, adapts Anosov and Katok's approximation by conjugation and Fathi and Herman's circle action construction to fix one or two points on the three-sphere, viewed as three-space with a point at infinity.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Minimal homeomorphisms of R³ and punctured R³: Ulam's Scottish Book Problem 115 in dimension three}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/scottish-115-v1/results/scottish-115}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/scottish-115-v1/results/scottish-115}},
+  doi          = {10.5281/zenodo.25737348}
 }
 ```

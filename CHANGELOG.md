@@ -8,6 +8,7 @@ Zenodo records.
 
 - The paper dated December 28, 2026 gives minimal homeomorphisms on three-dimensional space and on the same space minus a point, using forward and inverse iterates together.
 - Includes Lean proofs of both existence theorems and the construction on the three-sphere. The punctured example extends to fix the missing point.
+- Zenodo: [10.5281/zenodo.25737348](https://doi.org/10.5281/zenodo.25737348)
 
 ## triangle-game v1 (December 28, 2026)
 

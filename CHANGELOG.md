@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## gompf-matrices v1 (December 29, 2026)
+
+- Iwaki's trace-70 matrix cannot reach the trace-2 example by Gompf's moves. This disproves Conjecture 3.6 for matrices.
+- Lean proves the reduction to finite tests. Python checks the ray certificate. The correspondence between them is a written argument. This work has not yet been reviewed by experts.
+
 ## plane-paths-and-cycles v1 (December 29, 2026)
 
 - Proves that every simple drawing of $K_n$ with $n\ge 3$ contains a plane path on at least $(n/2^{137})^{1/4}$ vertices and a plane cycle on at least $(n/2^{137})^{1/5}$ vertices.

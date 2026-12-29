@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdfauthor={Peter Graham},
+  pdftitle={Disproof of Gompf's conjecture on Cappell–Shaneson matrices}]{hyperref}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\land}}
+\DeclareUnicodeCharacter{2080}{\ensuremath{{}_0}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{connectingstep}{Connecting step}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Z}{\mathbb Z}
+\title{Disproof of Gompf's conjecture on Cappell--Shaneson matrices}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+In 2010 Robert Gompf asked whether conjugacy and certain matrix multiplications connect all Cappell--Shaneson matrices, which are used to construct homotopy 4-spheres.
+We disprove this conjecture in Section 1 by combining a reduction proved in Lean with a certificate checked by exact integer arithmetic.
+Every matrix reachable from a trace-70 example listed by Iwaki has trace at least 70 or at most $-65$.
+This excludes the entire interval from $-64$ through 69, where Kim and Yamada proved that all Cappell--Shaneson matrices are equivalent.
+We group moves into arithmetic progressions of traces and show how to eliminate excursions beyond a fixed trace interval, however high they go.
+The smooth types of the associated homotopy 4-spheres remain undecided.
+
+This work has not yet been reviewed by experts.
+The proofs, the Lean formalization, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 15B36, 57R60. \textit{arXiv subject:} math.GT.
+
+\section{Introduction}
+
+A Cappell--Shaneson matrix is an integral $3\times3$ matrix $A$ with
+$\det A=\det(A-I_3)=1$. Each matrix gives a pair of homotopy 4-spheres, one for
+each surgery framing. Gompf \cite[Section 3, Example 3.1(a) and Conjecture 3.6]{G}
+showed that the moves below preserve the pair of diffeomorphism types
+and asked whether they connect all such matrices.
+
+We use $\Delta$ for the twist matrix and compare the trace-70 matrix
+$X$ with Gompf's trace-2 matrix $A_0$ from Example 3.1(a).
+\[
+ \Delta=\begin{pmatrix}1&-1&0\\0&1&0\\0&1&1\end{pmatrix},\qquad
+ X=\begin{pmatrix}0&-2659&-3605\\0&104&141\\1&0&-34\end{pmatrix},\qquad
+ A_0=\begin{pmatrix}0&1&0\\0&1&1\\1&0&1\end{pmatrix}.
+\]
+Direct substitution gives both determinant identities for $X$ and $A_0$.
+A Cappell--Shaneson matrix is \emph{standard} if it has the form
+\[
+ \begin{pmatrix}0&a&b\\0&c&\delta\\1&e&f_0\end{pmatrix}.
+\]
+Conjugation can make $e=0$, but we allow any $e$. A \emph{twist}
+multiplies a standard matrix on either side by $\Delta^{\pm1}$.
+Left multiplication by $\Delta$ adds row two to row three and subtracts it
+from row one. Right multiplication adds column three minus column one
+to column two. These operations and their inverses preserve standard form
+and the determinant conditions. Multiplying on either side by $\Delta$
+adds $\delta$ to the trace, and the inverse subtracts $\delta$.
+Iteration gives every power $\Delta^k$.
+
+Two matrices $A,B$ are conjugate if $AP=PB$ for some $P\in\mathrm{GL}_3(\Z)$.
+A \emph{path} is a finite sequence of Cappell--Shaneson matrices joined by
+conjugacies or twists. Two matrices are \emph{equivalent} if a path joins them.
+
+Kim and Yamada \cite[Theorems A and B]{KY} established a symmetry
+between traces $t$ and $5-t$ and proved equivalence to $A_0$ throughout
+$-64\le t\le69$. Iwaki \cite[Theorem 5.1 and Table 2]{I} treated further
+traces including 72 and 78 and recorded the trace-70 representative $X$.
+Clyde \cite{V} gives certificates for explicit equivalences in families of
+Cappell--Shaneson matrices.
+
+To account for the symmetry $t\leftrightarrow5-t$, put
+$N(A)=\max(\tr A,5-\tr A)$. Then $N(A)\ge70$ exactly when
+$\tr A\ge70$ or $\tr A\le-65$. We reduce the path problem to finite
+tests on integer pairs $(r,d)$ with $1\le r\le d$. Each pair describes an arithmetic progression of traces.
+The tests control moves within a fixed interval and prevent a path
+that leaves it from returning along a different progression.
+
+\begin{theorem}[Reduction to finite tests]\label{thm:main}
+Suppose a set of pairs passes the finite tests of Section~\ref{sec:finite}.
+Then every path from $X$
+ends at a matrix $B$ with $N(B)\ge70$, and there is no path from $X$ to $A_0$.
+\end{theorem}
+
+\subsection*{Disproof of Gompf's conjecture}
+The connecting step in the proof is the following corollary. It combines
+the reduction of Theorem~\ref{thm:main}, proved in Section~4, with
+the finite set exhibited in Lemma~\ref{lem:list}.
+
+\begin{connectingstep}[Corollary to Theorem~\ref{thm:main}]\label{conn:answer}
+Every matrix reachable from $X$ has trace at least 70 or at most $-65$.
+In particular $X$ and $A_0$ are inequivalent, disproving Gompf's Conjecture 3.6.
+
+\smallskip
+\noindent\upshape\emph{Proof.}
+Lemma~\ref{lem:list} supplies the hypothesis of Theorem~\ref{thm:main}.
+Thus every endpoint $B$ satisfies $N(B)\ge70$, whereas $N(A_0)=3$.
+\end{connectingstep}
+
+The trace bound excludes the entire interval $[-64,69]$ in the
+result of Kim and Yamada. The smooth types of the associated spheres
+remain undecided. Section~\ref{sec:check} describes the
+Lean proof and the certificate computation.
+
+\section{Progressions and the obstruction}
+
+Fix $H=30000$ and put $h(A)=2N(A)-5=|2\tr A-5|$, twice the distance
+of the trace from $5/2$. A ray will describe an arithmetic progression
+of twists up to conjugacy. For instance, the entry $\delta=141$ in $X$
+gives the progression $70+141k$ under the row operation of Section~1.
+For a column $v\in\Z^3$ define its volume by $E_A(v)=|\det(v,Av,A^2v)|$. A pair
+$f=(r,d)$ with $1\le r\le d$ occurs at $A$ with index $g\in\Z_{>0}$ if primitive
+integral columns $v,F$ satisfy
+\[
+ v\times Av=gF,\qquad E_A(v)=g^2d,\qquad F^TA\equiv rF^T\pmod d.
+\]
+We call $r$ the \emph{residue} and $d$ the \emph{step}. We use $g=1,3$. Call an index-1 pair a \emph{ray} at $A$.
+Two Cappell--Shaneson matrices are joined along $f$ if both have that
+ray and their traces are congruent modulo $d$.
+
+The cross product transformation law makes rays invariant under integral
+conjugacy. A twist uses the ray given by $v=(1,0,0)^T$, with step
+$|\delta|$ and residue $c$ modulo $|\delta|$. Indeed the determinant
+conditions are $a\delta-bc=1$ and $b=(c-1)(f_0-1)-\delta e$, which
+exclude $\delta=0$.
+For a ray $(r,d)$ the representative at trace $t$ is
+\[
+ C(r,d,t)=\begin{pmatrix}0&a&b\\0&r&d\\1&0&t-r\end{pmatrix},
+ \qquad b=(r-1)(t-r-1),\qquad a=(1+br)/d.
+\]
+Integrality requires $d\mid 1+br$. Thus $r$ and $r-1$ are units
+modulo $d$, so the congruence determines $t$ uniquely modulo $d$.
+Since $v\times Av=F$ is primitive,
+we can complete $v,Av$ to a basis as first and third columns, choosing
+the middle column to give positive step. Adding
+multiples of $v,Av$ to the middle column normalizes the residue and
+clears the bottom middle entry. The determinants now force $a,b$.
+Thus equal traces on a ray give conjugate matrices. All shifts by multiples
+of $d$ exist by twisting. A \emph{center} is a matrix on the ray
+whose trace is nearest $5/2$, equivalently $h\le d$. For matrices $A,B$ on this ray with distinct traces,
+\[
+ d\le |\tr A-\tr B|\le \tfrac12(h(A)+h(B))\le\max(h(A),h(B)).
+\]
+In particular, from a center with $h<d$ every change of trace increases $N$.
+
+The \emph{core} starts at $X$ and is closed under conjugacy and moves along rays
+ending at $N\le H$. To control excursions we use two tests.
+Write $n=N(A)$. The \emph{dual bound} at $A$ requires, for every nonzero
+integral $w$,
+\[
+ E_{A^T}(w)>0.41(n+165)\quad(n\le H),\qquad
+ E_{A^T}(w)\ge12000\quad(n>H).
+\]
+An occurrence at $n\ge70$ is \emph{small} if $g^2d\le L(n)n$, where $L$ takes
+values $9,5,3,2.30,2.18$ on successive intervals beginning at
+$70,200,1000,10000,30001$. In particular, for $n\ge70$ every ray with $d\le h$ is small.
+
+A mark records a small algebraic relation among the moments of a
+competing occurrence. These moments are the values of one integer row
+on a column and three transforms of it, as in the proof below.
+Call $(r,d)$ \emph{marked} if there are integers $y,P,Q,R,k$ with
+$1\le |yk|\le4$ and
+\[
+ P\equiv ry,\quad rQ\equiv y,\quad (1-r)R\equiv y\pmod d,
+ \qquad kd\in\{I,J,K\},
+\]
+where
+\[
+ I=(Q-y)(R-y)-y^2,\qquad J=(P-y)R+y^2,\qquad K=PQ-y^2.
+\]
+A mark is independent of trace. A \emph{forbidden occurrence} is either
+a marked ray at $A$ or an index-3 occurrence of $(r,d)$ at $A$ admitting
+integers $y,P,Q,R,k$ as above that also satisfy
+\[
+ |yk|=1,\qquad P+Q+R=(\tr A-1)y,\qquad 3d^2\mid IJ+IK+JK.
+\]
+
+\begin{lemma}[Uniform estimates]\label{lem:estimates}
+The following implications hold for all Cappell--Shaneson matrices and rays.
+\begin{enumerate}
+\item If $A,B$ are joined along $(r,d)$, $70\le N(A)<N(B)$,
+$h(A)\le d$ and $N(B)>H$, the dual bound at $A$ implies it at $B$.
+\item At $N(A)\ge70$ with the dual bound, a marked ray $(r,d)$ at $A$ with $d\ge h(A)$
+implies a small forbidden occurrence at $A$.
+\item At $N(A)>H$ with the dual bound, if an unmarked ray $f=(r,d)$ at $A$ has
+$d\le h(A)$, every small occurrence at $A$ has index one and pair $f$.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Proof outline and guide to the estimates.}
+The proof uses reflection $A\mapsto(A-I_3)^{-1}A$ to work at positive
+trace $n=N(A)$. It changes the trace to $5-\tr A$ and replaces $r$ by
+$s$ with $(s-1)(r-1)\equiv1\bmod d$. For the balancing argument put
+$p=A$, $q=A^{-1}$, $u=(I_3-A)^{-1}$. For an integer row vector $\ell$,
+the moments are $y=\ell v$, $P=\ell pv$, $Q=\ell qv$, $R=\ell uv$.
+Since $p+q+u=(n-1)I_3$, we have $P+Q+R=(n-1)y$. Form the symmetric matrix
+$(\ell T_iT_jv)_{ij}$ for $T=(p,q,u)$. Its diagonal is
+\[
+ ((n-1)P-R,\ (n-2)Q-R-y,\ (n-3)R-Q+y).
+\]
+Minimize the sum of its absolute diagonal entries over replacements
+$v\mapsto Uv$ with $U\in\mathrm{GL}_3(\Z)$ commuting with $A$.
+Such changes preserve the occurrence. Comparing the minimum with the
+values at $Uv$ for $U\in\{p,q,u,I_3-p,I_3-q,I_3-u\}$
+bounds the moments in terms of the determinant of this $3\times3$
+matrix. We need no generators for the centralizer of $A$ in
+$\mathrm{GL}_3(\Z)$.
+
+For the first estimate apply the balancing argument to $C(r,d,n)^T$
+with $\ell=(1,0,0)$. A violation at the upper end reduces to a
+column $(0,Y,Z)^T$ in this basis. Put $\xi=dY-rZ$, $\eta=-Z$.
+At either trace $t$ the transpose volume times $d$ becomes
+\[
+ |\xi(\xi-\eta)(\xi+\eta-\eta t)-\eta^3|.
+\]
+The same two coefficients now test the center. Comparing slopes contradicts
+the lower bound there. For a center above $H$ we use the two smaller
+magnitudes among $\xi,\eta,\xi-\eta$, bounded by 24 and 163 respectively.
+
+For the second estimate take $A=C(r,d,n)$ and $\ell=(0,1,0)$. In a mark the chosen expression among
+$I,J,K$ involves only two of $P,Q,R$. Adjust the third to enforce the sum. The residue conditions then realize the moments
+by an integral column, since $P=ry+dz$ and $Q=dx-by$ for $(x,y,z)^T$
+with $b$ as in $C$. We use the dual bound to control the smaller
+factor in this expression and the product to
+control the larger one, giving $E_A(v)\le L(n)n$.
+To pass from $v$ to the primitive normal $F=W/g$, we use
+\[
+ W\times A^TW=-\det(v,Av,A^2v)v,\qquad W=v\times Av.
+\]
+Dividing out the content $g$ of $W$ replaces $|yk|$ by the integer
+$|yk|/g$. The column $v$ is primitive and $g$ is odd (modulo 2 neither
+0 nor 1 is an eigenvalue). Since $1\le |yk|\le4$, we have $g=1$ or $3$.
+For $g=3$ we obtain $|yk|/g=1$ and the extra divisibility in the
+forbidden occurrence.
+
+For the third estimate take $\ell$ normal to the pair $v_0,Av_0$
+defining $f$. Balancing a small occurrence against this row forces $y$ or one
+of $I,J,K$ to vanish, since otherwise the bounds give a mark. Vanishing places one column in the plane of the
+other column and its image after replacing a column $v$ by $Uv$
+for some $U\in\mathrm{GL}_3(\Z)$ commuting with $A$. The small volume
+bounds and primitivity then force the two occurrences to agree.
+
+\section{The finite tests}\label{sec:finite}
+
+Let $S$ be a set of integer pairs $(r,d)$ with $1\le r\le d$. The tests in Theorem~\ref{thm:main} require $(104,141)\in S$. For
+each $(r,d)\in S$ take all integers $t$ satisfying
+\[
+ 5-H\le t\le H,\qquad d\mid 1+r(r-1)(t-r-1).
+\]
+Require $n=\max(t,5-t)\ge70$. If $n\ne t$, choose $1\le s\le d$
+with $(s-1)(r-1)\equiv1\bmod d$ and require that $C(s,d,n)$ satisfies
+both determinant conditions. Use $s$ in place of $r$ below.
+
+\paragraph{Two grids.}
+At $A=C(r,d,n)$ the left grid tests the dual bound for $A^T$, while
+the right grid finds rays and small occurrences for $A$. Both use integer
+moments with $P+Q+R=(n-1)y$. On the left require
+$Q+rP\equiv r(n-r)y\bmod d$ and use the column
+$(y,(Q+rP-r(n-r)y)/d,P)^T$. On the right impose the three congruences
+in the definition of a mark and use $((Q+by)/d,y,(P-ry)/d)^T$,
+where $b=(r-1)(n-r-1)$ as in $C(r,d,n)$.
+The respective volume caps are
+\[
+ l=\lfloor0.41(n+165)\rfloor,\qquad m=\max(H+n-5,\lfloor L(n)n\rfloor).
+\]
+
+For each grid separately there must exist nonnegative integers $Y,W,B$
+and, for each $0<|y|\le Y$, integers $a_y,b_y\in[0,W]$ satisfying
+the inequalities below such that the resulting grid passes the column
+tests. Bound $|y|$ by $Y$
+and $|P|,|Q|,|R|$ by $W$. At $y=0$ require also $|P|,|Q|\le B$.
+For each $0<|y|\le Y$ take the union over all six permutations of
+$(P,Q,R)$. In each order bound the first two magnitudes by $a_y,b_y$
+respectively and the third by $W$.
+
+Put $D=3(n-1)^2dl$ on the left and $D=3(n-1)^2d^2m$ on the right.
+With $z=n+7$, require
+\[
+ \begin{aligned}
+ ((n-6)(n-1)(Y+1))^3&>(z^2+14z+12)D,\\
+ ((n-5)(W+1))^3&>z^2D,\qquad ((n-5)(B+1))^3>4zD .
+ \end{aligned}
+\]
+For $0<|y|\le Y$ put $T=(n-6)(n-1)|y|$. Each of $a_y,b_y$ may
+be $W$. For each width below $W$ require the
+corresponding inequality:
+\[
+ \begin{aligned}
+ \alpha&=n(a_y+1)-5W\ge0,&\alpha^2 T&>3D,\\
+ \beta&=n(b_y+1)-5W\ge0,&\beta T^2&>9zD .
+ \end{aligned}
+\]
+By the balancing argument, an element of $\mathrm{GL}_3(\Z)$ commuting with
+$A^T$ or $A$, respectively, carries any column of volume at most the
+corresponding cap into its grid.
+
+\paragraph{Tests on columns.}
+Require $E_{A^T}(w)>l$ for every nonzero left column $w$. For each
+right column $v$ with $0<E_A(v)\le m$, exhibit an integer $g>0$ and
+$F,u\in\Z^3$ with $v\times Av=gF$ and $F^Tu=1$. The latter identity
+certifies that $F$ is primitive. If $g=1$ or $3$ and $j=E_A(v)/g^2$
+is integral, take $c\equiv F^TAu\bmod j$, $1\le c\le j$.
+\begin{itemize}
+\item For $g=1$ and $j\le H+n-5$ require $(c,j)\in S$ after undoing
+any reflection by the same residue rule modulo $j$. Indeed, the
+distance from $n$ to any other trace in $[5-H,H]$ is at most $H+n-5$,
+so no larger step can reach another trace in that interval.
+\item For $E_A(v)\le L(n)n$ put $b_0=4$ for $g=1$ and $1$ for $g=3$.
+Require $j>b_0^2$. For all integers $y',k'$ with $1\le|y'k'|\le b_0$,
+enumerate the integer factor pairs
+$(Q'-y',R'-y'),(P'-y',R'),(P',Q')$ of
+$k'j+(y')^2,k'j-(y')^2,k'j+(y')^2$, respectively.
+Keep only pairs satisfying the two applicable congruences among
+$P'\equiv cy'$, $cQ'\equiv y'$, $(1-c)R'\equiv y'\pmod j$.
+For $g=1$ no pair may remain. For $g=3$ determine the missing moment
+by $P'+Q'+R'=(n-1)y'$ for each remaining pair and require
+$3j^2\nmid I'J'+I'K'+J'K'$, evaluating $I,J,K$ on the primed variables.
+\end{itemize}
+
+\begin{lemma}[Certificate]\label{lem:list}
+The set $S$ of 2020 pairs in the accompanying data file
+\texttt{data/rays.txt} passes the finite tests.
+\end{lemma}
+\begin{proof}
+For each pair, inverting $r(r-1)$ modulo $d$ gives the trace class
+to test. The certificate checker \texttt{atlas.py} verifies the width
+inequalities and the column tests for all 15578 resulting triples.
+In each order the sum of the moments determines the last one.
+The right congruences give two
+independent residue classes. On the left, eliminating the last moment
+leaves a coefficient among $\pm1,\pm r,\pm(r-1)$ for the second moment
+in that order. All are units modulo $d$. The zero column
+can be skipped on both sides. The cross product and B\'ezout identities
+certify the index and residue. Each factor product is nonzero since $j>b_0^2$. One
+factor has magnitude at most the square root of the absolute product.
+Trying both positions and signs through that bound and dividing exactly
+therefore suffices. The accompanying notes
+(\texttt{checks/README.md}) justify the enumeration for each test.
+\end{proof}
+
+\section{Closing the argument}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The finite tests imply that every core matrix satisfies $70\le N\le H$,
+the dual bound and the absence of small forbidden occurrences.
+Indeed $X=C(104,141,70)$ and $(104,141)\in S$. For each tested
+triple $(r,d,t)$, balancing puts every required witness in the appropriate
+grid. The primitive normal and B\'ezout identity recover the exact index
+and pair of an occurrence. Conjugacy and reflection transfer the conclusions
+back to the original matrix. A move along a ray to a different trace
+in $[5-H,H]$ has step at most $H+N-5$, so the membership test puts
+that ray in $S$. Equal traces on one ray give conjugate matrices.
+Induction therefore covers the core.
+
+Define \emph{safety} inductively. Every core matrix is safe. From a safe center $A$ on a ray
+of step $d$, declare $B$ safe if it is joined to $A$ along that ray,
+$N(B)>N(A)$ and $N(B)>H$. When $N(A)>H$ require also $h(A)<d$.
+Call such a move an ascent.
+
+Every safe matrix has $N\ge70$, satisfies the dual bound and has no
+marked ray. In the core, a marked ray with $d\le h$ is already small
+and any other gives a small forbidden occurrence by Lemma~\ref{lem:estimates}.
+On an ascent from $A$ to $B$ the dual bound propagates by the same lemma.
+The ray used is still unmarked and $d\le|\tr B-\tr A|\le h(B)$.
+Thus every small occurrence at $B$ is that ray with index one. This
+excludes small forbidden occurrences and hence all marks, as in the core.
+
+Conjugacy preserves safety since it preserves rays and trace. For a move
+leaving the core, first go to a center on that ray. It stays in the
+core since centering cannot increase $N$. The move from there to the
+destination is an ascent. Above $H$, a move on the last ray combines with the
+last ascent into one move from its center. From a core center that combined move stays
+in the core or is an ascent. From a higher center we reach a conjugate of the
+center or ascend since $h<d$ there. Every other ray has step exceeding
+$h$ by Lemma~\ref{lem:estimates}, so a trace change appends an ascent.
+Thus paths from $X$ stay safe and miss $A_0$ since $N(A_0)=3$.
+\end{proof}
+
+\section{Verification and reproducibility}\label{sec:check}
+
+The \href{https://github.com/6/clank-lab/tree/gompf-matrices-v1/results/gompf-matrices}{versioned bundle}
+gives replay instructions. The formalization uses Lean 4.34.0.
+In \texttt{Challenge.lean}, \texttt{reduction} has type
+\begin{verbatim}
+  {out : Flag → Prop} → Checked out →
+    CS X ∧ CS A₀ ∧ (∀ B, Path X B → 70 ≤ N B) ∧ ¬Path X A₀
+\end{verbatim}
+Here \texttt{Flag} represents an integer pair $(r,d)$ and \texttt{out}
+means membership in $S$. The predicate \texttt{Checked} in
+\texttt{Audit.lean} states the finite tests. The conclusion of
+\texttt{reduction} includes the two direct determinant checks in addition
+to Theorem~\ref{thm:main}. In \texttt{Reduction.lean}, matrices are triples
+of rows and paths extend the trivial path by the moves in Section~1.
+The theorem \texttt{estimates} in \texttt{Challenge.lean} gives the
+three implications of Lemma~\ref{lem:estimates}.
+The only axioms in their proofs are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. No cited theorem
+is a premise. The build checks $\tr X=70$, $\tr A_0=2$, $N(A_0)=3$ and
+the twist $X\mapsto\Delta X$ with $\tr(\Delta X)=211$.
+
+The numerical checks for Lemma~\ref{lem:list} took 4 minutes 17 seconds
+on one CPU with Python 3.14. A second program by the same author,
+\texttt{cover.py}, checks the same 15578 triples with different bounds
+and residue recovery. Deleting the required ray $(37,275)$ makes
+both programs reject the starting triple $(104,141,70)$.
+The computation by \texttt{atlas.py}, the written comparison of its loops
+with \texttt{Checked} and the application of Theorem~\ref{thm:main}
+to Lemma~\ref{lem:list} in the proof of the corollary lie outside Lean.
+
+\begin{thebibliography}{9}
+\bibitem{G} Robert E. Gompf,
+\href{https://doi.org/10.2140/agt.2010.10.1665}{More Cappell--Shaneson spheres are standard},
+\emph{Algebr. Geom. Topol.} \textbf{10} (2010), 1665--1681.
+
+\bibitem{I} Kazunori Iwaki,
+\href{https://doi.org/10.1016/j.topol.2025.109293}{Infinite families of standard Cappell--Shaneson homotopy 4-spheres},
+\emph{Topology Appl.} \textbf{366} (2025), 109293.
+Numbering as in \href{https://arxiv.org/abs/2404.05096}{arXiv:2404.05096}.
+
+\bibitem{KY} Min Hoon Kim and Shohei Yamada,
+\href{https://doi.org/10.5666/KMJ.2023.63.3.373}{Ideal classes and Cappell--Shaneson homotopy 4-spheres},
+\emph{Kyungpook Math. J.} \textbf{63} (2023), 373--411.
+
+\bibitem{V} John Clyde (VentiMath),
+\href{https://github.com/VentiMath/exotic-s4/tree/606b4a82f3f864084f81a9031013b6dbe218be7a}{exotic-s4},
+software and working manuscript on Cappell--Shaneson equivalence (2026).
+\end{thebibliography}
+\end{document}

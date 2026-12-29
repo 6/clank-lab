@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25735000](https://doi.org/10.5281/zenodo.25735000)
+
 ## Abstract
 
 In 1978 Chvátal and Erdős asked how many edges per turn Breaker needs to stop Maker, who takes one edge per turn, from building a triangle in the complete graph on $n$ vertices. We prove that with Maker moving first the least such number is $(\sqrt2+o(1))\sqrt n$, matching the lower bound from their star strategy. This answers a question of Lüderssen, Nießen and Rathke by showing that letting Breaker save unused moves for later turns leaves the leading constant unchanged. Following a suggestion of Glazik and Srivastav, we allow Maker to build large stars and, like Nesan, study edges joining their centers. Breaker uses a potential to control Maker's edges across all pairs of vertex sets simultaneously, so we can apply Scott's regularity theorem after a star has grown. Lean checks both bounds and the limit.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Breaker wins the Chvátal--Erdős triangle game once the bias passes about √2·√n}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-game-v1/results/triangle-game}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-game-v1/results/triangle-game}},
+  doi          = {10.5281/zenodo.25735000}
 }
 ```

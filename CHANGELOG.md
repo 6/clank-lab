@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that every simple drawing of $K_n$ with $n\ge 3$ contains a plane path on at least $(n/2^{137})^{1/4}$ vertices and a plane cycle on at least $(n/2^{137})^{1/5}$ vertices.
 - Includes the paper, Lean proofs from local crossing rules and a cited theorem for cycles, and a Python check of the geometry lemma.
+- Zenodo: [10.5281/zenodo.25744782](https://doi.org/10.5281/zenodo.25744782)
 
 ## triangle-packing-families v4 (December 28, 2026)
 

@@ -26,6 +26,8 @@ Written proof, with bounds checked in Lean given crossing rules and a theorem fo
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25744782](https://doi.org/10.5281/zenodo.25744782)
+
 ## Abstract
 
 In a simple drawing of the complete graph on $n$ vertices, two edges
@@ -142,6 +144,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{A proof of the Suk--Zeng conjecture on plane paths and a polynomial bound for plane cycles}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/plane-paths-and-cycles-v1/results/plane-paths-and-cycles}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/plane-paths-and-cycles-v1/results/plane-paths-and-cycles}},
+  doi          = {10.5281/zenodo.25744782}
 }
 ```

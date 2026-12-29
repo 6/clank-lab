@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/6/clank-lab/actions/workflows/oriented-trees.yml/badge.svg)](https://github.com/6/clank-lab/actions/workflows/oriented-trees.yml)
 
-Give each edge of a [tree](https://en.wikipedia.org/wiki/Tree_(graph_theory)) a direction. Can we label the vertices of another graph with vertices of this tree so that each arrow maps to an arrow? This is a [graph homomorphism](https://en.wikipedia.org/wiki/Graph_homomorphism) problem. According to Bodirsky and coauthors, Hell, Nešetřil and Zhu asked in 1996 if some tree makes this problem easy to solve but beyond the reach of [local consistency](https://en.wikipedia.org/wiki/Local_consistency) checks. Does one symmetry of a tree force a whole family of symmetries? This question came up at the 2011 Toronto workshop. Jakub Bulín proved this for special trees. We prove his conjecture for all finite oriented trees. On a core tree, the symmetry suffices for local checks. By the bounded-width theorem of Barto and Kozik and the hardness theorem for trees failing the condition on their core, the answer to the 1996 question is no if P differs from NP.
+Give each edge of a [tree](https://en.wikipedia.org/wiki/Tree_(graph_theory)) a direction. Can we label the vertices of another graph with vertices of this tree so that each arrow maps to an arrow? This is a [graph homomorphism](https://en.wikipedia.org/wiki/Graph_homomorphism) problem. According to Bodirsky and coauthors, Hell, Nešetřil and Zhu asked in 1996 if some tree makes this problem easy to solve but beyond the reach of [local consistency](https://en.wikipedia.org/wiki/Local_consistency) checks. Does one symmetry of a tree force a whole family of symmetries? This question came up at the 2011 Toronto workshop. Jakub Bulín proved this for special trees. We prove Bulín's conjecture for all finite oriented trees. On a core tree, the symmetry suffices for local checks. By the bounded-width theorem of Barto and Kozik and the hardness theorem for trees failing the condition on their core, the answer to the 1996 question is no if P differs from NP.
 
 ![Two low vertices on the left belong to one class. The low vertex on the right is separated from them by the peak.](band.svg)
 
@@ -50,7 +50,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Proof of Bulín's conjecture on polymorphisms of finite oriented trees}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/oriented-trees-v1/results/oriented-trees}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/oriented-trees-v2/results/oriented-trees}},
   doi          = {10.5281/zenodo.25738968}
 }
 ```

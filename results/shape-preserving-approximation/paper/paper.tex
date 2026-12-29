@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},
+  pdftitle={Answers to Kopotun, Leviatan, Prymak and Shevchuk on shape-preserving polynomial approximation}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Answers to Kopotun, Leviatan, Prymak and Shevchuk on shape-preserving polynomial approximation}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a 2011 survey, Kopotun, Leviatan, Prymak and Shevchuk asked whether the classical bound $E_n(f)\le c_r n^{-r}E_{n-r}(f^{(r)})$ for polynomial approximation survives a shape constraint and whether one function can violate it by arbitrarily large factors.
+The constrained bound fails, and one function suffices (Open Problems 7 and 9).
+For each $q\ge1$ we find a single smooth $f$ with $f^{(q)}\ge0$ for which the constrained error exceeds this bound by the optimal factor of order $n^q$ along one sequence of degrees $n$ for every fixed derivative order $r\ge q$.
+On an interval where $f^{(q)}$ vanishes, a polynomial of degree below $n$ can have a derivative of order $q$ close to a small multiple of a Chebyshev polynomial of degree above $n$.
+This oscillation changes sign, and requiring a nonnegative derivative of order $q$ prevents an equally accurate fit.
+Lean checks the lower bound and both answers using the survey’s geometric definitions.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, review and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 41A10, 41A29, 41A25. \textit{arXiv subject:} math.CA.
+
+\section{Introduction}
+Throughout, $n,q,r,k$ are integers. On $I=[-1,1]$ let $E_n(f)$ be the uniform distance from $f$ to the real polynomials of degree strictly below $n$. We write $\|h\|_J=\sup_{x\in J}|h(x)|$ on any interval $J$. For $q\ge1$ write $S_q(f)$ for $f^{(q)}\ge0$ on $I$, using one-sided derivatives at the endpoints. Call a polynomial admissible if it satisfies $S_q$. Write $E_n^{(q)}(f)$ for the distance to the admissible polynomials of degree below $n$.
+
+For $f\in C^r(I)$ there is a constant $c_r$ depending only on $r$ such that
+\[
+ E_n(f)\le c_r n^{-r} E_{n-r}(f^{(r)}),\qquad n>r .
+\]
+Kopotun, Leviatan, Prymak and Shevchuk (KLPS) \cite[Sections 4 and 10]{KLPS} ask in Problem 7 whether this holds with $E_n^{(q)}(f)$ on the left when $S_q(f)$ holds and $r\ge q+1$. Problem 9 asks whether for $r\ge q$ a single such function can violate the bound by arbitrarily large factors as $n$ varies.
+Both questions concern $q=1,2,3$. The survey's shape classes $\Delta^{(q)}$ consist of continuous functions on $I$. For $q=1$ they must be nondecreasing on $I$, and for $q=2$ convex on $I$. For $q\ge3$ they must belong to $C^{q-2}((-1,1))$ with $f^{(q-2)}$ convex on $(-1,1)$. On $C^q(I)$ these conditions are equivalent to $S_q(f)$ by the derivative tests below.
+
+\begin{theorem}[Problem 7]\label{thm:seven}
+For $q\ge1$ and $r\ge q+1$ there is no constant $c$ such that
+\[
+ E_n^{(q)}(f)\le c\,n^{-r} E_{n-r}(f^{(r)})
+\]
+for every $f\in C^r(I)$ satisfying $S_q(f)$ and every $n>r$.
+\end{theorem}
+
+\begin{theorem}[Problem 9]\label{thm:nine}
+For each $q\ge1$ there is an $f\in C^\infty(I)$ satisfying $S_q(f)$ with
+$E_{n-r}(f^{(r)})>0$ for all $n>r\ge0$ and
+\[
+ \limsup_{n\to\infty}\frac{n^r E_n^{(q)}(f)}{E_{n-r}(f^{(r)})}=\infty
+ \qquad\text{for every }r\ge q .
+\]
+\end{theorem}
+
+Lorentz and Zeller \cite{LZ} made $E_n^{(q)}(f)/E_n(f)$ unbounded for a fixed $f$. Leviatan and Shevchuk \cite{LS}, and Shevchuk \cite{S} for $q=1$, obtained derivative ratios $n^q E_n^{(q)}(f_n)/E_{n-q}(f_n^{(q)})$ of order $n^q$ with $f_n$ depending on $n$.
+For $q\ge4$ the negative answer to Problem 7 follows already from Konovalov and Leviatan \cite{KL}. Bondarenko and Prymak (printed as Primak) \cite{BP} gave a fixed function for each pair $(q,r)$ with $q\ge4$ and $r\ge q$, settling Problem 9 in that range. See \cite[Table 4, (9), (25) and (26)]{KLPS} for these comparisons.
+
+The open cases were $q=1,2,3$. Our main quantitative result gives one function and one sequence of degrees for all fixed orders $r\ge1$ simultaneously. We index the positive constants $B_r$ by $r\ge1$. Only $k\ge1$ matters, since for $k=0$ the list of inequalities is empty.
+
+\begin{theorem}\label{thm:sharp}
+For each $q\ge1$ there exist $f\in C^\infty(I)$ satisfying $S_q(f)$ and positive constants $B_r$ such that for every integer $k\ge0$ some $n>k+q$ satisfies
+\[
+ n^q E_{n-r}(f^{(r)}) < B_r n^r E_n^{(q)}(f)
+ \qquad (1\le r\le k).
+\]
+\end{theorem}
+
+Choose each successive $k$ larger than the preceding $n$. On the resulting sequence each fixed $r\ge1$ is eventually covered. The strict inequality rules out a polynomial $f$, since both errors would then eventually vanish. No derivative can be polynomial either, by integration. Since polynomials of bounded degree form a closed subspace of $C(I)$, the denominators in Theorem~\ref{thm:nine} are positive. Thus on this sequence
+\[
+ \frac{n^r E_n^{(q)}(f)}{E_{n-r}(f^{(r)})}>\frac{n^q}{B_r}
+ \qquad\text{eventually for each fixed }r\ge1 .
+\]
+The orders $r\ge q$ alone give Theorem~\ref{thm:nine}, hence Theorem~\ref{thm:seven}.
+
+We record the derivative tests for the three shapes in the questions. They apply both to the functions being approximated and to the approximating polynomials.
+\begin{lemma}\label{lem:one}
+For $f\in C^1(I)$, $S_1(f)$ holds if and only if $f$ is nondecreasing on $I$.
+\end{lemma}
+\begin{lemma}\label{lem:two}
+For $f\in C^2(I)$, $S_2(f)$ holds if and only if $f$ is convex on $I$.
+\end{lemma}
+\begin{lemma}\label{lem:three}
+For $f\in C^3(I)$, $S_3(f)$ holds if and only if $f'$ is convex on $(-1,1)$.
+\end{lemma}
+The open interval in Lemma~\ref{lem:three} comes from the KLPS definition of $\Delta^{(3)}$, which requires $f'$ only on the interior. More generally, for $q\ge3$ and $f\in C^q(I)$ the second derivative test applied to $f^{(q-2)}$ gives the equivalence with $S_q(f)$, since $f^{(q)}$ is continuous up to the endpoints.
+\begin{proposition}[Sharpness]\label{prop:upper}
+For $q\ge1$ and $r\ge q$ there exists a constant $C_{q,r}$ depending only on $q,r$ such that the scaled ratio in Theorem~\ref{thm:nine} is at most $C_{q,r}n^q$ whenever defined. More precisely, for $n>r$ and $f\in C^r(I)$ satisfying $S_q(f)$,
+\[
+ E_n^{(q)}(f)
+ \le C_{q,r} n^{q-r} E_{n-r}(f^{(r)}).
+\]
+\end{proposition}
+\begin{proof}
+By \cite[(9)]{KLPS}, $E_n^{(q)}(f)\le c_q E_{n-q}(f^{(q)})$. For $r>q$ apply the classical derivative bound to $f^{(q)}$ with indices $n-q,r-q$, using $n/(n-q)\le q+1$.
+\end{proof}
+
+Problems 6 and 8 in \cite[Section 10]{KLPS} compare the errors without the factor $n^r$ that appears when we scale the ratio in Problems 7 and 9. For $r>q$, Problem 6 asks whether for each $n>r$ some $f_n$ satisfies the strict lower bound in (i) below. For $q,r\ge1$, Problem 8 asks whether one function gives a positive limsup of $E_n^{(q)}(f)/E_{n-r}(f^{(r)})$. We take both questions as printed.
+\begin{proposition}[Problems 6 and 8 as printed]\label{prop:six-eight}
+Let $q\ge1$. Consider functions $f\in C^r(I)$ in the KLPS shape class $\Delta^{(q)}$ and degrees below $n$, with $n>r$.
+\begin{enumerate}
+\item[\textup{(i)}] For $r>q$ the strict lower bound in Problem 6,
+\[
+ E_n^{(q)}(f_n)>c\,E_{n-r}(f_n^{(r)}),
+\]
+cannot hold for all $n>r$ with $c$ a positive constant independent of $n$, even for varying $f_n$.
+\item[\textup{(ii)}] For $r>q$ the unscaled ratio $E_n^{(q)}(f)/E_{n-r}(f^{(r)})$ in Problem 8 tends to zero for every nonpolynomial $f$.
+\item[\textup{(iii)}] For polynomials the denominator eventually vanishes.
+\item[\textup{(iv)}] For $1\le r\le q$ one smooth $f$ gives a positive limsup of the unscaled ratio for every such $r$, answering Problem 8 affirmatively.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For $r>q$ the bound in Proposition~\ref{prop:upper} is uniform in $f$ and $C_{q,r}n^{q-r}\to0$. Thus for any $c>0$ the strict inequality in (i) fails for all sufficiently large $n$, even if the denominator vanishes. For nonpolynomial $f$ the denominator is positive as in Theorem~\ref{thm:nine}, so division gives (ii). For (iii) use the polynomial derivative itself as approximant for large $n$. For (iv) the unscaled ratio exceeds $n^{q-r}/B_r$ along the sequence from Theorem~\ref{thm:sharp}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:sharp}}
+Write $Jh(x)=\int_{-1}^x h(t)\,dt$. We seek $f=J^q g$ with $g\in C^\infty(I)$ nonnegative and zero on the flat interval $[-a,a]$, where $a=1/32$. These $g$ form a closed cone in the Fréchet space $C^\infty(I)$ with uniform convergence of every derivative.
+For constants $B_r$ to be chosen independently of $k$, let $G_k$ consist of those $g$ in the cone for which some $n>k+q$ gives the strict inequalities of Theorem~\ref{thm:sharp} for $1\le r\le k$. Each $G_k$ is open because the distances are $1$-Lipschitz in the uniform norm of their respective arguments, which depend continuously on $g$, and the inequalities are strict. We will show that each $G_k$ is dense, so Baire's theorem gives a $g$ in their intersection.
+
+We first build a polynomial $p$ whose $q$th derivative oscillates on the flat interval. We then modify $p$ to obtain $f_s$ with $f_s^{(q)}$ in a prescribed nonempty relatively open subset of the cone. The modification restores the shape at little cost in derivative error. Testing against a Chebyshev polynomial then shows that no admissible polynomial fits $f_s$ as closely as $p$ does.
+
+\paragraph{Imitating a higher frequency.}
+For large integers $s$ put $d=2s^2$, $n=d+q+1$, $K=d+4s$ and $\varepsilon=(2\cdot3^8)^{-s}$. Write $T_j(\cos\theta)=\cos(j\theta)$. There is a polynomial $Q$ of degree at most $d$ with
+\[
+ \|Q\|_I\le 3^{8s+1},\qquad
+ \|Q-T_K\|_{[-1/8,1/8]}\le 2^{-4s-1}.
+\]
+Indeed set $\ell=d-6s-1$. Start with $Q_{0,b}=T_{\ell+b}$ and $Q_{u,0}=0$ for $u>0$. For $u,b>0$ put $Q_{u,b}=2xQ_{u,b-1}-Q_{u-1,b}$. Induction gives degree at most $\ell+b$ and norm at most $3^{u+b}$. The target $T_{\ell+b+2u}$ obeys the same recurrence. On the smaller interval $|2x|\le1/4$, so the error is at most $2^{u-b}$ by induction. Take $Q=Q_{2s,6s+1}$.
+
+\paragraph{Restoring the shape.}
+Take $g$ in the prescribed open set. For $t<1$ close to one, $g(tx)$ stays in that set on $I$, is defined on $[-1/t,1/t]$ and vanishes on $[-a/t,a/t]$. Add a sufficiently small nonnegative smooth bump, zero near $[-a,a]$ and positive for $1/16\le |x|\le1$. Choose $\delta>0$ so small that $a+2\delta<1/16$, both terms vanish on $[-a-2\delta,a+2\delta]$ and the bump is at least $\delta$ for $1/16\le |x|\le1$. Multiply the sum by a nonnegative smooth cutoff equal to one on $I$ and supported in $(-1/t,1/t)\subset[-2,2]$. Extending by zero gives $g_0$, whose restriction to $I$ remains in the prescribed open set.
+
+Convolve $g_0$ with the probability density proportional to $(1-y^2/9)^{s^2}$ on $[-3,3]$. On $I$ the result $G$ is polynomial of degree at most $d$, since shifting the integration variable puts the entire support of $g_0$ inside the integration interval. The mass outside any fixed neighborhood of zero decays geometrically in $s^2$, by comparison with a smaller neighborhood. Putting the derivatives on $g_0$ in the convolution shows that $G\to g_0$ in every derivative and that each fixed derivative of $G$ is exponentially small in $s^2$ for $|x|\le a+\delta$.
+
+Choose smooth cutoffs $\chi,\psi$ with values in $[0,1]$. Take $\chi=1$ for $|x|\le a$ and $\chi=0$ for $|x|\ge a+\delta$. Take $\psi=1$ for $|x|\le1/16$ and $\psi=0$ for $|x|\ge3/32$. Put
+\[
+ p=J^q(G+\varepsilon Q),\qquad
+ f_s=J^q\big((1-\chi)G+\varepsilon(1-\psi)Q\big).
+\]
+Thus $\deg p<n$. Where $1-\psi\ne0$ we have $|x|\ge1/16$ and $\chi=0$, so for large $s$ we have $G\ge\delta/2>3\cdot2^{-s}\ge\varepsilon|Q|$. By Markov's polynomial inequality $\|P'\|_I\le(\deg P)^2\|P\|_I$, every derivative of fixed order of $\varepsilon Q$ tends uniformly to zero. Hence $f_s^{(q)}$ belongs to the cone and tends to $g_0$ in $C^\infty(I)$, so it lies in the prescribed open set for large $s$.
+
+For each fixed $r\ge0$ and all $s\ge s_0(r,g_0)$,
+\[
+ \|f_s^{(r)}-p^{(r)}\|_I\le A_r\varepsilon n^{r-q},
+\]
+where $A_r$ is independent of $g_0$. Indeed $p-f_s=J^q(\chi G+\varepsilon\psi Q)$. The term $\chi G$ is negligible even after any fixed number of differentiations. On the support of $\psi$ the error $Q-T_K$ remains exponentially small after any fixed number of differentiations by Markov's polynomial inequality on $[-1/8,1/8]$. Derivatives of order $j$ of $T_K$ there are $O_j(K^j)$ by the cosine formula. For $r<q$ use the repeated integration formula
+\[
+ J^m h(x)=\frac{1}{(m-1)!}\int_{-1}^x(x-t)^{m-1}h(t)\,dt,\qquad m=q-r.
+\]
+For $h=\psi T_K$ substitute $t=\cos\theta$ and integrate by parts $q-r$ times, gaining a factor $K^{-1}$ each time. The factor $(x-t)^{q-r-1}$ kills all earlier boundary terms at $x$, and the cutoff vanishes near both endpoints of $I$.
+
+\paragraph{Why positivity costs a factor.}
+Fix a nonnegative smooth weight $w$ of integral one supported in $(-a,a)$. Set $L(P)=\int_{-1}^1 w T_K P^{(q)}$. Since $\int_{-1}^1 wT_j=O_m(j^{-m})$ for every $m$ by the same substitution and integration by parts, $T_K^2=(1+T_{2K})/2$ gives
+$L(p)=(1/2+o(1))\varepsilon$.
+
+Suppose $\deg P<n$ and $\|P-f_s\|_I\le c\varepsilon$ for a small $c>0$ depending only on $w$ and $q$. By the case $r=0$ of the last estimate, $H=P-p$ has norm $O(\varepsilon)$ on all of $I$. Each Chebyshev coefficient of $H^{(q)}$ is $O(n^{2q}\varepsilon)$ by Markov's polynomial inequality and cosine orthogonality. Multiplication by $T_K$ leaves only frequencies at least $K-d=4s$. Taking $m=4q+4$ gives
+\[
+ |L(H)|=O(n^{2q+1}\varepsilon s^{-m})=o(\varepsilon).
+\]
+Hence $L(P)=L(p)+L(H)=(1/2+o(1))\varepsilon$. But if $P^{(q)}\ge0$, then $|T_K|\le1$ gives the first inequality below. Since $f_s^{(q)}=0$ on the support of $w$, integration by parts gives the equality. Here $\|h\|_1=\int_{-1}^1|h(t)|\,dt$.
+\[
+ L(P)\le\int_{-1}^1 w P^{(q)}
+ =(-1)^q\int_{-1}^1 w^{(q)}(P-f_s)
+ \le c\varepsilon\|w^{(q)}\|_1 .
+\]
+Choose $c$ so that $c\|w^{(q)}\|_1<1/4$. Then $L(P)<\varepsilon/4$, a contradiction for large $s$. Thus $E_n^{(q)}(f_s)\ge c\varepsilon$, while $p^{(r)}$ gives the desired upper bound for the unrestricted derivative error. Taking $B_r=1+A_r/c$ and $s$ large enough for all $0\le r\le k$ proves density of $G_k$.\hfill$\square$
+
+\section{Formal verification}\label{sec:formal}
+Theorems~\ref{thm:seven}--\ref{thm:sharp} and Lemmas~\ref{lem:one}--\ref{lem:three} are proved in the proof assistant Lean 4 with its library Mathlib.
+
+Lean represents $f$ as a function on the real line, but only values on $I$ matter. In the proof files, \texttt{Shape q f} means $f^{(q)}\ge0$ with one-sided derivatives at the endpoints. The quantities \texttt{con q n f} and \texttt{free r n f} are $E_n^{(q)}(f)$ and $E_{n-r}(f^{(r)})$. Both are infima of uniform error bounds, over admissible polynomials of degree below $n$ and unrestricted polynomials of degree below $n-r$, respectively. For $n>r$ both sets contain the zero polynomial, so both infima are over nonempty sets.
+
+Theorems~\ref{thm:seven}--\ref{thm:sharp} are named \texttt{problem7}, \texttt{problem9\_ratio} and \texttt{simultaneous} in \texttt{KLPS}. The second says that for every real $c$ and every index $N$ some $n>\max(r,N)$ gives a ratio greater than $c$. The lemmas are \texttt{shape\_one\_iff}, \texttt{shape\_two\_iff} and \texttt{shape\_three\_iff}. In \texttt{SurveyShape}, \texttt{delta\_iff\_shape} gives the equivalence on $C^q(I)$ and \texttt{conDelta\_eq\_con} identifies the errors for the two descriptions of admissible polynomials. The versions using the survey's geometric definitions are \texttt{problem7\_survey}, \texttt{problem9\_ratio\_survey} and \texttt{simultaneous\_survey}.
+
+In the
+\href{https://github.com/6/clank-lab/tree/shape-preserving-approximation-v1/results/shape-preserving-approximation}{versioned proof files},
+\texttt{Challenge.lean} checks the statements and their dependence only on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). In \texttt{Consequences}, Lean derives Proposition~\ref{prop:upper} and parts (i) and (ii) of Proposition~\ref{prop:six-eight} from two explicit hypotheses, (9) with $c_q=2/q!$ as proved in the survey and the classical derivative estimate in Section~10 of \cite{KLPS}. The positive case of Problem 8 and the polynomial case need neither hypothesis.
+
+\begin{thebibliography}{9}
+\bibitem{KLPS} K.~A. Kopotun, D. Leviatan, A. Prymak and I.~A. Shevchuk,
+\href{https://arxiv.org/abs/1109.0968}{Uniform and pointwise shape preserving approximation by algebraic polynomials},
+\emph{Surveys in Approximation Theory} \textbf{6} (2011), 24--74.
+\bibitem{LZ} G.~G. Lorentz and K.~L. Zeller,
+\href{https://doi.org/10.1016/0021-9045(69)90022-7}{Degree of approximation by monotone polynomials II},
+\emph{J. Approx. Theory} \textbf{2} (1969), 265--269.
+\bibitem{LS} D. Leviatan and I.~A. Shevchuk,
+\href{https://zbmath.org/898124}{Counterexamples in convex and higher order constrained approximation},
+\emph{East J. Approx.} \textbf{1} (1995), 391--398.
+\bibitem{S} I.~A. Shevchuk,
+\href{https://doi.org/10.1006/jath.1996.0068}{One example in monotone approximation},
+\emph{J. Approx. Theory} \textbf{86} (1996), 270--277.
+\bibitem{KL} V.~N. Konovalov and D. Leviatan,
+\href{https://doi.org/10.1007/BF02773069}{Shape preserving widths of Sobolev-type classes of $s$-monotone functions on a finite interval},
+\emph{Israel J. Math.} \textbf{133} (2003), 239--268.
+\bibitem{BP} A.~V. Bondarenko and A.~V. Primak,
+\href{https://www.mathnet.ru/eng/mzm150}{Negative results in form-preserving approximation of higher order},
+\emph{Mat. Zametki} \textbf{76} (2004), 812--823 (in Russian).
+English translation, \href{https://doi.org/10.1023/B:MATN.0000049675.24438.f2}{\emph{Math. Notes} \textbf{76} (2004), 758--769}.
+\end{thebibliography}
+\end{document}

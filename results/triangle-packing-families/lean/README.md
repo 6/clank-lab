@@ -1,46 +1,47 @@
-# Lean proof of Theorem 2
+# The triangle packings in Lean
 
-The project uses Lean 4.34.0 and Mathlib at commit `5ed2965256430c3649e86755f9576b54eca72435`. `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` pin Lean and every dependency.
+With [elan](https://github.com/leanprover/elan) installed, run these commands in this directory.
 
 ```sh
 lake exe cache get
+lake build TrianglePacking.KernelTable1
+lake build TrianglePacking.KernelTable2
 lake build
 ```
 
-After the download the build takes about two minutes of processor time.
+The project pins Lean 4.34.0 and Mathlib commit `5ed2965256430c3649e86755f9576b54eca72435`.
+[Challenge.lean](Challenge.lean) states both headline theorems, including the definitions of the triangular number `T`, the packing predicate `Fits`, the least side `L` and the contacts. The side measures the triangle of centers. The points must be at mutual distances of at least one.
 
-## Statements
+## Statements and axioms
 
-`Challenge.lean` states the three parts of Theorem 2 and writes out every definition that Mathlib lacks.
+[PaperAudit.lean](PaperAudit.lean) and [Challenge.lean](Challenge.lean) contain the output of `#print axioms` next to each command. The build fails if that output changes. For example,
 
-| Paper | Lean |
-| --- | --- |
-| Theorem 2, T(2k) + 1 disks, k ≥ 734 | `Challenge.family_2k` |
-| Theorem 2, T(2k + 1) + 1 disks, k ≥ 734 | `Challenge.family_2k1` |
-| Theorem 2, T(3k + 1) + 2 disks, k ≥ 759 | `Challenge.family_3k1` |
+```text
+'TrianglePacking.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
 
-`Fits n S` says that n points at mutual distances at least 1 fit in an equilateral triangle of side S. Each theorem gives a side S that fits, and says that every packing with the contacts of the 1995 pattern has a larger side.
+All eleven numbered statements use only these standard axioms. The parameter check `table_parameters` uses no axioms. Names in the table are relative to `TrianglePacking`.
 
-## What the proof trusts
-
-- Lean's three standard axioms, and `native_decide` for four computations: `table1_ok`, `table2_ok`, `odd_ok` and `cage_ok`. Lean's compiler is trusted there, and a checker outside Lean cannot replay these four. The build checks this list of axioms.
-- The excess of a 1995 pattern is assumed to be at least 0. This follows from Oler's theorem.
-- The 1995 patterns are given by their contacts (`Pattern`, `CagePattern`), including which of two possible places a disk takes. That these are the contacts of the 1995 packings is read from that paper and is not part of the proof.
-
-`Controls.lean` has seven more `native_decide` tests: one layer that is accepted and six altered ones that are rejected. No theorem depends on them.
-
-## Where the steps are
-
-All files are in `TrianglePacking`.
-
-| Paper | File | Lean |
+| Paper | File | Declaration |
 | --- | --- | --- |
-| Lemma 6, in the paper's scope: gain at least 0, and points on a grid. V is the paper's V, F = Vε, and the point (x, q√3) is the pair (2V(x − q), 2Vq) | `Layer.lean` | `fits_of_layer` |
-| the exact check of a layer, and why it is enough | `Checker.lean`, `Sound.lean` | `check_sound` |
-| Proposition 7, the 23 layers | `Data.lean`, `Build.lean`, `Main.lean` | `table1_ok`, `table2_ok` |
-| Proposition 8, for p ≥ 1 | `Ripple.lean`, `Props.lean` | `Pattern.prop` |
-| Proposition 9 | `Cage.lean`, `Props.lean` | `CagePattern.excess` |
-| Lemma 10 | `Ripple.lean`, `Props.lean` | `z_lemma` |
-| Theorem 2 | `Main.lean` | `family_2k`, `family_2k1`, `family_3k1` |
+| Theorem 1, cost of extra disks | [Graham.lean](Graham.lean) | `tight`, `fixed` |
+| Theorem 2, T(2k) + 1, k ≥ 734 | [Explicit.lean](Explicit.lean) | `even_packing` |
+| Theorem 2, T(2k + 1) + 1, k ≥ 734 | [Explicit.lean](Explicit.lean) | `odd_packing` |
+| Theorem 2, T(3k + 1) + 2, k ≥ 759 | [Explicit.lean](Explicit.lean) | `two_packing` |
+| Lemma 3, distances across an edge | [Edge.lean](Edge.lean) | `Slit.edge_a`, `Slit.edge_b` |
+| Lemma 4, chain in a slit | [Chain.lean](Chain.lean) | `Slit.chain`, `Slit.wide` |
+| Lemma 5, nesting | [Nest.lean](Nest.lean) | `Slit.nest` |
+| Lemma 6, stretching a layer | [RealLayer.lean](RealLayer.lean) | `RealLayer.stretch` |
+| Proposition 7, 23 certificate rows | [Certificates.lean](Certificates.lean) | `table_parameters`, `table_layers` |
+| Proposition 8, rippled patterns | [Props.lean](TrianglePacking/Props.lean) | `Pattern.prop` |
+| Proposition 9, cage in the odd family | [Explicit.lean](Explicit.lean) | `odd_excess` |
+| Lemma 10, monotonicity | [Props.lean](TrianglePacking/Props.lean) | `z_lemma` |
+| Proposition 11, 1,037,521 disks | [Single.lean](Single.lean), [Explicit.lean](Explicit.lean) | `single`, `single_packing` |
 
-Theorem 1, the paper's main result, is not in Lean: its proof has been checked only by hand. Proposition 11 is not in Lean either; a program checks it.
+[Oler.lean](Oler.lean) proves the triangle case of Oler's inequality used in Theorem 1. The area estimate in [OlerGeometry.lean](OlerGeometry.lean) follows [Folkman and Graham, Lemma 1](https://doi.org/10.4153/CMB-1969-096-7). For Proposition 11, [SingleData.lean](SingleData.lean) supplies the 12,925 points in the bottom nine rows. The kernel checks these rows before scaling. The proof adds the lifted lattice rows analytically.
+
+[Main.lean](TrianglePacking/Main.lean) uses [KernelTable1.lean](TrianglePacking/KernelTable1.lean) and [KernelTable2.lean](TrianglePacking/KernelTable2.lean) to check all 23 rows in the kernel. [TableParser.lean](TrianglePacking/TableParser.lean) supports the second table. [KernelOdd.lean](TrianglePacking/KernelOdd.lean) and [KernelCage.lean](TrianglePacking/KernelCage.lean) prove the odd ripple and cage bounds in the kernel.
+
+Only the seven tests in [Controls.lean](TrianglePacking/Controls.lean) use `native_decide`, which trusts Lean's compiler. They accept one layer and reject six alterations. No theorem listed above depends on these tests.
+
+The three comparisons in `Challenge` assume nonnegative excess. `Fits.excess_nonneg`, defined in [Graham.lean](Graham.lean#L30) and applied in [Explicit.lean](Explicit.lean), derives it from feasibility using Oler's inequality. Each comparison applies to any feasible packing satisfying the stated contacts. The proof neither asserts existence of such a pattern nor identifies its contacts with the 1995 drawings. That identification requires reading the original paper.

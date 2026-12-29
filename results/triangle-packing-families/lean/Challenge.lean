@@ -1,11 +1,12 @@
 import TrianglePacking.Main
+import Graham
 /-!
-Theorem 2 of the paper, with every definition that Mathlib lacks written out here. The proofs only pass to the same definitions in
+Theorems 1 and 2 of the paper, with every definition that Mathlib lacks written out here. The proofs only pass to the same definitions in
 `TrianglePacking`.
 
 A disk packing is given by its centers, at mutual distances at least 1. The packings of Graham and Lubachevsky are given by their
 contacts, so each theorem speaks about every packing with these contacts. Their excess `x` is assumed to be at least 0, which follows from
-Oler's theorem.
+Oler's theorem (see `TrianglePacking.Fits.excess_nonneg`).
 -/
 namespace Challenge
 
@@ -17,6 +18,22 @@ def Fits (n : ℕ) (S : ℝ) : Prop :=
   ∃ P : Finset (ℝ × ℝ), P.card = n ∧
     (∀ a ∈ P, 0 ≤ a.2 ∧ a.2 ≤ √3 * a.1 ∧ a.2 ≤ √3 * (S - a.1)) ∧
     ∀ a ∈ P, ∀ b ∈ P, a ≠ b → 1 ≤ (a.1 - b.1) ^ 2 + (a.2 - b.2) ^ 2
+
+/-- Least nonnegative side for the centers of n disks of unit diameter. -/
+noncomputable def L (n : ℕ) : ℝ := sInf {s : ℝ | 0 ≤ s ∧ Fits n s}
+
+open Filter Topology
+
+/-- **Theorem 1.** The cost of the extra disks tends to zero exactly when
+their number divided by the number of rows tends to zero. -/
+theorem tight (c : ℕ → ℕ) (hc : ∀ m, 1 ≤ c m) :
+    Tendsto (fun m => L (T m + c m) - ((m : ℝ) - 1)) atTop (𝓝 0) ↔
+    Tendsto (fun m => (c m : ℝ) / m) atTop (𝓝 0) :=
+  TrianglePacking.tight c hc
+
+/-- info: 'Challenge.tight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Challenge.tight
 
 /-- The contacts of the packings for `T(2k)+1` (`q = 1`) and `T(3k+1)+2` (`q = 2`), with `p = k`. There are `m = (p+1)(q+1) - 2` rows and
 the side is `m - 1 + s`. The bottom `q` rows are upright and inverted triangles in turn. Upright triangle `i` is moved by `(u i, 0)` from
@@ -133,19 +150,14 @@ example : T (3 * 759 + 1) + 2 = 2595783 := by decide
 
 end Challenge
 
-/-- info: 'Challenge.family_2k' depends on axioms: [propext, Classical.choice, Quot.sound,
- TrianglePacking.table1_ok._native.native_decide.ax_1_1] -/
+/-- info: 'Challenge.family_2k' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Challenge.family_2k
 
-/-- info: 'Challenge.family_2k1' depends on axioms: [propext, Classical.choice, Quot.sound,
- TrianglePacking.cage_ok._native.native_decide.ax_1_1,
- TrianglePacking.odd_ok._native.native_decide.ax_1_1,
- TrianglePacking.table1_ok._native.native_decide.ax_1_1] -/
+/-- info: 'Challenge.family_2k1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Challenge.family_2k1
 
-/-- info: 'Challenge.family_3k1' depends on axioms: [propext, Classical.choice, Quot.sound,
- TrianglePacking.table2_ok._native.native_decide.ax_1_1] -/
+/-- info: 'Challenge.family_3k1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Challenge.family_3k1

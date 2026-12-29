@@ -15,19 +15,8 @@ theorem Pattern.excess_unique {p q q' : ℕ} {s t : ℝ} {u w e u' w' e' : ℕ �
 greater than `2/√3 - 1`. -/
 theorem CagePattern.excess {k : ℕ} (hk : 2 ≤ k) {s : ℝ} (hs : 0 ≤ s)
     {A3 A5 A6 A7 A8 A10 : ℝ × ℝ} {a4 a9 a11 : ℝ} {u w e : ℕ → ℝ}
-    (p : CagePattern k s A3 A5 A6 A7 A8 A10 a4 a9 a11 u w e) : 2 / √3 - 1 < s := by
-  by_contra hh
-  push Not at hh
-  have h3 : √3 ^ 2 = (3 : ℝ) := Real.sq_sqrt (by norm_num)
-  have h3' : 0 < √3 := by positivity
-  have h4 : (1 + s) * √3 ≤ 2 := by rw [← le_div_iff₀ h3']; linarith
-  have hsq : ((1 + s) * √3) ^ 2 ≤ 2 ^ 2 := pow_le_pow_left₀ (by positivity) h4 2
-  rw [mul_pow, h3] at hsq
-  have hY : Y s ≤ 1 := by unfold Y; linarith
-  have need := p.need hk hs (by nlinarith)
-  have h6 := z_le_fix hs hY (k - 2)
-  have := Real.sqrt_nonneg (1 - Y s)
-  linarith
+    (p : CagePattern k s A3 A5 A6 A7 A8 A10 a4 a9 a11 u w e) : 2 / √3 - 1 < s :=
+  p.excess_kernel hk hs
 
 /-- Proposition 8 in full: the excess is greater than `2/√3 - 1`, and it depends only on `p`. -/
 theorem Pattern.prop {p q : ℕ} (hp : 1 ≤ p) {s : ℝ} {u w e : ℕ → ℝ} (hs : 0 ≤ s) (h : Pattern p q s u w e) :

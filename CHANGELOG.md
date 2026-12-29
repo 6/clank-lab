@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the ET0L clause of the conjecture of Ciobanu, Elder and Ferov that a finitely generated group has an ET0L word problem if and only if it is virtually free.
 - The theorem is proved in Lean from four published theorems, which are hypotheses there.
+- Zenodo: [10.5281/zenodo.25772161](https://doi.org/10.5281/zenodo.25772161)
 
 ## pasotti-pellegrini v1 (December 29, 2026)
 

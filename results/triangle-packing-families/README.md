@@ -14,7 +14,7 @@ Archived on Zenodo: [doi:10.5281/zenodo.25733807](https://doi.org/10.5281/zenodo
 
 ## Abstract
 
-Let $T(m)=m(m+1)/2$, the number of equal disks in a full triangular packing with $m$ rows. How much must the side of the smallest equilateral triangle around them grow if $c$ more disks are added and all disks may be rearranged? For disks of diameter $1$ the cost tends to zero as $m$ grows exactly when $c=c(m)$ satisfies $c/m\to0$. For $c=1$ this disproves Graham and Lubachevsky's prediction of a positive lower bound, later conjectured explicitly by Chung and Graham. Explicit packings, checked in exact integer arithmetic, improve on those that Graham and Lubachevsky conjectured to be optimal for $T(2k)+1$ and $T(2k+1)+1$ disks when $k\ge734$, and for $T(3k+1)+2$ disks when $k\ge759$. We raise alternate blocks of disks to widen a narrow gap in stages until a zigzag chain fits one extra disk.
+In 1995 Graham and Lubachevsky predicted that adding one disk to a full triangular packing of unit-diameter disks forces the side of the smallest enclosing equilateral triangle to grow by at least a fixed positive amount. We disprove this prediction, made an explicit conjecture by Chung and Graham in 2009, and verify both our theorems in Lean. For $T(m)=m(m+1)/2$ disks in $m$ rows, the increase in side length needed to fit $c(m)$ more disks with rearrangement tends to zero as $m$ grows if and only if $c(m)/m\to0$. Explicit packings, checked in exact integer arithmetic, improve on those that Graham and Lubachevsky conjectured to be optimal for $T(2k)+1$ and $T(2k+1)+1$ disks when $k\ge734$, and for $T(3k+1)+2$ disks when $k\ge759$. We raise alternate blocks of disks to widen a narrow gap in stages until a zigzag chain fits one extra disk.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
@@ -31,9 +31,11 @@ This takes about a minute. It checks 23 layers and the example with 1,037,521 di
 
 ### Formal verification
 
-Version 2 already included a Lean proof of Theorem 2. Version 3 adds Theorem 1 with its uniform construction and Oler's triangle bound, and replaces the compiled checks of the odd ripple, the cage and all 23 certificates with kernel proofs.
+Lean 4.34.0 checks all eleven numbered statements, including Proposition 7 and all three families of Theorem 2, using only `propext`, `Classical.choice` and `Quot.sound`. Only seven separate tests use `native_decide`. The build also checks Propositions 7 and 11 independently with the Python and C++ programs. Both propositions have Lean proofs.
 
-Lean 4.34.0 checks all eleven numbered statements, including Proposition 7 and all three families of Theorem 2, using only `propext`, `Classical.choice` and `Quot.sound`. Only seven separate tests use `native_decide`. Two steps lie outside Lean. We identify the contacts in the 1995 drawings by inspection. We also convert disks of fixed diameter one to centers at least one unit apart. Moving each wall inward by half a unit shortens the side by $\sqrt{3}$ for both packings, so the increase is unchanged.
+Every theorem, proposition and lemma of our own is proved in Lean and replayed by the Lean kernel, or checked by a program run in the build job, `python3 checks/check_all.py` (not covered by the kernel replay). The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; some supporting results' wording was not separately compared.
+
+Two steps lie outside Lean. We identify the contacts in the 1995 drawings by inspection. We also convert disks of fixed diameter one to centers at least one unit apart. Moving each wall inward by half a unit shortens the side by $\sqrt{3}$ for both packings, so the increase is unchanged.
 
 With [elan](https://github.com/leanprover/elan) installed, run
 
@@ -60,7 +62,7 @@ Paolo Amore published [numerical packings](https://doi.org/10.5281/zenodo.757407
   author = {Graham, Peter},
   title = {{Disproof of the Graham--Lubachevsky tightness conjecture for disk packings in triangles}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-packing-families-v3/results/triangle-packing-families}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-packing-families-v4/results/triangle-packing-families}},
   doi          = {10.5281/zenodo.25733807}
 }
 ```

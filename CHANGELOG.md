@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## triangle-packing-families v4 (December 28, 2026)
+
+- The abstract now opens with Graham and Lubachevsky’s 1995 prediction and Chung and Graham’s 2009 conjecture.
+- The paper explains the construction and how the 1995 drawings give the contact equations. It corrects the link to the accompanying files.
+- The paper and README clarify which steps Lean verifies. The mathematical results and checks are unchanged.
+
 ## oriented-tree-symmetry v1 (December 29, 2026)
 
 - The December 28, 2026 paper answers the 2011 Toronto workshop question on total symmetry for finite oriented trees. A commutative idempotent binary polymorphism guarantees totally symmetric idempotent polymorphisms of every positive arity.

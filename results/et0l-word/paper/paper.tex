@@ -1,0 +1,1380 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{enumitem}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Groups with ET0L word problem are virtually free}
+}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\varphi}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Xh}{\widehat X}
+\newcommand{\Bh}{\widehat B}
+\newcommand{\Nh}{\widehat N}
+\newcommand{\dhat}{\widehat d}
+\newcommand{\dw}{d^{\mathrm w}}
+\newcommand{\Bw}{B^{\mathrm w}}
+\newcommand{\td}[2]{\|#1,#2\|}
+\newcommand{\rk}{\operatorname{rk}}
+\setlist{nosep}
+
+\title{Groups with ET0L word problem are virtually free}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that a finitely generated group has an ET0L word problem if and only if it is virtually free, as Laura Ciobanu, Murray Elder and Michal Ferov conjectured. Thus by the work of David Muller, Paul Schupp and Martin Dunwoody, ET0L and context-free word problems occur in exactly the same groups. Using the two-path theorem of Georgakopoulos and Papasoglu we construct closed walks in the Cayley graph tracing large binary trees. An ET0L grammar for the word problem would give an order for erasing the tree edges. By varying later parallel rewrites while preserving the group values of short pieces, we bound how many vertices meet both erased and remaining edges. No uniform bound holds for tall trees. The theorem is proved in Lean from four published theorems.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization, the text and the reviews were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 20F10, 20F65, 68Q42, 68Q45. \textit{arXiv subject:} math.GR.
+
+\section{Introduction}
+
+Let $G$ be a finitely generated group with finite generating set $S=S^{-1}$. Its \emph{word problem} consists of the words over $S$ representing $1$. It is regular exactly for finite groups \cite{anisimov} and context-free exactly for virtually free groups (those with a free subgroup of finite index), by Muller and Schupp \cite{ms83} and Dunwoody \cite{dunwoody85}.
+
+An extended tabled 0L (ET0L) system rewrites symbols independently of their neighbors. This Lindenmayer system has a finite alphabet with designated terminals, finitely many start words and finitely many finite tables of productions $c\to w$ replacing a symbol by a word, possibly empty. Each table covers every symbol, supplying $c\to c$ where needed. A step chooses one table and rewrites all occurrences in parallel, terminals included, choosing a production independently for each occurrence. For example, with $c\to a$ and $c\to b$ in a table, $cc$ can become $ab$. The language consists of terminal words reachable from start words in zero or more steps.
+
+We use the conventions of Ciobanu, Elder and Ferov and prove the ET0L clause of their conjecture \cite[Section~2 and Conjecture~8.2]{cef}, “A group has ET0L word problem if and only if it is virtually free.”
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finitely generated group and let $S$ be a finite generating set closed under inverses. The set of words over $S$ that represent the identity of $G$ is an ET0L language if and only if $G$ is virtually free.
+\end{theorem}
+
+For hyperbolic groups Ciobanu and Elder \cite{ce} noted this expectation. Campbell \cite{campbell} recorded the question as open, singling out the genus two surface group. Do indexed word problems imply virtual freeness \cite{cef}?
+
+The first clause concerns EDT0L systems, with one production per symbol per table. Bishop, Elder, Evetts, Gallot and Levine \cite[Theorems~C and~D]{beegl} excluded an EDT0L word problem for $\Z$ and deduced that every group with an EDT0L word problem is a torsion group. In December 2026 Yuyama announced a Lean proof of the first clause, asserting that such groups are finite \cite{yuyama-edt0l}, and another showing that the word problem of $\Z^2$ is not indexed \cite{yuyama-mix}. Since ET0L word problems pass to finitely generated subgroups (Lemma~\ref{lem:subgroup}), the latter result excludes an ET0L word problem for every group containing $\Z^2$. Appendix~\ref{app:plane} proves the ET0L exclusion for $\Z^2$ directly.
+
+One-way nondeterministic nested stack automata recognize exactly the indexed languages \cite{aho}. Gilman and Shapiro \cite[Theorem~1.1]{gs} proved virtual freeness for accessible groups whose word problems are accepted by deterministic nested stack automata with limited erasing, accepting by final state and empty stack. A finitely generated group is \emph{one-ended} if deleting any finite set of vertices from its Cayley graph leaves exactly one infinite component. Accessibility here means a finite splitting over finite groups into finite or one-ended vertex groups. We assume neither accessibility nor determinism.
+
+\subsection*{Idea of the proof}
+Suppose $G$ is not virtually free but has an ET0L word problem. Section~\ref{sec:proof} excludes $\Z^2$ and passes to a finitely generated one-ended subgroup if one exists. This leaves a one-ended group that is not virtually nilpotent (Case~A) or the original group with no finitely generated one-ended subgroup (Case~B).
+
+In either case we trace a large binary tree in depth-first order by a closed Cayley walk with separated tracks and independent path choices at each end of each edge. Reading the generators gives a word $W$ with one \emph{slot} per traversal.
+
+Each symbol occurrence in an intermediate word of a derivation of $W$ yields a piece of $W$. Equal symbols can use each other's outputs since a table rewrites occurrences independently. Replacing one piece by the other still gives a word representing $1$, so their values agree.
+
+Rabkin \cite[Theorem~6.3]{rabkin} reuses tables on words with the same symbol set. Yuyama \cite{yuyama-edt0l} replaces the remaining EDT0L tables when two derivations agree on a finite record including all outputs of length at most one. Here, for each symbol set and partial assignment of group values, we fix one sequence of tables and one output per symbol realizing the assignment together, whenever possible.
+
+A \emph{short} piece meets at most two consecutive slots, possibly none. Prescribe one short piece's value per symbol where available. All short pieces keep their values and the new word still represents $1$. Preselecting outputs lets us list equations before seeing the derivation. With other choices fixed, an equation crossing an edge just once determines a path endpoint, ruling out at most one choice there.
+
+Avoiding these equations limits each value to at most $24$ \emph{wide} pieces (those meeting at least three slots), hence $24q$ wide pieces for $q$ symbols. Mark slots strictly between each wide piece's first and last slots. Too many edges with just one marked traversal would give a forbidden equation by grouping consecutive short pieces.
+
+Pieces split, marks can only disappear and none remain at the end. Erase each edge when either traversal lacks a mark, breaking ties arbitrarily. The grammar then bounds the number of vertices incident to both erased and remaining edges, impossible for tall trees.
+
+Section~\ref{sec:tree} proves this obstruction. In a geodesic space, if no set of diameter at most $K$ separates two sets, Georgakopoulos and Papasoglu \cite[Theorem~8.1]{gp} give two paths joining them at distance at least $K/272$ from each other. Appendices~\ref{sec:setting}--\ref{sec:order} build tours from these paths. Case~A joins paths along rays. Case~B uses nested cuts \cite{dd}. Section~\ref{sec:lean} describes the Lean proof.
+
+\section{Tours}\label{sec:tours}
+
+In the Cayley graph $X$ of $(G,S)$ edges join $g$ to $gs$ for $s\in S$. Write $d$ for distance, $|g|=d(1,g)$ and $B(x,t)$ for closed balls. A \emph{ranking} orders the vertices of a complete rooted binary tree $\mathcal T$ of height $H$ ($H$ edges per root-to-leaf path) by distinct integers $\rk(v)\ge0$. A \emph{port} $p=(v,e)$ at $v$ on an incident edge $e$ has $\rk(p)=\rk(v)$.
+
+Two tracks per edge, joined near tree vertices, form the walk. Give each port an \emph{anchor} $a_p\in G$ and a function $U_p\colon\{0,\dots,n\}\to G$ with $U_p(0)=1$. Place an \emph{origin} $x_v\in G$ at each vertex. The reference points from the $v$ end are $x_va_pU_p(i)$. For an edge $e=vw$ with ports $p=(v,e)$ and $q=(w,e)$ the halves from $x_va_p$ and $x_wa_q$ meet at $x_va_pU_p(n)=x_wa_qU_q(n)$. Starting with $1$ at the root, we obtain
+\begin{equation}\label{eq:origins}
+x_w=x_v\,a_{p}U_{p}(n)\,U_{q}(n)^{-1}a_{q}^{-1}\qquad\text{for each edge }e=vw,\ p=(v,e),\ q=(w,e).
+\end{equation}
+For $p=(v,e)$ a point $x_va_pU_p(i)b$ is \emph{described at $p$} with \emph{index} $i$ and \emph{spacer} $b$. The bounds $R_j$ control anchors and spacers, while $T_j$ govern separation. A closed walk traces each edge twice, once in each direction. Many choices per port let us avoid equations.
+
+\begin{definition}\label{def:tours}
+The pair $(G,S)$ \emph{admits tours} if the following data exist for each height $H$, each $P\in\N$ and each ranking. Choose anchors, a nonnegative integer label $\iota(p)$ for each port (ties allowed), nonnegative integers $T_0<T_1<\cdots$, $R_0\le R_1\le\cdots$ and an infinite $\mathcal N\subseteq\N$. For each $n\in\mathcal N$ each port $p$ has a list of $n^P$ functions $U\colon\{0,\dots,n\}\to G$ with $U(0)=1$ and pairwise distinct $U(n)$. A \emph{term} of $p$ at scale $n$ is $U(i)^{-1}U(i')$ for one such $U$. Require the following.
+\begin{enumerate}[label=\textup{(T\arabic*)}]
+\item $|a_p|\le R_{\rk(p)}$.
+\item Take $j\ge0$, $n\in\mathcal N$ and distinct ports $p_1,\dots,p_r,q_1,\dots,q_s$ of rank at most $j$, with $r,s\in\{1,2\}$. If $r=s=2$, assume $\iota(p_1)<\iota(p_2)$ if and only if $\iota(q_1)<\iota(q_2)$. Form
+\[
+ z=c_0t_1c_1\quad\text{or}\quad z=c_0t_1c_1t_2c_2
+\]
+using $r$ terms $t_i$ of $p_i$ at scale $n$ and $|c_i|\le2R_j$. If $z$ also has such a representation using the $s$ ports $q_i$ in order at that scale, then $|z|<T_{j+1}$.
+\item For each $\rho\in\N$ there is a uniform bound $t$. Take distinct ports $p,q$ at one vertex and a scale $n\in\mathcal N$. Choose functions $U,U'$ from their respective lists at $n$, indices $i,i'\le n$ and spacers $b,b'$ of length at most $\rho$. If $a_pU(i)b$ and $a_qU'(i')b'$ have distance at most $\rho$, then both have length at most $t$.
+\item For each $t\in\N$, all sufficiently large $n\in\mathcal N$ and every choice of one $U_p$ per list at scale $n$, there is a closed walk in $X$ whose steps are partitioned into consecutive \emph{slots} of length at least $2$. Slots correspond in order to traversals in a depth-first tour from the root, two per edge. A slot from $v$ to $w$ starts within $R_{\rk(v)}$ of $x_v$. A point of a slot is a vertex it visits. We require that
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item each point of a slot on $e=vw$ is described at one of the two ports on $e$ with a spacer of length at most $R_{\max(\rk(v),\rk(w))}$;
+\item each point in $B(x_v,t)$ of a slot on an edge $e$ at $v$ is described at $(v,e)$ with a spacer of length at most $R_{\rk(v)}$;
+\item for distinct slots on edges at $v$ that do not follow each other at $v$, their intersections with $B(x_v,t)$ have distance greater than $T_{\rk(v)}$ in $X$;
+\item the two slots on an edge $vw$ with neither endpoint a leaf have distance greater than $T_{\min(\rk(v),\rk(w))}$.
+\end{enumerate}
+\end{enumerate}
+\end{definition}
+
+Labels $\iota(p)$ record construction order so that \textup{(T2)} bounds coincidences between two products of two terms with matching orders. By \textup{(T3)} ports at a vertex come close only near their origin. In \textup{(T4)(c)}, two slots follow each other at $v$ if one ends at $v$ and the other is the next slot; the first slot also follows the last one, at the root.
+
+\begin{proposition}\label{prop:admits}
+Let $G$ be a finitely generated group. Assume that $G$ is one-ended and not virtually nilpotent, or that $G$ is not virtually free and has no finitely generated one-ended subgroup. Then $G$ admits tours for every finite generating set closed under inverses.
+\end{proposition}
+
+The families in Appendix~\ref{app:families} supply the lists. The product bounds \textup{(F2)} give \textup{(T3)} and the finite intersections in \textup{(F3)} give the thresholds in \textup{(T2)}. Separated tracks and their connections give \textup{(T4)}. See Appendices~\ref{sec:setting}--\ref{sec:order}.
+
+\section{Tours exclude ET0L word problems}\label{sec:tree}
+
+\begin{theorem}\label{thm:tree}
+Let $G$ be a finitely generated group and let $S$ be a finite generating set closed under inverses. If $(G,S)$ admits tours, its word problem over $S$ is not ET0L.
+\end{theorem}
+
+This excludes an ET0L word problem over any other finite inverse-closed generating set as well. Apply Lemma~\ref{lem:subgroup} to the identity inclusion of $G$ with the two generating sets.
+
+\begin{lemma}\label{lem:frontier}
+Erase the edges of the complete binary tree of height $2h+1$ one at a time, in any order. At some time at least $h+1$ vertices are incident to both an erased and a remaining edge.
+\end{lemma}
+We call these vertices \emph{mixed}. Appendix~\ref{app:tree} proves Lemmas~\ref{lem:frontier}--\ref{lem:marks}.
+
+To prove Theorem~\ref{thm:tree}, suppose $G$ admits tours and an ET0L system generates its word problem. Let $q$ count all symbols including terminals and let $B$ bound the lengths of the start words and production right-hand sides. Put $K=48q+1$, $P=2(q+1+2K)+1$, $C=2B+48qB$, $h=2C+148q$ and $H=2h+1$. Rank the vertices in symmetric order (left subtree, root, right subtree, recursively) by $2,4,\dots,4\cdot2^H-2$ and put $l=4\cdot2^H$. Take data from Definition~\ref{def:tours} and take $t$ from \textup{(T3)} for $\rho=\max(R_l,T_{l+1})$.
+
+\subsection*{Choice of the words}
+Two port descriptions of $y,y'$ (ports, indices and spacers of length at most $2R_l$) specify a \emph{displacement} $y^{-1}y'$. It crosses $f$ if removing $f$ from $\mathcal T$ separates the two port vertices.
+
+For the full alphabet $A$, each $\Sigma\subseteq A$ and each assignment of values in $G$ to some symbols of $A$, consider pairs of a table sequence and words over $S$ indexed by $A$. On $\Sigma$ the sequence must derive each word from its symbol, with the assigned value wherever specified. Outside $\Sigma$ the words are unrestricted. Whenever possible fix one such pair. The \emph{substitutes} are its word values throughout $A$, or all $1$ if no pair exists.
+
+For a port $p$ on edge $f$ we test a \emph{candidate equation} $g_1\cdots g_r=1$ after choosing one function per port.
+\begin{enumerate}
+\item Fix one $\Sigma\subseteq A$ and one partial assignment whose specified values are displacements. Each $g_i$ is a displacement or the resulting substitute for some symbol in $A$.
+\item All displacement descriptions, including those for assigned values, avoid $p$. No assigned displacement crosses $f$.
+\item Exactly one displacement factor crosses $f$, with at most $K$ preceding and at most $K$ following factors.
+\end{enumerate}
+By \eqref{eq:origins}, only the crossing factor depends on $U_p$, through one occurrence of $U_p(n)^{\pm1}$.
+
+\begin{lemma}[Choice]\label{lem:choice}
+Fix $K\in\N$ and an ET0L system with $q$ symbols. Let data as in Definition~\ref{def:tours} be given for a finite generating set closed under inverses, with $H\ge1$ and $P>2(q+1+2K)$, and let $l$ bound all ranks. For each sufficiently large $n\in\mathcal N$ one can choose the functions $U_p$ from their lists so that no candidate equation holds.
+\end{lemma}
+
+Choose accordingly for $n\in\mathcal N$ large enough for \textup{(T4)} with this $t$. The resulting closed walk has label $W$ of value $1$. A \emph{factor} is a nonempty subword of $W$ at a specified position. It is \emph{wide} if a whole slot lies strictly between its first and last slots (those containing its first and last letters).
+
+\begin{lemma}[Wide factors]\label{lem:wide}
+Let data as in Definition~\ref{def:tours} be given for a finite generating set closed under inverses and height $H\ge1$. Use the symmetric ranking $2,4,\dots,4\cdot2^H-2$ above and $l=4\cdot2^H$. Let $n\in\mathcal N$ and let the functions $U_p$ be chosen such that no candidate equation for a given ET0L system holds, where $K\ge1$. Let $W$ be the word read along a closed walk as in \textup{(T4)}, with the number $t$ that \textup{(T3)} gives for $\rho=\max(R_l,T_{l+1})$. Then at most $24$ disjoint wide factors of $W$ have the same value.
+\end{lemma}
+
+\subsection*{Changing the remaining tables}
+Fix an intermediate word $c_1\cdots c_r$ in a derivation of $W$. Write $W=W_1\cdots W_r$ where $c_i$ yields the \emph{piece} $W_i$. A \emph{short} piece meets at most two consecutive slots, possibly none. If $c_i=c_j$, substituting $W_j$ for $W_i$ gives another generated word, so their values agree. Thus at most $24q$ pieces are wide by Lemma~\ref{lem:wide}. Mark every slot strictly between a wide piece's first and last slots.
+
+\begin{lemma}[Marks]\label{lem:marks}
+Let the data, $n$, the functions $U_p$ and $W$ be as in Lemma~\ref{lem:wide}, with $K=48q+1$. Let the same ET0L system with $q$ symbols generate the word problem of $G$, using the same preselection in the candidate equations, and let $c_1\cdots c_r$ be an intermediate word of a derivation of $W$. Then at most $50q$ edges have a marked slot and an unmarked slot.
+\end{lemma}
+To see why, choose one nonempty short piece per symbol where possible. With too many such edges, some unmarked traversal misses every chosen piece and every wide piece. Replacing tables and grouping consecutive short pieces then gives a forbidden equation (Appendix~\ref{app:tree}).
+
+\subsection*{Erasing the edges}
+An unmarked slot contains the first or last letter of some piece. Otherwise a wide piece spans and marks it. Initially at most $2B$ slots are unmarked. Splitting a piece into at most $B$ pieces can only remove marks, at most $2B$ per wide piece or $48qB$ per step. At the end only letters remain and all marks are gone.
+
+Erase an edge as soon as either slot is unmarked. The initial erasures and those of each step form batches of at most $C$ edges, erased individually. When at least $h+1$ vertices are mixed by Lemma~\ref{lem:frontier}, finish that batch to reach an intermediate word. Each erasure affects only its endpoints, leaving at least $h+1-2C$ mixed vertices.
+
+At each such vertex the cyclic order gives a distinct consecutive pair of erased and remaining edges. The remaining edge's slot is marked. If the erased edge's slot is unmarked, this is one of at most $48q$ mark changes (two per wide piece). Otherwise its slot is one of at most $50q$ marked slots on erased edges by Lemma~\ref{lem:marks}, each in at most two pairs. Thus $h+1-2C\le148q$, a contradiction. \qed
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+If $G$ is virtually free, its word problem is context-free \cite{ms83}. A context-free language is ET0L: use one table with all productions and $c\to c$ for each symbol $c$.
+
+For the converse let $G$ have an ET0L word problem. By Lemma~\ref{lem:subgroup} every finitely generated subgroup of $G$ has an ET0L word problem for every finite generating set closed under inverses. By Corollary~\ref{cor:plane}, $G$ does not contain $\Z^2$.
+
+Suppose that $G$ is not virtually free. If $G$ has a finitely generated one-ended subgroup, replace $G$ by it. If $G$ is now one-ended and virtually nilpotent, it contains $\Z^2$ by Lemma~\ref{lem:nilplane}, a contradiction. In the remaining cases $G$ admits tours by Proposition~\ref{prop:admits}, which contradicts Theorem~\ref{thm:tree}. \qed
+
+\section{Formal verification}\label{sec:lean}
+\begingroup\emergencystretch=6em
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib from four published theorems. The files (Lean 4.34.0, Mathlib \texttt{5ed2965256}) are at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/et0l-word-v1/results/et0l-word}\end{center}
+\texttt{Challenge.lean} states
+\begin{verbatim}
+theorem et0l_iff_virtuallyFree
+    (hrushovski : Families.DoublingInput) (H : Routing.TwoPathsInput)
+    (hT : CaseB.TightCutsInput) (hB : CaseB.BottleneckInput)
+    (G : Type) [Group G] (k : ℕ) (φ : Fin k → G) (hφ : IsSymmGen φ) :
+    IsET0L (wordProblem φ) ↔ VirtuallyFree G
+\end{verbatim}
+The inputs are Hrushovski's theorem \cite[Theorem~11.1]{bgt}, Theorem~\ref{thm:GP} for geodesic spaces, Theorem~\ref{thm:DD} for simple graphs with automorphism invariance replacing canonicity (Hamann's statement with the misprint corrected in Appendix~\ref{sec:cosets}), and the path criterion of Araújo and Silva \cite[Theorem~4.1, (i) and (iv)]{as}. Virtual freeness is equivalent to each geodesic lying within a uniform distance of every walk with the same endpoints. Antolín \cite[Theorem~4.7, (B9) and (A3)]{antolin} gave the vertex version earlier. Translating the common starting vertex to $1$ and rounding the bound up gives \texttt{BottleneckInput}. The list \texttt{φ} generates $G$ and is inverse-closed by \texttt{IsSymmGen φ}. The definitions of \texttt{wordProblem φ} and \texttt{IsET0L} match Section~1. The only axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+In Case~B, \texttt{JunctionB/Main.lean} deduces the ball agreement in Proposition~\ref{lem:project} (\verb|Et0l.Edge.goal|) from matching increments.
+
+Theorem~\ref{thm:tree} is \verb|tours_exclude_et0l|, where \texttt{HasTours φ} is Definition~\ref{def:tours}, and Proposition~\ref{prop:plane} is \verb|plane_not_et0l|. These two results use none of the four theorems. Proposition~\ref{prop:admits} is \verb|Et0l.Assembly.admits|. \texttt{lean/README.md} lists the Lean statements of all other numbered results except the cited Theorems~\ref{thm:GP} and~\ref{thm:DD}.
+
+\paragraph{What we did not check.}
+Lean proves these five conclusions by other means. The printed arguments remain unchecked.
+\begin{enumerate}[nosep]
+\item Section~\ref{sec:proof} uses Muller and Schupp and the inclusion of context-free languages in ET0L. Lean builds a grammar for a free subgroup and reads cosets with a finite automaton.
+\item Lemma~\ref{lem:subgroup} cites Culik for inverse homomorphisms. Lean uses the direct construction for nonerasing maps.
+\item Appendix~\ref{app:plane} bounds pieces of a lattice walk. Lean uses different estimates for erasure.
+\item The proof of Proposition~\ref{prop:routing} uses real radii, contractions and subdivisions. Lean rounds radii, adds paths in rounds, assigns zero lengths and uses a geodesic realization.
+\item Appendix~\ref{sec:order} starts with no families. Lean avoids empty lists by first adding families assigned to no port.
+\end{enumerate}
+\par\endgroup
+
+\begin{appendices}
+
+\section{Four proofs for Section~\ref{sec:tree}}\label{app:tree}
+
+We keep the notation of Section~\ref{sec:tree} in this appendix.
+
+\begin{proof}[Proof of Lemma~\ref{lem:frontier}]
+For $h=0$ take the time when the first of the two edges is erased. For $h\ge1$ choose three of the four subtrees whose roots have distance $2$ from the root. By induction, in the $i$-th of them there are $h$ mixed vertices at some time $t_i$, where we number the subtrees such that $t_1\le t_2\le t_3$. At time $t_2$ an edge of the first subtree has been erased and an edge of the third one remains. The edges outside the second subtree form a connected graph, so an erased edge and a remaining edge meet in it. Their common vertex is mixed at time $t_2$ and lies outside the second subtree, whose root has degree one in this graph.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:choice}]
+Let $p$ be a port on $f$. By \eqref{eq:origins}, a displacement of two points not described at $p$ does not depend on $U_p$ if $f$ does not separate their vertices. If $f$ separates them, it has the form $\alpha U_p(n)^{\pm1}\beta$, where $\alpha,\beta$ do not depend on $U_p$. So in an equation for $p$ all other factors are independent of $U_p$. When its indices, spacers, ports and symbols and all other functions are fixed, it holds for at most one of the $n^P$ functions of the list of $p$. Each equation uses at most $q$ assigned displacements and $1+2K$ displacement factors. With $O(n)$ described points this gives $O(n^{2(q+1+2K)})$ equations. Let $m$ be the number of ports. Summing over the ports and the choices at the other $m-1$ ports, we count at most
+\[
+m\,O(n^{2(q+1+2K)})(n^P)^{m-1} < (n^P)^m
+\]
+bad tuples for large $n$, since $2(q+1+2K)<P$. Thus some tuple avoids every equation.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:wide}]
+Consider a family of at least $7$ disjoint wide factors with value $z$. Different members have different first slots and different last slots. So a slot meets at most three members, and an edge meets at most six.
+
+Let $I$ be a member that starts at $y$ and ends at $y'$, so $z=y^{-1}y'$. Describe $y$ and $y'$ by \textup{(T4)}\textup{(a)} at ports $p$ and $p'$ on the edges of the first and the last slot. Suppose that an edge $f$ separates the vertices of $p$ and $p'$. Some member $J$ meets no slot on $f$. The ends of $J$ are not described at ports on $f$, and $f$ does not separate the vertices of these ports, since $J$ does not traverse $f$. Equating the values of $I$ and $J$ gives an equation for each port on $f$ other than $p,p'$. Hence $p,p'$ are the two ports on $f$. In all cases $p$ and $p'$ are ports at one vertex or on one edge. Therefore $z$ is a product of one term of $p$, if $p=p'$, or of a term of $p$ and a term of $p'$. For example, if $p\neq p'$ are ports at one vertex and the points have indices $i,i'$ and spacers $b,b'$, then $z=b^{-1}\,U_p(i)^{-1}\,(a_p^{-1}a_{p'})\,U_{p'}(i')\,b'$. If $p,p'$ are the two ports on one edge, then \eqref{eq:origins} gives $z=b^{-1}\,(U_p(i)^{-1}U_p(n))\,(U_{p'}(n)^{-1}U_{p'}(i'))\,b'$.
+
+\emph{Claim.} \emph{Suppose that for a set of members these products use ports of rank at most $j$ and spacers of length at most $2R_j$, and that $|z|\ge T_{j+1}$. Then the set has at most $16$ members.} To see this, put the members with two ports satisfying $\iota(p)<\iota(p')$ in one class and all others in a second class. By \textup{(T2)}, any two members of one class have a port in common. So each member of a class has its first or last slot on one of the at most two edges used by a fixed member. Each edge has two slots, so this holds for at most $8$ members.
+
+If $|z|\ge T_{l+1}$, apply the claim with $j=l$ to all members. Now let $|z|<T_{l+1}$. Leave out the member whose first slot is the first slot of the tour, if there is one. Each other member $I$ is of one of two types.
+
+\emph{Type 1: the first and the last slot lie on different edges at a vertex $v$.} Put $j=\rk(v)$. By \textup{(T3)} and the choice of $t$, both ends of $I$ lie in $B(x_v,t)$. So \textup{(T4)}\textup{(b)} gives descriptions with spacers of length at most $R_j$. The two slots do not follow each other, because $I$ is wide and does not start in the first slot of the tour. Thus $|z|>T_j$ by \textup{(T4)(c)}.
+
+\emph{Type 2: both slots lie on one edge $e$.} Let $i<j$ be the ranks of its ends. The spacers have length at most $R_j$. The edge does not end in a leaf, since then its two slots would follow each other. Thus $|z|>T_i$ by \textup{(T4)}\textup{(d)}.
+
+In particular $|z|>T_{\rk(v)}$ for some vertex $v$. Let $w$ be the vertex of largest rank $k$ with $|z|>T_k$. By the claim, at most $16$ members have $j<k$. A member of type 1 with $j\ge k$ has $v=w$, so its first slot lies on an edge at $w$. For a member of type 2 with $j\ge k$ we have $i\le k\le j$. By the symmetric order, $w$ is the upper end of $e$ or lies below $e$. So at most $6$ members with $j\ge k$ have their first slot on an edge at $w$, and all others are of type 2 with $w$ below $e$. Suppose there are two of these, with edges $e,e'$. If $e\ne e'$, one edge lies below the other, say $e'$ below $e$, and the member for $e$ contains the slots on $e'$. If $e=e'$, both members have the same first slot. Both are impossible. Hence there are at most $1+16+6+1=24$ members.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:marks}]
+For each symbol with a nonempty short piece choose one as its \emph{witness}. The first and last slots of the wide pieces and of the witnesses are at most $48q+2q$ slots. Suppose that more than $50q$ edges have a marked slot and an unmarked slot. Then there is an edge $f$ with one marked slot $s$ and one unmarked slot $s'$ such that $s'$ is not among these slots. As a witness meets no slots other than its first and last one, $s'$ meets no wide piece and no witness. As $s$ lies inside a wide piece, it does not contain an end of a wide piece or meet a witness.
+
+Let $\Sigma$ consist of the symbols present. For symbols with short pieces prescribe their witness value, or $1$ if all their short pieces are empty. The remaining tables realize this assignment by the equality of values for equal symbols. By \textup{(T4)(a)} witness endpoints admit descriptions off $f$, with vertices on the same side. Thus the assigned values are displacements (use coincident points off $f$ for $1$). The fixed tables giving substitutes $g(c)$ derive a word representing $1$, so $g(c_1)\cdots g(c_r)=1$. For short $W_i$, $g(c_i)$ equals its value. Combining each intervening, initial and final block of short pieces gives
+\[
+z_0\,g(c_{i_1})\,z_1\,g(c_{i_2})\cdots g(c_{i_m})\,z_m=1,
+\]
+where $W_{i_1},\dots,W_{i_m}$ are the wide pieces, $m\le24q$, and $z_0,\dots,z_m$ are the values of the subwords of $W$ between them. The ends of these subwords are ends of wide pieces, described at ports not on $f$, or the start of the walk, which is described with index $0$ at a port at the root not on $f$. Exactly one of the subwords contains $s'$, and none contains $s$. So $f$ separates the vertices for exactly one $z_i$. As $2m+1\le K$, this is an equation for a port on $f$, a contradiction.
+\end{proof}
+
+\paragraph{Index conventions in Lean.}
+Lean uses \texttt{Classical.choose} to fix the pairs defining substitutes in Section~\ref{sec:tree}.
+It also gives lists at unused port indices and continues the slot sequence beyond the walk. One can copy a genuine port's list, using height $1$ and the same $P$ and scales for the empty tree. At unused slot indices one can repeat a word of length two. Indeed height $1$ with $P=1$ requires arbitrarily many group elements, so $S$ is nonempty.
+
+\section{Families of words}\label{app:families}
+
+The construction of tours starts in Appendix~\ref{sec:setting}. It uses the families proved to exist here to choose paths, separates the tracks along each edge in Appendix~\ref{sec:edges} and joins them at the vertices in Appendices~\ref{sec:junctionA} and~\ref{sec:junctionB}. Appendix~\ref{app:plane} treats the separate reduction to the plane. We use the two cases of Section~1 and the notation for the Cayley graph from Section~\ref{sec:tours}.
+
+For Case~A the argument works for any finitely generated group $G$ that is not virtually nilpotent. We take $S\cup\{1\}$ as \emph{steps}. In Case~B, $G$ is not virtually free and has no finitely generated one-ended subgroup. We take the two steps $t_1,t_2$ constructed in Appendix~\ref{sec:exits}. We need only that distinct positive words of the same length in them have distinct values. Each step is realized by a fixed word over $S$ of bounded length. A \emph{word of size $n$} is a sequence of $n$ steps, and $U(i)$ is the value of its prefix of size $i$. In this appendix and the following ones, a \emph{term} $U(i)^{-1}U(i')$ as in Section~\ref{sec:tours} is the value of a factor of a word or the inverse of such a value, and the size of the factor is the size of the term.
+
+\begin{proposition}\label{prop:families}
+Fix $P\in\N$. Families $\mathcal F_1,\mathcal F_2,\dots$ can be chosen one after another,
+each after any finite set of data has been fixed, together with one decreasing sequence of
+infinite sets of scales, such that the following holds. A scale survives through stage $k$ if it belongs to the infinite set retained then. Later stages may thin this set further. At each surviving scale $n$ the
+family $\mathcal F_k$ contains a list of $n^P$ words of size $n$ with pairwise distinct
+values.
+\begin{enumerate}[label=\textup{(F\arabic*)}]
+\item There is an infinite word $\omega_k$ such that for each $m$ all words of
+the list of $\mathcal F_k$ at scale $n$ begin with the first $m$ steps of $\omega_k$, once
+$n$ is large in terms of $m$.
+\item For each finite set $\Phi$ of families there is an exponent $e$, and for each $\rho$ a constant $C=C(\Phi,\rho)$, such that $t\le C(|g|+1)^e$ whenever $g$ is a product of one term or of two terms from \emph{different} members of $\Phi$, with elements of length at most $\rho$ inserted before, between and after them. Here $t$ is the largest size of a term and $e$ depends only on $\Phi$. These bounds persist when more families are chosen or scales removed.
+\item Let $\Phi_1,\Phi_2$ be disjoint sequences of one or two different families. If both have two members, assume that the later-chosen family occupies the same position in each pair (both first or both second). For each $\rho$ only finitely many elements of $G$ are, for both $i=1$ and $i=2$, products of one term from each member of $\Phi_i$, in this order, with elements of length at most $\rho$ inserted before, between and after the terms.
+\end{enumerate}
+\end{proposition}
+
+We also use \textup{(F2)} in the form $|g|\ge t^\beta-C'$. Indeed, increase $C,e$ to at least $1$ and put $\beta=1/(2e)$. For $t\ge C^2$ we have $t^\beta\le(t/C)^{1/e}\le|g|+1$. Take $C'=\max(1,C^{2\beta})$ to cover smaller $t$ as well.
+
+We add one family at a time and then deduce \textup{(F3)}. Let $V(r)$ be the number of elements of $B(1,r)$, and let $a$ be the number of steps.
+
+\subsection{Random steps}
+Consider a product of steps. At least $n^6$ of them are chosen independently and uniformly, and the others are fixed. \emph{For each $Q$ the probability that the product lies in $uB(1,n)u'$ is at most $n^{-Q}$ for all large $n$, uniformly in $u,u'$, in the number and the places of the random steps, and in the fixed steps.}
+
+In Case~B let $m\ge n^6$ letters be random. Even with the other letters fixed, all $2^m$ words have different values by Lemma~\ref{lem:twoexits}(i). The translated ball has $V(n)$ elements. So the probability is at most $V(n)\,2^{-n^6}\le(|S|+1)^n2^{-n^6}$.
+
+In Case~A the steps are the elements of $S\cup\{1\}$. We use Hrushovski's theorem \cite[Theorem~11.1]{bgt}. If a finitely generated group is the increasing union of finite sets $A_n$ with $|A_n^2|\le K|A_n|$ for a fixed $K\ge1$ and all $n$, then it is virtually nilpotent. In particular, take $A_n=B(1,r_n)$ for increasing integer radii tending to infinity. Since $A_n^2=B(1,2r_n)$, the same conclusion follows if $|B(1,2r)|\le K|B(1,r)|$ for infinitely many positive integers $r$. Thus $V(2r)/V(r)\to\infty$ as $r\to\infty$.
+
+So $V(n^2)/V(n)$ grows faster than each power of $n$. Let $f$ be the distribution of a partial product. A fixed step does not change $\|f\|_2$. A random step decreases $\|f\|_2^2$ by at least $\max_s\|f-f(\cdot s)\|_2^2/(2a^2)$, by the variance identity, since $1$ is a step. Let $r=n^2$ and suppose $\|f\|_2^2>4/V(r)$. The average of the right translates of $f$ by the elements of $B(1,r)$ has norm at most $V(r)^{-1/2}<\|f\|_2/2$. So $\|f-f(\cdot g)\|_2\ge\|f\|_2/2$ for some $g\in B(1,r)$, and $\|f-f(\cdot s)\|_2\ge\|f\|_2/(2r)$ for some $s\in S$. Hence after $n^6$ random steps
+\[
+\|f\|_2^2\le\frac4{V(n^2)}+\Bigl(1-\frac1{8a^2n^4}\Bigr)^{n^6}.
+\]
+The probability in question is at most $V(n)^{1/2}\|f\|_2$ by the Cauchy--Schwarz inequality. As $V(n)\le(|S|+1)^n$ and the last term is at most $\exp(-n^2/(8a^2))$, this proves the claim.
+
+\subsection{One infinite word for all scales}
+Put $n_0=10$ and $n_{j+1}=10\lceil n_j/10\rceil(n_j+1)-1$. The scales are the numbers $n_j$, for all families. Put $\mu_0=1$ and $\mu_{j+1}=n_j+1$. Then $\mu_j$ divides $\mu_{j+1}$, and the quotient is at least $10$ and lies between $\mu_j-1$ and $\mu_j+10$. So $\mu_{j+1}\le\mu_j^3$ for $j\ge1$.
+
+The \emph{level} of a position $i\ge1$ is the largest $l$ such that $\mu_l$ divides $i$. For each level $l$ and each residue class $c$ modulo $\mu_{l+2}$ choose a step $x(l,c)$, and for each $j$, $k\le n_j^P$ and $i\le n_j$ divisible by $\mu_j$ choose a step $x(j,k,i)$. All these choices are independent and uniform. Let $\omega$ be the infinite word with the letter $x(l,i\bmod\mu_{l+2})$ at the position $i$ of level $l$. The word number $k$ of the list at scale $n_j$ has the letter $x(j,k,i)$ at the positions $i$ divisible by $\mu_j$ and agrees with $\omega$ at the other positions. In particular all words at scale $n_j$ begin with the first $\mu_j-1$ letters of $\omega$. This gives \textup{(F1)}.
+
+\emph{Factors.} Let $\mu_{j+1}\le t<\mu_{j+2}$ with $j\ge1$, and consider the factors of size $t$ of the words of all lists. They occur at the scales $n_{j'}$ with $j'\ge j+1$. For $j'=j+1$ such a factor is given by the number of the word and its first position. Let $j'>j+1$. At most one position in the factor is divisible by $\mu_{j+2}$. The letters at the other positions are letters of $\omega$ of level at most $j+1$, so they depend only on the residue of the position modulo $\mu_{j+3}$. So the factor is given by the residue of its first position modulo $\mu_{j+3}$ and one letter. We call these data the \emph{name} of the factor. As $\mu_{j+2}\le t^3$ and $\mu_{j+3}\le t^9$, there are at most $t^{3P+3}+at^9$ names for the size $t$. In particular the number of values of factors of size at most $t$ is at most polynomial in $t$.
+
+\emph{Letters that occur once.} A factor of size $t$ as above contains at least $\mu_{j+1}/\mu_j-1\ge\mu_j-2$ positions of level $j$. Their letters $x(j,c)$ belong to different $c$, since $t<\mu_{j+2}$, and they occur at no other position of the factor.
+
+\subsection{Avoiding forbidden sets}
+Let $R(t)=\lfloor t^{1/100}\rfloor$. For some $E$ and each large $t$ let up to $t^E$ \emph{forbidden sets} of the form $uB(1,R(t))u'$ be given. \emph{The steps can be chosen such that for some $t_0$}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{at each scale $n_j\ge t_0$ the $n_j^P$ words have different values;}
+\item \emph{for $t\ge t_0$ the value of a factor of size $t$ lies in no set forbidden for $t$.}
+\end{enumerate}
+Adding the inverses of the forbidden sets, we obtain (b) for terms as well. We remove the scales below $t_0$.
+
+For the proof fix a name of size $t$, with $j$ as above, and a set forbidden for $t$. Fix all letters except the letters of level $j$ in the factor, which occur once. There are at least $\mu_j-2$ of them, and this is at least $R(t)^6$ for large $t$, since $t<\mu_{j+2}\le\mu_j^9$. By the estimate for random steps the value lies in the forbidden set with a probability smaller than each fixed power of $1/t$. The number of names and forbidden sets for $t$ is at most polynomial in $t$. Similarly, for two words of the list at scale $n_j$ fix all letters except the letters $x(j,k,i)$ of the first word. There are at least $\mu_j-2$ of them, they occur once in this word, and they do not occur in the other one. So the two words have equal values with a probability smaller than each fixed power of $1/n_j$. If $t_0$ is large, the sum of the probabilities of all these events for $t\ge t_0$ and $n_j\ge t_0$ is less than $1$. So there is a choice for which none of them occurs.
+
+\subsection{Comparison of families}
+Families are chosen in order. We show by induction that for finitely many families and each bound for the inserted elements the following holds when the largest size $t$ of a term is large.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item A product of one or two terms from different families has length at least a fixed positive power of $t$, and the exponent does not depend on the bound for the inserted elements.
+\item The same holds for three terms from different families if the latest family stands first or last.
+\item A product of four terms from different families is not $1$ if the two latest families are adjacent in the cyclic order.
+\end{enumerate}
+Let these statements hold for the earlier families, with exponent $b\in(0,1]$ in (i) and (ii). For the new family forbid for each size $s$ all values which, together with up to three terms of earlier families of size at most $s^{3/b}$ and inserted elements of length at most $\log_2s$, give a product of length at most $R(s)$. For fixed other terms these values form a set $uB(1,R(s))u'$. As the earlier families have only polynomially many values of terms of bounded size, there are polynomially many such sets. So the construction applies.
+
+Consider a product with a new term of size $s$. If $s\ge t^{b/2}$, then (b) gives the claim, with a smaller exponent in (i) and (ii). Let $s<t^{b/2}$. In (i) and (ii) the new term stands at an end, and for large $t$ the remaining product has length at least $t^b$. The new term and the adjacent inserted element change this by $O(s+1)$. In (iii) rotate the product such that the new term stands at the end. The latest of the other three families then stands first or last among them. So their product has length at least $t^b$ by (ii), and the new term cannot cancel it.
+
+The constants $O(s+1)$ account for the lengths of the steps, which may differ between families. Raising (i) to the reciprocal power and increasing the constant for bounded sizes gives \textup{(F2)}. For \textup{(F3)} let $z$ be a product for both sequences. Then a product of two, three or four terms from different families is $1$. For three terms rotate it such that the latest family stands at an end. For four terms let $(\mathcal A_1,\mathcal A_2)$ and $(\mathcal B_1,\mathcal B_2)$ be the two sequences. The cyclic order is $\mathcal A_1,\mathcal A_2,\mathcal B_2,\mathcal B_1$. By assumption the later members are $\mathcal A_1,\mathcal B_1$ or $\mathcal A_2,\mathcal B_2$. So the two latest of the four families are these two or the members of one sequence, and in all cases they are adjacent. Thus (iii) applies. So the sizes are bounded, and there are finitely many $z$. This completes the proof of Proposition~\ref{prop:families}.
+
+\section{The plane}\label{app:plane}
+
+\begin{proposition}\label{prop:plane}
+The word problem of $\Z^2$ with respect to the generators $x^{\pm1},y^{\pm1}$ is not ET0L.
+\end{proposition}
+
+\subsection{Erasing a sequence of signs}
+A \emph{boundary} of a set $S\subset\{0,\dots,\ell-1\}$ is a number $t$ with $0\le t<\ell-1$ such that exactly one of $t,t+1$ belongs to $S$.
+
+\begin{lemma}\label{lem:erase}
+For all $k,X,C\in\N$ there are signs $s_0,\dots,s_{\ell-1}\in\{1,-1\}$ with sum $0$ for which there is no sequence
+\[
+\{0,\dots,\ell-1\}=S_0\supseteq S_1\supseteq\cdots\supseteq S_m=\emptyset
+\]
+such that $|S_i\setminus S_{i+1}|\le X$ for all $i<m$ and, for all $i\le m$, the set $S_i$ has at most $k$ boundaries and $|\sum_{t\in S_i}s_t|\le C$.
+\end{lemma}
+
+Similar arguments are known for EDT0L languages. Bishop, Elder, Evetts, Gallot and Levine \cite[Section~7]{beegl} use words of this nested form, and Yuyama \cite{yuyama-edt0l} uses finite unions of intervals and a closed nowhere dense set of measure $\frac12$.
+
+\begin{proof}
+Put $n=k+1$, $p=4k+2X+2C+1$, $L_0=1$, $L_{i+1}=p(n+i+1)L_i$ and $\ell=L_n$. A \emph{block of level $i$} is an interval $\{uL_i,\dots,(u+1)L_i-1\}$ in $\{0,\dots,\ell-1\}$. Let $K_0=\{0\}$ and let $K_{i+1}$ be the union of the sets $uL_i+K_i$ with $0\le u<p(n+i)$. By induction $|K_i|=\frac{n}{n+i}L_i$. Let $K=K_n$, and let $s_t=-1$ for $t\in K$ and $s_t=1$ for $t\notin K$. As $|K|=\ell/2$, the sum of the signs is $0$.
+
+If a block of level $i+1$ meets $K$, then its intersection with $K$ is a translate of $K_{i+1}$. So its last $p$ blocks of level $i$ do not meet $K$. Their union is an interval with $pL_i$ elements, which we call a \emph{gap of level $i$}. Gaps of different levels $i<j$ are disjoint: the first lies in a block of level $i+1\le j$ that meets $K$, and the second is a union of blocks of level $j$ that do not meet $K$.
+
+Suppose that there is a sequence as in the lemma. We show for $l=n,n-1,\dots,0$ that there are $i\le j$ such that
+\begin{enumerate}
+\item[(a)] $S_i\setminus S_j$ contains a block of level $l$ that meets $K$, and
+\item[(b)] for $i\le r\le j$ at least $n-l$ boundaries of $S_r$ lie in gaps of level at least $l$.
+\end{enumerate}
+For $l=0$, (b) contradicts the bound $k=n-1$. For $l=n$ take $i=0$ and $j=m$.
+
+Let $i,j$ be as required for $l+1$ in place of $l$, and let $g$ be the gap of level $l$ in the block of (a). Then $g\subset S_i$ and $g\cap S_j=\emptyset$. Let $i'$ be the last index with $g\subset S_{i'}$ and $j'$ the last index with $g\cap S_{j'}\ne\emptyset$. Then $i\le i'$ and $j'<j$, and $i'<j'$ since $|g|\ge p>X$. For $i'<r\le j'$ the set $S_r$ contains some but not all elements of $g$, so it has a boundary in $g$. With the boundaries in gaps of higher level this gives (b) for the indices $i'+1$ and $j'$.
+
+The set $D=S_{i'+1}\setminus S_{j'}$ contains all but at most $2X$ elements of $g$, and the sum of the signs over $D$ is at most $2C$. Hence
+\[
+2|D\cap K|\ge|D|-2C\ge pL_l-2X-2C>4kL_l .
+\]
+So $D$ meets $K$ in more than $2k$ blocks of level $l$. If $D$ does not contain such a block, then $S_{i'+1}$ or $S_{j'}$ has a boundary $t$ such that $t$ and $t+1$ lie in the block. These two sets have at most $2k$ boundaries. So $D$ contains one of the blocks, which gives (a).
+\end{proof}
+
+\subsection{The words and their pieces}
+Suppose that an ET0L system generates the word problem of $\Z^2$. Let $q$ be the number of its symbols and $B$ a bound for the lengths of its start words and right-hand sides. Take signs $s_0,\dots,s_{\ell-1}$ from Lemma~\ref{lem:erase} for
+\[
+k=2q+2,\qquad X=B(q+2),\qquad C=9q+4 .
+\]
+Put $R=4\ell$ and $r_i=R^{i+1}$. For $N\ge3+\ell(R+2)$ let
+\[
+W=Q_0\cdots Q_{\ell-1}\;y^{-N(r_0+\cdots+r_{\ell-1})},\qquad Q_i=(x^{s_i}y^{r_i})^N .
+\]
+We call $Q_0,\dots,Q_{\ell-1}$ the \emph{blocks} and the last factor the \emph{tail}. The word $W$ has value $0$. Fix a derivation of $W$. As in Section~\ref{sec:tree}, each intermediate word cuts $W$ into pieces. Let $h(P)$ and $\delta(P)$ be the horizontal and vertical displacement of a piece $P$, that is, its value is $(h(P),\delta(P))$. Pieces of one symbol in the same intermediate word have equal values. The letters $x^{\pm1}$ are called horizontal. A block is \emph{marked} in an intermediate word if one piece contains it.
+
+\emph{At most $q+1$ pieces of an intermediate word contain a block.} At most one of them meets the tail. Let $P'$ be another one, let $Q_j$ be a block in $P'$, and let $P$ be a piece before $P'$. Then $\delta(P)\le N(r_0+\cdots+r_{j-1})<Nr_j\le\delta(P')$, so $P$ and $P'$ have different symbols.
+
+It follows that the set of marked blocks has at most $2(q+1)=k$ boundaries, since each piece that contains a block accounts for at most one on each side. If a block is marked before a step and not after it, then a piece that contained it is divided and one of the parts ends inside the block. So in one step at most $B(q+1)$ marks disappear. For the same reason at most $B$ blocks are not marked in the start word. No new marks appear. In the last word the pieces are single letters, and no block is marked.
+
+Let $S_0=\{0,\dots,\ell-1\}$ and let $S_1,\dots,S_m$ be the sets of marked blocks in the successive intermediate words. By Lemma~\ref{lem:erase} we get a contradiction, and thus the proposition, if we show for some $N$ that
+\begin{equation}\label{eq:marksum}
+|\sum_{i\text{ marked}}s_i|\le 9q+4\qquad\text{in every intermediate word.}
+\end{equation}
+
+\subsection{The sum of the marked signs}
+\emph{Thresholds.} Let $M\in\N$. Consider a set $U$ of symbols and prescribed integers in $[-M,M]$ for some of them. If there is a list of tables with which every symbol of $U$ yields a word over $x^{\pm1},y^{\pm1}$ such that these words have the prescribed horizontal displacements, fix one such list and such words. There are finitely many $U$ and prescriptions, so there is $M'=M'(M)$ that bounds the absolute horizontal displacements of all these words. Let $M_0=1$ and choose $M_{j+1}>M_j$ with $M_{j+1}\ge\ell M'(M_j)$. These numbers do not depend on $N$. We now take $N\ge\max\{3+\ell(R+2),M_q\}$ and fix an intermediate word.
+
+The symbols have at most $q$ different values. So there is $j\le q$ such that no piece $P$ satisfies $M_j<|h(P)|<M_{j+1}$. We call $P$ \emph{large} if $|h(P)|\ge M_{j+1}$, and \emph{small} if $|h(P)|\le M_j$.
+
+\emph{The displacements $h(P)$ of all large pieces have a sum of absolute value at most $N$.} As $W$ has $\ell N$ horizontal letters, there are at most $\ell N/M_{j+1}$ large pieces. Let $U$ be the set of symbols present, and prescribe the values $h(P)$ for the symbols of small pieces. The remaining tables of the derivation show that these can be attained. Replace the remaining tables by the fixed list and let each symbol yield its fixed word. The result has value $0$, as $W$ has. The displacements of the small pieces do not change. So the large pieces have the same sum of horizontal displacements before and after, and afterwards it is at most $(\ell N/M_{j+1})M'(M_j)\le N$ in absolute value.
+
+\emph{For each symbol the large pieces that contain no block have a sum of absolute value at most $6N$.} Let $(h,\delta)$ be the common value of these pieces. As $|h|\ge2$, none of them lies in the tail. At most one meets the tail, and it contributes at most $N$.
+
+If a piece lies in one block $Q_i$, then $(|h|-1)r_i\le\delta\le(|h|+1)r_i$. This determines $i$, since $r_{i+1}\ge4r_i$ and $4(|h|-1)>|h|+1$. So these pieces lie in one block and contribute at most $N$.
+
+Any other piece meets exactly two blocks $Q_i$ and $Q_{i+1}$. There is at most one for each $i$. If there are at most two in all, they contribute at most $4N$. Otherwise there are two of them with indices $i$ and $i'\ge i+2$. The first gives $\delta\le2(N+1)r_{i+1}$. Let the second have $c$ horizontal letters in $Q_{i'}$ and $d$ in $Q_{i'+1}$. Then $d\ge1$ and
+\[
+\delta\ge(c-1)r_{i'}+(d-1)r_{i'+1}\ge(c+d-2)r_{i'}\ge(|h|-2)Rr_{i+1},
+\]
+hence $|h|\le2+2(N+1)/R$. The at most $\ell$ pieces contribute at most $2\ell+(N+1)/2\le4N$.
+
+\emph{Conclusion.} The blocks contained in a piece $P$ are consecutive. If there is one, the rest of $P$ meets at most two blocks, so $h(P)$ differs from $N\sum s_i$, with the sum over the blocks in $P$, by at most $2N$. We add this over the at most $q+1$ pieces $P$ that contain a block. The small ones among them have displacements of absolute value at most $M_j\le N$. The displacements of the large ones have a sum of absolute value at most $N+6qN$, by the last two statements. Therefore
+\[
+N|\sum_{i\text{ marked}}s_i|\le2(q+1)N+(q+1)N+N+6qN=(9q+4)N,
+\]
+which is \eqref{eq:marksum}. This proves Proposition~\ref{prop:plane}.\qed
+
+\subsection{Groups that contain the plane}
+
+\begin{lemma}\label{lem:subgroup}
+Let $G$ have an ET0L word problem for some finite generating set closed under inverses. Then every finitely generated subgroup of $G$ has an ET0L word problem for every finite generating set closed under inverses.
+\end{lemma}
+\begin{proof}
+Let $S$ and $T$ be the given generating sets of $G$ and the subgroup respectively. If $S$ is empty, then $G$ is trivial and all words over $T$ represent $1$. Otherwise choose a nonempty word over $S$ for each element of $T$. This defines a homomorphism $h$ from the words over $T$ to the words over $S$, and the word problem of the subgroup is the inverse image under $h$ of the word problem of $G$. ET0L languages are closed under inverse homomorphisms \cite{culik}.
+
+Here is a direct construction of the inverse image. Let $Q$ be the finite set consisting of the empty word and the proper suffixes of the words $h(b)$, $b\in T$. Replace each symbol $c$ of the system by the symbols $(p,c,q)$ with $p,q\in Q$. A production $c\to c_1\cdots c_r$ becomes all productions $(p,c,q)\to(p_0,c_1,p_1)(p_1,c_2,p_2)\cdots(p_{r-1},c_r,p_r)$ with $p_0=p$ and $p_r=q$, and $p=q$ if $r=0$. A last table reads the letters of $S$: it has the production $(as,a,s)\to\varepsilon$ for each $as\in Q$ that begins with the letter $a$, and $(\varepsilon,a,s)\to b$ if $h(b)=as$, where $\varepsilon$ is the empty word. The start words are the sequences $(p_0,c_1,p_1)\cdots(p_{r-1},c_r,p_r)$ with $p_0=p_r=\varepsilon$ for the start words $c_1\cdots c_r$ of the system. In each table give every symbol $c$ with no listed production the sole production $c\to\bot$. This applies to every $b\in T$ and to the new nonterminal $\bot$ itself.
+\end{proof}
+
+\begin{corollary}\label{cor:plane}
+A finitely generated group that contains $\Z^2$ has no ET0L word problem, for any finite generating set closed under inverses.
+\end{corollary}
+\begin{proof}
+This follows from Lemma~\ref{lem:subgroup} and Proposition~\ref{prop:plane}.
+\end{proof}
+
+\begin{lemma}\label{lem:nilplane}
+A finitely generated group that is one-ended and virtually nilpotent contains $\Z^2$.
+\end{lemma}
+\begin{proof}
+Let $N$ be a nilpotent subgroup of finite index. It is finitely generated and infinite. Let $Z$ be its center.
+
+First, $Z$ has an element of infinite order. Otherwise we show by induction on the class that $N$ is finite. Let $a\in N$ represent an element of the center of $N/Z$. Then $y\mapsto aya^{-1}y^{-1}$ is a homomorphism from $N$ to the torsion group $Z$. Its image is finitely generated and abelian, hence finite, say with $e$ elements. As $aya^{-1}y^{-1}$ is central, $a^eya^{-e}y^{-1}=(aya^{-1}y^{-1})^e=1$. So $a^e\in Z$. Thus the center of $N/Z$ is torsion, and $N/Z$ is finite by induction. So $Z$ is finitely generated, abelian and torsion, hence finite, and $N$ is finite, a contradiction.
+
+Let $z\in Z$ have infinite order. If some $g\in N$ has no power $g^m\in\langle z\rangle$ with $m\ne0$, then $g$ and $z$ generate a copy of $\Z^2$. Otherwise $N/\langle z\rangle$ is a torsion group. It is finitely generated and nilpotent, so it is finite by the first step. Then $\langle z\rangle$ has finite index in $G$. Write each $g\in G$ as $z^{m(g)}c$ with $c$ in a finite set of representatives of the cosets $\langle z\rangle g$. Then $|m(gs)-m(g)|$, $s\in S$, is bounded by a number $M$, because it depends only on the coset and $s$. The set $\{g:|m(g)|\le M\}$ is finite. Each walk from $z^i$ to $z^{-i}$, $i$ large, meets it. So $G$ is not one-ended, a contradiction.
+\end{proof}
+
+\section{The plan of the construction}\label{sec:setting}
+
+\subsection{Conventions}
+Let $G$ be a finitely generated group with finite symmetric generating set $S$, and let $X$ be
+its Cayley graph, on which $G$ acts on the left. We write $d$ for the word metric,
+$|g|=d(1,g)$, $B(x,t)$ for closed balls, and $N_t(Y)$ for the closed $t$-neighborhood of
+a set $Y$ of vertices. Subsets of a graph are sets of vertices; such a set is
+\emph{connected} if it induces a connected subgraph. The distance between two sets is
+the smallest distance between their members. We are in one of two cases.
+\begin{description}
+\item[Case A.] $G$ is one-ended and not virtually nilpotent.
+\item[Case B.] $G$ is not virtually free and has no finitely generated one-ended
+subgroup.
+\end{description}
+
+Fix the tree $\mathcal T$, the exponent $P$ and a ranking as in Definition~\ref{def:tours}. What belongs to the vertex $v$ is chosen at \emph{stage} $\rk(v)$, and the stages are carried out in increasing order. We also write $T_v$ for $T_{\rk(v)}$. A \emph{constant of the stage of $v$} depends only on data of this stage and of earlier ones. Ports are written $(v,e)$, with $e$ an edge at $v$. If the tree has an edge, the degree of $v$ is $1$, $2$ or $3$.
+
+\subsection{Path families}
+At each stage there is a finite set of \emph{steps} in $G$, each realized by a fixed
+word over $S$. In Case~A the steps are the elements of
+$S\cup\{1\}$. In Case~B they are two elements $t_1,t_2$ defined in
+Appendix~\ref{sec:exits}. Words, terms and sizes are as in Appendix~\ref{app:families}, and we use Proposition~\ref{prop:families}.
+
+\subsection{Tracks and connections}
+Each port $(v,e)$ gets a family and an anchor $a_{ve}\in G$ at the stage of $v$. After all stages take a surviving scale $n$ and choose for each port a word $U_{ve}$ of the list of its family at scale $n$. The choices are arbitrary and independent. The origins $x_v$ are given by \eqref{eq:origins}.
+
+The closed walk is built from two kinds of pieces. For each edge $e=vw$ there are two paths, called \emph{tracks}, each with one end assigned to $v$ and one to $w$. At each vertex $v$ there are $\deg v$ connected sets near $x_v$, called \emph{connections}. Each connection contains the ends at $v$ of exactly two tracks, and each track end at $v$ lies in one connection. If $\deg v=3$, each two ports at $v$ are joined by one connection. If $\deg v=2$, both connections join the two ports. If $\deg v=1$, there is one connection, and both track ends lie in it.
+
+Joining the tracks by walks inside the connections gives one closed walk that traverses
+each edge of $\mathcal T$ twice and is a depth-first tour of $\mathcal T$. This follows by
+induction from the leaves: the part of the walk below an edge $e$, together with the two tracks of
+$e$, is a single walk from one track end to the other, and at a vertex of degree 3 the
+two walks coming from the children are joined to each other by one connection and to the
+parent port by the other two.
+
+Appendices~\ref{sec:routing}--\ref{sec:edges} construct the tracks of one edge (Proposition~\ref{lem:project}), and Appendices~\ref{sec:junctionA} and~\ref{sec:junctionB} the connections at one vertex (Propositions~\ref{prop:sepA} and~\ref{prop:sepB}). Appendix~\ref{sec:order} puts the pieces together and proves Proposition~\ref{prop:admits}. Phrases such as ``for large $n$'' refer to thresholds that may depend on all choices of all stages.
+
+\section{Two separated paths near a given set}\label{sec:routing}
+
+Throughout, $K=1000$ and $L=100K$. We use the following theorem.
+
+\begin{theorem}[{\cite[Theorem~8.1]{gp}}]\label{thm:GP}
+Let $Y$ be a graph or a geodesic metric space and let $A,Z\subseteq Y$. For every $K'>0$ there is either a set
+$\Sigma\subset Y$ of diameter at most $K'$ such that $Y\setminus\Sigma$ contains no path
+joining $A$ to $Z$, or two paths joining $A$ to $Z$ at distance at least $K'/272$ from each
+other.
+\end{theorem}
+
+There is no assumption on degrees.
+
+\begin{proposition}\label{prop:routing}
+Let $Y$ be a connected countable graph of degree at most $\delta$, with edge lengths taken
+from a finite set of rational numbers in $[\lambda,1]$, where $\lambda>0$. Let $d_Y$ be the
+path metric. Let $C\subseteq Y$ be connected with
+\begin{equation}\label{eq:poly}
+|C\cap B_Y(y,t)|\le c(t+1)^p\qquad(y\in Y,\ t\in\N).
+\end{equation}
+Let $A_1,A_2,Z_1,Z_2\subseteq C$ be connected sets, the \emph{terminals}, with pairwise
+distances greater than $10K$. Assume:
+\begin{enumerate}[label=\textup{(R\arabic*)}]
+\item for each $y\in Y$ there is a path in $C$ from $A_1\cup A_2$ to $Z_1\cup Z_2$
+avoiding $B_Y(y,3K)$;
+\item for each terminal $D$ there is a path in $C$ from $A_1\cup A_2$ to
+$Z_1\cup Z_2$ avoiding $N_{3K}(D)$.
+\end{enumerate}
+Then there are finite paths $P,Q$ in $Y$ with $d_Y(P,Q)>1$, each joining one of $A_1,A_2$ to
+one of $Z_1,Z_2$, such that each terminal contains an end of exactly one of them, and such
+that $P$ has distance greater than $1$ from the terminals used by $Q$ and conversely. They
+lie in $N_{L+M}(C)$, where $M$ depends only on $\delta,\lambda,c,p$.
+
+\emph{Local addition.} Let $\Omega\subseteq Y$, $\sigma\in\N$, and suppose that all edges with
+an end in $N_\sigma(\Omega)$ have length at least $\lambda'>0$ and that \eqref{eq:poly} holds
+with $c',p'$ in place of $c,p$ whenever $y\in N_\sigma(\Omega)$ and integer $t\le\sigma$. There are a
+number $m'$ depending only on $\delta,\lambda',c',p'$ and a number $\sigma_0$ depending on
+$M,\delta,\lambda',c',p'$ such that if $\sigma\ge\sigma_0$, then every vertex of $P\cup Q$ in
+$N_{\lfloor\sigma/2\rfloor}(\Omega)$ has distance at most $L+m'$ from $C$.
+\end{proposition}
+
+Here the degree and growth constants and exponents are natural numbers and the positive lower bounds for lengths are rational. The hypotheses only require integer test radii.
+
+\begin{proof}
+\emph{Step 1: closing up the exterior.} Call a vertex \emph{outer} if its distance from $C$
+exceeds $L-5K$. Let $E_0$ be the set of outer vertices of $N_L(C)$. We build an increasing
+sequence of sets $E_0\subseteq E_1\subseteq\cdots$ of outer vertices. A path of length at
+most $1$ is \emph{eligible} for $E_k$ if all its vertices are outer, its ends lie in
+different components of $E_k$ and its interior vertices do not lie in $E_k$. Fix an
+enumeration of all finite paths of $Y$. If there are eligible paths for $E_k$, let $E_{k+1}$
+be the union of $E_k$ and the first one. Otherwise stop. The ends of a path that has been
+used lie in one component from then on, so each path is used at most once. Hence no path is
+eligible for all large $k$. Let $E$ be the union of the $E_k$. If two vertices of $E$ in
+different components of $E$ were joined by a path of outer vertices of length at most $1$,
+then a shortest subpath joining two different components would be eligible for all large
+$k$. So this does not happen.
+
+\emph{Step 2: ranks.} Vertices of $E_0$ have rank $0$. If $y$ is an interior vertex added
+with a path whose ends are $q,q'$, its \emph{parents} are $q,q'$ and its rank is one more than
+the smaller rank of $q,q'$. Note $d_Y(y,q),d_Y(y,q')\le1$. Let $\mu$ be a bound for the ranks
+of $y$ and of all vertices present when $y$ was added. We claim that if $y$ has rank at least
+$m$, there are $2^m$ different components of $E_0$, all contained in the component of $y$ at
+the time just after $y$ was added, each with a vertex at distance at most $m+\mu$ from $y$. For
+$m=0$, pass from $y$ to a parent of smaller rank and repeat; after at most $\mu$ steps we
+arrive in $E_0$. For $m\ge1$, both parents have rank at least $m-1$, and at the time $y$ was
+added they lay in different components. Apply the claim for $m-1$ to both. The two resulting
+collections are disjoint, because the components of the parents just after they were added
+only grow and were still different when $y$ was added.
+
+Let $\beta(t)$ bound ball sizes at radius $t$ uniformly in graphs of degree at most
+$\delta$ with edge lengths at least $\lambda$. We may count all walks of at most $\lfloor t/\lambda\rfloor$ edges from the center. The vertices of $E_0$ in $B_Y(y,m+\mu)$ lie within $L$ of
+$C\cap B_Y(y,m+\mu+L)$. The claim gives
+\begin{equation}\label{eq:rank}
+2^m\le\beta(L)\,c\,(m+\mu+L+1)^p .
+\end{equation}
+Let $M$ be the largest integer $m$ satisfying \eqref{eq:rank} with $\mu=m$. If some vertex had
+rank larger than $M$, then some vertex would have rank exactly $M+1$, since the rank of a new
+vertex exceeds the largest earlier rank by at most one. For the first vertex of rank $M+1$ one
+can take $\mu=m=M+1$, a contradiction. So all ranks are at most $M$. A vertex of rank $m$ has
+distance at most $m$ from $E_0$, hence at most $L+m$ from $C$.
+
+\emph{Step 3: local ranks.} In the local situation replace $c'$ by $\max(c',1)$ and put $g(\mu)=\log_2\bigl(\beta'(L)c'
+(2\mu+L+1)^{p'}\bigr)$, where $\beta'(L)$ likewise bounds ball sizes uniformly for degree at most $\delta$ and edge lengths at
+least $\lambda'$. Let $m'$ be the largest integer $m$ with $m\le g(m)$. Suppose ranks are at
+most $\mu$ on $N_\tau(\Omega)$, where $\tau\le\sigma$ and $\mu\le M$. If $y\in E$ has distance
+at most $\tau-(2M+L)$ from $\Omega$ and rank $m$, then all vertices visited in the argument of
+Step~2 lie within $2M$ of $y$, so they have rank at most $\mu$ and distances in that argument are
+at most $m+\mu\le2\mu$. For $z\in C\cap B_Y(y,2\mu+L)$ we count only vertices of
+$E_0\cap B_Y(y,2\mu)$ within $L$ of $z$. Every shortest path from $z$ to such a vertex
+stays within $L$ of that vertex, hence in
+$B_Y(y,2\mu+L)\subseteq N_\tau(\Omega)\subseteq N_\sigma(\Omega)$.
+Thus the local edge bound applies along these paths, giving at most $\beta'(L)$ such
+vertices per $z$. The local growth bound at $y$ now gives $m\le g(\mu)$. If $\mu>m'$ then $g(\mu)<\mu$. So the rank bound drops
+by at least one each time $\tau$ is decreased by $2M+L$, until it is at most $m'$. This needs at
+most $M$ repetitions. With $\sigma_0=2M(2M+L)+2$ all ranks on $N_{\sigma/2}(\Omega)$ are at most
+$m'$.
+
+\emph{Step 4: a quotient graph.} Let $Y_1$ be the subgraph induced on $N_L(C)\cup E$. It is
+connected. Let $\Gamma$ be obtained from $Y_1$ by contracting each component of $E$ to a vertex,
+called \emph{exterior}, and each terminal to a vertex, again called a terminal. These sets are
+disjoint, as the terminals lie in $C$. Delete loops and keep a shortest edge between adjacent
+vertices. If $u,v\in Y_1$ satisfy $d_Y(u,v)\le1$, then their images have distance at most $1$ in
+$\Gamma$. To see this take a shortest path in $Y$ from $u$ to $v$. If it contains a vertex at
+distance at most $L-5K$ from $C$, it is contained in $N_L(C)$ and maps to $\Gamma$. Otherwise it
+consists of outer vertices, $u,v\in E$, and by Step~1 they lie in one component of $E$ and have
+the same image.
+
+We record two facts about $\Gamma$.
+\begin{enumerate}[label=(\alph*)]
+\item A vertex in the image of $C$ has distance greater than $L-5K$ from every exterior vertex.
+On a shortest path to the nearest exterior vertex, consider the part after the last vertex in the
+image of $C$. It contains no contracted vertex except its ends, so it lifts to a path in $Y$ from
+$C$ to an outer vertex.
+\item Two terminals have distance greater than $10K$. On a path of length at most $10K$ between
+two terminals there is no exterior vertex, by (a). The part between two consecutive different
+terminals lifts to a path in $Y$ of length greater than $10K$.
+\end{enumerate}
+
+\emph{Step 5: no small separator.} Let $\Sigma$ be a set of vertices of $\Gamma$ of diameter at
+most $K+2$. We show that the image of $C$ contains a path from $\{A_1,A_2\}$ to $\{Z_1,Z_2\}$ that
+avoids $\Sigma$. Assume not. As the image of $C$ is connected and contains the terminals, there is
+$x\in\Sigma$ in the image of $C$. By (a) and (b), the ball $B_\Gamma(x,4K)$ contains no exterior
+vertex and at most one terminal.
+
+If no terminal lies in $B_\Gamma(x,K+2)$, then shortest paths from $x$ to the members of $\Sigma$
+contain no contracted vertices. So $\Sigma$ consists of images of single vertices of
+$B_Y(\tilde x,K+2)$, where $\tilde x$ is the vertex over $x$. The image of the path from
+\textup{(R1)} for $y=\tilde x$ avoids $\Sigma$.
+
+If a terminal $D$ lies in $B_\Gamma(x,K+2)$, each member $s$ of $\Sigma$ has distance at most $2K+4$
+from $D$, and a shortest path from $D$ to $s$ stays in $B_\Gamma(x,4K)$. It contains no contracted
+vertex other than $D$ and lifts. So $s=D$ or $s$ is the image of a single vertex of $N_{3K}(D)$.
+The image of the path from \textup{(R2)} avoids $\Sigma$.
+
+\emph{Step 6: conclusion.} Let $q$ be a common denominator of the edge lengths. Subdivide each edge
+of $\Gamma$ of length $\alpha$ into $q\alpha$ edges and apply Theorem~\ref{thm:GP} with unit edges,
+$K'=qK$, $A=\{A_1,A_2\}$, $Z=\{Z_1,Z_2\}$. Suppose the first alternative holds with a set $\Sigma'$.
+Replace each member of $\Sigma'$ inside an edge of $\Gamma$ by both ends of this edge. The new set
+separates in $\Gamma$ and has diameter at most $K+2$ in the metric of $\Gamma$. This contradicts
+Step~5. So there are two paths of distance at least $K/272>3$ in the metric of $\Gamma$. We may take
+them simple. They use different ends, so all four terminals are used, and neither contains a
+terminal used by the other. A simple path between vertices of $\Gamma$ in the subdivision traverses
+whole edges. Lift both paths to $Y_1$, joining the two points at which an exterior component is
+entered and left by a finite path inside this component. Two vertices of the lifts, or a vertex of
+one lift and a vertex of a terminal used by the other, have images at distance greater than $1$, so
+by Step~4 they have distance greater than $1$ in $Y$. All vertices lie in $N_L(C)\cup E$, and the
+bounds for the distance from $C$ follow from Steps 2 and 3.
+\end{proof}
+
+\section{Cosets that see only one side of a ball}\label{sec:cosets}
+
+\begin{definition}
+Let $\Delta\ge r\ge1$. A subgroup $H\le G$ has property $\mathcal C(r,\Delta)$ if for each
+$x\in G$ and each coset $gH$ all vertices of $gH\setminus B(x,\Delta)$ lie in one component of
+$X\setminus B(x,r)$.
+\end{definition}
+
+If $G$ is one-ended, then $G$ itself has $\mathcal C(r,\Delta)$ for each $r$ and suitable
+$\Delta$: the union of $B(1,r)$ and the finite components of its complement is finite.
+
+The complement of $B(1,r)$ is studied through nested families of sets. A \emph{cut} is a set $A$ of vertices of $X$ with finite
+coboundary $\delta A$, the set of the edges between $A$ and its complement $A^*$. It is \emph{tight} if $A$ and $A^*$ are nonempty and
+connected. Two sets $A,A'$ are \emph{nested} if one of the four sets
+$A\cap A'$, $A\cap A'^*$, $A^*\cap A'$, $A^*\cap A'^*$ is empty.
+
+We use Dunwoody's canonical version of the nested edge cut theorem of Dicks and Dunwoody, as stated by Hamann. An edge cut of a graph $X$ is a set $\delta A$, and its order is $|\delta A|$. It is tight if $X$ without the edges of $\delta A$ has exactly two components. Two edge cuts are nested if they are $\delta A$ and $\delta A'$ for sets with $A\subseteq A'$, $A\subseteq A'^*$, $A\supseteq A'$ or $A\supseteq A'^*$. The edge cuts form a vector space over the field with two elements, in which the sum is the symmetric difference, and $B_n(X)$ is the subspace generated by the tight edge cuts of order at most $n$. A set of edge cuts is canonical if its construction commutes with isomorphisms of graphs. Then it is invariant under the automorphisms of the graph.
+
+\begin{theorem}[Dunwoody {\cite[Theorems~2.10 and~2.11]{dunwoody13}}, strengthening Dicks and Dunwoody {\cite[Theorem~II.2.20]{dd}}, as stated in {\cite[Theorem~6]{hamann}}]\label{thm:DD}
+If $X$ is a connected graph, then there is a sequence $E_1\subseteq E_2\subseteq\cdots$ of subsets of $B(X)=\bigcup_nB_n(X)$ such that each $E_n$ is a canonical nested set of tight edge cuts of order at most $n$ that generates $B_n(X)$.
+\end{theorem}
+
+In the definition of nested edge cuts Hamann \cite{hamann} prints the opposite side $Y_1$ of the first cut where the side $Y_2$ of the second cut is meant. We read this as a misprint. The next lemma passes from edge cuts to vertex sets and from tight cuts to all cuts.
+
+\begin{lemma}\label{lem:cuts}
+Let a group act on a connected graph $X$. For each $k$ there is an invariant set $\mathcal E_k$ of
+pairwise nested tight cuts $A$ such that each set $A$ of vertices with $|\delta A|<k$ lies in the Boolean ring generated by $\mathcal E_k$ and the set of all vertices.
+\end{lemma}
+\begin{proof}
+First, each finite $\delta A$ is a sum of tight cuts of order at most $|\delta A|$. We use induction on $|\delta A|=|\delta A^*|$. If $A$ or $A^*$ is empty, then $\delta A=\emptyset$ is the empty sum. If both are nonempty and connected, then $\delta A$ is tight. Otherwise one of them, say $A$, is the union of two disjoint nonempty sets $A_1,A_2$ without edges between them. Then $\delta A$ is the disjoint union of $\delta A_1$ and $\delta A_2$. Neither of these is empty, since $X$ is connected. So both have fewer elements than $\delta A$, and the induction applies.
+
+Now let $E_k$ be as in Theorem~\ref{thm:DD}, and let $\mathcal E_k$ be the set of all $A$ with $\delta A\in E_k$. As $X$ is connected, $\delta A=\delta A'$ implies $A'=A$ or $A'=A^*$. So the members of $\mathcal E_k$ are pairwise nested. They are tight, and $\mathcal E_k$ is invariant. Let $|\delta A|<k$. By the first step $\delta A\in B_k(X)$, so $\delta A$ is a sum of cuts $\delta A_1,\dots,\delta A_m\in E_k$. The symmetric difference $A'$ of $A_1,\dots,A_m$ has $\delta A'=\delta A$. So $A$ is $A'$ or $A'^*$.
+\end{proof}
+
+\subsection{Vertices of a cut family}
+Let $H$ be a group with a finite generating set closed under inverses, and let $|\cdot|_H$ and $d_H$ be its word length and metric. For $A\subseteq H$ let
+$\partial A$ be the set of all $h\in H$ such that exactly one of $h,ha$ lies in $A$ for some generator $a$. A \emph{cut family} of $H$ is a set $\mathcal E$ of subsets of $H$ with the following properties. If
+$A\in\mathcal E$ and $g\in H$, then $gA$ and $A^*=H\setminus A$ belong to $\mathcal E$. Any two members are nested. There is $D$ such that $\partial A$ has
+diameter at most $D$ for each $A\in\mathcal E$. For each generator $a$ only finitely many members contain $1$ but not $a$. It follows that for any $h,h'\in H$ only finitely many
+members contain $h$ but not $h'$.
+
+A \emph{vertex} of $\mathcal E$ is a set $o\subseteq\mathcal E$ such that $o$ contains exactly one of $A,A^*$ for each $A\in\mathcal E$, does not contain the empty set, any two members of $o$
+intersect, and each $h\in H$ lies in only finitely many members of $\mathcal E\setminus o$. If $\mathcal E$ does not contain $\emptyset$, these are the vertices of a tree with the oriented edges $\mathcal E$, the structure tree of
+Dunwoody, see \cite{dd}. We work with the cuts and do not use the tree. If $A\in o$, $B\in\mathcal E$ and
+$A\subseteq B$, then $B\in o$, since $B^*$ does not meet $A$. The \emph{zone} $Z(o)$ is the set of all $h\in H$ for which there is $h'\in H$, equal to $h$ or of the form $ha$ with a generator $a$, such that $o$
+contains all members of $\mathcal E$ that contain both $h$ and $h'$. The group $H$ acts on the vertices, and $Z(ho)=hZ(o)$.
+
+\begin{lemma}\label{lem:vertices}
+Let $H$ be a group with a finite generating set closed under inverses, and let $\mathcal E$ be a cut family of $H$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $H$ is not virtually free, there is a vertex $o$ with $1\in Z(o)$ whose stabilizer $J$ is not virtually free. Moreover, $J$ has a finite generating set closed under inverses with $|j|_J\le|j|_H$ for all $j\in J$.
+\item If $o$ is a vertex with $1\in Z(o)$ and $J$ is its stabilizer, then for each $A\in\mathcal E$ one of the sets $J\cap A$, $J\setminus A$ is finite.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{Largest cuts.} Let $o$ be a vertex. If $A,B\in\mathcal E\setminus o$ have a common point, then $A\subseteq B$ or $B\subseteq A$, because $A^*,B^*\in o$ also intersect. Let
+$h\notin Z(o)$. The members of $\mathcal E\setminus o$ that contain $h$ form a finite nonempty chain. Let $M(h)$ be the largest of them. For each generator $a$ some member of $\mathcal E\setminus o$ contains
+$h$ and $ha$, so $ha\in M(h)$. We have
+\begin{equation}\label{eq:zone}
+\partial M(h)\subseteq Z(o),\qquad A\cap Z(o)\subseteq\partial A\quad(A\in\mathcal E\setminus o).
+\end{equation}
+For the first claim let exactly one of $u,ua$ lie in $M(h)$. If $B\in\mathcal E\setminus o$ contained both, then $B$ would meet $M(h)$ without being a subset of it, so $M(h)\subsetneq B$ and $h\in B$,
+against the choice of $M(h)$. The second claim follows from the definition of $Z(o)$. If $h'\in M(h)\setminus Z(o)$, then $M(h')=M(h)$.
+
+\emph{Retraction.} Put $r(h)=h$ for $h\in Z(o)$, and otherwise let $r(h)$ be a point of $\partial M(h)$ that depends only on the set $M(h)$. This set is not $H$, since $M(h)^*\in o$ is nonempty, so
+such a point exists. By \eqref{eq:zone} and the last remark
+\begin{equation}\label{eq:retr}
+d_H(r(h'),r(h))\le D\qquad(h\notin Z(o),\ h'\in M(h)).
+\end{equation}
+Hence $d_H(r(h),r(ha))\le D+1$ for all $h\in H$ and all generators $a$.
+
+\emph{Finiteness.} Call $o$ \emph{near} if $1\in Z(o)$. There are finitely many near vertices: let $\mathcal S$ be the finite set of those $A\in\mathcal E$ that
+separate $1$ from some generator. If $A\in\mathcal E\setminus\mathcal S$ contains $1$, it contains all generators, so it belongs to every near $o$. So $o$ is determined by $o\cap\mathcal S$. If $o$ is near and $h\in Z(o)$,
+then $h^{-1}o$ is near. For each pair of near vertices $o,o'$ in one orbit fix one element $h_0$ with $h_0^{-1}o=o'$. If $h^{-1}o=o'$, then $hh_0^{-1}$ fixes $o$, and its distance from $h$ is
+$|h_0|_H$. So there is $N$ such that, for each near $o$, each point of $Z(o)$ has distance at most $N$ from the stabilizer of $o$.
+
+\emph{The stabilizer.} Let $o$ be near and $J$ its stabilizer. As $1\in Z(o)$, we have $J\subseteq Z(o)$. If $A\in\mathcal E\setminus o$, then
+$J\cap A\subseteq\partial A$ is finite by \eqref{eq:zone}. If $A\in o$, apply this to $A^*$. This proves (ii). For $h\in H$ choose $\rho(h)\in J$ at distance at most $N$ from $r(h)$, with $\rho(j)=j$ for $j\in J$. Then
+$\rho(h)^{-1}\rho(ha)$ has length at most $L=2N+D+1$ in $H$. The elements of $J$ of length at most $L$ in $H$ form a finite set closed under inverses. The map $\rho$
+takes a geodesic of $H$ from $1$ to $j\in J$ to a walk of the same length in the Cayley graph of $J$ for this set. So the set generates $J$, and $|j|_J\le|j|_H$.
+
+\emph{A stabilizer that is not virtually free.} Suppose that the stabilizers of all near vertices are virtually free. By \cite[Theorem~4.7]{antolin} (see also \cite[Theorem~4.1]{as}) a finitely generated group is virtually
+free if and only if there is $\varepsilon$ such that every geodesic of its Cayley graph lies in the $\varepsilon$-neighborhood of each walk with the same ends. Let $\varepsilon$ serve for the stabilizers of all near vertices,
+with the generating sets just found. We show that $H$ has the property, too. Then $H$ is virtually free, which proves~(i). ``Bounded'' means bounded in terms of $D$, $N$ and $\varepsilon$.
+
+Let $w$ be a geodesic of $H$ from $x$ to $y$, let $w'$ be a walk from $x$ to $y$, and let $p=w(t)$. The set $o$ of all $A\in\mathcal E$ that contain at least two entries of the triple $(x,p,y)$ (counting repetitions) is a vertex: two
+members share one of the three points, and a member of $\mathcal E\setminus o$ that contains $h$ separates $h$ from $x$ or from $y$. There is $z\in Z(o)$ with $d_H(z,p)\le D$. If $p\in Z(o)$, take $z=p$.
+Otherwise $M(p)\notin o$ contains neither $x$ nor $y$. So $w$ meets $\partial M(p)$ before and after $p$, in two points at distance at most $D$. As $w$ is a geodesic, both have distance at most $D$
+from $p$, and they lie in $Z(o)$ by \eqref{eq:zone}. After a translation $z=1$, so $o$ is near. Let $J,r,\rho$ be as above for this $o$. As $r(1)=1$ and $d_H(p,1)\le D$, the distance $d_H(p,r(p))$ is bounded.
+
+The map $\rho$ takes $w$ and $w'$ to walks in the Cayley graph of $J$ with the same ends. Let $c$ be a geodesic of $J$ between these ends. Each vertex of $c$ has distance at most
+$\varepsilon$ from both walks. The first vertex of $c$ is $\rho(w(0))$ and the last one is $\rho(w(n))$, where $n$ is the length of $w$. So there are a vertex $q$ of $c$ and indices
+$i\le t\le i'$ such that $\rho(w(i))$ and $\rho(w(i'))$ have distance at most $\varepsilon+1$ from $q$ in $J$: let $q$ be the last vertex of $c$ within $\varepsilon$ of some $\rho(w(i))$ with $i\le t$. There is also an index $j$ for which $\rho(w'(j))$ has distance at most $\varepsilon$ from $q$. Hence the points
+$r(w(i))$, $r(w(i'))$, $q$ and $r(w'(j))$ have bounded distances in $H$.
+
+There is $s$ with $i\le s\le t$ such that $d_H(w(s),r(w(i)))$ is bounded. If $w(i)\in Z(o)$, take $s=i$. Otherwise let $M=M(w(i))$. If $p\in M$, take $s=t$, by \eqref{eq:retr}.
+If $p\notin M$, then $w$ meets $\partial M$ between $i$ and $t$, and $r(w(i))\in\partial M$. In the same way there is $s'$ with $t\le s'\le i'$ such that $d_H(w(s'),r(w(i')))$ is bounded. So $d_H(w(s),w(s'))$ is bounded. As $w$
+is a geodesic, $p$ has bounded distance from $w(s)$, hence from $r(w'(j))$. Finally, $r(w'(j))$ has distance at most $D$ from $w'$. This is clear if $w'(j)\in Z(o)$. Otherwise
+$M(w'(j))\notin o$ contains at most one of $x,y$, so $w'$ meets its boundary, which contains $r(w'(j))$.
+\end{proof}
+
+A finitely generated subgroup $H\le G$ is \emph{undistorted} if for a word metric on $H$ there is a constant $C$ with $|h|_H\le C|h|$ for all $h\in H$.
+
+\begin{proposition}\label{prop:chain}
+Let $G$ be a group with a finite generating set closed under inverses and without finitely generated one-ended subgroups. Let $H\le G$ be finitely generated, undistorted and not virtually free, and let
+$r\ge1$. There are $H'\le H$, again finitely generated, undistorted and not virtually free, and
+$\Delta\ge r$, such that $H'$ has property $\mathcal C(r,\Delta)$.
+\end{proposition}
+\begin{proof}
+The complement of $B(1,r)$ has finitely many components, and each of them is a cut. By
+Lemma~\ref{lem:cuts} each is a Boolean combination of members of a finite set $\mathcal F$ of cuts such that all translates of members of $\mathcal F$ are nested. Let $\mathcal E$
+consist of the sets $H\cap gA$ and $H\setminus gA$ with $A\in\mathcal F$ and $g\in G$.
+
+This is a cut family of $H$. Invariance and nestedness are clear. For each generator $a$ of $H$ fix a walk in $X$ from $1$ to $a$, and let $\ell$ bound the lengths of these walks. If exactly one of $h,ha$ lies in $gA$, then
+the translate by $h$ of the walk contains an edge of $g\,\delta A$, so $h$ has distance at most $\ell$ from an end of such an edge. The sets $\delta A$, $A\in\mathcal F$, are finite and $H$ is undistorted. So the boundaries in $H$ have bounded
+diameter. For $h=1$ there are only finitely many such $g$, since $G$ acts freely on the vertices of $X$.
+
+Let $H'$ be the stabilizer $J$ in Lemma~\ref{lem:vertices}(i). It is finitely generated, not virtually free, and undistorted in $H$, hence in $G$.
+By part (ii) $H'\cap gA$ or $H'\setminus gA$ is finite for all $A\in\mathcal F$ and $g\in G$. This property passes to Boolean combinations,
+so it holds for each component of the complement of each ball of radius $r$. As $H'$ is
+infinite, for each $x\in G$ exactly one component of $X\setminus B(x,r)$ contains all but finitely
+many elements of $H'$.
+
+It remains to bound the exceptional elements uniformly. Fix a finite generating set of $H'$ whose
+members have length at most $\ell'$ in $G$. If $d(x,H')>r+\ell'$, any two elements of $H'$ are joined
+by a walk within $\ell'$ of $H'$, which avoids $B(x,r)$. If $d(x,H')\le r+\ell'$, translate by an
+element of $H'$ so that $|x|\le r+\ell'$. There are finitely many such $x$. So there is
+$\Delta\ge r$ such that all elements of $H'$ outside $B(x,\Delta)$ lie in one component, for every
+$x$. Translation gives the statement for all cosets $gH'$.
+\end{proof}
+
+\section{Exits and lines in Case B}\label{sec:exits}
+
+In this section $H$ is a finitely generated undistorted subgroup of $G$ that is not virtually
+free, in Case~B. As before, $U(i)$ is the value of the prefix of length $i$ of a word $U$.
+
+\subsection{The subgroup and the two steps}
+
+\begin{lemma}\label{lem:twoexits}
+Let $G$ be a group with a finite generating set closed under inverses and without finitely generated one-ended subgroups. Let $H\le G$ be finitely generated, undistorted and not virtually free. There are $J\le H$, finitely generated, undistorted and not virtually free, and two elements $t_1,t_2\in H$ with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Different positive words of the same length in $t_1,t_2$ have different values.
+\item There is a constant $C$ such that for all $y,y'\in J$, all positive words $U$ and all $i$
+\begin{equation}\label{eq:escape}
+i\le C\bigl(d(y',yU(i))+1\bigr).
+\end{equation}
+\item For each $t$ there is $\gamma(t)$ such that if $y,y'\in J$ and $d(y,y')\ge\gamma(t)$, then for all positive
+words $U,U'$ and all $i,i'$ we have $d(yU(i),y'U'(i'))>t$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{A cut with two infinite sides.} Fix a finite generating set of $H$ closed under inverses. There is $A\subseteq H$ with $\partial A$ finite, $A$ and $A^*$ infinite and all translates
+of $A$ nested. This is a form of Stallings' theorem on groups with more than one end, see \cite{dd}. It follows from
+Lemma~\ref{lem:cuts} for the Cayley graph of $H$: if there is no such $A$, then each cut in the sets $\mathcal E_k$ is finite or has finite complement, and this passes to the components of the complement of each ball. As $H$ is infinite, for each ball exactly one component of the
+complement is infinite, and $H$ is one-ended, a contradiction.
+
+Let $\mathcal E$ consist of all $gA$ and $gA^*$ with $g\in H$. This is a cut family, since only finitely many $g\in H$ satisfy $1\in g\,\partial A$. Let $o$ and $J$ be as in Lemma~\ref{lem:vertices}(i). Then $J$ is finitely generated,
+undistorted in $G$ and not virtually free. We have $J\ne H$, since $J\cap A$ or $J\setminus A$ is finite by part (ii).
+
+\emph{First cuts.} Let $o',o''$ be vertices different from $o$. The set $o'\setminus o$ is nonempty, since $o'\subseteq o$ would imply $o'=o$, and it is finite, since for each of its members $B$ either $1\in B\notin o$ or $1\in B^*\notin o'$. As any two of its
+members intersect, it is a chain, by the first step in the proof of Lemma~\ref{lem:vertices}. Its largest member $P(o,o')$ is the \emph{first cut} from $o$ to $o'$. Two first cuts $P(o,o')$, $P(o,o'')$ are
+equal or disjoint: if they intersect, one contains the other, say $P(o,o')\subseteq P(o,o'')$. Then $P(o,o'')\in o'$, so the two are equal.
+
+\emph{The steps.} Choose $g\in H\setminus J$, and let $P=P(o,go)$ and $Q=P(o,g^{-1}o)$. For $j,j'\in J$ the first cuts from $o$ to $jgj'o$ and to $(jgj')^{-1}o$ are $jP$ and $j'^{-1}Q$. For $B,B'\in\mathcal E$ only finitely many $h\in H$ satisfy $hB=B'$, because such $h$ map
+the finite nonempty set $\partial B$ to $\partial B'$. As $J$ is infinite, the orbits $JP$ and $JQ$ are infinite. So we can choose $t_1,t_2\in JgJ$ such that, with $P_a=P(o,t_ao)$ and $Q_a=P(o,t_a^{-1}o)$, the sets $P_1,P_2$ are different and
+both are different from $Q_1$ and $Q_2$. Then
+\begin{equation}\label{eq:push}
+t_aP_b\subsetneq P_a\qquad(a,b\in\{1,2\}).
+\end{equation}
+Indeed, $P_a\in t_ao$ and $P_a^*\in o$ give $t_a^{-1}P_a\in o$ and $t_a^{-1}P_a^*\in t_a^{-1}o$. So $t_a^{-1}P_a^*\subseteq Q_a$ by the choice of $Q_a$. As $P_1$ and $P_2$ are disjoint from $Q_a$, both are subsets of $t_a^{-1}P_a$. They are nonempty and disjoint, so both are proper subsets.
+
+Let $U$ be a positive word with the letters $t_{a_1},t_{a_2},\dots$, and let $i\ge1$. By \eqref{eq:push} the sets $U(k-1)P_{a_k}$, $1\le k\le i$, form a strictly decreasing sequence that starts with $P_{a_1}$. The last one belongs to $U(i)o$, so all do. None belongs to $o$, since $P_{a_1}\notin o$. So
+\begin{equation}\label{eq:treepath}
+\begin{gathered}
+\text{at least $i$ members of $U(i)o\setminus o$ are subsets of $P_{a_1}$,}\\
+\text{and $P_{a_1}$ is the first cut from $o$ to $U(i)o$,}
+\end{gathered}
+\end{equation}
+because this first cut contains $P_{a_1}$, hence is equal to it.
+
+(i) Remove the common prefix of two different positive words of the same length. The first letters of the rest differ. If the values were equal, $P_1$ and $P_2$ would belong to one vertex by \eqref{eq:treepath}, but they are disjoint.
+
+\emph{Counting cuts.} There is a constant $C_0$ with
+\begin{equation}\label{eq:lip}
+|vo\setminus uo|\le C_0\bigl(d(u,v)+1\bigr)\qquad(u,v\in H).
+\end{equation}
+By the definition of $Z(o)$ there is $q$ with $|q|_H\le1$ such that $o$ contains all members of $\mathcal E$ that contain $1$ and $q$. If $B\in vo\setminus uo$, then $B$ does not contain both $u$ and $uq$, and $B^*$ does not contain both $v$ and $vq$.
+So $B$ separates one of $v,vq$ from one of $u,uq$. The number of members of $\mathcal E$ that separate two adjacent elements of $H$ is bounded, by invariance. So the number of those that separate $h$ from $h'$ is at most a constant times $d_H(h,h')$. As $H$ is undistorted, \eqref{eq:lip} follows.
+
+(ii) As $y,y'$ fix $o$, \eqref{eq:treepath} gives $i\le|yU(i)o\setminus o|=|yU(i)o\setminus y'o|$. Use \eqref{eq:lip}.
+
+(iii) Let $d(yU(i),y'U'(i'))\le t$. If $i,i'\ge1$, let $P_a$, $P_b$ be the first cuts for the first letters of $U$, $U'$. Then $yP_a$ and $y'P_b$ are the first cuts from $o$ to $yU(i)o$ and to $y'U'(i')o$. If they are equal, then $y^{-1}y'P_b=P_a$, so $y^{-1}y'$ lies in a finite set that does not depend on the words. If they are different, they are disjoint. So no subset of $yP_a$ belongs to $y'U'(i')o$, which contains $y'P_b$. By \eqref{eq:treepath} and \eqref{eq:lip}, $i\le|yU(i)o\setminus y'U'(i')o|\le C_0(t+1)$. This also holds if $i'=0$, since $y'o=o$, and if $i=0$. By symmetry $i'\le C_0(t+1)$. So $d(y,y')$ is bounded in terms of $t$.
+\end{proof}
+
+From now on $J,t_1,t_2$ are as in Lemma~\ref{lem:twoexits}. Fix a finite generating set $S_J$ of $J$ closed under inverses and words over $S$ for its members.
+
+\subsection{Recurrent lines with distant returns}
+A \emph{line} is a map $\Lambda\colon\Z\to J$ whose increments $\Lambda(i)^{-1}\Lambda(i+1)$ lie in
+$S_J$ and which is a bi-infinite geodesic of the Cayley graph of $J$. As $J$ is
+undistorted in $G$, there is a constant $C_J$ with
+\begin{equation}\label{eq:qi}
+C_J^{-1}|i-k|-C_J\le d(\Lambda(i),\Lambda(k))\le C_J|i-k|
+\end{equation}
+for every line and every geodesic segment of $J$.
+
+\begin{lemma}\label{lem:line}
+Let $G$ be a group with a finite generating set closed under inverses. Let $J\le G$ be a subgroup that is finitely generated, undistorted and not virtually free, and let $S_J$ be a finite generating set of $J$ closed under inverses. There is a line $\Lambda$ with the following two properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Each finite window of the sequence of increments of $\Lambda$ occurs infinitely often in
+it, with bounded gaps.
+\item For each $m$ and each $t$ there are a geodesic segment $\xi$ of $J$ and a walk $\xi'$ in the Cayley graph of
+$J$ with the same ends, such that $\xi$ contains a translate of $\Lambda|_{[-m,m]}$ and $\xi'$ has
+distance at least $t$ in $X$ from this translate.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For $x\in S_J^{\Z}$ and $m,t\in\N$ put $w=x|_{[-m,m)}$. We put $x$ in $\mathcal S_{m,t}$ if there is a geodesic in the Cayley graph of $J$ with label $uwu'$ and the following property. A walk joins its endpoints while staying at distance at least $t$ from the segment labeled $w$, measured in that graph.
+
+This set is not empty. In fact, $J$ is not virtually free. By \cite[Theorem~4.7]{antolin} there are a geodesic and a walk with the same ends and a vertex $g$ of the geodesic at distance greater than $m+t$ from the walk. In particular $g$ has distance greater than $m+t$ from both ends. So the $m$ letters before and after $g$ form a window as required.
+
+The set $\mathcal S_{m,t}$ is closed in the compact space $S_J^{\Z}$, since it depends on finitely many letters, and it becomes smaller when $m$ or $t$ grows. So the intersection $\mathcal S$ of all these sets is not empty. If $x\in\mathcal S$, then each shift of $x$ lies in $\mathcal S$, because a window of the shift is part of a larger window of $x$. By compactness there is a minimal nonempty closed shift-invariant subset of $\mathcal S$. Any sequence in it is the sequence of increments of a line, since all its windows are geodesic words, and it has property (i). As $J$ is undistorted, a large distance in the Cayley graph of $J$ is large in $X$ also. This gives property (ii).
+\end{proof}
+
+\section{Edges}\label{sec:edges}
+
+Throughout this appendix, $X$ is the Cayley graph of $G$ for a finite generating set $S=S^{-1}$. We construct two tracks per edge in both cases (Proposition~\ref{lem:project}). As in Appendix~\ref{sec:routing}, $K=1000$ and $L=100K$. At each end we use property $\mathcal C$, condition \eqref{eq:clear} and the bounds of Lemma~\ref{lem:ends}.
+
+\subsection{Data at an end}\label{sec:enddata}
+Let $v$ be a vertex. At its stage the following have been fixed. The width $T_v$, and
+\[
+s_v=1000\,T_v,\qquad r_v=4Ks_v ;
+\]
+a subgroup $H_v$ and $\Delta_v\ge r_v$ with property $\mathcal C(r_v,\Delta_v)$; and for each port a
+family. In Case~A, $H_v=G$. In Case~B the subgroups decrease with the stage, so $H_v\supseteq H_{w}$ if
+$w$ has larger rank than $v$. They are obtained by applying Proposition~\ref{prop:chain} to the
+previous one, starting with $G$. In Case~B there are also $J_v$, the two steps and a line
+$\Lambda_v$ as in Appendix~\ref{sec:exits} for $H=H_v$. Since $\Delta_v$ may be enlarged, we assume that it does not
+decrease with the rank. Let $\mu_v$ be a bound for the lengths of the steps at $v$ and of the words for the generators of $J_v$.
+
+Let $e=vw$ be an edge, and let $n$ be a scale and $U_v,U_w$ words of size $n$ in the families of the
+two ports $(v,e)$, $(w,e)$, with values $u_v,u_w$. We put $y_v=x_va_{ve}$ and $y_w=x_wa_{we}$, the
+\emph{base points}. By \eqref{eq:origins}, $y_vu_v=y_wu_w=:z$. In Case~B we have
+$a_{ve}\in J_v$; it is a point of the line. The \emph{half} at $v$ is the set $h_v$ of the points
+\[
+h_v(i)=y_vU_v(i)\qquad(0\le i\le n).
+\]
+In Case~B let $\ell_v$ be the \emph{line} through $y_v$: it consists of the points $\ell_v(i)=y_v\Lambda(i)$, $i\in\Z$, and of the vertices of $X$ on
+the fixed words between them, where $\Lambda$ is the line $\Lambda_v$ shifted and
+translated so that $\Lambda(0)=1$ corresponds to the anchor. In Case~A let $\omega_v(i)$ be the value of the first $i$ steps of the infinite word in \textup{(F1)} for this port's family.
+Put $\ell_v=y_v\omega_v([0,I_v])$, with $I_v$ chosen below. Constants of the stage of $v$ are uniform over all
+positions of the anchor on $\Lambda_v$. The \emph{core at $v$} is $\Sigma_v=\ell_v\cup h_v$, and $\Sigma=\Sigma_v\cup\Sigma_w$. The set $\ell_v$ is
+connected, and $h_v(i)$, $h_v(i+1)$ are joined in $N_{\mu_v}(h_v)$.
+
+\subsection{Terminals}\label{sec:terminals}
+Two connected sets $D_v^+,D_v^-\subseteq\ell_v$, the terminals, are assigned to the port $(v,e)$.
+
+\emph{Case A.} At the stage of $v$ choose $I_v$ with $d(1,\omega_v(I_v))>10Ks_v+2\Delta_v$.
+Indeed, every finite prefix occurs in a list word by \textup{(F1)}, and \textup{(F2)} bounds the size of any prefix whose value lies in a given ball about $1$.
+Put $D_v^-=\{y_v\}$ and $D_v^+=\{y_v\omega_v(I_v)\}$. For all sufficiently large $n$, \textup{(F1)} gives $h_v(i)=y_v\omega_v(i)$ for $0\le i\le I_v$.
+
+\emph{Case B.} $D_v^\pm=\{\ell_v(\pm i):i\ge A_v\}$, including the vertices on the words in between.
+Here $A_v$ is a constant of the stage of $v$ such that $d(D_v^+,D_v^-)>10Ks_v$ and
+\begin{equation}\label{eq:clear}
+\begin{gathered}
+d\bigl(D_v^+,\ell_v((-\infty,0])\bigr)>r_v,\qquad d\bigl(D_v^-,\ell_v([0,\infty))\bigr)>r_v,\\
+d\bigl(D_v^+\cup D_v^-,h_v\bigr)>r_v+\mu_v .
+\end{gathered}
+\end{equation}
+It exists by \eqref{eq:qi} and Lemma~\ref{lem:ends}(c) below, whose proof does not use the terminals, and can be chosen
+uniformly for all positions of the anchor.
+
+\subsection{The two tracks: statement}
+\begin{proposition}\label{lem:project}
+Fix a finite symmetric generating set $S$. For each end $v$ there are a reference position $k_v$, an agreement radius $\nu_v$ and a local bound, written $R_v+W_v$, all of the stage of $v$. Take two ends numbered so that $s_0<s_1$, $\Delta_0\le\Delta_1$ and $H_0\supseteq H_1$. For each function $\kappa\colon\N\to\N$ there is a constant $R$ such that for each $t$ and all sufficiently large $n$ the following holds.
+
+At each end $v$ take any position at which, after translating $y_v$ to $1$, the sets $\ell_v,D_v^+,D_v^-$ agree separately with those at $k_v$ in $B(1,\nu_v)$. Take any halves with the bounds of Lemma~\ref{lem:ends}, with the same final point and satisfying \textup{(b)} of that lemma with $\kappa$. There are two finite sets $P,Q$ of vertices of $X$, each containing a path joining a terminal at one end to a terminal at the other. The paths use all four terminals, with $P$ using $D_0^+$. At either end $v$, writing $w$ for the other end, we have the following bounds.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item All points of $P\cup Q$ are within $R$ of $h_v\cup h_w$.
+\item The points of $P\cup Q$ in $B(y_v,t)$ are within $R_v+W_v$ of $h_v$. The endpoints of the two paths at $v$ lie in $B(y_v,R_v+W_v)$.
+\item $d(P,Q)>\min(s_v,s_w)$. Each point of $P$ in $B(y_v,t)$ has distance greater than $s_v$ from $Q$. For either track, each of its points in $B(y_v,t)$ has distance greater than $s_v$ from the terminal at $v$ used by the other track.
+\end{enumerate}
+\end{proposition}
+We may restrict each track to its indicated path, since the bounds persist. In Case~A there is only one position. In Case~B, with $y_v=1$, \eqref{eq:qi} bounds the indices relative to the anchor of all steps whose fixed words meet $B(1,\nu_v)$. Thus the required agreement follows if the increments of $\Lambda_v$ at $k+i$ and $k_v+i$ agree for all $i$ in a sufficiently large window about zero. Lemma~\ref{lem:line}(i) gives infinitely many such positions $k$, with bounded gaps. We use these positions for the anchors.
+
+The proof takes up the rest of this appendix.
+
+\subsection{Points near the core}
+The next two lemmas describe the halves and the terminals near the base points, and detours in $X$.
+\begin{lemma}[Ends]\label{lem:ends}
+\emph{Initial data.} Fix a finite symmetric generating set $S$. In Case~A let $G$ be one-ended and not virtually nilpotent, and let $H=G$. In Case~B let $G$ have no finitely generated one-ended subgroup, and let the subgroup $H$ of the earlier stages be finitely generated, undistorted and not virtually free. Let $T_v\ge1$ and $1\le\deg v\le3$. Fix also the earlier bound $\Delta_0\in\N$.
+
+\emph{First choices.} We can choose $H_v\le H$ with the same subgroup hypotheses, a number $m$ and a list of steps. Either the steps are $S\cup\{1\}$ and $G$ is not virtually nilpotent, or there are at least two steps and distinct sequences of a given size have distinct values.
+
+\emph{Families.} Take any finite ordered collection of families with $n^P$ words per list on an infinite set $\mathcal N$ of scales. Assume the polynomial count of term values and the comparisons (i)--(iii) at the end of Appendix~\ref{app:families} (equivalently using the polynomial bound of \textup{(F2)} also for triples in (ii)), with $m$ distinct families on the chosen steps satisfying \textup{(F1)}. Then $m\ge\deg v$.
+
+\emph{End data.} For each of these $m$ families we can choose $s_v=1000T_v$, $r_v=4Ks_v$, $\Delta_v\ge\max(r_v,\Delta_0)$ with $H_v$ satisfying $\mathcal C(r_v,\Delta_v)$, a step bound $\mu_v$ for the halves and a nonempty set of positions.
+
+\emph{Positions.} Each position gives a connected set $\ell_v$ through $y_v$ and two nonempty connected subsets $D_v^\pm$ of $\ell_v$ at distance greater than $10Ks_v$ from each other. We translate these sets with the base point $y_v$.
+
+For each word at each $n\in\mathcal N$, the half starts at $y_v$ and ends in $y_vH_v$. For each terminal that is not a singleton, its distance from the half exceeds $r_v+\mu_v$, and a path in $\ell_v$ joins the opposite terminal to $y_v$ outside the closed $r_v$-neighborhood of the given terminal.
+
+\emph{Uniform bounds.} There are constants $c_v,p_v,q_v$ and a function $f_v$ for each family, uniform over positions, words and scales, and a function $\kappa$ for the collection, with the following properties for $t\in\N$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $|\ell_v\cap B(x,t)|$ and the number of $i\le n$ with $h_v(i)\in B(x,t)$ are at most $c_v(t+1)^{p_v}$, for all $x\in G$.
+\item For any two distinct families of the collection at the same scale $n\in\mathcal N$, take base points with $h_v(n)=h_w(n)$. If $d(h_v(i),h_w(i'))\le t$, then $(n-i)+(n-i')\le\kappa(t)$.
+\item If $d(h_v(i),\ell_v)\le t$, then $i\le f_v(t)$.
+\item For each $x\in G$ there is a point $q\in\ell_v\cap y_vH_v$ with $d(x,q)>\Delta_v$ that
+is joined to $y_v$ in $\ell_v\cap B(y_v,q_v)$ and to one of the terminals $D_v^\pm$ in $\ell_v\setminus B(x,r_v)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use the particular sets of Appendices~\ref{sec:enddata} and~\ref{sec:terminals}. In Case~A we take the two singleton terminals. In Case~B we use the positions on the line and its two rays. The separation and avoidance requirements follow from the choices there.
+
+(a) If $h_v(i)$ and $h_v(i')$ lie in $B(x,t)$, then \textup{(F2)} with one term bounds $|i-i'|$ by a polynomial in $t$. On the line use
+\eqref{eq:qi}. For (b), $h_v(i)^{-1}h_w(i')$ is the product of the suffix value
+of $U_v$ after $i$ and the inverse of the suffix value of $U_w$ after $i'$. These are two terms of
+different families, of sizes $n-i$ and $n-i'$. Use \textup{(F2)}. (c) is \eqref{eq:escape} in Case~B. In Case~A the set $y_v^{-1}\ell_v$ is
+finite, and \textup{(F2)} with one term applies.
+
+(d) In Case~A one of $y_v,y_v\omega_v(I_v)$ is farther than $\Delta_v$ from $x$. Take that point as $q$ and put $q_v=I_v$, since each step has length at most $1$. In Case~B suppose first that $d(x,y_v)$ is large. Then $B(x,r_v)$ does
+not meet both rays of $\ell_v$, since by \eqref{eq:qi} two points of different rays at distance at most $2r_v$ are near $y_v$. So $q=y_v$ has the property. If $d(x,y_v)$ is bounded, take a
+point $\ell_v(k)$ with $k\ge A_v$ large but bounded.
+\end{proof}
+
+\begin{lemma}[Detours]\label{lem:detour}
+For every finite symmetric generating set $S$, there is a nondecreasing function $b$ such that for all $r$ and $x$ two vertices at distance at most $r+1$ from $x$ that are joined by a path in $X\setminus B(x,r)$ are joined by a path in $B(x,b(r))\setminus B(x,r)$.
+\end{lemma}
+\begin{proof}
+There are finitely many such pairs up to translation.
+\end{proof}
+
+\subsection{The ambient graph of an edge}
+In Case~B the infinite line at one end can meet the other half or the other line accidentally in
+$X$. To exclude the effects of this we work in a graph $\Xh$ in which only the intended meeting at
+$z$ is kept.
+
+Let $t$ be given. We choose numbers $\rho_1$, $\rho$ and $D$ one after another. Each is large in terms of $t$, of the constants of both ends and of the numbers before it.
+The scale $n$ is chosen last and is large in terms of $D$. Constants called independent of $t$ are fixed before all these. In particular, let $s$ and $r$ be the larger ones of $s_v,s_w$ and of $r_v,r_w$, let $M_0$ be a number that is at least $10(q_v+\mu_v+b(r)+\Delta_v+10Ks+1)$ for both ends $v$, and let
+\begin{equation}\label{eq:numbers}
+\rho\ge10M_0+2\rho_1,\qquad D\ge\rho+10M_0+2\rho_1 .
+\end{equation}
+
+Let $Y_v,Y_w$ be disjoint copies of the subgraphs of $X$ induced on $N_\rho(\Sigma_v)$, $N_\rho(\Sigma_w)$.
+Let $O$ be the set of $g\in G$ with $d(g,h_v)\le\rho$ and $d(g,h_w)\le\rho$. The graph $\Xh$ is
+obtained from $Y_v\sqcup Y_w$ by identifying the two copies of each $g\in O$ (and the two copies of
+each edge between members of $O$). Let $\pi\colon\Xh\to X$ be the projection. Then $\Xh$ has degree at
+most $2|S|$, it is connected, and it contains the core $\Sigma$. We write $\dhat,\Bh,\Nh$ for metric, balls and
+neighborhoods in $\Xh$, all edges having length one. Clearly $\dhat(p,q)\ge d(\pi p,\pi q)$. For a point $p$ of $Y_v$ we say that
+$p$ is within $m$ of $\ell_v$, $h_v$ or $\Sigma_v$ if $\pi p$ is.
+
+If $n$ is large, then
+\begin{equation}\label{eq:rho}
+d(a,g)>D\qquad\text{for all }a\in\ell_v\cup\ell_w,\ g\in O .
+\end{equation}
+Indeed, $g\in O$ is within $\rho$ of some $h_v(i)$ and of some $h_w(i')$, so $n-i\le\kappa(2\rho)$. If $d(a,g)\le D$ with $a\in\ell_v$, then
+$i\le f_v(D+\rho)$. Both cannot hold for large $n$.
+
+\begin{lemma}[Local paths]\label{lem:local}
+Let $\Xh$ be the ambient graph of an edge, with \eqref{eq:numbers} and \eqref{eq:rho}. Let $m+m'\le\rho$ and let $p\in Y_v$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $p$ is within $m$ of $\Sigma_v$, each path of length at most $m'$ in $\Xh$ that begins at $p$ lies in $Y_v$.
+\item If $p$ is within $m$ of $\Sigma_v$ and $p'\in Y_v$ satisfies $d(\pi p,\pi p')\le m'$, then $\dhat(p,p')=d(\pi p,\pi p')$.
+\item If $p$ is within $m$ of $h_v$ and $p'\in Y_w$ is within $m$ of $h_w$ and $d(\pi p,\pi p')\le m'$, then $p'\in Y_v$.
+\item If $p$ is within $j$ of $\ell_v$ and $j+j'\le D$, each path of length at most $j'$ in $\Xh$ that begins at $p$ lies in $Y_v\setminus O$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(b) A shortest path from $\pi p$ to $\pi p'$ in $X$ lies in $N_\rho(\Sigma_v)$ and lifts to $Y_v$. (c) The element $\pi p'$ is within $\rho$ of $h_w$ and of $h_v$, so it lies in $O$.
+(d) The projections of the vertices are within $D$ of $\ell_v$, so by \eqref{eq:rho} they do not lie in $O$. An edge with no end in $O$ does not leave $Y_v$.
+(a) Suppose that the path leaves $Y_v$ with the edge from $c$ to $c'$. Then $\pi c\in O$ and $\pi c'\notin O$. Now $c'\in Y_w$ is within $\rho$ of $\Sigma_w$ and $\pi c'$ is within $m+m'\le\rho$ of
+$\Sigma_v$. As $\pi c\in O$ and $D>\rho+1$, by \eqref{eq:rho} $\pi c'$ is not within $\rho$ of $\ell_v$ or $\ell_w$. So it is within $\rho$ of $h_v$ and $h_w$, and lies in $O$, a contradiction.
+\end{proof}
+
+\subsection{Two scales}
+Let $0$ and $1$ denote the ends of $e$ such that $0$ has the smaller rank. Thus $T_0<T_1$,
+$s_0<s_1$, $r_0<r_1$, $\Delta_0\le\Delta_1$ and $H_0\supseteq H_1$. An edge of $\Xh$ is \emph{high} if one of its ends is a point of
+$Y_1\setminus O$ within $\rho_1$ of $\ell_1$. The other edges are \emph{low}. Give high
+edges length $1/s_1$ and low edges length $1/s_0$. Let $\dw,\Bw$ be the resulting metric and its
+balls. Each path of $\dw$-length $t'$ has at most $s_1t'$ edges.
+
+\begin{lemma}[Local scales]\label{lem:scales}
+Let $\Xh$ be the ambient graph of an edge, with \eqref{eq:numbers} and \eqref{eq:rho}. Take $j,t'\in\N$. Let $p\in Y_v$ be within $j$ of $\ell_v$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $j+s_1t'\le D$, a path of $\dw$-length at most $t'$ that begins at $p$ has at most $s_vt'$ edges.
+\item If $j+s_1\le\rho_1$, a path with at most $s_v$ edges that begins at $p$ has $\dw$-length at most $1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For $v=1$, (a) is clear. For $v=0$ the path lies in $Y_0\setminus O$ by Lemma~\ref{lem:local}(d), so its edges are low. For (b), if $v=1$, all vertices of the path lie in $Y_1\setminus O$ and are within $\rho_1$ of $\ell_1$, so all its edges
+are high. If $v=0$, use that all edges have length at most $1/s_0$.
+\end{proof}
+
+The four terminals $D_0^\pm,D_1^\pm$ have pairwise $\dw$-distance greater than $10K$. A path of $\dw$-length at most $10K$ starting in $D_v^\pm$ stays in $Y_v\setminus O$ by Lemma~\ref{lem:local}(d), so it does not
+end at the other end of $e$. By Lemma~\ref{lem:scales}(a) it has at most $10Ks_v$ edges, so it does not end in the other terminal at $v$.
+
+\subsection{The ball tests}
+Let $b$ be the function of Lemma~\ref{lem:detour}. Put $\eta_v=b(r_v)+r_v+\mu_v$, and let $C$ be the set of all points of $\Xh$ that belong to $Y_v$ and are within
+$\eta_v$ of $\Sigma_v$, for $v=0$ or $v=1$. This set is connected.
+
+\begin{lemma}[Lifting]\label{lem:lift}
+Let $\Xh$ be the ambient graph of an edge, with \eqref{eq:numbers} and \eqref{eq:rho}. Let $x\in\Xh$ and let $r\in\N$. Let $q,q'$ be joined by a path $\sigma$ in $\Xh$ such that for each vertex $p$ of $\sigma$ there is an end $v$ with $r\le r_v$ and $p\in Y_v$ for which $p$ is within
+$\mu_v$ of $\Sigma_v$ and within $q_v+\mu_v$ of $h_v$. If $\pi q,\pi q'$ are joined in $X\setminus B(\pi x,r)$, then $q,q'$ are joined in $C\setminus\Bh(x,r)$.
+\end{lemma}
+\begin{proof}
+If $\sigma$ avoids $\Bh(x,r)$, take $\sigma$. Otherwise let $p$ be a vertex of $\sigma$ in this ball, and let $v$ be an end as in the assumption. Let $u$ be the vertex of $\sigma$ just before the first one with projection in $B(\pi x,r)$,
+and $u'$ the vertex just after the last one. They have distance at most $r+1$ from $\pi x$ after projection. The projections of the parts of $\sigma$ from $q$ to $u$ and from $u'$ to $q'$ avoid $B(\pi x,r)$, so $\pi u,\pi u'$ are joined in
+$X\setminus B(\pi x,r)$. By Lemma~\ref{lem:detour} they are joined by a path $\zeta$ in $B(\pi x,b(r))\setminus B(\pi x,r)$. We have $d(\pi u,\pi p)\le2r+1$, so $u\in Y_v$ by Lemma~\ref{lem:local}(c), and also $u'\in Y_v$. The vertices of $\zeta$ are
+within $b(r)+r+\mu_v\le\eta_v$ of $\Sigma_v$. So $\zeta$ lifts to a path in $Y_v\cap C$ from $u$ to $u'$. Together with the two parts of $\sigma$ it has the required property, since $\dhat(x,p')\ge d(\pi x,\pi p')$.
+\end{proof}
+
+\begin{lemma}[Ball tests]\label{lem:tests}
+Let $\Xh$ be the ambient graph of an edge, with \eqref{eq:numbers} and \eqref{eq:rho}. The set $C$ satisfies \textup{(R1)} and \textup{(R2)} in $(\Xh,\dw)$ for the terminals $A_i=D_0^\pm$, $Z_i=D_1^\pm$.
+\end{lemma}
+\begin{proof}
+\emph{Balls, first case.} Let $x\in\Xh$, and suppose that no path of $\dw$-length at most $3K$ from $x$ meets a high edge. Then $\Bw(x,3K)\subseteq\Bh(x,r_0)$. For $v=0,1$ let $w_v$ be the point from
+Lemma~\ref{lem:ends}(d) for $\pi x$. As $r_0\le r_1$, it is joined to a terminal at $v$ in $\ell_v\setminus B(\pi x,r_0)$. We have $w_0\in y_0H_0$ and $w_1\in y_1H_1\subseteq y_0H_0$, since $y_0^{-1}y_1=u_0u_1^{-1}$. Also
+$d(\pi x,w_v)>\Delta_v\ge\Delta_0$. By property $\mathcal C(r_0,\Delta_0)$ of $H_0$ the points $w_0,w_1$ are joined in $X\setminus B(\pi x,r_0)$. The path in $\Xh$ from $w_0$ through $y_0$, $z$ and $y_1$ to $w_1$ along the core satisfies the assumption of
+Lemma~\ref{lem:lift} with $r=r_0$. So $w_0,w_1$ are joined in $C\setminus\Bh(x,r_0)$.
+
+\emph{Second case.} Otherwise $x$ has $\dhat$-distance at most $3Ks_1$ from a point of $Y_1\setminus O$ within $\rho_1$ of $\ell_1$, and $\Bw(x,3K)\subseteq\Bh(x,r_1)$. By Lemma~\ref{lem:local}(d) this ball lies in $Y_1\setminus O$. So it does not
+meet the path from $z$ along $h_0$ to $y_0$ and in $\ell_0$ to a terminal at $0$. Let $w_1$ be the point from Lemma~\ref{lem:ends}(d) for $\pi x$. Both $w_1$ and $z=y_1u_1$ lie in $y_1H_1$, and $d(\pi x,z)>\Delta_1$ by \eqref{eq:rho}. Hence they are
+joined in $X\setminus B(\pi x,r_1)$, and Lemma~\ref{lem:lift} applies to the path from $w_1$ through $y_1$ to $z$.
+
+\emph{Terminal neighborhoods.} Let $D'$ be a terminal at $v$. If it has only one point, use (R1) for this point. Otherwise we are in Case~B. By Lemmas~\ref{lem:local}(d) and~\ref{lem:scales}(a), its
+neighborhood of radius $3K$ for $\dw$ lies in $Y_v\setminus O$ and in $\Nh_{r_v}(D')$. The path from the other terminal at $v$ along $\ell_v$ to $y_v$, then along both halves and in the piece $\ell$ at the other end to a terminal, avoids this neighborhood. For the part up to $z$ this is \eqref{eq:clear}. The
+rest belongs to the other side.
+\end{proof}
+
+\begin{lemma}[Growth]\label{lem:poly}
+For every finite symmetric generating set $S$, there are numbers $c,p$ that depend only on the constants of both ends, and numbers $c'_v,p'_v$ that depend only on those of the end $v$, with the following property. Let $\Xh$ be an ambient graph of the edge, with \eqref{eq:numbers} and \eqref{eq:rho}. Take only nonnegative integer radii $\sigma,t'$ in both bounds. Then $C$ satisfies \eqref{eq:poly} in $(\Xh,\dw)$, and \eqref{eq:poly} holds with
+$c'_v,p'_v$ for all $y$ of $\dw$-distance at most $\sigma$ from $\ell_v$ and all
+$t'\le\sigma$, if $2s_1\sigma+s_1<D$.
+\end{lemma}
+\begin{proof}
+Each point of $N_{\eta_v}(\Sigma_v)\cap B(x,t')$ is the product of a point of $\Sigma_v\cap B(x,t'+\eta_v)$ and an element of $B(1,\eta_v)$. So Lemma~\ref{lem:ends}(a) bounds the number of these points by a polynomial in $t'$, with constants of the
+stage of $v$. Since $\Bw(y,t')\subseteq\Bh(y,s_1t')$, the first statement follows. In the second one, all paths considered lie in $Y_v\setminus O$ by Lemma~\ref{lem:local}(d), so
+only points within $\eta_v$ of $\Sigma_v$ occur, and $\Bw(y,t')\subseteq\Bh(y,s_vt')$ by Lemma~\ref{lem:scales}(a).
+\end{proof}
+
+\subsection{The two tracks in the ambient graph}
+We apply Proposition~\ref{prop:routing} here.
+\begin{lemma}[Tracks]\label{lem:tracks}
+For every finite symmetric generating set $S$, there are numbers $R_v$ that depend only on the constants of the end $v$, and a number $R$ that depends only on those of both ends and on $M_0$, with the following property. Let $t$ be given, and let $\Xh$ be an ambient graph of the edge, with \eqref{eq:numbers} and \eqref{eq:rho}, where $\rho_1$ is large in terms of $t$, $M_0$ and the constants of both ends. There are finite sets $P,Q$ of vertices of $\Xh$. In $P$ a terminal at $v$ and a terminal at $w$ are joined by a path, and in $Q$ the other two terminals. Moreover:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Each point of $P\cup Q$ belongs to $Y_v$ and is within $R$ of $\Sigma_v$, for one of the two ends $v$.
+\item Every point of $P\cup Q$ in $Y_v$ within
+$t$ of $\ell_v$ is within $R_v$ of $\Sigma_v$.
+\item $\dhat(P,Q)>s_0$. Every point of $P$ in $Y_v$ within $t$ of $\ell_v$ has $\dhat$-distance greater than $s_v$ from $Q$. For either track, each of its points in $Y_v$ within $t$ of $\ell_v$ has $\dhat$-distance greater than $s_v$ from the terminal at $v$ used by the other track.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Apply Proposition~\ref{prop:routing} to $(\Xh,\dw)$ and $C$. Its hypotheses hold by
+Lemma~\ref{lem:scales} and the remark after it, Lemmas~\ref{lem:tests} and~\ref{lem:poly}. We take for $P,Q$ the vertices of the two paths that it gives, naming the path from $D_0^+$ first. With Lemma~\ref{lem:local}(a) this gives (a). For (b) take an integer $\sigma$ above the threshold, with $\lfloor\sigma/2\rfloor\ge t$ and $2s_1\sigma+s_1<D$, possible for large $\rho_1$. Use the local addition with $\Omega=\ell_v$,
+$\lambda'=1/s_v$ and $c'_v,p'_v$. It gives $\dw$-distance at most $L+m_v$ from $C$, with $m_v$ a constant of the stage
+of $v$, hence $\dhat$-distance at most $s_v(L+m_v)$ from $C$ and at most $R_v:=s_v(L+m_v)+\eta_v$ from $\Sigma_v$. For (c), a path with at most $s_0$ edges has $\dw$-length at most $1$, and near $\ell_v$ a path with
+at most $s_v$ edges has $\dw$-length at most $1$ by Lemma~\ref{lem:scales}(b).
+\end{proof}
+
+\subsection{Shortening the parts along a line}\label{sec:interface}
+In Case~B the path $P$ can follow the line at $v$ for a long time before it reaches
+its terminal. We replace such parts by parts of bounded size, with a bound from the stage of $v$ only. In Case~A the argument is the same, but it is not needed.
+
+There is a constant $R_v'$ of the stage of $v$ such that
+the ball $\mathbb B=B(y_v,R'_v)$ has the following property:
+\begin{equation}\label{eq:interface}
+g\in N_{R_v}(\ell_v)\setminus\mathbb B,\ g'\in N_{R_v}(h_v)\ \Longrightarrow\ d(g,g')>s_v+1 .
+\end{equation}
+Indeed, if $d(g,g')\le s_v+1$, a point $h_v(i)$ within $R_v$ of $g'$ is within $2R_v+s_v+1$ of $\ell_v$. So $i\le f_v(2R_v+s_v+1)$, and this bounds
+$d(y_v,g)$.
+
+The \emph{zone} at $v$ is the set $Z$ of the points of $Y_v$ whose projection lies in $\mathbb B\cup N_{R_v}(\ell_v)$. For large $t$ all points of the zone are within $t/2$ of $\ell_v$. If $p\in P\cup Q$ does not lie in $Z$ and has $\dhat$-distance at most $s_v$ from a
+point $p'\in Z$, then $\pi p'\in\mathbb B$, by Lemma~\ref{lem:tracks}(b) and \eqref{eq:interface}.
+
+A \emph{filling} is a pair of finite sets $F_P,F_Q\subseteq\mathbb B\cup N_{R_v}(\ell_v)$ with $d(F_P,F_Q)>s_v$ such that $F_P$ has distance greater than $s_v$ from the whole terminal at $v$ used by $Q$, and
+conversely. Its \emph{record} consists of the signs of the terminals used by $P$ and $Q$, the set $F_P\cap\mathbb B$, the set of pairs of its points that are joined in $F_P$, the set of its points that are joined in $F_P$ to a point of the terminal
+used by $P$, and the same data for $Q$. The number of records is at most a constant of the stage of $v$. By Lemma~\ref{lem:tracks}(c) and Lemma~\ref{lem:local}(b), $\pi(P\cap Z)$ and $\pi(Q\cap Z)$ form a filling.
+
+\begin{lemma}[Fillings]\label{lem:uniformfill}
+Fix a finite symmetric generating set $S$. Let the data at an end $v$ be given as in Appendices~\ref{sec:enddata} and~\ref{sec:terminals}, for all positions of the anchor. There are constants $W_v,\nu_v$, and in Case~B a position $k_v$, all of the stage of $v$, with the following property. Let $k$ be a position such that, in coordinates with $y_v=1$, the line and the two terminals for $k$ and for $k_v$ have the same points in $B(1,\nu_v)$. Then for $k$ each filling has the same record as some filling contained in $B(y_v,W_v)$.
+\end{lemma}
+\begin{proof}
+In coordinates with $y_v=1$ the definitions of fillings and records depend on the position $k$ only through the shifted line. The
+constants $R_v,R'_v,A_v$ do not depend on $k$. Let
+$\mathcal R(k)$ be the set of records of fillings at position $k$. It is a subset of a fixed finite set. Choose $k_v$ such that
+$|\mathcal R(k_v)|$ is as large as possible, choose one filling for each member of $\mathcal R(k_v)$, and choose $W_v$ such that these fillings lie in
+$B(1,W_v)$. Put $\nu_v=W_v+R_v+s_v$. Whether two subsets of $B(1,W_v)$ form a filling, and with which record, depends only on the part of the line and of the terminals in $B(1,\nu_v)$. If these parts are the same for $k$ and $k_v$, then $\mathcal R(k)\supseteq\mathcal R(k_v)$, so
+equality holds, and the chosen fillings serve for $k$. In Case~A there is only one position.
+\end{proof}
+
+For Proposition~\ref{lem:project} take $W_v,\nu_v,k_v$ from Lemma~\ref{lem:uniformfill}, with $k_v$ the sole position in Case~A.
+
+\begin{lemma}[Replacement]\label{lem:replace}
+Let $\Xh$ be the ambient graph of an edge, with \eqref{eq:numbers} and \eqref{eq:rho}. Let $P,Q$ have the properties in Lemma~\ref{lem:tracks} for numbers $t$, $R$ and $R_v$, where $t\ge R_v+R'_v+s_1+2$, $R\ge R_v+R'_v$ and $\rho\ge2t$. Impose these inequalities at both ends. At one end $v$ let each filling have the same record as some filling contained in $B(y_v,W_v)$. Then there are sets $P',Q'$ that use the same terminals as $P,Q$ and have the same properties, such that all points of $P'\cup Q'$ in $Y_v$ within $R_v$ of $\ell_v$ lie in $B(y_v,W_v)$. If at the other end $w$ all points of $P\cup Q$ in $Y_w$ within $R_w$ of $\ell_w$ lie in some ball about $y_w$, those of $P'\cup Q'$ lie in the same ball.
+\end{lemma}
+\begin{proof}
+Let $(F_P,F_Q)$ be a filling in $B(y_v,W_v)$ with the record of $(\pi(P\cap Z),\pi(Q\cap Z))$. Let $P'$ be the union of $P\setminus Z$ and the lift of $F_P$ to $Y_v$, and define $Q'$ in the same way.
+
+Follow $P$ from its end at $w$. Whenever $P$ enters $Z$ from outside, or leaves it, the vertex in $Z$ has its projection in $\mathbb B$, as noted above. So it belongs to $F_P$. The vertices at which $P$ enters $Z$ and leaves it next are joined in $\pi(P\cap Z)$, hence in $F_P$.
+After $P$ enters $Z$ for the last time, it reaches its terminal inside $Z$. So the vertex of this entry is joined in $F_P$ to a point of the terminal.
+
+Properties (a) and (b) hold for the new points, since they are within $R_v$ of $\ell_v$ or lie in $\mathbb B$ and belong to $P\cup Q$. For (c), consider a new point $p$ of $P'$ and a point $p'$ of $Q'$ with $\dhat(p,p')\le s_v$. If $p'$ is new, this contradicts $d(F_P,F_Q)>s_v$. Otherwise
+$p'\in Q\setminus Z$, so $\pi p\in\mathbb B$ and $p\in P$, a contradiction to (c) for $P,Q$. The distance of $p$ from the terminal used by $Q$ is greater than $s_v$ by the definition of a filling. The new points are near $\ell_v$, far from $\ell_w$. So the points near $\ell_w$ are the same as before.
+\end{proof}
+
+Apply this at one end and then at the other one. Choose paths in the resulting sets that join the terminals and meet them only in
+their ends. We get tracks, again called
+$P,Q$, that satisfy (a)--(c) of Lemma~\ref{lem:tracks} and in addition
+\begin{equation}\label{eq:short}
+\text{all points of $P\cup Q$ in $Y_v$ within $R_v$ of $\ell_v$ lie in $B(y_v,W_v)$, for both ends $v$.}
+\end{equation}
+
+\subsection{Projection to the group}
+Take the projections of the tracks in $\Xh$. A point of $P\cup Q$ in $Y_v$ that is close to $\ell_v$ is within $R_v$ of $\Sigma_v$ by Lemma~\ref{lem:tracks}(b), and by \eqref{eq:short} it is within $W_v$ of $y_v=h_v(0)$ or within $R_v$ of $h_v$. With
+Lemma~\ref{lem:tracks}(a) this proves (a), with a larger $R$. So each point of $P\cup Q$ lies in $Y_v$ within
+$R$ of $h_v$ for one of the ends $v$. Let $p\in P\cup Q$ and $d(\pi p,y_v)\le t$. If $p$ were
+in $Y_w$ and within $R$ of $h_w$, then $h_v(0)$ would have distance at most $t+R$ from $h_w$, and $n\le\kappa(t+R)$ by Lemma~\ref{lem:ends}(b). So $p\in Y_v$, and $p$ is within $t$ of $y_v\in\ell_v$. This proves (b). For (c) let $p\in P$, $p'\in Q$ and $d(\pi p,\pi p')\le s_1$. By
+Lemma~\ref{lem:local}(b),(c), $\dhat(p,p')=d(\pi p,\pi p')$, and Lemma~\ref{lem:tracks}(c) applies. For the terminal bound, take a point of either track projecting into $B(y_v,t)$. It lies in $Y_v$ as above. Every point of the opposite terminal also lies in $Y_v$, so Lemma~\ref{lem:local}(b) alone transfers any distance at most $s_v$ to $\Xh$, again contradicting~Lemma~\ref{lem:tracks}(c). \qed
+
+The reverse local distance bound also follows if needed. Apply Proposition~\ref{lem:project} with radius $t+s_1$. If a point of $Q$ in $B(y_v,t)$ were within $s_v$ of $P$, the corresponding point of $P$ would lie in $B(y_v,t+s_1)$, contrary to \textup{(c)}.
+
+We write $P,Q$ for the projected tracks from now on.
+
+\section{Junctions in Case A}\label{sec:junctionA}
+
+Let $v$ be a vertex, $\delta=\deg v$ and $T=T_v$. We use coordinates with $x_v=1$. Our construction for Case~A takes all anchors equal to $1$. We shorten the incoming tracks and connect them at $v$ for all three degrees.
+
+\subsection{Rays and links}
+At the stage of $v$ take five families, and let $\omega_1,\dots,\omega_5$ be their infinite
+words from \textup{(F1)}. We also write $\omega_k$ for the map $i\mapsto\omega_k(i)\in G$ and call it a \emph{ray}.
+By \textup{(F2)} applied to one or two terms, with constants $\beta_v$, $C_v$ of the stage of $v$,
+\begin{equation}\label{eq:rays}
+d(\omega_k(i),\omega_k(i'))\ge|i-i'|^{\beta_v}-C_v,\qquad d(\omega_k(i),\omega_l(i'))\ge\max(i,i')^{\beta_v}-C_v\quad(k\ne l).
+\end{equation}
+So for each $t$ and $k\neq l$ the set $N_t(\omega_k)\cap N_t(\omega_l)$ is finite. Let $R$ be the largest of the numbers $R_v+W_v$
+from Proposition~\ref{lem:project}(b) for these families. By \eqref{eq:rays} there is a constant $J$ of the stage of $v$ such that $d(\omega_k(i),\omega_k(i'))\le2R+1$ implies $|i-i'|\le J$, for all $k$. Let
+\[
+E=R+J,\qquad F=2R+J+1000T .
+\]
+Call $k\ne l$ \emph{linked} if for each finite set $B$ there is a path outside $B$ from a point of $\omega_k$ to a point of $\omega_l$ that avoids
+$N_F(\omega_m)$ for all $m\ne k,l$.
+
+\begin{lemma}\label{lem:follow}
+Let $G$ be one-ended, with a finite generating set closed under inverses. Let $\omega_1,\dots,\omega_5$ be maps from $\{0,1,\dots\}$ to $G$ with $\omega_k(0)=1$ and $d(\omega_k(i),\omega_k(i+1))\le1$, such that for each $r$ there is $C$ with the following property: $d(\omega_k(i),\omega_k(i'))\le r$ implies $|i-i'|\le C$, and $d(\omega_k(i),\omega_l(i'))\le r$ with $k\ne l$ implies $i\le C$. Let $F\ge0$. Then four of the five maps can be numbered $\omega_0,\dots,\omega_3$ so that for each $j\le2$ and each finite set $B$ there is a path outside $B$ from a point of $\omega_j$ to a point of $\omega_{j+1}$ that avoids $N_F(\omega_m)$ for the two other $m\le3$.
+\end{lemma}
+\begin{proof}
+First we show that the graph on the five rays given by linked pairs is connected. Let $\{1,\dots,5\}=I\sqcup I'$ be a partition into nonempty sets and let $B$ be finite. Enlarge $B$ to a ball outside which the sets
+$N_F(\omega_m)$ are pairwise disjoint. Let $B'\supseteq N_F(B)$ be a ball and take a path outside $B'$ from a point on some $\omega_k$, $k\in I$, to a point
+on some $\omega_l$, $l\in I'$. It exists since $G$ is one-ended. This path has a subpath that begins in $N_F(\omega_k)$ for some $k\in I$, ends in $N_F(\omega_l)$ for some $l\in I'$,
+and has no interior vertex in any $N_F(\omega_m)$. Join its ends to $\omega_k$ and $\omega_l$ by paths of length at most $F$. These lie in
+$N_F(\omega_k)$ and $N_F(\omega_l)$ and outside $B$, so they miss the other neighborhoods. As there are finitely many pairs $(k,l)$, one pair occurs
+for arbitrarily large $B$ and is linked.
+
+A connected graph with five vertices contains a path with four vertices or a vertex $c$ with four neighbors. In the first case number the four rays in the order of the path. In the second case number the four neighbors arbitrarily. To get from $\omega_j$ to $\omega_{j+1}$, go to $\omega_c$, along $\omega_c$, and from $\omega_c$ to $\omega_{j+1}$, far out. The part along $\omega_c$
+avoids the neighborhoods of the four rays by the assumption on distances.
+\end{proof}
+
+By \eqref{eq:rays} the lemma applies to the five rays at $v$ and the number $F$ above. We use the rays $\omega_0,\dots,\omega_\delta$. The ports are numbered $0,\dots,\delta-1$, and the port $p$ gets the family of $\omega_p$. The ray $\omega_\delta$ belongs to no port.
+
+\subsection{The connecting paths}\label{sec:deg3}
+All objects of this subsection are chosen at the stage of $v$, before any track is known. Let $r_0\ge R$ be so large that the sets $N_F(\omega_m)$, $m\le \delta$, are pairwise disjoint outside $B(1,r_0)$. We choose connected finite sets $\kappa_0,\dots,\kappa_\delta$ and radii $r_1<\dots<r_{\delta+1}$ in the order $\kappa_0,r_1,\kappa_1,r_2,\dots$ such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\kappa_0$ contains a point $\omega_0(a_0)$ and a point $\omega_\delta(c)$;
+\item for $q<\delta$ the set $\kappa_{q+1}$ contains a point $\omega_{q+1}(a_{q+1})$ and a ball $B(\omega_q(b_q),E)$, and it does not meet $N_F(\omega_m)$ for $m\ne q,q+1$;
+\item the part of $\kappa_{q+1}$ in $N_F(\omega_{q+1})$ is connected;
+\item with $K_p=\kappa_p\cup B(\omega_p(a_p),E)$, the set $K_p$ lies outside $B(1,r_p)$, and $N_F(K_p)\subseteq B(1,r_{p+1})$;
+\item $a_p$, $b_q$ and $c$ are larger than all indices of points of rays in the balls about $1$ of radius $r_p+F$, $r_{q+1}+F$ and $r_0+F$, respectively, and $c\le a_\delta$.
+\end{enumerate}
+For $\kappa_0$ take a path outside a large ball. For $\kappa_{q+1}$ take a path from $\omega_{q}$ to $\omega_{q+1}$ as in Lemma~\ref{lem:follow}, outside a large ball, up to its first point in $N_F(\omega_{q+1})$. Join this point to $\omega_{q+1}$ by a path of length at most $F$ in this neighborhood, and add the ball of radius $E$ about the beginning. Condition (v) holds if the balls are large, since $|\omega_k(i)|\le i$, and $c\le a_\delta$ follows from it, as $|\omega_\delta(c)|\le r_1\le r_\delta$.
+
+\subsection{How tracks follow rays}
+Let $P,Q$ be the tracks of the edge at the port $p$. By Proposition~\ref{lem:project}, \textup{(F1)} and \eqref{eq:rays}, for each $t$ and large $n$
+\begin{equation}\label{eq:tube}
+(P\cup Q)\cap B(1,t)\subseteq N_R(\omega_p),
+\end{equation}
+and both tracks lead from a point of $B(1,R)$ to a point outside $B(1,t)$. In the following $t$ is large in terms of the data in Appendix~\ref{sec:deg3}.
+\begin{enumerate}[label=\textup{(W)}]
+\item Let a subpath of $P$ or $Q$ lead from a point of $B(1,r)$ to a point outside $B(1,t)$, and let $\alpha$ be larger than all $i$ with $\omega_p(i)\in B(1,r+F)$. If $t\ge r$ and $t>\alpha+F$, the subpath contains a point within $E$ of $\omega_p(\alpha)$.
+\end{enumerate}
+To see this, let $x'$ be the first point of the subpath that is not within $R$ of a point $\omega_p(i)$, $i\le\alpha$. It is not the first point of the subpath. The point before it is within $R$ of some $\omega_p(i)$, $i\le\alpha$, so $x'\in B(1,t)$, and by \eqref{eq:tube} $x'$ is within $R$ of some $\omega_p(i')$. Then $i'>\alpha$ and $d(\omega_p(i),\omega_p(i'))\le2R+1$, so $i'\le i+J\le\alpha+J$ and $d(x',\omega_p(\alpha))\le R+J$.
+
+\emph{Shortened tracks.} Follow $P$ from its other end to the first point $x_P$ in $B(1,r_p)\cup N_{10T}(K_p)$, and let $P'$ be the part before $x_P$. Then
+\begin{equation}\label{eq:short2}
+P'\cap B(1,r_p)=\emptyset,\qquad d(P',K_p)>10T,\qquad d(x_P,K_p)\le10T .
+\end{equation}
+For the last claim suppose that $x_P\in B(1,r_p)$. By \textup{(W)} with $\alpha=a_p$ the part of $P$ up to $x_P$ contains a point of $B(\omega_p(a_p),E)\subseteq K_p$. This can only be $x_P$. Define $x_Q$ and $Q'$ in the same way. By \textup{(W)} with $r=r_{p+1}$ and $\alpha=b_p$ both $P'$ and $Q'$ meet $B(\omega_p(b_p),E)\subseteq\kappa_{p+1}$, since $x_P,x_Q\in B(1,r_{p+1})$ and $\kappa_{p+1}$ lies outside this ball.
+
+At the other end of the edge the tracks are shortened in the same way. The arguments at $v$ use only that a track leads from near $1$ to a point outside $B(1,t)$, so the two ends do not affect each other for large $n$.
+
+\subsection{The connections}
+Let $q<\delta$. Follow a path in $\kappa_{q+1}$ from $\omega_{q+1}(a_{q+1})$ to a point of $B(\omega_q(b_q),E)$ on a shortened track of the port $q$, up to the first point $g_q$ within $10T$ of a shortened track of the port $q$. Let $s_q$ be a point of a shortened track with $d(g_q,s_q)\le10T$. Let $\kappa'_{q+1}$ be the set of all points of $\kappa_{q+1}$ that are joined to $\omega_{q+1}(a_{q+1})$ by a path in $\kappa_{q+1}$ at distance greater than $10T$ from both shortened tracks of the port $q$. It contains the part of $\kappa_{q+1}$ in $N_F(\omega_{q+1})$. In fact, this part is connected, and points within $10T$ of a track of the port $q$ lie in $N_F(\omega_q)$.
+
+The track of the port $q$ that contains $s_q$ is called the \emph{outer} track of this port and the other one the \emph{inner} track. The outer track of the port $q$ and the inner track of the port $q+1$ (mod $\delta$) end in the connection $\Psi_q$. Let
+\begin{align*}
+\Phi_q&=\kappa'_{q+1}\cup B(\omega_{q+1}(a_{q+1}),E)\qquad(q<\delta-1),\\
+\Phi_{\delta-1}&=\kappa'_\delta\cup B(\omega_\delta(a_\delta),E)\cup\omega_\delta([c,a_\delta])\cup K_0 .
+\end{align*}
+These sets are connected. The set $\Psi_q$ consists of $\Phi_q$, a shortest path from $g_q$ to $s_q$, and a path from the end of the inner track of the port $p=q+1$ (mod $\delta$) to its next point $x$ and then to a nearest point $z$ of $K_p$. The outer track is cut at $s_q$. We have $z\in\Phi_q$. This is clear for $q=\delta-1$, where $p=0$. For $q<\delta-1$ the point $x$ is within $R$ of $\omega_p$, so $z\in N_F(\omega_p)$, and we have seen that the part of $\kappa_p$ in this set lies in $\kappa'_p$. So $\Psi_q$ is connected.
+
+If $\delta=3$, each two ports are joined by one connection. If $\delta=2$, both connections join the two ports, and if $\delta=1$, both tracks end in $\Psi_0$.
+
+We state both junction propositions in the same form for Appendix~\ref{sec:order}. In Case~A the only position is the fixed segment with its two singleton terminals from Appendix~\ref{sec:terminals}. Keeping it gives agreement on every ball.
+
+\begin{proposition}\label{prop:sepA}
+Let $G$ be one-ended and not virtually nilpotent, with a finite generating set closed under inverses. Let $T\ge1$ and $1\le \delta\le3$. Fix any earlier bound $\Delta_0\in\N$. We can choose the subgroup $H_v=G$, steps, number of new families and end data as in Lemma~\ref{lem:ends} for Case~A, with all its quantifiers and $T_v=T$, $\deg v=\delta$. Given any initial position, agreement radius and local bound for each new family, we can assign distinct families to the ports, choose positions agreeing with the initial ones on the prescribed balls after translation of the lines and terminals, and choose anchors $a_i$ and $Q_v$ with $|a_i|\le Q_v$, as follows. Write $R_i$ for the bound of the family assigned to port $i$ and translate its half and terminals by $a_i$.
+
+For each $t\in\N$ there are $t',n_0$ such that for every $n\in\mathcal N$ with $n\ge n_0$ and every choice of words, take two finite tracks per port. Specify an endpoint outside $B(1,t')$ on each track. The track contains a path to it from a point of a terminal in $B(a_i,R_i)$, using opposite terminals for the two tracks in either order. In $B(1,t')$ each track lies within $R_i$ of its half and more than $1000T$ from the opposite terminal. Each point of the first track in this ball is more than $1000T$ from the entire second track of that port.
+
+There are connected sets $\Psi_i\subseteq B(1,Q_v)$ and subsets of the tracks linking the far endpoints to these sets. In cyclic order $\Psi_i$ takes one track of port $i$ and one of the next port, each track used once. Enlarge each $\Psi_i$ by its two assigned subsets and intersect the result with $B(1,t)$. Points of different resulting sets have distance greater than $T$.
+\end{proposition}
+\begin{proof}
+Use the five families on $S\cup\{1\}$ above, retaining the initial positions and taking all anchors equal to $1$. Use the sum of the supplied local bounds for $R$. The sets $K_p$, $\kappa_p$ and the part of $\omega_\delta$ are fixed before the tracks arrive. Choose $Q_v$ to cover them and their $11T$-neighborhoods. Choose $t'\ge t+11T$ large enough for \textup{(W)} and to contain $B(1,Q_v+11T)$ in $B(1,t')$. By \textup{(F2)} only bounded prefix indices can occur within $R$ of this larger ball $B(1,t')$, so \textup{(F1)} gives \eqref{eq:tube} there uniformly for large $n$. Apply the shortening construction to a witnessing path in each track. It gives the required links and cyclic order, and every point of $\Psi_q$ is within $11T$ of $\Phi_q$. For the separation we show, in $B(1,t+11T)$:
+\begin{enumerate}
+\item two different shortened tracks have distance greater than $100T$;
+\item $\Phi_q$ and $\Phi_{q'}$ have distance greater than $100T$ for $q\ne q'$;
+\item each shortened track has distance greater than $10T$ from each $\Phi_q$.
+\end{enumerate}
+Each point of $\Psi_q\setminus\Phi_q$ is within $11T$ of $\Phi_q$ and also within $11T$ of a shortened track that ends in $\Psi_q$. So the proposition follows from 1--3.
+
+In the proof we use that all points in question lie outside $B(1,r_0)$, where the sets $N_F(\omega_m)$ are pairwise disjoint. The tracks of the port $p$ lie in $N_R(\omega_p)$, and $R+100T\le F$, $E+100T\le F$.
+
+1. For the tracks of one port this follows from the assumed separation in $B(1,t')$. For different ports a point within $100T$ of both tracks would lie in two of the sets $N_F(\omega_m)$.
+
+2. Let $q<q'$. The set $\Phi_q\subseteq K_{q+1}$ lies outside $B(1,r_{q+1})$, and $N_F(\Phi_q)\subseteq B(1,r_{q+2})$. The part of $\Phi_{q'}$ in $K_{q'+1}$ lies outside $B(1,r_{q+2})$. If $q'=\delta-1$, there are also $K_0$, for which $N_F(K_0)\subseteq B(1,r_1)$, and the part of $\omega_\delta$. The set $\kappa_{q+1}$ avoids $N_F(\omega_\delta)$, as $q+1<\delta$, and $B(\omega_{q+1}(a_{q+1}),E)$ is near another ray.
+
+3. Consider a shortened track of the port $p$ and $\Phi_q$. The track has distance greater than $10T$ from $K_p$ by \eqref{eq:short2}, and from $\kappa'_{p+1}$ by the definition of this set. If $p\ne q,q+1$, then $\kappa_{q+1}$ avoids $N_F(\omega_p)$. If $p\ne q+1$, the ball $B(\omega_{q+1}(a_{q+1}),E)$ is near another ray, and so is the part of $\omega_\delta$, as $p<\delta$. Finally, let $p>0$. The track lies outside $B(1,r_p)\supseteq B(1,r_1)\supseteq N_F(K_0)$.
+\end{proof}
+
+\section{Junctions in Case B}\label{sec:junctionB}
+
+Let $v$ be a vertex with $\delta=\deg v$, let $T=T_v$, and use coordinates with $x_v=1$. In Case~B the tracks need not be shortened, and the connections are chosen before any track is known.
+
+Let $R$ bound all the local radii supplied for the new families. In the application these are $R_v+W_v$ from Proposition~\ref{lem:project}(b). All walks in $J_v$ are realized in $X$ by the fixed words for the generators of $J_v$, so each of their points is within $\mu_v$ of $J_v$. We assign an \emph{index} to each occurrence along the walk. A generator endpoint has its integer position on the walk in $J_v$, shared by the two adjacent words. An interior occurrence on the word for the step from position $k$ to $k+1$ has index $k$.
+
+\emph{Points near $J_v$.} There is a constant $B_0$ of the stage of $v$ with the following property. Let $y\in J_v$ and let $U$ be a positive word, let $g$ be within $R$ of a point $yU(i)$, and let $q$ be within $T$ of $g$ and within $\mu_v$ of $J_v$. Then $d(y,q)\le B_0$. In fact $yU(i)$ is within $R+T+\mu_v$ of $J_v$, so \eqref{eq:escape} bounds $i$. By \eqref{eq:qi} there is a constant $B$ such that two points of a geodesic of $J_v$ at distance at most $B_0+R+\mu_v$ have indices that differ by at most $B$. We assume that $A_v$ is so large that two points of a geodesic of $J_v$ whose indices differ by at least $A_v$ have distance greater than $T$.
+
+\emph{Anchors.} The anchors are $a_i=\Lambda_v(k_i)\in J_v$, $k_1<\dots<k_\delta$, at positions as in Proposition~\ref{lem:project}. We choose the gaps between the positions larger than $2A_v+B+2$. By \eqref{eq:qi} and Lemma~\ref{lem:twoexits}(iii) we can also choose them so large that for $i\ne i'$ and all positive words $U,U'$ the points $a_iU$ and $a_{i'}U'$ have distance greater than $2R+T$. The base point of the port $i$ is $a_i$. Its terminals $D_i^{\pm}$ are the parts of $\Lambda_v$ at the positions $k_i\pm m$, $m\ge A_v$. Let $P_i^\pm$ be the track of the port $i$ that ends in $D_i^\pm$.
+
+\emph{Window and return.} Let $M$ be so large that all $k_i$ have distance greater than $A_v+B+2$ from the ends of the window $[-M,M]$. By Lemma~\ref{lem:line}(ii), after a translation by an element of $J_v$, there are a geodesic segment $\xi$ of $J_v$ that contains $\Lambda_v|_{[-M,M]}$ and a walk $\xi'$ in $J_v$ with the same ends whose distance from this window is greater than $B_0+T+2\mu_v$. We number $\xi$ so that it agrees with $\Lambda_v$ on $[-M,M]$.
+
+\emph{Connections.} Let $\delta\ge2$. For $1\le i<\delta$ let $\Psi_i$ be the part of $\xi$ between the positions $k_i+A_v$ and $k_{i+1}-A_v$. Let $\Psi_\delta$ consist of the part of $\xi$ from $k_\delta+A_v$ to its end, the walk $\xi'$, and the part of $\xi$ from its beginning to $k_1-A_v$. These sets are connected. If $\delta=1$, let $\Psi_1$ be a large ball about $1$. It contains the ends of both tracks, and there is no separation to prove.
+
+\emph{Ends of the tracks.} By Proposition~\ref{lem:project}(b) the end of $P_i^+$ is a point of $D_i^+$ within $R$ of $a_i$. So its index is between $k_i+A_v$ and $k_i+B$, and it lies in $\Psi_i$ by the choice of the gaps and the window. In the same way $P_{i+1}^-$ ends in $\Psi_i$ for $i<\delta$, and $P_1^-$ in $\Psi_\delta$.
+
+\begin{proposition}\label{prop:sepB}
+Let $G$ be a group with a finite generating set closed under inverses and without finitely generated one-ended subgroups. Let the subgroup $H\le G$ of the earlier stages be finitely generated, undistorted and not virtually free. Let $T\ge1$ and $1\le \delta\le3$. We can choose the subgroup, steps, number of new families and end data with the quantifiers of Lemma~\ref{lem:ends}, taking $T_v=T$ and $\deg v=\delta$. For any initial position, agreement radius and local bound $R_i$ supplied for each new family, assign distinct families to the ports, choose positions at which the lines and terminals agree after translation with the initial ones on the specified balls, and choose anchors $a_i$ and $Q_v$ with $|a_i|\le Q_v$. These choices can be made so that the following holds.
+
+For every $t\in\N$ there are $t',n_0$ such that for every $n\in\mathcal N$ with $n\ge n_0$ and every choice of words, consider two finite tracks per port. Each contains a path from one terminal in $B(a_i,R_i)$ to a point outside $B(1,t')$, with both terminals used. In $B(1,t')$ their points lie within $R_i$ of the corresponding half and more than $1000T$ from the opposite terminal. Points of the first track in this ball are more than $1000T$ from the second track of that port.
+
+There are subsets of the tracks and connected sets $\Psi_i\subset B(1,Q_v)$ such that each subset links its far endpoint to its connection. In cyclic order $\Psi_i$ takes one track of port $i$ and one of the next port, with each track used once. Points in $B(1,t)$ belonging to different connections enlarged by their assigned subsets have distance greater than $T$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:line}(i) we can match any prescribed finite window about an initial position. By \eqref{eq:qi} a sufficiently large window gives agreement of the translated lines and terminals on the required ball. In this construction the full tracks suffice. We chose the connections before the tracks arrived, so a single $Q_v$ bounds the anchors and connections. If $\delta=1$, there is only one connection. Let $\delta\ge2$. For the separation we consider points in a fixed ball $B(1,t)$, for large $n$.
+\begin{enumerate}
+\item \emph{Two connections.} Two points of $\xi$ in different connections have indices that differ by at least $A_v$, since one of the intervals from $k_i-A_v$ to $k_i+A_v$ lies between them. So their distance is greater than $T$. The walk $\xi'$ belongs only to $\Psi_\delta$. Its points have distance greater than $T$ from the window, which contains the other connections.
+\item \emph{Two tracks.} For two points in the test ball on different tracks of one port, apply the local bound of Proposition~\ref{lem:project}(c) to the point on the first track. Their distance is greater than $s_v$. Points of tracks of two ports $i\ne i'$ are within $R$ of points $a_iU$ and $a_{i'}U'$, whose distance is greater than $2R+T$.
+\item \emph{A track and a connection in which it does not end.} Let $g$ be a point of $P_i^+$ and suppose that $g$ is within $T$ of a point $q$ of $\Psi_{i'}$ with $i'\ne i$. By Proposition~\ref{lem:project}(b), $g$ is within $R$ of a point $a_iU(m)$. So $d(a_i,q)\le B_0$. Hence $q$ does not lie on $\xi'$, and its index on $\xi$ differs from $k_i$ by at most $B$. By the gaps the only points of $\Psi_{i'}$ with this property occur at or before position $k_i-A_v$. So $q\in D_i^-$, the terminal used by $P_i^-$. By Proposition~\ref{lem:project}(c) the distance of $g$ from it is greater than $s_v$, a contradiction. For $P_i^-$ the corresponding occurrences are at or after position $k_i+A_v$, in $D_i^+$.\qedhere
+\end{enumerate}
+\end{proof}
+
+\section{The order of the choices}\label{sec:order}
+
+We assemble the tours of Proposition~\ref{prop:admits} using Propositions~\ref{prop:families}, \ref{lem:project}, \ref{prop:sepA} and~\ref{prop:sepB}.
+
+\subsection{What is chosen at a vertex}
+Let $v$ be a vertex. The width $T_v$, a subgroup $H$ and a number $\Delta$ come from the earlier stages, and so do finitely many families. In Case~A, $H=G$. In Case~B, $H$ is undistorted and not virtually free. The following is chosen in this order, and each choice depends only on what stands before it.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item A subgroup $H_v\subseteq H$ with the same properties, the number $\Delta_v\ge\Delta$ and the steps. Put $s_v=1000T_v$.
+\item New families with these steps, by Proposition~\ref{prop:families}: five in Case~A and $\deg v$ in Case~B. The set of scales becomes smaller.
+\item For each new family the data of Appendix~\ref{sec:enddata} and the terminals. In Case~B they are uniform over the positions of the anchor on the line $\Lambda_v$.
+\item For each new family the local bound $R_v+W_v$, reference position $k_v$ and agreement radius $\nu_v$ of Proposition~\ref{lem:project}. They depend only on the data at $v$, not on the other end of the edge.
+\item The families of the ports at $v$, their anchors, and a number $Q_v$. The anchors have length at most $Q_v$, and the connections at $v$ will lie in $B(x_v,Q_v)$.
+\end{enumerate}
+The other vertices enter only through the tracks that arrive at $v$. For each $t$ there is $t'$ such that for large $n$ the construction in Appendices~\ref{sec:junctionA} and~\ref{sec:junctionB} applies to any two paths for each port with these properties: they lead from a terminal in $B(y_v,R_v+W_v)$ to a point outside $B(x_v,t')$, and inside $B(x_v,t')$ they have the properties (b) and (c) of Proposition~\ref{lem:project}. The construction shortens the paths near $x_v$ in Case~A, leaves them unchanged in Case~B, and gives connections such that different connections, each together with the two retained paths that end in it, have distance greater than $T_v$ inside $B(x_v,t)$.
+
+\subsection{The stages}
+We construct $T_0<T_1<\cdots$ and $R_0\le R_1\le\cdots$. For $j\ge0$ and finitely many families of stages at most $j$ consider the products of one term, or of two terms with different families, with inserted elements of length at most $2R_j$ before, between and after them. Let $\mathcal I_j$ be the set of all $z\in G$ that are such products for two disjoint sequences of families of ports, where, if both sequences have two members, the later family stands at the same place in both. By \textup{(F3)} and since there are finitely many sequences, $\mathcal I_j$ is finite.
+
+\begin{lemma}[Stages]\label{lem:stages}
+Let $G$ have a finite generating set closed under inverses. Let $G$ be one-ended and not virtually nilpotent, or let $G$ be not virtually free and without finitely generated one-ended subgroups. Let $\mathcal T$ have at least one edge, and let the ranks $\rk(v)$ be distinct. For every $P\in\N$ and $j\ge0$ there are data through stage $j$ on an infinite set $\mathcal N$ of surviving scales, with $1\le T_0<T_1<\cdots$ and nondecreasing $R_i$ constant for $i\ge j$. We require the following for this $j$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Each port at a vertex $v$ of rank $i\le j$ has a family, an anchor, terminals at scale $s_v=1000T_i$ and a local bound $L_p\le R_i$. These families are distinct, satisfy \textup{(F2)} and each have $n^P$ words with different values at every $n\in\mathcal N$. At $v$ the anchors have length at most $Q_v$ with $2Q_v\le R_i$. The junction conclusion of Proposition~\ref{prop:sepA} (Case~A) or Proposition~\ref{prop:sepB} (Case~B) holds in coordinates $x_v=1$ with retained subsets of the tracks and with $L_p$ for both local bounds.
+\item For each edge $e=vw$ with $\rk(v),\rk(w)\le j$, the tracks for these terminals satisfy the bounds of Proposition~\ref{lem:project} with $R\le R_{\max(\rk(v),\rk(w))}$ in \textup{(a)}. In \textup{(b)} use $L_p$ for both bounds at port $p$. In \textup{(c)} require the local distance from the other track only for points of the first track, and the distance from the opposite terminal for both.
+\item For $i\le j$ we have $|z|<T_{i+1}$ whenever the two products defining membership of $z$ in $\mathcal I_i$ use a single common scale $n\in\mathcal N$ for all their terms.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Fix the final stage. We use (1)--(5) in the construction, taking $L_p=R_v+W_v$ for each port. Start with $T_i=i+1$ and $R_i=0$ for all $i$. At stage $j$ only the numbers $T_i$ with $i>j$ and $R_i$ with $i\ge j$ are changed, and they have not been used before.
+
+If no vertex has rank $j$, only (iii) has to be achieved. Otherwise let $v$ be the vertex of rank $j$. Make the choices (1)--(5) for $v$ with the width $T_j$. Consider an edge from $v$ to a vertex $w$ of smaller rank. The subgroups decrease and the numbers $\Delta$ increase with the stages, and $s_w<s_v$. So the data at $w$ and at $v$ satisfy the assumptions of Appendix~\ref{sec:edges}, where $w$ is the end that was chosen first. This gives the constant $R$ of the edge, which depends on both ends. Now replace all $R_i$ with $i\ge j$ by one number that is at least $R_{j}$, $2Q_v$, the numbers $R_v+W_v$ at $v$ and the constants of these edges. This gives (i) and (ii).
+
+Finally, the set $\mathcal I_j$ is now fixed. It does not depend on $T_{j+1}$. Enlarge the numbers $T_i$ with $i>j$, keeping the sequence increasing, so that $T_{j+1}$ exceeds the lengths of all elements of $\mathcal I_j$.
+
+The set of scales becomes smaller at stage $j$. The assertions for earlier vertices and edges hold for all large scales in the earlier set, so they remain true. By \textup{(F2)} the exponents and constants for finitely many families do not change when more families are added.
+\end{proof}
+
+Let $J$ be the largest rank. After stage $J$ the numbers $R_i$ are constant for $i\ge J$ and there are no further families. So $\mathcal I_i=\mathcal I_J$ for $i\ge J$, and the common-scale bound in (iii) holds for all $i$.
+
+\subsection{Joining the pieces}
+Let $n$ be a surviving scale with a word for each port, and let $t$ be given. By \eqref{eq:origins} and \textup{(F2)} the distance between the origins of the two ends of an edge tends to infinity with $n$, uniformly in the words. Let $t_1$ be larger than $t+Q_v+T_v$ for all $v$, and let $t'$ be a number that serves for $t_1$ at all vertices. For large $n$ Proposition~\ref{lem:project} gives two tracks for each edge, with the local properties in balls much larger than $B(x_v,t')$.
+
+We attach connections at both ends of every track. Only Case~A requires shortening. First carry this out at all vertices of even depth in $\mathcal T$. A track of an edge at $v$ ends at a bounded distance from the origin of the other end of the edge. This is outside $B(x_v,t')$ for large $n$. So the construction at $v$ applies. Then carry it out at all vertices of odd depth, with the retained tracks, unchanged in Case~B. At their other end $w$ they now begin in a connection at $w$, which lies in $B(x_w,Q_w)$ and is also outside $B(x_v,t')$. The properties (b) and (c) of Proposition~\ref{lem:project} pass to parts of the tracks, so the construction applies again.
+
+Each edge has one end of even depth and one of odd depth, so each track is now attached at both ends. The second round preserves the separation at even depth since it only takes subsets. Thus for large $n$ each connection at a vertex $v$ lies in $B(x_v,Q_v)$, and
+\begin{equation}\label{eq:apart}
+\parbox{0.82\textwidth}{different connections at $v$, each together with the two tracks that end in it, have distance greater than $T_v$ inside $B(x_v,t_1)$.}
+\end{equation}
+Joining the tracks by walks in the connections gives a closed walk, as described in Appendix~\ref{sec:setting}. In each connection we choose one point, the \emph{corner}, and let the walk pass through it. The corners divide the walk into slots. A slot on an edge $vw$ consists of a walk in a connection at $v$, a track and a walk in a connection at $w$.
+
+\subsection{End of the proof of Proposition~\ref{prop:admits}}
+The two assumptions of the proposition are Cases~A and~B. In both cases carry out the stages, with $H=G$ at the beginning. In Case~B this is possible since $G$ is not virtually free. If $\mathcal T$ has no edge, there is nothing to prove. Label the ports by their distinct family indices. The list of a port for $n$ consists of the functions $i\mapsto U(i)$ for the words $U$ of its family at scale $n$. By Proposition~\ref{prop:families} it has $n^P$ members with different values $U(n)$.
+
+\textup{(T1)} holds since $|a_p|\le Q_v\le R_{\rk(v)}$ for a port $p$ at $v$. In \textup{(T2)} the element $z$ lies in $\mathcal I_j$ with both products at scale $n$, so $|z|<T_{j+1}$. In \textup{(T3)} the element $b^{-1}U(i)^{-1}a_p^{-1}a_qU'(i')b'$ has length at most $\rho$. The families of $p$ and $q$ are different, so \textup{(F2)} bounds $i$ and $i'$, and hence the lengths of both points.
+
+For \textup{(T4)} take the closed walk constructed above, for large $n$. A slot begins at a corner in a connection at its first vertex $v$, so within $Q_v\le R_{\rk(v)}$ of $x_v$. The origins of the two ends of its edge are far from each other, so the slot has length at least $2$.
+
+\textup{(a)} and~\textup{(b)}. A point $x_vg$ of a connection at $v$ has $|g|\le Q_v$. For each port $p$ at $v$ it is described at $p$ with index $0$ and spacer $a_p^{-1}g$, of length at most $2Q_v\le R_{\rk(v)}$. For a point of a track, \textup{(a)} is Proposition~\ref{lem:project}(a) and Lemma~\ref{lem:stages}(ii). A point in $B(x_v,t)$ of a slot on an edge $vw$ does not lie in a connection at $w$. If it lies on a track, use Proposition~\ref{lem:project}(b) and $R_v+W_v\le R_{\rk(v)}$.
+
+\textup{(c)}. Two different slots on edges at $v$ that do not follow each other at $v$ end there in different connections. Their points in $B(x_v,t)$ lie in these connections or on the tracks, so \eqref{eq:apart} applies.
+
+\textup{(d)}. Let $e=vw$ be an edge that does not end in a leaf, and let $T$ be the smaller one of $T_v$ and $T_w$. The two tracks of $e$ have distance greater than $1000T$ by Proposition~\ref{lem:project}(c). Connections at different ends of $e$ are far from each other. Suppose that a point of a connection at $v$ in one slot has distance at most $T$ from a point of the other slot, which lies on a track or in a connection at $v$. Then both points lie in $B(x_v,Q_v+T_v)\subseteq B(x_v,t_1)$. As $\deg v\ge2$, the two slots end in different connections at $v$, and \eqref{eq:apart} gives a contradiction. \qed
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{aho} A. V. Aho, \emph{Nested stack automata}, J. ACM \textbf{16} (1969), no.~3, 383--406. \href{https://doi.org/10.1145/321526.321529}{doi:10.1145/321526.321529}.
+\bibitem{anisimov} A. V. Anisimov, \emph{Group languages}, Cybernetics \textbf{7} (1971), no.~4, 594--601. \href{https://doi.org/10.1007/BF01071030}{doi:10.1007/BF01071030}.
+\bibitem{antolin} Y. Antolín, \emph{On Cayley graphs of virtually free groups}, Groups Complex. Cryptol. \textbf{3} (2011), 301--327. \href{https://doi.org/10.1515/gcc.2011.012}{doi:10.1515/gcc.2011.012}.
+\bibitem{as} V. Araújo and P. V. Silva, \emph{Geometric characterizations of virtually free groups}, J. Algebra Appl. \textbf{16} (2017), 1750180. \href{https://doi.org/10.1142/S0219498817501808}{doi:10.1142/S0219498817501808}.
+\bibitem{beegl} A. Bishop, M. Elder, A. Evetts, P. Gallot and A. Levine, \emph{On groups with EDT0L word problem}, Internat. J. Algebra Comput. \textbf{36} (2026), no.~4, 425--486. \href{https://doi.org/10.1142/S0218196726500165}{doi:10.1142/S0218196726500165}.
+\bibitem{bgt} E. Breuillard, B. Green and T. Tao, \emph{The structure of approximate groups}, Publ. Math. Inst. Hautes Études Sci. \textbf{116} (2012), 115--221. \href{https://doi.org/10.1007/s10240-012-0043-9}{doi:10.1007/s10240-012-0043-9}.
+\bibitem{campbell} G. Campbell, \emph{Parallel hyperedge replacement string languages}, Electron. Proc. Theor. Comput. Sci. \textbf{334} (2021), 46--61. \href{https://doi.org/10.4204/EPTCS.334.4}{doi:10.4204/EPTCS.334.4}.
+\bibitem{cef} L. Ciobanu, M. Elder and M. Ferov, \emph{Applications of L systems to group theory}, Internat. J. Algebra Comput. \textbf{28} (2018), no.~2, 309--329. \href{https://doi.org/10.1142/S0218196718500145}{doi:10.1142/S0218196718500145}.
+\bibitem{ce} L. Ciobanu and M. Elder, \emph{The complexity of solution sets to equations in hyperbolic groups}, Israel J. Math. \textbf{245} (2021), no.~2, 869--920. \href{https://doi.org/10.1007/s11856-021-2232-z}{doi:10.1007/s11856-021-2232-z}.
+\bibitem{culik} K. Culik II, \emph{On some families of languages related to developmental systems}, Internat. J. Comput. Math. \textbf{4} (1974), 31--42. \href{https://doi.org/10.1080/00207167408803079}{doi:10.1080/00207167408803079}.
+\bibitem{dd} W. Dicks and M. J. Dunwoody, \emph{Groups acting on graphs}, Cambridge University Press, 1989.
+\bibitem{dunwoody85} M. J. Dunwoody, \emph{The accessibility of finitely presented groups}, Invent. Math. \textbf{81} (1985), no.~3, 449--457. \href{https://doi.org/10.1007/BF01388581}{doi:10.1007/BF01388581}.
+\bibitem{dunwoody13} M. J. Dunwoody, \emph{Structure trees, networks and almost invariant sets}, in \emph{Groups, Graphs and Random Walks}, London Math. Soc. Lecture Note Ser. 436, Cambridge University Press, 2017, 137--175. \href{https://doi.org/10.1017/9781316576571.007}{doi:10.1017/9781316576571.007}. \href{https://arxiv.org/abs/1601.06965}{arXiv:1601.06965}. Earlier version: \emph{Structure trees and networks}, \href{https://arxiv.org/abs/1311.3929}{arXiv:1311.3929}.
+\bibitem{gp} A. Georgakopoulos and P. Papasoglu, \emph{Graph minors and metric spaces}, Combinatorica \textbf{45} (2025), no.~3, article~33. \href{https://doi.org/10.1007/s00493-025-00150-6}{doi:10.1007/s00493-025-00150-6}.
+\bibitem{gs} R. Gilman and M. Shapiro, \emph{On groups whose word problem is solved by a nested stack automaton}, preprint, 1998. \href{https://arxiv.org/abs/math/9812028}{arXiv:math/9812028}.
+\bibitem{hamann} M. Hamann, \emph{Generating the cycle space of planar graphs}, Electron. J. Combin. \textbf{22} (2015), no.~2, Paper~2.34. \href{https://doi.org/10.37236/4924}{doi:10.37236/4924}.
+\bibitem{ms83} D. E. Muller and P. E. Schupp, \emph{Groups, the theory of ends, and context-free languages}, J. Comput. System Sci. \textbf{26} (1983), no.~3, 295--310. \href{https://doi.org/10.1016/0022-0000(83)90003-X}{doi:10.1016/0022-0000(83)90003-X}.
+\bibitem{rabkin} M. Rabkin, \emph{Ogden's lemma for random permitting- and forbidding-context and ET0L languages}, Master's dissertation, University of the Witwatersrand, Johannesburg, 2012. \href{https://hdl.handle.net/10539/12711}{hdl:10539/12711}.
+\bibitem{yuyama-edt0l} T. Yuyama, \emph{Groups with an EDT0L word problem are finite}, Lean proof, \href{https://github.com/takao-yuyama/ai-assisted-math-proofs/tree/83ce6af241e5f56513569142e0b1369b6e9d7e488cf0bbbbf39a79b9abb71581/results/edt0l-word-problem-finite-groups}{github.com/takao-yuyama/ai-assisted-math-proofs}, 2026.
+\bibitem{yuyama-mix} T. Yuyama, \emph{MIX is not an indexed language}, Lean proof, \href{https://github.com/takao-yuyama/ai-assisted-math-proofs/tree/83ce6af241e5f56513569142e0b1369b6e9d7e488cf0bbbbf39a79b9abb71581/results/marsh-conjecture}{github.com/takao-yuyama/ai-assisted-math-proofs}, 2026.
+\end{thebibliography}
+\end{document}

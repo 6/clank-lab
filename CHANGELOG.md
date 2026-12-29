@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## et0l-word v1 (December 29, 2026)
+
+- Proves the ET0L clause of the conjecture of Ciobanu, Elder and Ferov that a finitely generated group has an ET0L word problem if and only if it is virtually free.
+- The theorem is proved in Lean from four published theorems, which are hypotheses there.
+
 ## pasotti-pellegrini v1 (December 29, 2026)
 
 - The December 28, 2026 paper proves the Pasotti–Pellegrini conjecture for every odd order, including Bacher's case of lengths coprime to the order.

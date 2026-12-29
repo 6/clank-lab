@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## shape-preserving-approximation v1 (December 29, 2026)
+
+- Answers Open Problems 7 and 9 of Kopotun, Leviatan, Prymak and Shevchuk. For each shape order, one smooth function violates the derivative bound by arbitrarily large factors.
+- Lean checks the lower bound and both answers. This work has not yet been reviewed by experts.
+
 ## gompf-matrices v1 (December 29, 2026)
 
 - Iwaki's trace-70 matrix cannot reach the trace-2 example by Gompf's moves. This disproves Conjecture 3.6 for matrices.

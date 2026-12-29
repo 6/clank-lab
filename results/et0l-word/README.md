@@ -8,6 +8,8 @@ Written proof, with the main theorem proved in Lean from four published theorems
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25772161](https://doi.org/10.5281/zenodo.25772161)
+
 ## Abstract
 
 We prove that a finitely generated group has an ET0L word problem if and only if it is virtually free, as Laura Ciobanu, Murray Elder and Michal Ferov conjectured. Thus by the work of David Muller, Paul Schupp and Martin Dunwoody, ET0L and context-free word problems occur in exactly the same groups. Using the two-path theorem of Georgakopoulos and Papasoglu we construct closed walks in the Cayley graph tracing large binary trees. An ET0L grammar for the word problem would give an order for erasing the tree edges. By varying later parallel rewrites while preserving the group values of short pieces, we bound how many vertices meet both erased and remaining edges. No uniform bound holds for tall trees. The theorem is proved in Lean from four published theorems.
@@ -53,6 +55,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Groups with ET0L word problem are virtually free}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/et0l-word-v1/results/et0l-word}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/et0l-word-v1/results/et0l-word}},
+  doi          = {10.5281/zenodo.25772161}
 }
 ```

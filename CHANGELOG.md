@@ -8,6 +8,7 @@ Zenodo records.
 
 - The December 28, 2026 paper answers the 2011 Toronto workshop question on total symmetry for finite oriented trees. A commutative idempotent binary polymorphism guarantees totally symmetric idempotent polymorphisms of every positive arity.
 - Lean checks Theorem 1. Exact computations test the walk constructions on finite examples.
+- Zenodo: [10.5281/zenodo.25741154](https://doi.org/10.5281/zenodo.25741154)
 
 ## oriented-trees v1 (December 28, 2026)
 

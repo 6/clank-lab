@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## circle-grids v1 (December 29, 2026)
+
+- Proves Ruda's bound of π/4 for the fraction of any rectangle covered by nine or ten equal disks with disjoint interiors. Square grids attain it.
+- Bounds each coordinate error near equality. Classifies all packings that attain equality. The proofs are checked in Lean from the definitions.
+- This work has not yet been reviewed by experts.
+
 ## shape-preserving-approximation v1 (December 29, 2026)
 
 - Answers Open Problems 7 and 9 of Kopotun, Leviatan, Prymak and Shevchuk. For each shape order, one smooth function violates the derivative bound by arbitrarily large factors.

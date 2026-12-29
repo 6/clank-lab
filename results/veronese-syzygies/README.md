@@ -8,6 +8,8 @@ Written proof, with twenty integer lemmas checked in Lean; not yet reviewed by e
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25756191](https://doi.org/10.5281/zenodo.25756191)
+
 ## Abstract
 
 In 2001 Ottaviani and Paoletti conjectured that the $d$-th Veronese embedding of $\mathbf P^n$ satisfies property $N_{3d-3}$ for $d\ge3$.
@@ -49,6 +51,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{The Ottaviani--Paoletti conjecture for Veronese embeddings of degrees 6 to 13}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/veronese-syzygies-v1/results/veronese-syzygies}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/veronese-syzygies-v1/results/veronese-syzygies}},
+  doi          = {10.5281/zenodo.25756191}
 }
 ```

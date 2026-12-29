@@ -9,6 +9,7 @@ Zenodo records.
 - Adds Lean proofs of Theorem 1, the uniform construction, Oler's triangle bound, Lemmas 3–5 and Proposition 11. Theorem 2 was already formalized in v2. Kernel proofs replace the compiled checks of the odd ripple, the cage and all 23 certificates. All eleven numbered statements use only standard axioms.
 - Corrects v2's account of which disks touch in Section 5.1, marks Figure 1 as schematic and corrects Figure 3 by omitting loose disks 20 and 38 while retaining disk 34. Limits the cage rankings and numerical comparisons to what the 1995 paper reports.
 - Corrects v2's description of the checks the programs run. The replay now compares Table 1 with the layer records and rejects an altered cell. The mathematical statements and bounds are unchanged.
+- Zenodo: [10.5281/zenodo.25733807](https://doi.org/10.5281/zenodo.25733807)
 
 ## selfish-routing v2 (December 28, 2026)
 

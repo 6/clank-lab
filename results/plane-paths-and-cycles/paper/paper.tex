@@ -1,0 +1,642 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},
+  pdftitle={A proof of the Suk–Zeng conjecture on plane paths and a polynomial bound for plane cycles}}
+\title{A proof of the Suk–Zeng conjecture on plane paths and a polynomial bound for plane cycles}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a simple drawing of the complete graph on $n$ vertices, two edges
+meet at most once, at a shared end or a proper crossing.
+For $n\ge3$ we prove that every such drawing contains a crossing-free
+path on $\Omega(n^{1/4})$ vertices and a crossing-free cycle on
+$\Omega(n^{1/5})$ vertices, improving earlier guarantees of order
+$\log n/\log\log n$. This proves the conjecture of Suk and Zeng that
+a positive power of $n$ is guaranteed for paths and answers Suk's analogous
+question for cycles. Our path alternates between two groups of vertices
+chosen in the cyclic order around a fixed vertex. Lean proves the
+integer bounds from numbered cyclic orders and crossing rules on four
+and five vertices proved here by hand. For the cycle bound Lean also
+assumes the theorem of García, Pilz and Tejel on maximal plane subgraphs.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, computations and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+{\small\centering
+\noindent\textit{MSC 2020:} 05C10, 05C38. \textit{arXiv subject:} math.CO.
+\par}
+
+\section{Introduction}
+
+In a \emph{simple drawing}, vertices are distinct points in the plane.
+Edges are Jordan arcs avoiding all vertices except their ends.
+Two edges meet at most once, at a common end or a proper crossing.
+A \emph{plane} path or cycle uses the given edges without crossings
+and visits distinct vertices, apart from the return in a cycle.
+
+Rafla's 1988 conjecture~\cite{Rafla} asks for a plane cycle through
+every vertex of $K_n$ for $n\ge3$. Bergold and Scheucher~\cite[Conjecture 5.1 and Theorem 5.2]{BS}
+verified it through ten vertices. How long a plane path or cycle can we guarantee?
+
+Pach, Solymosi and T\'oth~\cite[Theorem 1.1]{PST} guaranteed
+a plane path on $\Omega((\log n)^{1/6})$ vertices.
+Suk and Zeng~\cite[Theorem 3 and its proof in the preprint]{SZ}
+obtained $(\log n)^{1-o(1)}$, with their proof giving
+$\Omega(\log n/\log\log n)$. Independently, Aichholzer, Garc\'ia,
+Tejel, Vogtenhuber and Weinberger~\cite[Theorem 1.2 in the journal version]{AGTVW}
+obtained the latter bound for cycles and hence for paths.
+
+Suk and Zeng~\cite[Conjecture 1 in the preprint]{SZ} conjectured a plane
+path of length $n^\varepsilon$ for some absolute $\varepsilon>0$.
+Suk~\cite{talk} asked whether a polynomial bound also holds for cycles.
+Version 1 of~\cite{Suk} states a path bound of $\Omega(n^{1/9})$
+as Theorem 1.2. Version 2 omits that theorem and lists the polynomial
+bound as Conjecture 4.2.
+
+\begin{theorem}[Paths]\label{thm:paths}
+Every simple drawing of $K_n$, $n\ge3$, contains a plane path on at
+least $(n/2^{137})^{1/4}$ vertices. Equivalently, its maximum plane
+path size $P$ in vertices satisfies $n\le 2^{137}P^4$.
+\end{theorem}
+\begin{theorem}[Tradeoff]\label{thm:tradeoff}
+In every simple drawing of $K_n$, $n\ge3$, let $P,C$ be the maximum
+numbers of vertices in a plane path and a plane cycle, respectively.
+Then $n\le 2^{137}C^3P$.
+\end{theorem}
+\begin{theorem}[Cycles]\label{thm:cycles}
+Every simple drawing of $K_n$, $n\ge3$, contains a plane cycle on at
+least $(n/2^{137})^{1/5}$ vertices. Equivalently, its maximum plane
+cycle size $C$ in vertices satisfies $n\le 2^{137}C^5$.
+\end{theorem}
+
+Only Theorem~\ref{thm:cycles} uses the following result of Garc\'ia,
+Pilz and Tejel~\cite[Theorem 3.1, p.~74, Theorem 3 in the preprint, p.~5]{GPT}
+for a simple drawing $D_n$ of $K_n$.
+“A maximal plane subgraph of $D_n$ is spanning and 2-connected.”
+
+Positive powers preserve order on nonnegative numbers.
+Every triangle is plane, so $C\ge3$. Deleting a cycle edge gives
+a path, so $C\le P$. Since $P-1\ge2$, $n\le 2^{137}P^4\le 2^{141}(P-1)^4\le (P-1)^{145}$.
+Thus $\varepsilon=1/145$ works even for edges with coefficient one.
+A cycle has as many edges as vertices, answering Suk with the bound $2^{-137/5}n^{1/5}$.
+
+\paragraph{Proof idea.}
+Losing a constant factor per step allows only logarithmically many steps.
+We select a whole array at once. List the neighbors of $o$ in the order
+their edges leave it. Take rows and columns from disjoint stretches.
+Two vertices, the \emph{anchors}, select a dense array of edges
+between rows and columns in which nested edges cannot cross.
+A staircase moving alternately right and down gives a plane path.
+In two of four cases its ends can be joined to $o$ to make a plane
+cycle. Needing fewer rows and columns in these cases gives the tradeoff.
+
+Given numbered rotations and Lemma~\ref{lem:geometry},
+\texttt{TriangleRule.guarantees} in \texttt{TriangleRule.lean}
+proves the integer bounds, using the cited theorem only for cycles
+(Appendix~\ref{sec:lean}).
+
+\section{Rotations and chains}
+
+A \emph{rotation} orders incident edges cyclically, counterclockwise.
+Cutting it orders the neighbors linearly. An edge at $o$ is a
+\emph{spoke}. Its opposite edge on $o,i,j,k$ joins the remaining pair.
+Use the triple coloring of Pach, Solymosi and T\'oth~\cite[Section 2, Claim 2.2]{PST}
+and Suk and Zeng~\cite[Observation 1]{SZ}. Set $t_o(i,j,k)=0$ if
+there is no crossing and $A,M,Z$ if the first, middle or last spoke
+in $oi,oj,ok$, respectively, crosses its opposite edge. Write $\times$
+for crossing.
+
+\begin{lemma}\label{lem:geometry}
+There is at most one crossing on four vertices (Figure~\ref{fig:rotations}).
+In the order $o,i,j,k$ record at each vertex the cyclic sign of the
+other three ($+$ if they occur in the listed cyclic order, $-$ otherwise).
+After normalizing the first sign
+to $+$ by simultaneous reversal, the rule is
+\[
+\begin{array}{c|cccc}
+t_o(i,j,k)&0&A&M&Z\\ \hline
+\text{signs}&{+}{-}{+}{-}&{+}{-}{-}{+}&{+}{+}{+}{+}&{+}{+}{-}{-}
+\end{array}
+\]
+On five vertices the three crossings $px\times qy$, $py\times qz$,
+$pz\times qx$ cannot coexist.
+\end{lemma}
+\begin{proof}
+On the sphere draw the triangle $ijk$. Each spoke can cross only its
+opposite side. Two such crossings would give arcs with alternating
+ends in the disk opposite $o$, forcing the spokes to meet again.
+With no crossing the three spokes lie in one disk, giving the
+tetrahedral rotations. With a crossing the remaining four edges
+form a quadrilateral. The four arms at the crossing lie in one disk
+in boundary order. Reading these rotations gives the table.
+
+Suppose all three indicated crossings occur. The edges $py,qz$
+avoid the boundary of triangle $pqx$ except at their starts.
+Indeed $py\times qx$ and $qz\times px$ would each give a second
+crossing on four vertices. Since $py$ and $qz$ cross, $y,z$ lie
+on the same side. In the other disk the initial parts of $pz,qy$
+have alternating ends. Around the triangle we meet $p,q$, the hit
+on $qx$, then $x$ and the hit on $xp$. Thus $pz\times qy$, a
+second crossing on $p,q,y,z$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\input{../figures/rotations.tex}
+\caption{The four values of $t_o(i,j,k)$. A solid blue spoke crosses its dashed opposite edge in each of the first three drawings.}
+\label{fig:rotations}
+\end{figure}
+
+Lemmas~\ref{lem:fourdraw} and~\ref{lem:obstruction} also give a finite
+check of Lemma~\ref{lem:geometry} in \texttt{checks/table.py}.
+
+Cut the order at $o$ and abbreviate $t_o(i,j,k)$ to $t(ijk)$.
+Reversing the order interchanges $A,Z$. For $i<j<k<l$ put
+\[
+ (a,b,c,d)=(t(ijk),t(ijl),t(ikl),t(jkl)),\qquad e=t_i(j,k,l).
+\]
+Call $abcd$ the \emph{word} of $i,j,k,l$ at $o$. Thus $e=A,M,Z$
+means that separated edges $ij,kl$, alternating edges $ik,jl$ or
+nested edges $il,jk$ cross, respectively. Appendix~\ref{sec:local} gives the
+finite deductions from Lemma~\ref{lem:geometry} used below.
+
+\begin{lemma}\label{lem:height}
+Let $S$ be a set of vertices in the cut order at $o$ and let $C$
+be the maximum number of vertices in a plane cycle. If $v$ follows all of $S$, then for each $F\in\{A,M,Z\}$ the relation
+$i<j$ and $t(ijv)=F$ on $S$ is transitive. A chain is a subset
+in which every pair $i<j$ is related. With $h_F$ the maximum size of such a chain, $|S|\le C(C+1)h_Ah_M$.
+If $v$ precedes all of $S$, the relations given by $i<j$ and
+$t(vij)=F$ are transitive and their maximum chain sizes satisfy
+$|S|\le C(C+1)h_Mh_Z$.
+\end{lemma}
+\begin{proof}
+Transitivity follows from $b=d\ne0\Rightarrow c=b$.
+In a $Z$-chain take $i<j<k$. The word on $i,j,k,v$ ends in
+$ZZZ$, so $t(ijk)=t_i(j,k,v)\in\{A,Z\}$. Cut the rotation at $v$ just after
+$o$. The chain appears in reverse order by the last sign for $Z$.
+Moreover $t_v(k,j,i)=t_i(j,k,v)$ since reversing all four indices
+preserves the pairing type. Hence on any four chain vertices both
+$abcd$ and $dcba$ occur as words, at $o$ and $v$. The fifth line of the table in Appendix~\ref{sec:local}
+gives $e\ne M$, so edges with alternating ends never cross.
+
+Use the odd cycle construction of Aichholzer et al.~\cite{AGTVW}
+for generalized twisted drawings. From a longest $Z$-chain keep the largest possible
+odd number $2s+1$ of vertices. If $s\ge1$,
+step by $s$ cyclically in their order. This visits all of them since
+$\gcd(s,2s+1)=1$. Each edge leaves $s-1$ and $s$ vertices on the
+two open arcs. Neither arc contains both ends of another edge of
+cyclic distance $s$. Thus independent edges alternate and the cycle
+is plane. This gives $h_Z\le C+1$.
+
+Group vertices by the three lengths of longest chains ending there,
+one for each letter. Within a group every pair has $t(ijv)=0$,
+since a comparable pair differs in the corresponding length.
+Every triple then has $t(ijk)\in\{0,M\}$, and every four have
+$e\ne A$. The consecutive path is plane and, for at least two
+vertices, closes through $o$ since neither extreme spoke can cross
+a path edge. Each group has size at most $C$. Multiplication proves
+the bound and reversal gives the other version.
+\end{proof}
+
+\section{Two anchors}
+
+In an \emph{anchored array of type $(U,V)$}, entry $(x,y)$ represents
+the edge $xy$. The following conditions prevent crossings between
+nested edges that we keep.
+
+Take rows $X$ and columns $Y$ with $X<Y$ at $o$, meaning that
+every row precedes every column. The first anchor $u$ follows $X$.
+Require one of the following types $U$ for all rows $i<j$:
+\[
+ U=A: \quad t(iju)=A,\quad Y<u,\qquad
+ U=M: \quad t(iju)=M,\quad u<Y.
+\]
+In column $y$ choose \emph{eligible} rows $E_y\subseteq X$ such that
+$t(x,\min(y,u),\max(y,u))\in\{M,Z\}$ for each $x\in E_y$.
+Let the second anchor $v$ be a row eligible in every column.
+Require $t(vkl)=V$ for all columns $k<l$, with $V$ fixed in
+$\{M,Z\}$. Keep eligible entries $xy$ with $x>v$ for $V=Z$
+or $x<v$ for $V=M$.
+
+\begin{lemma}\label{lem:array}
+In an anchored array of type $(U,V)$ with rows $X$ and columns $Y$,
+suppose more than $\ell(|X|+|Y|)$ entries are kept, for an integer
+$\ell\ge0$. Then there is a plane path with $\ell+1$ edges.
+If $\ell\ge2$ is even and $(U,V)$ is $(A,M)$ or $(M,Z)$, the path
+can be chosen so that joining its ends to $o$ gives a plane cycle.
+\end{lemma}
+\begin{proof}
+Consider an eligible $xy$ and any other row $z$. Apply the tests
+in Appendix~\ref{sec:local} to the two sorted rows followed by
+$y,u$ for $U=A$ or $u,y$ for $U=M$. They give
+\[
+\begin{array}{c|cc}
+ &z<x:\ t(zxy)&x<z:\ t(xzy)\\ \hline
+ U=A & \{A,Z\}&\{0,A\}\\
+ U=M & \{0,M\}&\{M,Z\}
+\end{array}
+\]
+Indeed $b=A$ or $a=M$, respectively, and eligibility tests $d$
+when $z<x$ and $c$ when $x<z$.
+If both rows are eligible the two sets intersect in $U$ alone.
+In particular the sorted pair $x,v$ followed by $y$ gives $U$
+for every kept entry. Thus in reverse order the same argument
+applies to columns with anchor $v$: $V=Z$ becomes type $A$,
+$V=M$ becomes type $M$, and $U$ becomes $Z$ or $M$ as required
+for eligibility.
+
+For kept edges $il,jk$ with $i<j<k<l$, apply the table to $jk$
+with $z=i$, then to $il$ with $z=j$. It restricts $(a,b)$ to the product of the two
+sets for the given $U$. Reversing gives the same restriction on $(d,c)$
+after exchanging $A,Z$. The nesting test in Appendix~\ref{sec:local}
+now gives $e\ne Z$. Thus these edges cannot cross.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.06cm,y=-.58cm]
+\foreach \i in {-.5,.5,1.5,2.5}{
+  \draw[gray!55] (\i,-.5)--(\i,2.5) (-.5,\i)--(2.5,\i);
+}
+\foreach \i/\j in {0/3,1/2,2/1}{
+  \node at (\i,-1) {$y_{\j}$};
+  \node at (-.96,\i) {$x_{\the\numexpr\i+1\relax}$};
+}
+\draw[blue,thick,->] (0,0)--(1,0)--(1,1)--(2,1)--(2,2);
+\foreach \i/\j in {0/0,1/0,1/1,2/1,2/2}
+  \fill (\i,\j) circle (2pt);
+\end{tikzpicture}
+\caption{Each dot represents the edge joining its row and column.
+Consecutive dots share an endpoint, giving the path
+$y_3,x_1,y_2,x_2,y_1,x_3$. For $(A,M)$ the two maxima $y_3,x_3$
+can be joined to $o$.}\label{fig:steps}
+\end{figure}
+
+With nesting secured by the anchors, we use a Perles-type deletion
+argument for zigzag paths~\cite[Theorem 1.3 and proof of Proposition 2.1]{FJKMV}
+(Figure~\ref{fig:steps}).
+Order rows increasingly and columns decreasingly. Simultaneously
+delete the last entry of every nonempty row and every nonempty
+column. Repeat $\ell$ times. Some entry survives since each deletion
+step costs at most $|X|+|Y|$. An entry surviving $h>0$ steps had
+neighbors to its right and below it at the start of step $h$, each
+surviving at least $h-1$ steps. Hence we can move alternately right
+and down $\ell$ times, starting either way. Consecutive edges change
+alternate ends, always to a new vertex. Nonadjacent edges are nested,
+so the path is plane.
+
+For $U=A$ the spoke to the greatest used row misses all independent
+path edges by the case $x<z$, which excludes $M$.
+For $U=M$ use the least row since the case $z<x$ excludes $A$.
+Reversal gives the least column for $V=Z$ and the greatest for $V=M$.
+With even $\ell$ start right for $(A,M)$ to end up with the greatest
+column and greatest row as endpoints. Start down for $(M,Z)$ to
+obtain both minima. The indicated spokes close the path.
+\end{proof}
+
+\section{Finding the anchors}
+
+For each ordered pair $ox$ cut the rotation at $o$ just after $x$.
+Two other vertices $i,j$ \emph{agree} for $ox$ if their order is
+the same at $x$ cut after $o$. For $i$ before $j$ in the first
+order, this says $t_o(x,i,j)\in\{M,Z\}$ by the first two signs in
+Lemma~\ref{lem:geometry}. Thus agreement with $u$ gives precisely
+the test for eligibility.
+
+The next lemma finds the first anchor $u$ and many candidate rows.
+Put $w=\lfloor n/4096\rfloor$, $T=2w$ and $D=2^{28}$.
+We have not optimized these constants.
+
+\begin{lemma}\label{lem:middle}
+Let $n\ge4096$. Suppose that for every ordered pair $ox$ all but at most $3T$ vertices are colored with two colors, with $o,x$ uncolored.
+The coloring may depend on $ox$. Then there are vertices $o,u$,
+a cut at $o$, sets $S<L<u<R$ in that order and a color $V_*$ such that
+(i) $|S|\ge n/(2D)$ and (ii) for every $x\in S$, each of $L,R$
+contains at least $n/D$ vertices that have color $V_*$ and agree
+with $u$, both for $ox$.
+\end{lemma}
+\begin{proof}
+For three distinct vertices $p,q,r$ record three bits at each other
+vertex $i$. At $p$ record whether $i$ lies in the open cyclic interval
+from $q$ to $r$, at $q$ from $p$ to $r$, and at $r$ from $p$ to $q$.
+Two vertices of equal bit-sum parity agree for at least one of
+$pq,pr,qr$. Indeed, at $p$ the two cuts give opposite comparisons
+exactly when the bits there differ, and similarly at $q,r$. Thus
+among the six comparisons an even number put the first vertex
+earlier. Disagreement for all three pairs would give exactly three.
+
+For $ox$ a colored vertex is \emph{middle} if on each side in
+the cut order it has at least $T$ agreeing partners of its color.
+Call $ox$ good if one color has at least $T$ middle vertices.
+If none of $pq,pr,qr$ is good, discard the uncolored and middle
+vertices for all three pairs, losing at most $15T$. Group the rest
+by parity and, for each pair, color and a chosen side with fewer
+than $T$ partners. Some class $W$ has size at least
+$(n-15T)/128>6T+1$, since $n\ge2048T$. For each of the three
+pairs, charge agreeing pairs in $W$ to the endpoint seeing the
+other on the chosen side, common throughout $W$. This gives
+$\binom{|W|}2\le3T|W|$, a contradiction.
+
+Some $o$ has at least $n/4$ good outgoing pairs. Otherwise choose
+$p,q,r$ successively avoiding earlier vertices and their good
+out-neighbors. Keep at least $n/8$ rows $x$ with a common good color
+$V_*$. Counting their middle vertices of that color gives one $u$
+middle for at least $T/8$ rows.
+
+Cut at $o$ after $u$ and partition the remaining list into consecutive
+blocks of size $w$ with possibly a shorter last block. Since $n\le8192w$,
+one block contains at least $T/(8\cdot8192)\ge n/(2D)$ such rows $S$.
+For each $x\in S$ discard the block from its partners of $u$.
+At least $w\ge n/D$ remain on each side of $u$ in the cut after $x$.
+Cutting just before the block now gives $S<L<u<R$ with $L,R$ the
+two portions outside the block on either side of $u$.
+\end{proof}
+
+\section{Proof of the tradeoff}
+
+Coloring by long chains gives the first anchor and rows via
+Lemma~\ref{lem:middle}. Averaging gives the second anchor and columns,
+forcing a path or cycle that is too long by Lemma~\ref{lem:array}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tradeoff}]
+Suppose $n>2^{137}C^3P$. Use $D,T$ as above and set
+\[
+ p=2P,\quad q=2C,\quad r(k)=4D(2k+1),\quad H=(2D+1)r(q).
+\]
+As $r(2s)\le20Ds$ for $s\ge1$ and $C\le P$, we have
+\begin{align*}
+ C(C+1)H^2 &\le7200D^4C^4<n/4096\le T,\\
+ C(C+1)r(q)r(p)&\le800D^2 C^3P<n/(2D).
+\end{align*}
+
+For each $ox$ use the cut starting at $x$ so the other vertices occur in order after $x$.
+Repeatedly remove a chain of $H$ vertices of type $M$ or $Z$
+at fixed first vertex $x$, coloring it by its type.
+By Lemma~\ref{lem:height} and the first inequality fewer than $T$
+vertices remain besides $o,x$. Any $n/(2D)$ or more vertices of
+one color contain a chain of that color of size $r(q)$, since at
+most $n/H$ chains were removed.
+
+Apply Lemma~\ref{lem:middle}. Choose $U_*$ so that $(U_*,V_*)$ is
+$(A,M)$ or $(M,Z)$. At fixed last vertex $u$, if $S$ contains a
+chain of $r(q)$ rows of type $U_*$, take it and put $k=q$.
+Otherwise take $r(p)$ rows of the other type and put $k=p$,
+using Lemma~\ref{lem:height} and the second inequality.
+Write $X$ for these rows and $U$ for their type. Use columns in $L$
+if $U=A$, in $R$ if $U=M$. For each $x\in X$ make it eligible
+in the columns on that side agreeing with $u$ and colored $V_*$
+for $ox$.
+
+In each column mark eligible rows with at least $2k+1$ eligible
+rows on each side. Of at least $r(k)n/D$ entries, at most
+$2(2k+1)n$ go unmarked. Thus some row $v$ is marked in at least
+$n/(2D)$ columns. If $U=U_*$, these columns all have color $V_*$
+for $ov$. By the chain count above take $r(q)$ of type $V=V_*$
+in their order after $v$, which is their current order.
+Otherwise choose $r(q)$ marked columns of type $V$ with
+$(U,V)=(A,M)$ or $(M,Z)$ if possible. Failing that, take $r(p)$
+of the other type by the second inequality at fixed first vertex $v$.
+
+Thus we have $r(\ell)$ columns, with $\ell=q$ for $(A,M)$ or $(M,Z)$
+and $\ell=p$ otherwise. In either case $\ell\le k$.
+On either side of $v$ we keep at least
+$(2k+1)r(\ell)>\ell(r(k)+r(\ell))$ entries since $\ell r(k)\le k r(\ell)$. Lemma~\ref{lem:array} gives a
+cycle on $2C+3$ vertices for $(A,M)$ or $(M,Z)$, or a
+path on $2P+2$ vertices otherwise ($\ell=p$). Both are impossible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:paths}]
+Apply Theorem~\ref{thm:tradeoff} with $C\le P$.
+\end{proof}
+
+\section{From paths to cycles}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycles}]
+Number the vertices of any plane path $0,\ldots,m$ in order, $m\ge2$.
+In the induced complete drawing, add edges to the path until the
+plane subgraph is inclusion-maximal.
+By the quoted theorem of Garc\'ia, Pilz and Tejel, the plane subgraph
+stays connected
+after deleting any internal vertex $j$. Thus some edge $lk$
+straddles $j$, meaning $l<j<k$.
+
+We construct a cycle through $0,m$. Maintain a simple path from $i$
+through $0$ to $j$ with $i<j$, all vertices except $j$ at most $i$,
+and no edge from below $i$ to above $j$. Start with $1,0,j$, taking
+the greatest neighbor $j$ of $0$, which exceeds $1$ by straddling.
+While $j<m$, take an edge $lk$ straddling $j$ with $k$ greatest.
+Then $i\le l<j<k$. Extend the path at $i$ along $i,i+1,\ldots,l$
+and then by $lk$. The new vertices are fresh. The path now runs
+from $j$ through $0$ to $k$, so $(j,k)$ replaces $(i,j)$.
+No edge joins a vertex below $j$ to one above $k$ by the choice of $k$.
+When $j=m$, extend the $i$ end consecutively to $m-1$ and close to $m$.
+
+Every edge $st$ with $s<t$ spans at most $C-1$ positions. Indeed,
+if $t-s>1$, the edge closes the original path segment on $t-s+1$
+vertices. Going from $0$ to $m$ along the constructed cycle takes
+at most $C-1$ steps, so $m\le(C-1)^2\le C(C-1)$.
+Applying this to a longest plane path gives $P\le C^2$.
+Theorem~\ref{thm:tradeoff} finishes the proof.
+\end{proof}
+
+\begin{appendices}
+\section{The five-vertex tests}\label{sec:local}
+
+Here are the local deductions used in the proof, with an exhaustive
+way to verify them. In set expressions write $AZ$ for $\{A,Z\}$
+and similarly for other pairs of letters. For a letter $f$ let
+$\lambda_f,\mu_f,\rho_f$ be the last three signs in Lemma~\ref{lem:geometry}.
+
+For each of the $4^4$ words $abcd$, form the following four triples:
+\[
+ (\lambda_a,\lambda_b,\lambda_c),\qquad (\mu_a,\mu_b,\lambda_d),\qquad
+ (\rho_a,\mu_c,\mu_d),\qquad (\rho_b,\rho_c,\rho_d).
+\]
+At $i,j,k,l$ respectively these compare the other three vertices
+in their inherited order after cutting at $o$. The comparisons
+are first with second, first with third, second with third. Reject
+a triple if its outer signs agree and the middle one differs.
+There are $81$ words left. Multiply the signs in each triple.
+This gives the four cyclic signs on $i,j,k,l$ since the product
+records permutation parity. Normalize by the first product and
+read $e$ from Lemma~\ref{lem:geometry}.
+
+For each word list the crossings given by $a,b,c,d,e$ on the
+five four-subsets in lexicographic order of indices $o,i,j,k,l$.
+Discard the word if for any permutation $(s,t,x,y,z)$ of these
+vertices the list contains $sx\times ty,sy\times tz,sz\times tx$.
+This leaves $71$ words. It does no harm if some cannot occur in drawings.
+
+For each remaining word the condition on the left implies the
+conclusion on the right. Lean proves these ten implications with
+\texttt{local\_rules}, \texttt{allZ} and \texttt{opposed} using
+\texttt{Chart.good}. The Python check covers Lemma~\ref{lem:geometry}
+alone. In the last line put
+\[
+ B=(AZ\times 0A)\cup(0M\times MZ),\qquad
+ B'=(0Z\times AZ)\cup(AM\times 0M).
+\]
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+Condition & Conclusion & Used in\\
+\midrule
+$b=d\ne0$ & $c=b$ & Lemma~\ref{lem:height}\\
+$b=c=d=0$ & $a\in 0M$ & Lemma~\ref{lem:height}\\
+$a,b,c,d\in 0M$ & $e\ne A$ & Lemma~\ref{lem:height}\\
+$b=c=d=Z$ & $a=e\in AZ$ & Lemma~\ref{lem:height}\\
+$a,b,c,d\in AZ$ and $dcba$ retained & $e\ne M$ & Lemma~\ref{lem:height}\\
+$b=A,\ c\in MZ$ & $a\in 0A$ & Lemma~\ref{lem:array}\\
+$b=A,\ d\in MZ$ & $a\in AZ$ & Lemma~\ref{lem:array}\\
+$a=M,\ c\in MZ$ & $b\in MZ$ & Lemma~\ref{lem:array}\\
+$a=M,\ d\in MZ$ & $b\in 0M$ & Lemma~\ref{lem:array}\\
+$(a,b)\in B,\ (c,d)\in B'$ & $e\ne Z$ & Lemma~\ref{lem:array}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Inputs to the finite geometry check}
+
+This appendix gives an independent check of Lemma~\ref{lem:geometry}.
+The disk proof does not depend on it.
+
+A pre-rotation system assigns to each vertex a cyclic order of all
+other vertices. It is drawable if a simple drawing of the complete
+graph realizes these orders. Containment means restriction to a
+vertex subset, up to relabeling and simultaneous reversal. Write
+$\Pi^o_4,\Pi^o_{5,1},\Pi^o_{5,2}$ for the systems in
+Bergold and Scheucher~\cite[Figure~2]{BS}.
+
+\begin{lemma}\label{lem:fourdraw}
+Up to isomorphism there are exactly two simple drawings of $K_4$
+on the sphere, one uncrossed and one with a single crossing
+\cite[Figure~1]{BS}. A pre-rotation system containing
+$\Pi^o_4$ is undrawable. For a $\Pi^o_4$-free pre-rotation system
+on $[n]$, every restriction to four elements is drawable and fixes
+all crossing pairs of edges on those elements
+\cite[Lemma~2.1]{BS}.
+\end{lemma}
+
+\begin{lemma}\label{lem:obstruction}
+“A pre-rotation system on $n\le 6$ elements is drawable if and only if
+it does not contain $\Pi^o_4$, $\Pi^o_{5,1}$, or $\Pi^o_{5,2}$
+(cf. Figure~2) as a subconfiguration.”
+\cite[Proposition~2.2 and Figure~2]{BS}
+\end{lemma}
+
+Bergold and Scheucher credit Proposition~2.2 to \'Abrego et al.
+The check uses only the exclusion of $\Pi^o_{5,1}$, whose rows are
+$(2345,1345,1425,1532,1423)$. It tests both drawings of $K_4$ under
+all labelings and both orientations. On five vertices, label the
+neighbors of $1$ in cyclic order $2345$. Of the $6^4$ choices for
+the other rotations, $81$ pass the four-vertex rule. Among these,
+the three crossings of Lemma~\ref{lem:geometry} occur under some
+labeling exactly for the ten relabelings of $\Pi^o_{5,1}$
+with the prescribed order at $1$.
+\section{Formal verification}\label{sec:lean}
+
+The \href{https://github.com/6/clank-lab/tree/plane-paths-and-cycles-v1/results/plane-paths-and-cycles}{Lean proofs and replay instructions}
+cover the integer bounds given numbered rotations and the local
+crossing rules of Lemma~\ref{lem:geometry}. The passage from drawings
+to these data and the reading of integer inequalities as root bounds
+are by hand. Only the cycle bound takes the quoted theorem
+of Garc\'ia, Pilz and Tejel as an additional hypothesis.
+
+For natural upper bounds $p,c$ on path and cycle sizes in vertices,
+the namespace \texttt{TwoAnchors} gives
+\begin{align*}
+ \texttt{path\_bound} &: \quad 1\le p \ \Longrightarrow\ n\le2^{137}p^4,\\
+ \texttt{tradeoff} &: \quad 1\le c\le p \ \Longrightarrow\ n\le2^{137}c^3p,\\
+ \texttt{cycle\_bound} &: \quad 3\le c,\ \texttt{MaximalPlaneTheorem}\ \Longrightarrow\
+ n\le2^{137}c^5 .
+\end{align*}
+Each line needs only the upper bounds appearing in it.
+
+For a drawing, take the full vertex set $S$. Number each rotation
+from an arbitrary cut, inserting a dummy rank for its center.
+Each row uses $0,\ldots,|S|-1$ once, giving \texttt{Ranks} and \texttt{Numbered}.
+Use actual crossings of unordered edge pairs and put $t=0$ on repeats.
+Lemma~\ref{lem:geometry} then supplies \texttt{TriangleRule}.
+Lean derives the local restrictions (\texttt{TriangleRule.chart}).
+A \texttt{Hit} tests for four distinct vertices and letter $A$ with
+the two edges listed in order, exactly a crossing. Thus a \texttt{Path}
+of distinct vertices without hits between nonadjacent edges is plane.
+A \texttt{Loop} also requires at least three vertices and a clear
+closing edge. Adjacent edges meet only at their common endpoint.
+
+The hypothesis \texttt{MaximalPlaneTheorem} says that in any complete
+subdrawing on at least three vertices each inclusion-maximal plane
+edge set spans and is connected before and after deleting any vertex.
+Connectivity means an edge crosses each nontrivial partition.
+Lean proves \texttt{augmentable\_of\_maximal} by extending the path
+and separating the indices on either side of the deleted vertex.
+This supplies the straddling edges required by \texttt{Augmentable}.
+
+For $n\ge3$, \texttt{maxima} gives longest paths and cycles with
+$3\le C\le P$. With $p=P,c=C$, \texttt{TriangleRule.guarantees}
+gives witnesses for all three integer bounds, including the edge
+estimates from \texttt{edge\_bound}. Lean proves
+Lemmas~\ref{lem:height}--\ref{lem:middle} as \texttt{height\_bound},
+\texttt{array\_path} and \texttt{block}. The proofs use propositional
+extensionality, classical choice and quotient soundness.
+
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{AGTVW}
+O.~Aichholzer, A.~Garc\'ia, J.~Tejel, B.~Vogtenhuber and A.~Weinberger.
+\href{https://doi.org/10.1007/s00454-023-00610-0}{Twisted ways to find plane structures in simple drawings of complete graphs}.
+\emph{Discrete Comput. Geom.} \textbf{71} (2024), 40--66.
+\href{https://arxiv.org/abs/2203.06143}{arXiv:2203.06143}.
+
+\bibitem{BS}
+H.~Bergold and M.~Scheucher.
+Investigating simple drawings of $K_n$ using SAT.
+\href{https://arxiv.org/pdf/2504.02650v1\#page=3}{arXiv:2504.02650v1} (2025).
+
+\bibitem{FJKMV}
+Z.~F\"uredi, T.~Jiang, A.~Kostochka, D.~Mubayi and J.~Verstra\"ete.
+\href{https://doi.org/10.19086/aic.12044}{Tight paths in convex geometric hypergraphs}.
+\emph{Adv. Comb.} (2020), Paper No.~1.
+
+\bibitem{GPT}
+A.~Garc\'ia Olaverri, J.~Tejel Altarriba and A.~Pilz.
+\href{https://doi.org/10.26493/1855-3974.2226.e93}{On plane subgraphs of complete topological drawings}.
+\emph{Ars Math. Contemp.} \textbf{20} (2021), 69--87.
+\href{https://arxiv.org/pdf/2209.03072v1\#page=5}{arXiv:2209.03072v1} (2022).
+
+\bibitem{PST}
+J.~Pach, J.~Solymosi and G.~T\'oth.
+\href{https://doi.org/10.1007/s00454-003-0012-9}{Unavoidable configurations in complete topological graphs}.
+\emph{Discrete Comput. Geom.} \textbf{30} (2003), 311--320.
+
+\bibitem{Rafla}
+N.~H.~Rafla. \href{https://hdl.handle.net/20.500.14905/129292}{\emph{The good drawings $D_n$ of the complete graph $K_n$}}.
+Ph.D. thesis, McGill University, Montreal, 1988.
+
+\bibitem{Suk}
+A.~Suk. Short edges and noncrossing paths in complete topological graphs.
+\href{https://arxiv.org/abs/2307.08165v1}{arXiv:2307.08165v1} (2023).
+Revised as \href{https://doi.org/10.1007/s00454-024-00692-4}{On short edges in complete topological graphs},
+\emph{Discrete Comput. Geom.} \textbf{75} (2026), 193--204.
+\href{https://arxiv.org/abs/2307.08165v2}{arXiv:2307.08165v2} (2023).
+
+\bibitem{talk}
+A.~Suk. \href{https://mathweb.ucsd.edu/~asuk/short.pdf\#page=142}{Short edges in complete topological graphs}.
+Talk slides, November 9, 2023.
+
+\bibitem{SZ}
+A.~Suk and J.~Zeng.
+\href{https://doi.org/10.1007/s00454-024-00658-6}{Unavoidable patterns in complete simple topological graphs}.
+\emph{Discrete Comput. Geom.} \textbf{73} (2025), 79--91.
+\href{https://arxiv.org/abs/2204.04293v3}{arXiv:2204.04293v3}.
+
+\end{thebibliography}
+\end{document}

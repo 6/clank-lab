@@ -1,0 +1,72 @@
+name: Plane paths and cycles checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/plane-paths-and-cycles/**'
+      - '.github/workflows/plane-paths-and-cycles.yml'
+  pull_request:
+    paths:
+      - 'results/plane-paths-and-cycles/**'
+      - '.github/workflows/plane-paths-and-cycles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plane-paths-and-cycles-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  table:
+    name: Five-vertex rotations
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/plane-paths-and-cycles
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+      - name: Check four- and five-vertex rotations
+        run: python3 -B checks/table.py
+
+  lean:
+    name: Lean proofs of the tradeoff and both bounds
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/plane-paths-and-cycles/lean
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+      - name: Install Lean through elan (fleet runner)
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-aarch64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+      - name: Build the Lean project
+        run: lake build
+
+  check:
+    name: Check plane-paths-and-cycles
+    needs: [table, lean]
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Require both checks
+        env:
+          TABLE_RESULT: ${{ needs.table.result }}
+          LEAN_RESULT: ${{ needs.lean.result }}
+        run: |
+          test "$TABLE_RESULT" = success
+          test "$LEAN_RESULT" = success

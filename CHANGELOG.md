@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## plane-paths-and-cycles v1 (December 29, 2026)
+
+- Proves that every simple drawing of $K_n$ with $n\ge 3$ contains a plane path on at least $(n/2^{137})^{1/4}$ vertices and a plane cycle on at least $(n/2^{137})^{1/5}$ vertices.
+- Includes the paper, Lean proofs from local crossing rules and a cited theorem for cycles, and a Python check of the geometry lemma.
+
 ## triangle-packing-families v4 (December 28, 2026)
 
 - The abstract now opens with Graham and Lubachevsky’s 1995 prediction and Chung and Graham’s 2009 conjecture.

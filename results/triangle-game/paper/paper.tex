@@ -1,0 +1,755 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[title]{appendix}
+\usepackage{hyperref}
+\newcommand{\TitleRoot}[1]{\ensuremath{\sqrt{#1}}}\DeclareUnicodeCharacter{221A}{\texorpdfstring{\TitleRoot}{\unichar{"221A}}}
+\DeclareUnicodeCharacter{00B7}{\texorpdfstring{\ensuremath{\cdot}}{\unichar{"00B7}}}
+\hypersetup{pdfauthor={Peter Graham},
+ pdftitle={Breaker wins the Chvátal–Erdős triangle game once the bias passes about √2·√n},
+ colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{step}{Step}
+\newcommand{\mass}[1]{v(#1)}
+\newcommand{\pos}[1]{\bigl(#1\bigr)_+}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\,d}
+\newcommand{\cl}{\mathcal B}
+\newcommand{\qtri}{q_{\triangle}}
+\title{Breaker wins the Chvátal–Erdős triangle game once the bias passes about √2·√n}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In 1978 Chvátal and Erdős asked how many edges per turn Breaker needs
+to stop Maker, who takes one edge per turn, from building a triangle
+in the complete graph on $n$ vertices.
+We prove that with Maker moving first the least such number is
+$(\sqrt2+o(1))\sqrt n$, matching the lower bound from their star strategy.
+This answers a question of Lüderssen, Nießen and Rathke by showing that
+letting Breaker save unused moves for later turns leaves the leading constant unchanged.
+Following a suggestion of Glazik and Srivastav, we allow Maker to build large
+stars and, like Nesan, study edges joining their centers.
+Breaker uses a potential to control Maker's edges across all pairs of vertex
+sets simultaneously, so we can apply Scott's regularity theorem after a star has grown.
+Lean checks both bounds and the limit.
+
+This work has not yet been reviewed by experts.
+The proof, Lean formalization and text were produced by AI models from
+OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C57. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+On the complete graph $K_n$ with $n\ge3$, Maker moves first.
+The \emph{bias} $q$ is a nonnegative integer. Each turn Maker takes
+one free edge, then Breaker takes $q$ free edges or all that remain
+if fewer are available. Breaker cannot save moves for later turns.
+Maker wins by owning a triangle. Breaker wins if the board fills without one.
+Write $\qtri(n)$ for the least bias for which Breaker has a winning strategy.
+At $q=0$ Maker wins unopposed, so $\qtri(n)\ge1$.
+
+\begin{theorem}\label{thm:main}
+For every real $\beta>2$ there is an $n_0$ such that Breaker wins for all
+integers $n\ge n_0$ and $q\ge1$ with $q^2\ge\beta n$. Consequently
+$\lim_{n\to\infty}\qtri(n)/\sqrt n=\sqrt2$.
+\end{theorem}
+
+Chvátal and Erdős introduced the problem in 1978 with Breaker moving first.
+They showed that Maker wins for $q<\sqrt{2n+2}-5/2$ and Breaker wins
+for $q\ge2\sqrt n$ \cite[Theorem 5.1]{ce}. With Maker moving first,
+their star argument runs as follows \cite[Lemma 2.1]{budget}.
+Maker plays at a fixed vertex until its edges run out. If the star
+has $d$ leaves, Breaker must by then have taken the $n-1-d$ other edges
+at its center and all $\binom d2$ leaf pairs, or Maker can win at once.
+Thus $qd\ge n-1-d+\binom d2$, giving $q\ge\sqrt{2n-2}-3/2$ for a Breaker win.
+
+Beck \cite{beck} extended the Erdős--Selfridge potential method to biased
+games. Bednarska and Łuczak \cite{bl} determined the order of the bias for
+building a fixed graph with at least three nonisolated vertices and conjectured
+a sharp leading constant \cite[Conjecture 3]{bs}. Theorem~\ref{thm:main} gives
+the triangle case. Balogh and Samotij \cite[Theorems 4--5]{bs}
+proved the upper constant $2-1/24$, discussed a refinement to $1.935$ and
+showed how to delay a triangle for order $n^{3/2}$ turns at every fixed
+constant above $\sqrt2$.
+
+Glazik and Srivastav \cite[Strategy 1 and Theorem 9]{gs} used vertex
+potentials to keep Maker degrees below $q/2$, giving Breaker the constant
+$\sqrt{8/3}$. They took the largest Maker-winning bias as their threshold
+\cite[Section 1.1]{gs} and suggested allowing larger stars.
+In concurrent work dated
+December 27, 2026, Nesan \cite[Theorem 1]{nesan} proved that Breaker wins
+for $q\ge10^{16}$ and $48077q^2\ge125000n$, giving the constant
+$\sqrt{125000/48077}\approx1.6125$. Nesan's proof counts edges across a cut
+and uses the histories of the leaves of two stars. Nesan credits an OpenAI
+model with the proofs and leaves the constant $\sqrt2$ open.
+
+Lüderssen, Nießen and Rathke \cite[Theorem 1.3]{budget} proved the exact
+threshold $\lceil\sqrt{2n-2}-3/2\rceil$ when Breaker can save unused moves
+in a \emph{budget} for later turns. They asked whether saving moves lowers
+the leading constant. Theorem~\ref{thm:main} shows that it does not. The exact
+threshold in ordinary play remains open, including who wins in general at
+$q^2=2n$.
+
+\paragraph{Proof overview.}
+When Maker takes $xy$, each free edge from $x$ to a Maker neighbor of
+$y$, or from $y$ to a Maker neighbor of $x$, would complete a triangle.
+Breaker must take all these edges immediately. Before the number of such
+threats can exceed $q$, some vertex $u$ must have at least a fixed
+positive fraction of all vertices as free neighbors $w$ for which playing
+$uw$ would create nearly $q$ threats. We call these vertices \emph{partners}.
+
+Breaker's potential bounds Maker's edges across all pairs of vertex sets
+at once. It also controls edges for which unusually many Maker neighbors
+of one endpoint are still free to the other. These bounds let us choose
+a single regularity partition after play and apply it throughout the
+history of one partner $w$. We order the leaves of Maker's star at $w$
+by the time each joined it. Comparing two arrival times bounds threats
+from earlier leaves. The remaining threats would use more free edges
+at $w$ than are available. Appendix~\ref{app:ineq} gives the final calculation.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{proof}
+
+Set $b=\min\{\beta,3\}$. It suffices to play with $q=\lceil\sqrt{bn}\rceil$.
+With a larger bias Breaker simulates this game, replacing already taken
+edges by arbitrary free ones and taking the surplus arbitrarily. Every
+real Maker move stays legal in the simulation. Write $V=V(K_n)$. For $B\subseteq V$ put
+\[
+ a=1-2n/q^2,\qquad \tau=(1-2/b)/200\le a/200,\qquad \mass{B}=|B|/q^2 .
+\]
+Thus $\mass B$ measures the size of $B$ in units of $q^2$.
+Appendix~\ref{app:constants} fixes all constants before play, including
+$A,L,\eps,\lambda,\nu_1,R,\delta,m,b_1,E,\xi$ used below. In particular,
+$\theta'=\tau/4$, $c_0=\nu=\tau/16$, $\eta=\tau^2/64$,
+$\theta=\eta/2$ and $h=2/c_0$.
+
+\subsection{Counting Breaker's claims}
+
+Write $N(x),F(x)$ for the Maker and free neighbors of $x$ and
+$d(x)=|N(x)|/q$. Starting with no immediate win for Maker, a move $xy$
+creates exactly
+\[
+ T(x,y)=|N(x)\cap F(y)|+|N(y)\cap F(x)|
+\]
+immediate winning edges, counted just before the move. Breaker takes
+these threats, then makes $cq=q-T(x,y)$ further claims. Only these
+further edges are called \emph{claims} below. Breaker visits the endpoints
+in a fixed order. At each he makes up to $\lfloor\theta cq/2\rfloor$
+\emph{direct claims}, taking incident free edges of largest current $T$
+one at a time until he reaches this number or none remain. A potential
+directs the remaining claims. Ties follow a fixed order. If he cannot take
+all threats he plays arbitrarily, and on a short final turn he takes
+everything. A full turn includes $q$ Breaker edges. Times refer to
+ends of turns unless specified otherwise.
+
+A test assigns weights $g(f)\in[0,1]$ to free edges. The weights are
+initialized on the empty board and updated immediately after each Maker
+move. They then stay fixed through the next Maker move.
+Each increase on a surviving edge is at most $L/q$. Write $g(e)$ for the
+old weight on Maker's edge, $g(f)$ for the updated weight on a claim.
+
+\begin{step}[Counting claims]\label{step:count}
+For any fixed family of at most $e^{An}$ such tests depending only on
+past play, Breaker can ensure on every initial segment of full turns with $c\ge c_0$ throughout that
+\begin{equation}\label{eq:pay}
+ (1-\eta)\sum_{e\ {\rm Maker}} cq\,g(e)
+ \le\sum_{f\ {\rm claim}}g(f)+\eps n^2 .
+\end{equation}
+For each vertex the same holds for the indicator of its incident edges
+with error $\eps q^2$.
+\end{step}
+
+The proof of Step~\ref{step:count} in Appendix~\ref{app:rule} charges each
+test for Maker's moves and pays it back with claims. We include all
+rectangles $B\times C$, testing whether an edge has one end in $B$
+and the other in $C$. Applying \eqref{eq:pay} also to the square
+of $B\cap C$ accounts for both orientations of internal edges. The number
+of ordered Maker edges from $B$ to $C$ is therefore at most
+\begin{equation}\label{sparse}
+ (h/q)(|B||C|+2\eps n^2).
+\end{equation}
+At the $i$th Maker edge $xz$ at $x$, the threats incident to $x$ plus $cq$ number
+at least $q-i+1$. Summing and using the vertex test gives, for $d(x)\le1$,
+\begin{equation}\label{row}
+ \mass{F(x)}\le ((1-d(x))^2-a)/2+\eta+\eps .
+\end{equation}
+Indeed the loss $\eta\sum cq$ is at most $\eta q^2$. At $d(x)=1$ the
+right side of \eqref{row} is negative. Since $d(x)$ increases in steps
+of $1/q$, it can never reach $1$, so the bound applies throughout.
+
+Suppose for a contradiction that Maker wins. Some free pair must reach $T\ge(1-c_0)q$ at the
+end of a turn. Otherwise every reply blocks all wins. Up to and including the first
+such time all turns are full and $c\ge c_0$. The direct claims at the endpoints
+give the following amplification, proved in Appendix~\ref{app:rule}.
+
+\begin{step}[Finding many partners]\label{step:many}
+If Maker wins, at some time $s$ in this prefix a vertex $u$ has a set $W$ of
+$\lceil\lambda n\rceil$ free partners $w$ with $T(u,w)\ge(1-\theta')q$.
+\end{step}
+
+Fix $s,u,W$ as in Step~\ref{step:many}. Put $F=F_s(u)$, so $W\subseteq F$, and $S=\sqrt{a+2\mass F}\le1$.
+By \eqref{row}, $S\le1-d_s(u)+\tau/4$. Thus every $w\in W$ has at least
+$(S-\tau/2)q$ Maker neighbors in $F$.
+
+\subsection{A single partition for the history of a star}
+
+We divide the turns up to $s$ into consecutive intervals of
+$\lfloor\nu_1q^3\rfloor$ turns, shortening the last. There are at most
+$R$ intervals since $s\le n^2/(2q)\le q^3/8$. We use the free graphs at the
+interval boundaries and the directed graphs $H_l$ recording from each
+vertex its first $\lfloor l\nu q/4\rfloor$ Maker neighbors up to $s$
+(or all if fewer), $0\le l\le\lfloor4/\nu\rfloor$.
+Their respective mean densities are at most $1$ and $1/q$ by the turn count.
+
+Scott's theorem \cite[Theorems 4 and 10]{scott} gives a partition into an exceptional set $V_0$ of size
+at most $\delta n$ and at most $m$ classes of size at least $b_1n$, each
+in $W$, $F\setminus W$ or $V\setminus F$. In each graph we may discard
+ordered class pairs $(A,B)$ of total area $\sum |A||B|\le\delta n^2$.
+On the other pairs, restricting both classes to subsets of relative size at
+least $\delta$ changes the density by at most $\delta$ for free graphs
+and $h\delta/q$ for $H_l$. Appendix~\ref{app:partition} gives the precise
+theorem and deduction.
+
+We include two tests for every possible such partition and choice of $W$.
+For any ordered pair $(x,y)$ define the \emph{excess}
+\[
+ X(x,y)=\frac1q\sum_B
+ \pos{|N(y)\cap B\cap F(x)|-|N(y)\cap B|\,|F(x)\cap B|/|B|},
+\]
+where $B$ runs over the nonexceptional classes ($|B|\ge b_1n$) and
+$r_+=\max(r,0)$. This counts how far Maker's neighbors of $y$ are
+overrepresented in the part of each class still free to $x$, in units of $q$.
+On edges $wz$ with $w\in W$ and $z\notin W$ the tests use weights
+$\phi(X(w,z))$ and $\phi(X(z,w))$, respectively, and elsewhere both
+weights are zero. Here $\phi$ rises linearly from $0$ at $\nu$ to $1$
+at $2\nu$ and is constant outside. The tests use only the first $q$
+Maker neighbors at each vertex, which loses nothing through $s$ by \eqref{row}.
+
+There are at most $4^n$ rectangles. Each vertex has at most $m+1$ class
+labels including the exceptional set, and two choices for membership in $W$.
+Thus rectangles and excess tests together number at most $4^n+2(2m+2)^n\le e^{An}$.
+One update adds at most one neighbor and removes at most $q+1$ free
+neighbors. The subtracted terms before division by $q$ thus fall in total
+by at most $q(q+1)/(b_1n)\le8/b_1$. The weights rise by at most $L/q$.
+This bound also applies between an update and the next move.
+
+A \emph{join} is a Maker edge $wz$ played through time $s$ with
+$w\in W$ and $z\notin W$. It is bad if either excess exceeds $2\nu$
+just before that move. Appendix~\ref{app:partition} proves that
+in each direction at most $En^2$ pairs ever have excess above $\nu$.
+Each claim of positive weight uses one such pair permanently, whereas
+each bad join has old weight at least $1-L/q\ge1/2$ in one test.
+By \eqref{eq:pay} there are at most
+$8(E+\eps)n^2/(c_0q)\le\nu|W|q/8$ bad joins.
+
+\subsection{What one partner must satisfy}
+
+Put $Z=W\cup V_0$ and let $\cl$ consist of the classes outside $Z$.
+For $w\in W$ list its Maker neighbors outside $Z$ through $s$ as leaves
+$z_i$ in order of joining. Write $B_i$ for the class of $z_i$.
+Each integral over leaves denotes a finite sum with weight $1/q$ per leaf.
+We often omit indices and $\dd i$ in single integrals. The \emph{mass} of
+a set of leaves is the integral of its indicator, so the total mass is
+$D=\int1\le1$. A pair of leaves has weight $1/q^2$.
+We take all data just before each join. Set
+\[
+ s_i=1-d(z_i),\qquad x_i=|N(w)\cap F(z_i)|/q,\qquad
+ c_i=1-x_i-|N(z_i)\cap F(w)|/q .
+\]
+For $B\in\cl$ let $u_{iB},o_i(B)$ be the fractions of $B$ free to $w,z_i$
+respectively. Put $f_{iB}=|N(z_i)\cap B|/q$ and
+$r_{iB}=|N(z_i)\cap B\cap F(w)|/q$. Each vertex of $N(z_i)\cap B\cap F(w)$
+gives a new threat at $w$ and disappears from $F(w)$.
+
+\begin{step}[Choosing a partner]\label{step:partner}
+Some $w\in W$ has bad leaves of mass at most $\nu$, at most $2\nu q$ Maker
+neighbors in $Z$, and for every $B\in\cl$ satisfies
+\begin{equation}\label{capacity}
+ (1-\eta)\int_{B_i=B}c_i\dd i+\int r_{iB}\dd i\le\mass B+\xi .
+\end{equation}
+Moreover, putting $e_{ii}=0$ and $e_{ij}=\min\{o_i(B_j),o_j(B_i)\}$
+for $i\ne j$, we have
+\[
+ \int\pos{x_i-\int_{j<i} e_{ij}\dd j}\dd i\le6\nu .
+\]
+\end{step}
+
+To prove Step~\ref{step:partner}, we count claims and threats together
+in a rectangle for \eqref{capacity}. For the last assertion we compare
+free shares at a boundary between joins. If both joins fall in one
+interval, only the earlier leaf's losses since the preceding boundary
+matter. Appendix~\ref{app:sym} gives the counts.
+
+Keep this $w$. Set $n_{iB}=r_{iB}$ on good joins and zero on bad ones,
+$m_i=\sum_B n_{iB}$ and $c'_i=1-m_i-\min\{x_i,\int_{j<i}e_{ij}\dd j\}$.
+Then $c'_i\ge c_i\ge0$ and $\int(c'_i-c_i)\dd i\le6\nu+\nu+\mass Z\le8\nu$,
+since new threats use distinct vertices at $w$. Write $c$ for $c'$ below.
+The inner leaves ($z_i\in F$) have mass at least $S-\tau$.
+Summing \eqref{capacity} over all classes, over inner classes, and with
+weights $o_j(B)$, respectively, gives
+\begin{equation}\label{limits}
+ \int(c_i+m_i)\dd i\le(1-a)/2+2\tau,\quad
+ \int_{\rm inner}c\le(S^2-a)/2+\tau,\quad
+ \int e_{ij}c_i\dd i\le(s_j^2-a)/2+3\tau .
+\end{equation}
+Indeed the replacement costs at most $8\nu+\eta+m\xi\le\tau$, and
+$\sum_B o_j(B)\mass B$ is bounded by \eqref{row} at the join of $z_j$.
+
+The first inequality below follows from $X(w,z_i)$ for good joins
+and $n_{iB}=0$ for bad ones. The next two follow because taken edges
+remain taken and $q\le\tau b_1n$, respectively.
+\begin{equation}\label{chance}
+ \sum_B\pos{n_{iB}-f_{iB}u_{iB}}\le 2\nu,\quad
+ \mass B\,u_{iB}\le\mass B-\int_{j<i}n_{jB}\dd j,\quad
+ n_{iB}/q\le\tau\mass B .
+\end{equation}
+
+\subsection{The cost of new threats}
+
+By construction $c_i+m_i\ge1-\int_{j<i}e_{ij}\dd j$. Integrating, using
+symmetry and \eqref{limits}, gives
+$\iint(1-e_{ij})\dd i\dd j\le(1-D)^2-a+4\tau\le t^2$, where $t=1-D$.
+Put $K=1+(tD)^2$. Choose weights $0\le\chi_i\le1$ maximizing
+\[
+ \alpha=K^2z^2/2-\int\chi c,\qquad z=\int\chi .
+\]
+Compactness guarantees a maximizer. The inner indicator gives $\alpha\ge a/2-2\tau\ge a/4$
+by \eqref{limits}, so $0<Q=\sqrt{2\alpha}/K\le z\le D$.
+
+For each $j$ put $X_j=\int e_{ij}\chi_i\dd i$ and
+$O_j=\int e_{ij}(1-\chi_i)\dd i$. Comparing the maximum with the
+competitors $e_{ij}\chi_i$ and $\chi_i+e_{ij}(1-\chi_i)$ bounds
+$2\int e_{ij}\chi_i c_i\dd i$ below by $K^2(X_j^2-Q^2)_+$ and
+$2\int e_{ij}(1-\chi_i)c_i\dd i$ below by $K^2(O_j^2+2zO_j)$.
+Hence
+\[
+ s_j^2\ge K^2 A_j+a-6\tau,\qquad
+ A_j=O_j^2+2zO_j+(X_j^2-Q^2)_+ .
+\]
+Measure missing edges by $\omega_j=D-z/2-O_j-X_j/2$.
+Set $\Omega=D-(z+Q)/2$ and $\rho=K\sqrt{D^2-Q^2}$. The elementary
+estimate in Appendix~\ref{app:ineq} gives
+$\rho(\Omega-\omega_j)\le K\sqrt{A_j}\,\Omega$.
+Since $s_j\le1$, we have $s_j\ge K\sqrt{A_j}+(a-6\tau)/2$.
+
+Put $W'=\int\chi\omega$. It is at most $t^2/2$ since symmetrizing
+$\chi_j(1-\chi_i/2)$ gives $(\chi_i+\chi_j-\chi_i\chi_j)/2\le1/2$
+against $1-e_{ij}$. Take $y=\min\{1,W'/(z\Omega)\}$, or $1$ if
+$\Omega=0$. Thus $2yz\Omega\le t^2$ and
+\begin{equation}\label{need}
+ \int\chi s\ge z\bigl(\rho(1-y)+(a-6\tau)/2\bigr).
+\end{equation}
+For $y=1$ this uses only $s_j\ge(a-6\tau)/2$.
+Counting each unordered pair once gives
+$\int\chi_i\int_{j<i}e_{ij}\dd j\dd i\le\int\chi(O+X/2)$,
+since $\chi_i\le\chi_i+\chi_j-\chi_i\chi_j$. Consequently
+\begin{align*}
+ \mu:=\int\chi_i m_i\dd i
+ &\ge z-\int\chi c-z(D-z/2)+W'\\
+ &\ge N:=zt+\alpha-(K^2-1)z^2/2+yz\Omega .
+\end{align*}
+
+There is a second cost. Each new threat reduces the free share for later
+joins. For each class $B$ we start a sum $R_B$ at zero and add
+$b_i=\chi_i n_{iB}/(q\mass B)$ at join $i$. By \eqref{chance},
+$R_B\le1-u_{iB}$ before the addition and $b_i\le\tau$. Since new
+threats at $w$ use distinct vertices of $B$, we have $R_B+b_i\le1$.
+For $H(x)=\sum_{r=1}^6 x^r/r$ we have $H'(R_B)\le6$,
+$u_{iB}H'(R_B)\le1$ and
+$H(R_B+b_i)-H(R_B)\le H'(R_B)b_i+20b_i^2$ by Taylor's theorem.
+We sum with weights $\mass B$. The linear terms cost at most
+$\int\chi(1-s+6\tau)$ by \eqref{chance} and $\sum_B f_{iB}\le1-s_i$.
+The remainder costs at most $20\tau\mu\le20\tau z$. Jensen's inequality,
+adding zero with weight $1/2-\sum_B\mass B$, gives
+\[
+ L_6(\mu):=\tfrac12 H(2\mu)\le z-\int\chi s+26\tau z .
+\]
+But Appendix~\ref{app:ineq} gives $0\le N$ and
+$L_6(N)\ge z(1-\rho(1-y))$. By monotonicity and \eqref{need} this
+requires $(a-6\tau)/2\le26\tau$, contradicting $a\ge200\tau$.
+This proves the Breaker bound. The lower bound in the introduction
+and $\qtri(n)\le\lceil\sqrt{\beta n}\rceil$ for every fixed $\beta>2$
+and all sufficiently large $n$ give the limit.\qed
+
+\section{Formal verification}
+Lean proves all of Theorem~\ref{thm:main}. See \texttt{TriangleGame.main} in \texttt{Challenge.lean}.
+In \texttt{PlainGame.lean} Maker moves first and Breaker replies with $q$ free edges
+or all that remain. A win for Breaker excludes a Maker triangle after every legal history.
+The game allows $q=0$ as in Section~1. The upper bound concerns positive biases.
+In the namespace \texttt{StarGame}, \texttt{breaker\_wins\_all} gives the upper bound,
+\texttt{threshold} both bounds and \texttt{bias\_tendsto} the limit.
+Lean uses its own choices of constants and proves the partition directly, without
+Scott's general theorem. It checks the numerical contradiction
+(\texttt{TheoremM.theorem\_M}), including the calculation in Appendix~\ref{app:ineq}.
+The proof uses only propositional extensionality, classical choice and quotient soundness.
+See \texttt{lean/README.md} in the accompanying code repository for replay instructions.
+
+\begin{appendices}
+
+\section{Choice of constants}\label{app:constants}
+
+Here is one set of sufficient choices, in order. Write $b=\min(\beta,3)$ and
+\[
+ \tau=\frac{1-2/b}{200},\quad \theta'=\tau/4,\quad c_0=\tau/16,\quad
+ \eta=\tau^2/64,\quad \theta=\eta/2,\quad h=2/c_0,\quad p=\eta c_0/8.
+\]
+Take the least positive integer $k$ with
+$2^k/(k+2)^2>512(1+b^{-2})/((\theta')^2p)$. Set
+\begin{align*}
+ \gamma&=\theta'/(8(k+2)),&
+ \lambda&=\min\{\gamma pb/4,\tau^2/768\},&
+ \nu&=\tau/16,\\
+ \nu_2&=\nu_3=\nu/(16h),&
+ \nu_1&=\nu\nu_2/(64h),&
+ R&=\lceil1/\nu_1\rceil.
+\end{align*}
+Put $E=\nu c_0\lambda/128$ and take
+\[
+ \delta=\min\left\{\lambda,\frac{\nu}{100(R+1)h^2},
+                   \frac{E\nu^2\nu_3}{1000h}\right\},\qquad
+ K_0=\lfloor4/\nu\rfloor+R+2.
+\]
+Use $M$ from Scott's theorem with $K_0$ matrices, lower bound $2$ and
+tolerance $\delta^2/(100K_0)$. Set $m=3M$, $b_1=\delta/(16M)$ and
+\begin{align*}
+ U&=(R+3)(m+2)+R+1,&
+ \xi&=\frac{\nu}{100(R+1)(m+1)(h+1)},\\
+ A&=\log(4m+8),&
+ L&=(1+8/b_1)/\nu.
+\end{align*}
+Finally put $\epsilon=\min\{\eta,b_1^2/2,\delta/(4(m+1)^2),E,
+\lambda\xi/(32hU)\}$. Choose $n\ge\max\{16,M,1/\lambda\}$ large enough that
+$q=\lceil\sqrt{bn}\rceil\le2\sqrt n$ satisfies
+\[
+ \max\{2/\gamma,1/p,8/\nu,2L\}\le q\le \tau b_1n,\qquad
+ \nu_1q^3\ge2,
+\]
+and, with $\kappa_1=4\log n/(\epsilon q^2)$, $\kappa_2=2A/(\epsilon n)$
+and $\kappa=\max\{\kappa_1,\kappa_2\}$,
+\[
+ \kappa q\le\theta c_0/10,\qquad
+ 2L\kappa_2\le1/2,\qquad
+ (An+4\log n)/\kappa_2+2Ln^2/q\le\epsilon n^2.
+\]
+These hold eventually since $\kappa q\to0$ and the last left side divided
+by $n^2$ tends to $\epsilon/2$.
+\section{The potential and the direct claims}\label{app:rule}
+
+\begin{proof}[Proof of Step~\ref{step:count}]
+Each test starts with debt $P_g=0$. The rate $k_g$ from
+Appendix~\ref{app:constants} is $\kappa_1$ for vertex tests and
+$\kappa_2$ for the other tests. Their initial coefficients $w_g$
+are $1$ and $e^{-An}$, respectively. Put
+\[
+ \Phi=\sum_g w_ge^{k_gP_g},\qquad
+ V(f)=\sum_g w_g k_g e^{k_gP_g}g(f),\qquad M_*=\max_{f\ {\rm free}}V(f),
+\]
+where $M_*=0$ if no free edges remain. Write $\Phi_2$ for the
+contribution to $\Phi$ from tests other than vertex tests.
+
+In a turn with $C=cq$, Breaker adds $(1-\eta)C g(e)$ to each debt,
+updates the tests and multiplies the coefficients of all tests except
+vertex tests by $1-2L\kappa_2$. After taking threats and making direct
+claims, he uses each remaining claim on a free edge maximizing $V(f)$.
+Each claim $f$, including a direct one, subtracts $g(f)$ from each debt.
+Breaker resets negative debts to zero only at the end of the turn.
+
+Let $M_0$ and $M'$ denote the maximum before the turn and just before
+resetting. From $e^x\le1+x+x^2\le1+2x$ for $0\le x\le\kappa q$,
+the debt increase costs at most $(1-\eta)C(1+\kappa q)M_0$ in $\Phi$.
+The coefficient change saves at least $2L\kappa_2\Phi_2$, using the
+initial $\Phi_2$ of the turn. During the reply $V(f)$ cannot increase
+on edges that remain free. Thus
+\[
+ M'\le(1+2\kappa q)M_0+\Delta,\qquad
+ \Delta=(1+2\kappa q)L\kappa_2\Phi_2/q .
+\]
+The saving covers $q\Delta$. Each of at least $(1-\theta)C$ maximizing
+claims saves at least $(1-\kappa)M'$ by $1-e^{-x}\ge x(1-x)$.
+Hence the change of $\Phi+qM_*$ before resetting is at most
+\[
+ [(1-\eta)C(1+\kappa q)-q]M_0+
+ [q-(1-\theta)(1-\kappa)C]M'-q\Delta
+ \le(-\theta c_0+4\kappa q)qM_0\le0 .
+\]
+Here the coefficient of $M'$ is nonnegative. Resetting adds at most
+$(1+\kappa q)(n+1)$ to the combined potential. Including the initial
+value and at most $n^2/(2q)$ turns gives a bound $n^2(n+1)$.
+For vertex tests $\kappa_1P_g\le4\log n$. For other tests, using
+$\log(1-x)\ge-2x$ for $0\le x\le1/2$ gives
+$P_g\le(An+4\log n)/\kappa_2+2Ln^2/q\le\eps n^2$.
+Resets only raise debts, proving the claim.
+\end{proof}
+
+\begin{proof}[Proof of Step~\ref{step:many}]
+Set $g=\lfloor\gamma q\rfloor$, $H=\lfloor2pq\rfloor$ and
+$\ell=\lceil(1-\theta')q\rceil$. The allowance of $\lfloor\theta cq/2\rfloor$ direct claims at each endpoint is at
+least $H$. Since $g\ge\gamma q/2$, $H\ge pq$ and $n\le q^2/b$,
+\[
+ gH/2\ge\lambda n,\qquad n^2/(2q)<2^k g^2H,\qquad
+ \ell+(k+1)(3g+1)+4g\le(1-c_0)q .
+\]
+For the last inequality use $1\le\gamma q/2$ and the formula for $\gamma$.
+
+A visit to $x$ is a Maker move at $x$. While $xy$ remains free, $T(x,y)$
+rises by at most one per visit to either end and never otherwise.
+Call an interval hot at $x$ at level $l$ if it contains at least $2g$
+visits to $x$ and a single free pair $xy$ has $T\ge l$ throughout,
+including the initial and final positions. At the first high pair of the
+main proof take the last crossing up to $\ell+(k+1)(3g+1)$.
+From the position just after this crossing there are at least $4g$
+further visits to the ends, so one end gives a hot interval.
+
+Suppose an interval is hot at $x$ at level $l+3g+1$. Split off two
+disjoint subintervals of turns with $g$ visits each and keep the shorter.
+The witness pair survives, so every visit makes at least $H$ direct
+claims at $x$. The chosen partners are distinct, and each had $T\ge l+3g$
+with $x$ before that turn, since the current maximum dominates the
+witness and the move added at most one. If at least $gH/2$ of them
+had $T\ge l$ at the start of the shorter subinterval we are done. Otherwise
+at least $gH/2$ crossed up to $l$ in that subinterval. After its last crossing
+each had at least $2g$ visits before its removal, since $x$ had at most
+$g$. Thus any such partner gives a hot subinterval at level $l$, with
+$x$ as witness. Counting visits at both ends, the subinterval has length
+at least $g^2H/2$, so the original hot interval has length at least $g^2H$.
+After $k$ halvings the length is strictly smaller than this, forcing
+success at or above $\ell$.
+\end{proof}
+
+\section{Simultaneous regularity and the excess tests}\label{app:partition}
+
+\noindent\textbf{Scott's simultaneous regularity theorem} \cite[Theorems 4 and 10]{scott}. \begingroup\itshape
+For $0<\sigma<1$ and positive integers $l,k$ there is $M$ such that
+any $k$ nonnegative matrices of the same dimensions, both at least $M$,
+have common row and column partitions as follows. On each side an
+exceptional part contains less than a $\sigma$ fraction of the indices.
+The remaining parts on each side have equal size, with $P$ row parts
+and $Q$ column parts, $l\le P,Q\le M$. For each matrix at most
+$\sigma PQ$ nonexceptional blocks fail the following condition.
+Restricting rows and columns to subsets each of relative size at least
+$\sigma$ changes the block mean by at most $\sigma$ times the whole matrix mean.
+For square matrices on the same index set the two partitions can coincide.
+\par\endgroup
+
+Zero matrices satisfy the condition automatically. Scott normalizes each
+other matrix to have mean one. His energy sums a convex function of
+the block means, weighted by block area. The function is quadratic near
+zero and linear beyond a cutoff. If too many blocks fail the condition,
+Scott shows that enough of them have moderate mean to give a strict
+energy increase by splitting along the subsets witnessing failure.
+For square matrices he splits a block and its transpose together, using
+the gain in just one orientation if necessary. Thus the partitions can
+coincide even for directed graphs. We take the common refinement of
+these splits across all $k$ matrices on both axes. By convexity no block
+loses energy under further refinement, so the total increases before
+Scott restores equal part sizes.
+
+We apply Scott's theorem with $\sigma=\delta^2/(100K_0)$, $l=2$, padding to $K_0$
+graphs with zero matrices. A nonexceptional part has size between
+$n/(2M)$ and $2n/P$ for $P$ parts. Split it by $W,F\setminus W,V\setminus F$,
+moving pieces smaller than $\delta/8$ of the parent to the exception.
+The exception has size at most $(\sigma+3\delta/8)n$, and retained
+pieces have size at least $b_1n$. The union of irregular parent blocks
+has area at most $4K_0\sigma n^2$. Elsewhere both the child and any
+restriction of relative sizes at least $\delta$ occupy at least
+$\delta^2/8$ on each parent side. Comparing both means to the parent
+costs at most $2\sigma$ times the whole mean. This proves the partition
+property, also for arbitrary upper bounds on the means in place of the
+actual means.
+
+\paragraph{Counting pairs over all times.}
+Fix $w$ and one $H_l$. Write $P_z$ for its out-neighbors and
+$d_{AB}$ for its density on classes $A,B$, set to zero on irregular
+pairs. By \eqref{sparse} and $2\eps\le b_1^2$, $d_{AB}\le2h/q$.
+For $z\in A$ and any $Y\subseteq V$ put
+\[
+ U_z(Y)=\sum_B\pos{|P_z\cap B\cap Y|-|P_z\cap B|\,|B\cap Y|/|B|},
+ \qquad V_z=\sum_B\pos{|P_z\cap B|-d_{AB}|B|}.
+\]
+Here all classes outside $V_0$ count. We claim
+\begin{equation}\label{dev}
+ \sum_{z\notin V_0}(U_z(Y)+V_z)\le12h\delta n^2/q .
+\end{equation}
+For a block let $J\subseteq A$ be the rows with positive summand in
+$U_z(Y)$. On a regular block with $|J|\ge\delta|A|$ and
+$|Y\cap B|\ge\delta|B|$, comparing $J\times(Y\cap B)$ and $J\times B$
+to the block mean costs at most $2h\delta|A||B|/q$. For a smaller
+set use \eqref{sparse}, giving $h(\delta|A||B|+2\eps n^2)/q$.
+For irregular blocks replace $\delta$ by $1$ in this last bound.
+The same estimates hold for $V_z$ by comparing its positive rows
+on $B$ to the block. Sum using the irregular area and
+$2m^2\eps\le\delta/2$ to get \eqref{dev}.
+
+Along the decreasing chain $F(w)$, including moments just after Maker
+moves, retain the first set and then the next set after each loss
+exceeding $\nu_3n$ since retention. There are at most $1+1/\nu_3$
+retained sets. At any time $F(w)=Y\setminus\Delta$ for such a set
+with $|\Delta|\le\nu_3n$. The subtracted terms in $U_z$ fall by at most
+$V_z+2h\nu_3n/q$. Choose $l$ by rounding $4d(z)/\nu$ down.
+Replacing $P_z$ by the current neighbors adds at most $\nu q/4+1$.
+Thus $X(w,z)>\nu$ entails $U_z(Y)+V_z\ge\nu q/2$ for some level
+and retained set. Counting $V_0$ in full, \eqref{dev} gives at most
+\[
+ \delta n+(5/\nu)(2/\nu_3)\frac{24h\delta n^2}{\nu q^2}
+ \le En
+\]
+possible $z$. For the reverse bound fix $z\notin W$, use the chain $F(z)$,
+approximate $N(w)$ by the out-neighbors in $H_l$ and sum over $z$.
+
+\section{Comparing the two times of arrival}\label{app:sym}
+
+\begin{proof}[Proof of Step~\ref{step:partner}]
+For a fixed $B$, let $W_1$ be the partners violating \eqref{capacity}.
+Apply \eqref{eq:pay} to $W_1\times B$ and add the new threats counted
+there. They are distinct from the claims, so
+$|W_1|\xi q^2\le\eps n^2$. Also, for any fixed set $Y$, at most
+$2h\eps n/\xi$ partners violate
+\begin{equation}\label{crowd}
+ |N_s(w)\cap Y|/q\le h\mass Y+\xi .
+\end{equation}
+Indeed apply \eqref{sparse} to the violators and $Y$.
+
+Use \eqref{crowd} for $Z$, each $B\in\cl$, and the following sets.
+For each boundary $r$ and $B$, let $E_{rB}$ consist of vertices outside
+$Z$ whose class makes an irregular free block with $B$ or whose free
+share in $B$ differs from the block density by more than $\delta$.
+In a regular block each sign of deviation affects at most a $\delta$
+fraction of rows, by taking those rows as a restriction. Thus
+$\sum_B\mass B\mass{E_{rB}}\le3\delta$.
+For each interval $r$ let $A_r$ consist of vertices losing more than
+$\nu_2q^2$ free neighbors during it. Counting endpoints gives
+$|A_r|\le2\nu_1q^3(q+1)/(\nu_2q^2)\le4\nu_1q^2/\nu_2$.
+There are at most $U$ requirements including \eqref{capacity}.
+Their exceptions total at most $2hU\eps n/\xi\le|W|/16$.
+At most $|W|/8$ partners have more than $\nu q$ bad joins. Choose a
+remaining $w$. It has at most $(3h\lambda/2+\xi)q\le2\nu q$ neighbors
+in $Z$, by $|Z|\le3\lambda n$.
+
+For good $i$, the bound on $X(z_i,w)$ now gives
+$x_i\le\int_{j<i}o_i(B_j)\dd j+2\nu+2\nu$.
+For $j<i$ with a boundary between the joins, monotonicity bounds
+$o_i(B_j)$ above and $o_j(B_i)$ below by the corresponding shares
+at that boundary. Except on the sets $E_{rB}$, the two boundary shares
+differ by at most $2\delta$, since free edges are undirected.
+The total exceptional pair mass in either orientation combined is at most
+\[
+ 2(R+1)\sum_B(h\mass B+\xi)(h\mass{E_{rB}}+\xi)
+ \le 2(R+1)(3h^2\delta+(m+1)h\xi+m\xi^2),
+\]
+where the sum on the left uses the worst boundary $r$.
+
+If both joins lie in interval $r$, compare at its left boundary instead.
+For $z_j\notin A_r$, let $l_B$ be its loss in $B$ from that boundary to its join.
+Integrating the additional error over $i$ gives at most
+$\sum_B(h\mass B+\xi)l_B/|B|\le h\nu_2+m\xi$, still valid after integration over $j$ since $D\le1$.
+For $z_j\in A_r$ multiply the mass of later leaves in that interval by
+$h\mass{A_r}+\xi$ and sum over intervals, obtaining at most
+$4h\nu_1/\nu_2+\xi$ in all. The exceptional pair bound, $2\delta$,
+$h\nu_2+m\xi$ and $4h\nu_1/\nu_2+\xi$ sum to less than $\nu$ by
+Appendix~\ref{app:constants}. Allowing another $\nu$ for bad leaves
+proves the stated $6\nu$ bound.
+\end{proof}
+
+\section{Two numerical inequalities}\label{app:ineq}
+
+\paragraph{One leaf.}
+Set $A=D/z$, $r=Q/z$, $p=O_j/z$ and $d=(X_j/z-r)_+/2$.
+Then $A\ge1$, $0\le p\le A-1$ and $0\le d\le(1-r)/2$.
+To prove $\rho(\Omega-\omega_j)\le K\sqrt{A_j}\,\Omega$ it suffices,
+after replacing $(X_j-Q)/2$ by its positive part and squaring, to show
+\[
+ (p^2+2p+4d(r+d))(A-(1+r)/2)^2-(A^2-r^2)(p+d)^2\ge0 .
+\]
+This is concave in $p$. At $p=0$ factor out $d$, and at $p=A-1$
+factor out $g=(1-r)/2-d$. Each quotient is affine in $d$.
+Writing $\Delta=A-(1+r)/2$, the first quotient at $d=0,(1-r)/2$ equals
+$4r\Delta^2$ and
+$(A-1)((A-1)(3+5r)+2(1-r)(1+2r))/2$.
+The second at $g=0,(1-r)/2$ equals
+$2\Delta((A-1)^2+r(1-r))$ and
+\[
+ (A-1)\bigl(1-r+5(A-1)(1-r)/2+2(A-1)^2\bigr).
+\]
+All are nonnegative.
+
+\paragraph{The finite calculation.}
+In this calculation only, write $c=z/D$, $r=Q/z$, $k=(tD)^2$, $K=1+k$ and
+\[
+ B=1-c(1+r)/2,\quad
+ J=N/z=t+D\bigl(yB+c(K^2r^2-2k-k^2)/2\bigr).
+\]
+Then $J\ge t-(1+k/2)k\ge0$ since $tD\le1/4$.
+Put $P(x)=1/2+x/8+x^2/16+5x^3/16$. On $[0,1]$,
+$\sqrt{1-x}\ge1-xP(x)$ since
+\[
+ 1-x-(1-xP(x))^2=x^4(1-x)(140+56x+35x^2+25x^3)/256 .
+\]
+Substituting this lower bound at $x=(cr)^2$ gives
+\[
+ \frac{L_6(N)-z(1-\rho(1-y))}{z^2}\ge G(t,c,r,y),
+\]
+where, with $N=c(1-t)J$,
+\begin{align*}
+ G={}&Kr^2(K/2-(1-y)cP((cr)^2))
+       +k((1-y)/c-1-k/2)-y(1+r)/2\\
+     &+J^2(1+N(4/3+N(2+N(16/5+16N/3)))).
+\end{align*}
+The Lean theorem \texttt{TheoremM.G\_nonneg} gives $G\ge0$ for $0\le t,r,y\le1$, $0<c\le1$ and
+$2c(1-t)^2yB\le t^2$. The constraint is precisely $2yz\Omega\le t^2$.
+
+For $t\le1/16$ and either $c\le1/2$ or $r\le3/10$, the proof is symbolic
+(\texttt{G\_small\_c}, \texttt{G\_small\_q}). The remaining region is
+covered by four boxes $2^{-j}\le t\le2^{1-j}$ for $j=1,\ldots,4$ and
+one box with $0\le t\le1/16$, $c\ge1/2$, $r\ge314572/2^{20}$,
+all other bounds those of the unit cube. The checker uses nonnegative
+integers in units of $2^{-20}$. For a product of two stored integers,
+it divides the product by $2^{20}$ and takes the floor for the lower
+bound or the floor plus one for the upper bound. It first compares a strict upper
+bound for $t^2$ with a lower bound for the constraint's left side.
+Otherwise it bounds $t(1-t)$ at the endpoints and at $1/2$ if present,
+bounds the signed parenthetical terms separately, and evaluates the
+last polynomial from below by nested multiplication, using $J\ge0$.
+Division by $c$ in the lower bound uses the upper endpoint of $c$.
+
+A box passes if infeasible or if the lower bound for $G$ is nonnegative.
+Otherwise the checker bisects the side of largest width weighted by $(10,7,7,10)$
+in the order $(t,c,r,y)$, resolving ties in that order and including
+the rounded-down midpoint in both children. Both must pass. The recursion
+starts with allowance $45$, subtracts one on descent and fails at zero.
+The five evaluations use kernel reduction. The soundness proof verifies
+the rounding inequalities and coverage, so no floating-point comparison
+enters the conclusion.
+\end{appendices}
+
+\begin{thebibliography}{99}
+\bibitem{bs} J. Balogh and W. Samotij,
+\href{https://doi.org/10.37236/559}{On the Chvátal--Erdős triangle game},
+\emph{Electron. J. Combin.} 18 (2011), P72.
+\bibitem{beck} J. Beck,
+\href{https://doi.org/10.1007/BF01897304}{Remarks on positional games. I},
+\emph{Acta Math. Acad. Sci. Hungar.} 40 (1982), 65--71.
+\bibitem{bl} M. Bednarska and T. Łuczak,
+\href{https://doi.org/10.1007/s004930070002}{Biased positional games for which random strategies are nearly optimal},
+\emph{Combinatorica} 20 (2000), 477--488.
+\bibitem{ce} V. Chvátal and P. Erdős,
+\href{https://users.renyi.hu/~p_erdos/1978-06.pdf}{Biased positional games},
+\emph{Ann. Discrete Math.} 2 (1978), 221--229.
+\bibitem{gs} C. Glazik and A. Srivastav,
+\href{https://doi.org/10.1016/j.ejc.2022.103536}{A new bound for the Maker--Breaker triangle game},
+\emph{European J. Combin.} 104 (2022), 103536.
+\href{https://arxiv.org/abs/1812.01382v1}{arXiv:1812.01382v1}.
+\bibitem{budget} S. Lüderssen, F. Nießen and S. Rathke,
+Maker Breaker Games on a Budget, \href{https://arxiv.org/abs/2609.38138v1}{arXiv:2609.38138v1} (2026).
+\bibitem{nesan} S. Nesan,
+\href{https://github.com/snesan821/triangle-game/blob/ccd7bc62ee574a0662667ffff2e7bafabd046044/paper.pdf}{Two stars and a cut in the Maker--Breaker triangle game},
+GitHub preprint, December 27, 2026.
+\bibitem{scott} A. Scott,
+\href{https://doi.org/10.1017/S0963548310000490}{Szemerédi's Regularity Lemma for matrices and sparse graphs},
+\emph{Combin. Probab. Comput.} 20 (2011), 455--466.
+\href{https://arxiv.org/abs/1010.0628v2}{arXiv:1010.0628v2}.
+\end{thebibliography}
+\end{document}

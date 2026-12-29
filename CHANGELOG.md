@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## p-groups-fixed-generators v2 (December 28, 2026)
+
+- Corrected the description of the limit in Section 3 and restored credit for the earlier bounds. Clarified the two generator counts and the chain argument. The results and Lean proofs are unchanged.
+
 ## scottish-115 v1 (December 28, 2026)
 
 - The paper dated December 28, 2026 gives minimal homeomorphisms on three-dimensional space and on the same space minus a point, using forward and inverse iterates together.

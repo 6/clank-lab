@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sides of the 1995 patterns, in interval arithmetic (needs mpmath). Side = m-1+s. Notation as in Section 5 of the paper."""
+from pathlib import Path
 from mpmath import iv, mp
 iv.dps = 60; mp.dps = 60
 r3 = iv.sqrt(iv.mpf(3))
@@ -65,7 +66,43 @@ RIPPLE = [(30, 7, 2, "0.150761500215428"), (37, 8, 4, "0.132739196122383"), (56,
           (79, 12, 6, "0.0871159038791759"), (93, 13, 4, "0.07978572868437232"), (106, 14, 7, "0.0742982999063026"), (254, 22, 11, "0.0467170396481042")]
 CAGE = [(29, 3, "0.152172645377571"), (46, 4, "0.117208402974392"), (67, 5, "0.0952213722318656"), (92, 6, "0.0801405249366249"), (121, 7, "0.0691630188894699")]
 
+def check_table(source, records):
+    """Compare both halves of Table 1 in the paper with the exact input strings."""
+    headings = {"1": "$n=T(2k)+1$ and $T(2k+1)+1$", "2": "$n=T(3k+1)+2$"}
+    table, label, _ = source.partition(r"\label{tab:layers}")
+    halves = table.rsplit(r"\begin{table}", 1)[-1].split(r"\begin{tabular}")[1:]
+    if not label or len(halves) != 2:
+        raise ValueError("expected both halves of Table 1")
+    for (gain, heading), half in zip(headings.items(), halves):
+        expected = [r"\multicolumn{4}{c}{" + heading + r"}\\",
+                    r"$k$ & $M$ & $R$ & $\varepsilon$\\", r"\midrule"]
+        for record in records:
+            g, first, last, m, depth, eps, *_ = record.split()
+            if g != gain:
+                continue
+            span = rf"$\ge{first}$" if last == "-" else f"${first}$--${last}$"
+            expected.append(rf"{span} & ${m}$ & ${depth}$ & ${eps}$\\")
+        body = half.split(r"\toprule", 1)[-1].split(r"\bottomrule", 1)[0]
+        if body.strip().splitlines() != expected:
+            raise ValueError(f"Table 1 disagrees with layers.txt for gain {gain}")
+
+
+def check_printed_table():
+    here = Path(__file__).resolve().parent
+    paper = (here.parent / "paper" / "paper.tex").read_text(encoding="utf-8")
+    rows = [line for line in (here / "layers.txt").read_text().splitlines()
+            if line and not line.startswith("#")]
+    check_table(paper, rows)
+    try:
+        check_table(paper.replace("$1468$ & $9$", "$1469$ & $9$", 1), rows)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a changed Table 1 cell went undetected")
+    print("Table 1 matches all layer records and a changed cell was rejected", flush=True)
+
 def main():
+    check_printed_table()
     b = cage_bound(); print("D(s) - 7/2 - s/2 on [0, 0.1548] is at least", mp.nstr(b, 6)); assert b > 1.37
     for n, m, p, v in RIPPLE:
         d = 1 / (m - 1 + excess(lambda s: ripple(p, s) - (3 - s) / 2, "0.1548", "0.8"))

@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## veronese-syzygies v1 (December 29, 2026)
+
+- Proves the Ottaviani–Paoletti bound for degrees six through thirteen in all dimensions over the complex numbers.
+- Gives linearity through step $\lfloor(5d+7)/2\rfloor$ for $d\ge14$.
+- Includes a written proof, Lean proofs of twenty arithmetic lemmas and finite arithmetic checks. This work has not yet been reviewed by experts.
+
 ## circle-grids v1 (December 29, 2026)
 
 - Proves Ruda's bound of π/4 for the fraction of any rectangle covered by nine or ten equal disks with disjoint interiors. Square grids attain it.

@@ -9,6 +9,7 @@ Zenodo records.
 - Proves the Ottaviani–Paoletti bound for degrees six through thirteen in all dimensions over the complex numbers.
 - Gives linearity through step $\lfloor(5d+7)/2\rfloor$ for $d\ge14$.
 - Includes a written proof, Lean proofs of twenty arithmetic lemmas and finite arithmetic checks. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25756191](https://doi.org/10.5281/zenodo.25756191)
 
 ## circle-grids v1 (December 29, 2026)
 

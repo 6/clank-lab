@@ -7,6 +7,7 @@ Zenodo records.
 ## p-groups-fixed-generators v2 (December 28, 2026)
 
 - Corrected the description of the limit in Section 3 and restored credit for the earlier bounds. Clarified the two generator counts and the chain argument. The results and Lean proofs are unchanged.
+- Zenodo: [10.5281/zenodo.25738334](https://doi.org/10.5281/zenodo.25738334)
 
 ## scottish-115 v1 (December 28, 2026)
 

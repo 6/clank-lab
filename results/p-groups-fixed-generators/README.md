@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25717807](https://doi.org/10.5281/zenodo.25717807)
+Archived on Zenodo: [doi:10.5281/zenodo.25738334](https://doi.org/10.5281/zenodo.25738334)
 
 Every theorem and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main result's wording with its Lean statement.
 
@@ -48,6 +48,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Counting p-groups with a fixed number of generators}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/p-groups-fixed-generators-v2/results/p-groups-fixed-generators}},
-  doi          = {10.5281/zenodo.25717807}
+  doi          = {10.5281/zenodo.25738334}
 }
 ```

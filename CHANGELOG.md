@@ -14,6 +14,7 @@ Zenodo records.
 
 - Answers Open Problems 7 and 9 of Kopotun, Leviatan, Prymak and Shevchuk. For each shape order, one smooth function violates the derivative bound by arbitrarily large factors.
 - Lean checks the lower bound and both answers. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25755729](https://doi.org/10.5281/zenodo.25755729)
 
 ## gompf-matrices v1 (December 29, 2026)
 

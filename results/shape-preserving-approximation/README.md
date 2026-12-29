@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25755729](https://doi.org/10.5281/zenodo.25755729)
+
 Every theorem, proposition and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. In review, before the last fixes, an independent AI reader compared the main results' wording with their Lean statements; some supporting results' wording was not separately compared.
 
 [The geometric proofs](lean/SurveyShape.lean) use the survey’s shape classes for both the function and its polynomial approximants. Lean [derives the upper bound and the negative answers to Problems 6 and 8](lean/Consequences.lean) from two published estimates in the survey, (9) and the classical derivative estimate in Section 10. Lean takes these estimates as hypotheses. Theorems 1–3, Lemmas 4–6 and the positive case of Problem 8 use neither.
@@ -50,6 +52,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Answers to Kopotun, Leviatan, Prymak and Shevchuk on shape-preserving polynomial approximation}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/shape-preserving-approximation-v1/results/shape-preserving-approximation}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/shape-preserving-approximation-v1/results/shape-preserving-approximation}},
+  doi          = {10.5281/zenodo.25755729}
 }
 ```

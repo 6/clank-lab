@@ -9,6 +9,7 @@ Zenodo records.
 - The abstract now opens with Graham and Lubachevsky’s 1995 prediction and Chung and Graham’s 2009 conjecture.
 - The paper explains the construction and how the 1995 drawings give the contact equations. It corrects the link to the accompanying files.
 - The paper and README clarify which steps Lean verifies. The mathematical results and checks are unchanged.
+- Zenodo: [10.5281/zenodo.25743547](https://doi.org/10.5281/zenodo.25743547)
 
 ## oriented-tree-symmetry v1 (December 29, 2026)
 

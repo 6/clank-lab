@@ -10,7 +10,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25733807](https://doi.org/10.5281/zenodo.25733807)
+Archived on Zenodo: [doi:10.5281/zenodo.25743547](https://doi.org/10.5281/zenodo.25743547)
 
 ## Abstract
 
@@ -63,6 +63,6 @@ Paolo Amore published [numerical packings](https://doi.org/10.5281/zenodo.757407
   title = {{Disproof of the Graham--Lubachevsky tightness conjecture for disk packings in triangles}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/triangle-packing-families-v4/results/triangle-packing-families}},
-  doi          = {10.5281/zenodo.25733807}
+  doi          = {10.5281/zenodo.25743547}
 }
 ```

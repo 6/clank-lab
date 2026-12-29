@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves that with Maker moving first and no saving, the least bias that lets Breaker prevent a triangle on n vertices is asymptotic to √(2n).
 - Includes the paper and Lean proofs of both bounds and the limit.
+- Zenodo: [10.5281/zenodo.25735000](https://doi.org/10.5281/zenodo.25735000)
 
 ## triangle-packing-families v3 (December 28, 2026)
 

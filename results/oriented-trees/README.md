@@ -12,6 +12,8 @@ Written proof, with the idempotent case checked in Lean under two algebraic hypo
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25738968](https://doi.org/10.5281/zenodo.25738968)
+
 ## Abstract
 
 We prove Jakub Bulín's conjecture on oriented trees, posed as a question at the 2011 Toronto workshop on Algebra and CSPs. If a finite oriented tree has a Taylor polymorphism, its polymorphism algebra generates a congruence meet-semidistributive variety. This extends Bulín's theorem for the subclass called special trees. An affine quotient of a subalgebra would force two walks to leave a vertex along different branches and one to return before the other. Comparing the walks in every band of heights rules this out. Lean checks the theorem for idempotent polymorphisms under two algebraic hypotheses.
@@ -48,6 +50,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Proof of Bulín's conjecture on polymorphisms of finite oriented trees}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/oriented-trees-v1/results/oriented-trees}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/oriented-trees-v1/results/oriented-trees}},
+  doi          = {10.5281/zenodo.25738968}
 }
 ```

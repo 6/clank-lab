@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## oriented-trees v1 (December 28, 2026)
+
+- The December 28, 2026 paper proves Bulín's conjecture for all finite oriented trees, answering Problem 18 in Maróti's September 24, 2011 Toronto list and Problem 19 in Barto's September 30 update.
+- Lean checks the idempotent theorem for all trees and separately for triads under two algebraic hypotheses. The companion includes finite tests of synchronization, affine fibers and pairs of walks.
+
 ## p-groups-fixed-generators v2 (December 28, 2026)
 
 - Corrected the description of the limit in Section 3 and restored credit for the earlier bounds. Clarified the two generator counts and the chain argument. The results and Lean proofs are unchanged.

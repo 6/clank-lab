@@ -15,6 +15,7 @@ Zenodo records.
 - Proves Ruda's bound of π/4 for the fraction of any rectangle covered by nine or ten equal disks with disjoint interiors. Square grids attain it.
 - Bounds each coordinate error near equality. Classifies all packings that attain equality. The proofs are checked in Lean from the definitions.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25756050](https://doi.org/10.5281/zenodo.25756050)
 
 ## shape-preserving-approximation v1 (December 29, 2026)
 

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## scottish-115 v1 (December 28, 2026)
+
+- The paper dated December 28, 2026 gives minimal homeomorphisms on three-dimensional space and on the same space minus a point, using forward and inverse iterates together.
+- Includes Lean proofs of both existence theorems and the construction on the three-sphere. The punctured example extends to fix the missing point.
+
 ## triangle-game v1 (December 28, 2026)
 
 - Proves that with Maker moving first and no saving, the least bias that lets Breaker prevent a triangle on n vertices is asymptotic to √(2n).

@@ -12,6 +12,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25741154](https://doi.org/10.5281/zenodo.25741154)
+
 ## Abstract
 
 Every finite oriented tree with a commutative idempotent binary polymorphism has totally symmetric idempotent polymorphisms of every positive arity. This settles the finite case of a question from the Toronto workshop on algebra and constraint satisfaction. One map on nonempty vertex sets induces these operations in every positive arity. We construct it by adapting Bulín's rooting argument to control walks in a tree of vertex classes. Lean verifies the main theorem.
@@ -55,6 +57,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A commutative idempotent binary polymorphism suffices for totally symmetric polymorphisms on finite oriented trees}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/oriented-tree-symmetry-v1/results/oriented-tree-symmetry}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/oriented-tree-symmetry-v1/results/oriented-tree-symmetry}},
+  doi          = {10.5281/zenodo.25741154}
 }
 ```

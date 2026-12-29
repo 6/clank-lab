@@ -13,6 +13,7 @@ Zenodo records.
 
 - Iwaki's trace-70 matrix cannot reach the trace-2 example by Gompf's moves. This disproves Conjecture 3.6 for matrices.
 - Lean proves the reduction to finite tests. Python checks the ray certificate. The correspondence between them is a written argument. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25755269](https://doi.org/10.5281/zenodo.25755269)
 
 ## plane-paths-and-cycles v1 (December 29, 2026)
 

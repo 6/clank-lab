@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25755269](https://doi.org/10.5281/zenodo.25755269)
+
 ## Abstract
 
 In 2010 Robert Gompf asked whether conjugacy and certain matrix multiplications connect all Cappell–Shaneson matrices, which are used to construct homotopy 4-spheres. We disprove this conjecture in Section 1 by combining a reduction proved in Lean with a certificate checked by exact integer arithmetic. Every matrix reachable from a trace-70 example listed by Iwaki has trace at least 70 or at most −65. This excludes the entire interval from −64 through 69, where Kim and Yamada proved that all Cappell–Shaneson matrices are equivalent. We group moves into arithmetic progressions of traces and show how to eliminate excursions beyond a fixed trace interval, however high they go. The smooth types of the associated homotopy 4-spheres remain undecided.
@@ -44,6 +46,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Disproof of Gompf's conjecture on Cappell--Shaneson matrices}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/gompf-matrices-v1/results/gompf-matrices}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/gompf-matrices-v1/results/gompf-matrices}},
+  doi          = {10.5281/zenodo.25755269}
 }
 ```

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## triangle-game v1 (December 28, 2026)
+
+- Proves that with Maker moving first and no saving, the least bias that lets Breaker prevent a triangle on n vertices is asymptotic to √(2n).
+- Includes the paper and Lean proofs of both bounds and the limit.
+
 ## triangle-packing-families v3 (December 28, 2026)
 
 - Adds Lean proofs of Theorem 1, the uniform construction, Oler's triangle bound, Lemmas 3–5 and Proposition 11. Theorem 2 was already formalized in v2. Kernel proofs replace the compiled checks of the odd ripple, the cage and all 23 certificates. All eleven numbered statements use only standard axioms.

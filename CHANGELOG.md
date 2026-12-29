@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## pasotti-pellegrini v1 (December 29, 2026)
+
+- The December 28, 2026 paper proves the Pasotti–Pellegrini conjecture for every odd order, including Bacher's case of lengths coprime to the order.
+- Includes Lean proofs of both directions for a prescribed hole and for unordered edges.
+
 ## veronese-syzygies v1 (December 29, 2026)
 
 - Proves the Ottaviani–Paoletti bound for degrees six through thirteen in all dimensions over the complex numbers.

@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Proof of the Pasotti–Pellegrini conjecture on near 1-factors with prescribed edge lengths}
+}
+\newtheorem{theorem}{Theorem}
+\title{Proof of the Pasotti–Pellegrini conjecture on near 1-factors with prescribed edge lengths}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Pasotti and Pellegrini's conjecture on pairing all but one prescribed vertex among $v=2n+1$ vertices around a circle. A list of $n$ cyclic distances in $[1,n]$ is realizable if and only if, for every positive divisor $e$ of $v$, at most $(v-e)/2$ entries are multiples of $e$. This includes Bacher's conjecture for lengths coprime to $v$. A reflection argument adapted from Hou, Hu and Wang reduces the problem to matching along coordinate lines in a grid of odd side lengths. After reserving the one-dimensional cubes, we pair axes with odd remaining edge counts and use determinants to match the remaining vertices in binary cubes. Lean checks both directions of the characterization.
+
+This work has not yet been reviewed by experts. The proof, the Lean formalization and the text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent MSC 2020: 05C70, 05C25. arXiv subject: math.CO.
+
+\section{Introduction}
+
+Place the vertices $0,\ldots,v-1$ of $K_v$ in order around a circle. Give edge
+$\{x,y\}$ length $\min(|x-y|,v-|x-y|)$. A near $1$-factor is a matching
+leaving just one vertex, the \emph{hole}, uncovered.
+
+\begin{theorem}\label{thm:main}
+Let $v=2n+1$ with $n\ge0$, fix any vertex $h$, and let $d_1,\ldots,d_n$ be integers in $[1,n]$, with repetitions allowed. There is a near $1$-factor
+with hole $h$ and this multiset of edge lengths if and only if
+\begin{equation}\label{bound}
+  \#\{i:e\mid d_i\}\le (v-e)/2 \qquad\text{for every positive divisor $e$ of $v$.}
+\end{equation}
+\end{theorem}
+
+For necessity, every edge counted in~\eqref{bound} lies within one residue
+class modulo $e$. Each of the $e$ classes has odd size, so these edges
+miss at least one vertex per class.
+
+At a table with nine seats, taking $e=3$ shows that at most three couples
+can sit three places apart. The pairs $(1,4),(2,5),(3,6),(7,8)$ attain
+the bound with hole zero. Their endpoints exhaust $1,\ldots,8$ without
+repetition, and the differences $3,3,3,1$ are all less than $9/2$.
+Lean checks this example in \texttt{BacherPrimePower.nine\_seats}.
+
+Pasotti and Pellegrini \cite[Proposition 1 and Theorem 2]{PP} proved
+necessity and several cases of sufficiency, including lists with at most
+two distinct lengths. In their 2014 preprint they conjectured sufficiency
+in general, extending Meszka's prime-order question. Rosa \cite{R} gave
+constructions for special lists. Preissmann and Mischler \cite{PM} had
+solved the equivalent seating problem for primes.
+
+Meszka, Pasotti and Pellegrini \cite[Conjectures 1 and 2]{MPP} record
+Bacher's conjecture for lengths coprime to $v$ and the general conjecture,
+respectively. In Bacher's case the bounds are automatic. Kohen and
+Sadofschi \cite{KS} and Karasev and Petrov \cite[Theorem 1 and Conjecture 1]{KP}
+gave other proofs for primes and also stated Bacher's conjecture.
+Kohen and Sadofschi Costa \cite{KSC} proved the corresponding result for
+lengths coprime to the even order.
+
+The difference formulation of Pasotti and Pellegrini's conjecture in Kovács \cite[Conjecture 1.4]{K} prescribes
+$n$ nonzero differences modulo $v$ on the vertices other than zero.
+Take $h=0$ and replace each requested difference $r\in[1,v-1]$ by
+$\min(r,v-r)$. For $e\mid v$, subtraction from $v$ gives $e\mid r$
+if and only if $e\mid v-r$. Since $y-x=-(x-y)$, the two directed
+differences of an edge sum to $v$ when represented in $[1,v-1]$. If the
+smaller is $\min(r,v-r)$, one orientation therefore gives $r$.
+In the Lean namespace \texttt{BacherPrimePower}, \texttt{dvd\_complement}
+and \texttt{orient\_iff} justify these two steps, and \texttt{kovacs\_iff}
+gives the resulting equivalence.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Assume~\eqref{bound}. The empty matching settles $v=1$. We first show that
+edge $i$ need only join vertices congruent modulo $g_i=\gcd(v,d_i)$.
+Removing that edge leaves three holes, and reflections let us insert
+the exact length. We construct the initial matching by changing one digit
+per edge.
+
+\paragraph{1. Correcting one length.}
+Hou, Hu and Wang \cite[Theorem 1.1 and Lemmas 3.1--3.3]{HHW} and,
+independently, Di and Peng \cite[Theorem 1]{DP} solved the Kézdy--Snevily
+rearrangement problem. Given $1\le k<v$ residues $a_i$ modulo $v$, they find
+a permutation $\pi$ making $i+a_{\pi(i)}$ distinct for $1\le i\le k$.
+These outputs may overlap the positions $i$. Here all endpoints must be distinct.
+We adapt the reflection switch of Hou, Hu and Wang's Lemma 3.1.
+Their Lemmas 3.2--3.3 enter only the companion's separate semiprime proof.
+Di and Peng trace the reflection method of their~Lemma~1 to Marshall Hall
+and to Salzborn and Szekeres.
+
+Suppose a matching modulo $v$ has three holes $u,w,x$ with $x\equiv u\pmod g$,
+where $g=\gcd(v,d)$ and $1\le d\le n$. To insert length $d$, superimpose
+the pairs of $r(z)=c-z$ on the matching, keeping coincident edges in both
+colors. Follow the alternating path from the unique fixed point of $r$.
+It ends at a matching hole $a$, possibly immediately, since degrees are at
+most two and only the start lacks a reflection edge. The component is closed
+under $r$ and contains no other hole. Reflecting its matching edges moves
+$a$ to $c-a$ without changing lengths or hitting another hole.
+
+Before each pair of switches check whether $x=u+d$. If so, join $x$ to $u$ and stop.
+Otherwise use $c=u+w+d$ and then $c=u+w-d$. After each switch,
+if the path ended at $u$ or $w$, join its reflected endpoint to the other
+of $u,w$. This gives length $d$, so stop.
+If both move the third hole, it goes from $x$ to $x-2d$. Since $\gcd(v,2d)=g$ and
+$x\equiv u\pmod g$, some $0\le t<v/g$ satisfies $x-2td=u+d$ modulo $v$
+for the initial $x$. We therefore stop after at most $t$ pairs of switches.
+
+Given a near $1$-factor satisfying the congruences, delete edge $i$,
+use its endpoints as $u,x$ and the old hole as $w$, and insert length $d_i$.
+Reassign all other labels by their old lengths. These lengths retain the
+required divisibilities, and previously corrected lengths stay correct.
+Do this once per label.
+
+\paragraph{2. Assigning a digit to each request.}
+For each prime power $p^a\parallel v$, write $x\bmod p^a$ in base $p$
+using $a$ digits. By the Chinese remainder theorem these strings identify
+the vertices with a grid. Its axes are the digit positions $j=(p,t)\in I$,
+numbered from $t=0$ at the units digit to $a-1$, with $q_j=p=2b_j+1$
+symbols per axis. Write $\nu_p(g_i)$ for the exponent of $p$ in $g_i$.
+Since $g_i<v$, the set $S_i=\{(p,t)\in I:t\ge\nu_p(g_i)\}$ is nonempty.
+Changing only a digit in $S_i$ leaves the lowest $\nu_p(g_i)$ digits
+unchanged for every $p$, preserving the residue modulo $g_i$.
+
+Pair each nonzero grid point temporarily with its digitwise negative,
+negating each symbol modulo $q_j$. These $n$ pairs, called slots, serve
+only to count. The support $J$ of a slot consists of its nonzero positions.
+Allow request $i$ any slot meeting $S_i$, that is, with $J\cap S_i\ne\varnothing$.
+
+For any nonempty group of requests let $S$ be the union of their $S_i$.
+Its complement consists of initial strings of digits, so
+$e=\prod_{j\notin S}q_j$ divides every length in the group. Exactly $e$
+points vanish on $S$, including the origin. The group therefore sees
+$(v-e)/2$ slots, enough by~\eqref{bound}. Philip Hall's marriage theorem \cite{PH} gives a bijection.
+Choose one axis in $J\cap S_i$ for each assigned slot and let $n_j$ count the
+choices of $j$. We seek a matching missing only the origin, with $n_j$ edges
+parallel to each $j$. In Lean, \texttt{GridDigits.lean} builds the grid
+inductively, one prime factor at a time.
+
+\paragraph{3. Repairing parity.}
+In each coordinate partition the symbols into $\{0\}$ and $b_j$ opposite
+pairs. Their products partition the grid into the origin and binary cubes.
+A cube of support $J\ne\varnothing$ contains $2^{|J|-1}$ slots.
+Provisionally use the $b_j$ one-dimensional cubes on axis $j$ as edges.
+We still need $m_j=n_j-b_j$ edges along axis $j$. Step 4 needs even
+counts in each direction within each remaining cube. For $|J|\ge2$, let
+$c_J=2^{|J|-2}\prod_{j\in J} b_j$ count pairs of slots of support $J$.
+All sums over $J$ below require $|J|\ge2$. Since slots supported in $A$
+were assigned to axes in $A$,
+\begin{equation}\label{slack}
+ F(A)=\sum_{j\in A}m_j-2\sum_{J\subseteq A}c_J\ge0
+ \quad(A\subseteq I),\qquad F(I)=0.
+\end{equation}
+
+For odd $m_i,m_j$, choose one opposite pair on each of axes $i,j$. With
+zeros elsewhere these symbols and zero give a $3\times3$ grid. Put zero in
+the middle of each axis and take alternate perimeter edges, for instance
+\[
+ (-,-)\!-\!(0,-),\qquad (+,-)\!-\!(+,0),\qquad
+ (+,+)\!-\!(0,+),\qquad (-,+)\!-\!(-,0).
+\]
+This covers the two chosen one-dimensional cubes and their square, giving
+two edges per axis instead of one. Decrease $m_i,m_j,c_{\{i,j\}}$ by one
+each. Each axis is used at most once, so the perimeters are disjoint.
+
+Here is how to preserve~\eqref{slack}. Let $O=\{j:m_j\text{ is odd}\}$.
+Call $A$ tight if $F(A)=0$. Every tight set meets $O$ in an even number
+of axes. Moreover, these intersections form a chain under inclusion,~since
+\[
+ F(A)+F(B)-F(A\cup B)-F(A\cap B)
+ =2\!\!\!\sum_{\substack{J\subseteq A\cup B\\J\not\subseteq A,\ J\not\subseteq B}}\!\!\!c_J .
+\]
+For tight $A,B$ the left side is nonpositive. Incomparable intersections
+would give $i\in O\cap(A\setminus B)$ and $j\in O\cap(B\setminus A)$
+with $c_{\{i,j\}}=b_i b_j>0$, since neither axis has been used.
+
+If $O$ is nonempty, $I$ is tight, so choose two axes in the smallest
+nonempty tight intersection with $O$. No tight set separates them.
+The operation decreases $F(A)$ by one exactly when $A$ separates them
+and leaves it unchanged otherwise. Those decreases are safe by integrality.
+Repeat until every $m_j$ is even.
+
+Count each pair of slots as one unit requiring two edges in the same
+direction. For each $J$, assign its remaining $c_J$ units to axes in $J$, with
+$m_j/2$ units required on axis $j$. Indeed, any group of units with
+union of supports $A$ has size at most $\sum_{J\subseteq A}c_J$ and sees
+$\sum_{j\in A}m_j/2$ places. Apply Hall's theorem using~\eqref{slack},
+including equality of the totals. Distribute each support's units among
+its remaining cubes, $2^{|J|-2}$ per cube.
+
+\paragraph{4. Filling a binary cube.}
+For $k\ge2$ and nonnegative integers $a_j$ with $\sum_{j=1}^k a_j=2^{k-2}$,
+we need a perfect matching of the binary $k$-cube with $2a_j$ edges along
+each $j$. This is the sufficiency direction of Erde's Theorem 1.3 \cite{E}.
+Erde also notes how it follows from earlier work. We use determinants.
+For the signed cube matrix and its weighted version see Huang \cite[Lemma 2.2]{H} and Mathews \cite{M}.
+On basis vectors $e_x$ indexed by bit strings, define
+\[
+ T_j e_x=(-1)^{\sum_{h<j}x_h}e_{x^{(j)}},
+\]
+where $x^{(j)}$ flips bit $j$. These symmetric involutions anticommute
+in pairs, since flipping the earlier bit changes just the later sign.
+Thus $T=\sum_j X_jT_j$ over $\mathbb Z[X_1,\ldots,X_k]$ satisfies
+$T^2=(\sum_j X_j^2)\mathrm{Id}$. Ordering by bit parity gives zero
+diagonal blocks and off-diagonal blocks $B,B^{\mathsf T}$ of size $2^{k-1}$.
+Taking determinants of $BB^{\mathsf T}$ gives
+\[
+ (\det B)^2=\Big(\sum_j X_j^2\Big)^{2^{k-1}},
+ \qquad \det B=\pm\Big(\sum_j X_j^2\Big)^{2^{k-2}},
+\]
+since the ring is an integral domain. The coefficient of $\prod_j X_j^{2a_j}$
+is a nonzero signed multinomial coefficient. Some permutation term therefore
+pairs the even vertices bijectively with the odd ones along edges of exactly
+the required directions and multiplicities. In Lean, \texttt{GridGram.lean}
+computes $BB^{\mathsf T}$ directly over $\mathbb Z[X_1,\ldots,X_k]$.
+
+\paragraph{Assembly.}
+Together the cube matchings, reserved perimeters and untouched
+one-dimensional cubes cover all points except the origin with the counts
+$n_j$. Assign labels within each direction as in step 2, return to residues,
+correct the lengths by step 1 and translate the final hole to $h$.
+\hfill$\square$
+
+\section{Formal verification}
+\texttt{BacherPrimePower.pasotti\_pellegrini\_iff} in \texttt{GridConjecture.lean}
+proves Theorem~\ref{thm:main}
+for $v=2n+1$, $L:\texttt{Fin n}\to[1,n]$ and any $h$ in \texttt{ZMod v}.
+Here \texttt{Fin n} indexes the $n$ requests. Bound~\eqref{bound} holds
+exactly when there is a bijection from the disjoint union of two copies of
+\texttt{Fin n} onto the vertices other than $h$, with the two images of $i$
+at distance $L(i)$.
+Lean takes the minimum of the two directed differences reduced to $[0,v-1]$.
+
+\texttt{BacherPrimePower.Restate.PP\_iff} in \texttt{GridGraph.lean} takes the same
+$v$ and a multiset $L$ of $n$ lengths in $[1,n]$. It equates~\eqref{bound} with the existence of $n$ disjoint
+nonloop edges in \texttt{Sym2 (Fin v)} with distance multiset $L$, using
+$\min(|x-y|,v-|x-y|)$ on unordered pairs. Translation can move the unique
+hole to $h$. Both statements quantify over $d\in\mathbb N$ dividing $v$,
+excluding zero since $v>0$. For $C_d$ entries divisible by $d$, the graph
+version requires $2C_d+d\le v$, equivalent to $C_d\le(v-d)/2$.
+
+The \href{https://github.com/6/clank-lab/tree/pasotti-pellegrini-v1/results/pasotti-pellegrini}{companion} uses Lean 4.34.0 and Mathlib v4.34.0.
+See \texttt{lean/README.md} there for the proof guide and replay instructions.
+\texttt{Challenge.lean} checks both statements. Their only axioms are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The comparison with the literature is informal.
+
+\paragraph{Earlier formalizations.}
+\href{https://github.com/google-deepmind/formal-papers-2023/tree/09f408b0d6873cef9935e7c48e509897f2ad6c49/arxiv/2308.16553/Papers/arxiv_2308_16553}{Google DeepMind's \texttt{formal-papers-2023}} states both odd-order
+conjectures of Meszka, Pasotti and Pellegrini and leaves them open. It proves necessity and
+formalizes Pasotti--Pellegrini's special cases and Preissmann--Mischler's
+prime case (Theorems 1.1 and 1.2 there).
+\href{https://github.com/lefttosolve2/open-math-agents/blob/5f284c37914d7667f7ee49b74bcd45d7be5e7958/reductions/oeis-a030077.R1.H2.R1.H2.R1.lean\#L258}{@winsid96} also formalized the prime case in Open Math Agents.
+\href{https://github.com/Alegonca/snevily-rearrangement-lean}{Alegonca} formalized Di and Peng's rearrangement theorem.
+
+\newpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{0pt}
+\bibitem{DP} Y. Di and X. Peng. \href{https://arxiv.org/abs/2612.26628}{A proof of Snevily's rearrangement conjecture}.
+\href{https://arxiv.org/abs/2612.26628}{arXiv:2612.26628} (2026).
+\bibitem{E} J. Erde. \href{https://ajc.maths.uq.edu.au/download/94/ajc_v94_p243.pdf}{Matchings in the hypercube with specified edges}.
+\emph{Australas. J. Combin.} 94 (2026), 243--250.
+\bibitem{PH} P. Hall. \href{https://doi.org/10.1112/jlms/s1-10.37.26}{On representatives of subsets}.
+\emph{J. London Math. Soc.} 10 (1935), 26--30.
+\bibitem{HHW} J. Hou, C. Hu and H. Wang. \href{https://arxiv.org/abs/2612.18393}{A proof of the Kézdy--Snevily conjecture}.
+\href{https://arxiv.org/abs/2612.18393}{arXiv:2612.18393} (2026).
+\bibitem{H} H. Huang. \href{https://doi.org/10.4007/annals.2019.190.3.6}{Induced subgraphs of hypercubes and a proof of the sensitivity conjecture}.
+\emph{Ann. of Math.} 190 (2019), 949--955.
+\bibitem{KP} R. N. Karasev and F. V. Petrov. \href{https://doi.org/10.1007/s11856-012-0020-5}{Partitions of nonzero elements of a
+finite field into pairs}. \emph{Israel J. Math.} 192 (2012), 143--156.
+\href{https://arxiv.org/abs/1005.1177}{arXiv:1005.1177}.
+\bibitem{KS} D. Kohen and I. Sadofschi. \href{https://arxiv.org/abs/1006.2571}{A new approach on the seating couples
+problem}. \href{https://arxiv.org/abs/1006.2571}{arXiv:1006.2571} (2010).
+\bibitem{KSC} D. Kohen and I. Sadofschi Costa. \href{https://doi.org/10.1016/j.disc.2016.06.018}{On a generalization of the seating
+couples problem}. \emph{Discrete Math.} 339 (2016), 3017--3019.
+\href{https://arxiv.org/abs/1603.06625}{arXiv:1603.06625}.
+\bibitem{K} B. Kovács. \href{https://doi.org/10.26493/1855-3974.3265.91b}{Finding a perfect matching of $\mathbb F_2^n$ with
+prescribed differences}. \emph{Ars Math. Contemp.} 26 (2026), \#P1.05.
+Numbering from \href{https://arxiv.org/abs/2310.17433v2}{arXiv:2310.17433v2}.
+\bibitem{M} D. V. Mathews. \href{https://doi.org/10.4171/JEMS/1180}{The sensitivity conjecture, induced subgraphs of cubes, and Clifford algebras}.
+\emph{J. Eur. Math. Soc.} 24 (2022), 4201--4205.
+\bibitem{MPP} M. Meszka, A. Pasotti and M. A. Pellegrini.
+\href{https://doi.org/10.1016/j.disc.2024.114182}{The seating couples problem in the even case}.
+\emph{Discrete Math.} 347 (2024), 114182. \href{https://arxiv.org/abs/2308.16553}{arXiv:2308.16553}.
+\bibitem{PP} A. Pasotti and M. A. Pellegrini.
+\href{https://doi.org/10.1007/s00373-015-1563-0}{A generalization of the problem of Mariusz Meszka}.
+\emph{Graphs Combin.} 32 (2016), 333--350. \href{https://arxiv.org/abs/1404.3890v1}{Preprint (2014)}.
+\bibitem{PM} E. Preissmann and M. Mischler.
+\href{https://doi.org/10.1080/00029890.2009.11920936}{Seating couples around the King's table and a new characterization of prime numbers}.
+\emph{Amer. Math. Monthly} 116 (2009), 268--272.
+\bibitem{R} A. Rosa. \href{https://doi.org/10.1016/j.disc.2014.08.019}{On a problem of Mariusz Meszka}.
+\emph{Discrete Math.} 338 (2015), 139--143.
+\end{thebibliography}
+\end{document}

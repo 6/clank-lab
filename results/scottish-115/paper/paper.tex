@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\DeclareUnicodeCharacter{00B3}{\texorpdfstring{\textsuperscript{3}}{\textthreesuperior}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\hypersetup{pdfauthor={Peter Graham},
+  pdftitle={Minimal homeomorphisms of R³ and punctured R³: Ulam's Scottish Book Problem 115 in dimension three}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\title{Minimal homeomorphisms of R³ and punctured R³: Ulam's Scottish Book Problem 115 in dimension three}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the Scottish Book (1935--1941) Stanisław Ulam asked whether a
+homeomorphism of Euclidean space can have a dense orbit from every
+point but one. He did not specify whether to iterate only forward or
+in both directions. For forward orbits the answer is no, as John Oxtoby
+noted. We construct homeomorphisms of three-space and of three-space
+minus a point with every full orbit (in both directions) dense, settling
+the three-dimensional case of both questions John Franks listed as open
+in 2015. The second map extends to fix the missing point, the only point
+whose full orbit is then not dense. Our proof, formalized in Lean,
+adapts Anosov and Katok's approximation by conjugation and Fathi and
+Herman's circle action construction to fix one or two points on the
+three-sphere, viewed as three-space with a point at infinity.
+
+This work has not yet been reviewed by experts.
+The proof, Lean formalization and text were produced by AI models from
+OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+
+\section{Introduction}
+
+In Problem 115 of the Scottish Book \cite[p.~33]{ulam}, Ulam asks two
+questions. Can a homeomorphism $h$ of $\R^d$ have a point $p$ for which
+\textquotedblleft the sequence of points $h^n(p)$\textquotedblright{}
+is dense? \textquotedblleft Can one even demand that all points except
+one should have this property?\textquotedblright{} Ulam leaves the range of $n$ unspecified.
+
+For a homeomorphism $f$ of $X$, the \emph{forward orbit} of $x$ is
+$\{f^j(x):j\ge0\}$ and the \emph{full orbit} is $\{f^j(x):j\in\Z\}$.
+We call $f$ \emph{minimal} if every full orbit is dense in $X$.
+
+Ulam credits Besicovitch \cite{besicovitch} with one dense orbit for
+$d=2$. Oxtoby \cite[p.~207]{book} answers yes to the first question
+for $d\ge2$. For forward orbits, he writes, \textquotedblleft the
+answer to the second question is always no.\textquotedblright{}
+He cites Dowker \cite[Th.~K]{dowker} and, more generally, Homma and
+Kinoshita \cite[Th.~5]{hk}.
+
+Franks \cite[p.~208]{book} asks for a homeomorphism of $\R^d$ or
+$\R^d\setminus\{0\}$ \textquotedblleft with the full orbit of every
+point dense.\textquotedblright{} He listed both cases as open for
+$d\ge3$ in 2015. As he notes, Gottschalk \cite[Theorem~B, p.~917]{gottschalk}
+rules out dense forward orbits from every point of either space.
+Such a map on a locally compact space forces compactness.
+
+\begin{theorem}\label{thm:main}
+Both $\R^3$ and $\R^3\setminus\{0\}$ admit minimal homeomorphisms.
+\end{theorem}
+
+\begin{theorem}\label{thm:extension}
+There is a homeomorphism of $\R^3$ fixing $0$ whose restriction to
+$\R^3\setminus\{0\}$ is minimal, or equivalently, under which the full
+orbit of every nonzero point is dense in $\R^3$.
+\end{theorem}
+
+For $d=3$, Theorem~\ref{thm:main} answers both questions of Franks and
+Theorem~\ref{thm:extension} answers Ulam's second question for full
+orbits. We slow periodic maps on $S^3$ near chosen points so the limit
+fixes them while every other full orbit is dense.
+
+Brouwer's translation theorem \cite{brouwer} applied to $f^2$ rules
+out the plane. Le Calvez and Yoccoz \cite{lcy} ruled out the finitely
+punctured plane, and Franks \cite{franks} gave a Conley index proof.
+Hernández-Corbato, Le Calvez and Ruiz del Portal
+\cite[Corollary 1.4]{hcr} excluded orientation-reversing minimal
+homeomorphisms of $\R^3$. We do not treat either space for $d\ge4$.
+
+\section{Construction on the three-sphere}
+
+\begin{lemma}\label{lem:sphere}
+For any $p,q\in S^3$, possibly equal, there is a homeomorphism of $S^3$
+fixing $p$ and $q$ with every other full orbit dense in $S^3$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:extension} from Lemma~\ref{lem:sphere}]
+Write $S^3=\R^3\cup\{\infty\}$ and take $p=\infty$.
+Deleting $p$ gives the whole-space example for $q=p$ and the extension
+for $q=0$. In the latter case delete $0$ too for the punctured example.
+Deleting a fixed point leaves an invariant dense open set, in which
+a full orbit is dense exactly when it is dense in the ambient space.
+\end{proof}
+
+We outline the construction for Lemma~\ref{lem:sphere} here and give
+the full proof in Lean (Section~\ref{sec:lean}). The circle acts freely on the unit sphere
+$S^3$ in $\mathbb C^2$ by scalar multiplication. Using Anosov and
+Katok's approximation by conjugation \cite{ak}, Fathi and Herman
+\cite[\S1.3, Theorem~1]{fh} obtained minimal diffeomorphisms on compact
+connected manifolds with a smooth free circle action, as Katok announced
+in 1972. Citing Stepanoff flows, they recall how changing time in a
+minimal flow on a compact smooth manifold gives one after removing a
+point. Pries \cite{pries} used this idea on punctured surfaces of
+genus one and two. We change time on periodic maps.
+
+Start with the identity and use conjugates of multiplication by roots
+of unity. At scale $\varepsilon>0$, conjugate the action preserving
+the current map $f$ so every orbit circle is $\varepsilon/8$-dense.
+Fix a time bound $N$, then choose a rotation $T$ near $f$ of arbitrarily
+large prime period $Q>8N+32$. From any start, times $0,\ldots,N$ in
+either direction give an $\varepsilon/4$-dense set. For distinct marked
+points $p,q$ at most one rotation takes $p$ to $q$ by freeness. Avoid
+its order to separate their $T$-orbits.
+
+Build disjoint tubes through these orbits, one tube if $p=q$.
+In each, $T$ adds one to time $s$ modulo $Q$ at fixed disk coordinate.
+At each mark $m$ we maintain a path to $f(m)$ whose translates by
+$f^j$, $-2\le j\le1$, lie in $B(m,r)$ with $10r<\varepsilon$.
+The four unit strips $|s|\le2$ follow these paths within $r$, giving
+a closed set $S\subset B(p,2r)\cup B(q,2r)$.
+
+To move the marks arbitrarily little, conjugate $T$ by a change of time,
+slowing near $s=0$ and speeding up elsewhere to keep the period.
+To control visits, compare all delay widths with one map $G$. Off $S$
+the new map and its inverse agree with $G$ and its inverse. Outside the
+tubes $G=T$. Inside, $G$ advances time at speed $v$ depending only on
+the disk coordinate, with $1\le v\le4/3$ and $v-1\le8/(Q-8)$.
+
+Through time $N$ the drift from $T$ is at most $8N/(Q-8)$ in tube time.
+The strip $0\le s\le1$ follows the original path arbitrarily closely and
+all others are its translates by the action. Uniform continuity of the
+paths and action lets us make the spatial drift less than
+$\varepsilon/4$ by taking $Q$ large and tubes thin. Thus $G$ visits every
+ball of radius $\varepsilon/2$ in either direction.
+
+From any point at least $\varepsilon$ from both marks, one direction
+avoids $S$ through time $N$. In a tube take $2<|s|\le Q/2$ and move
+away from zero. No return is possible since $Q/2+4N/3<Q-2$.
+By continuity each segment stays off $S$ under small perturbations
+of the starting point and steps. Compactness of the starting set gives
+one tolerance $\rho>0$ for visits at scale $\varepsilon$ for all delay widths.
+
+Now narrow the delay to obtain paths at radius $t<r/2$ with $12t<\rho$.
+The map and its inverse change by less than $6r$, so all later changes
+total at most $12t$. The uniform limits are inverse to one another and fix
+$p,q$ since their displacements tend to zero. As $\varepsilon\to0$
+every other point eventually qualifies at every scale, so its full
+orbit is dense even if the direction varies.
+
+\section{Formal verification}\label{sec:lean}
+
+Lean proves Theorems~\ref{thm:main} and~\ref{thm:extension} and
+Lemma~\ref{lem:sphere} as \texttt{scottish115}, \texttt{fixed\_origin}
+and \texttt{sphere} in the namespace \texttt{Scottish115}. The proof uses
+only the standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The models are Euclidean three-space over $\R$, the
+same space with zero removed and the unit sphere in $\R^4$. The definition
+\texttt{fullOrbit} includes the starting point and all forward and
+backward iterates. In \texttt{fixed\_origin} the maps agree at every
+nonzero point. The guide \texttt{lean/README.md} maps the outline to
+the files in the accompanying code repository.
+
+\noindent\url{https://github.com/6/clank-lab/tree/scottish-115-v1/results/scottish-115}
+
+\begin{thebibliography}{99}
+\bibitem{ak}
+D.~V. Anosov and A.~B. Katok,
+\href{https://www.mathnet.ru/eng/mmo237}{New examples in smooth ergodic
+theory. Ergodic diffeomorphisms},
+Trudy Moskov. Mat. Obshch. \textbf{23} (1970), 3--36 (Russian).
+
+\bibitem{besicovitch}
+A. Besicovitch,
+\href{https://doi.org/10.4064/fm-28-1-61-65}{A problem on topological
+transformation of the plane}, Fund. Math. \textbf{28} (1937), 61--65.
+
+\bibitem{brouwer}
+L.~E.~J. Brouwer,
+\href{https://doi.org/10.1007/BF01456888}{Beweis des ebenen
+Translationssatzes}, Math. Ann. \textbf{72} (1912), 37--54.
+
+\bibitem{dowker}
+Y.~N. Dowker,
+\href{https://doi.org/10.2307/1969823}{The mean and transitive points
+of homeomorphisms}, Ann. of Math. (2) \textbf{58} (1953), 123--133.
+
+\bibitem{fh}
+A. Fathi and M.~R. Herman,
+\href{https://www.numdam.org/item/AST_1977__49__37_0/}{Existence de
+difféomorphismes minimaux}, Astérisque \textbf{49} (1977), 37--59.
+
+\bibitem{franks}
+J. Franks,
+\href{https://doi.org/10.1215/ijm/1255985102}{The Conley index and
+non-existence of minimal homeomorphisms}, Illinois J. Math.
+\textbf{43} (1999), 457--464.
+
+\bibitem{gottschalk}
+W.~H. Gottschalk,
+\href{https://doi.org/10.1090/S0002-9904-1944-08262-1}{Orbit-closure
+decompositions and almost periodic properties}, Bull. Amer. Math. Soc.
+\textbf{50} (1944), 915--919.
+
+\bibitem{hcr}
+L. Hernández-Corbato, P. Le Calvez and F.~R. Ruiz del Portal,
+\href{https://doi.org/10.2140/gt.2013.17.2977}{About the homological
+discrete Conley index of isolated invariant acyclic continua},
+Geom. Topol. \textbf{17} (2013), 2977--3026.
+
+\bibitem{hk}
+T. Homma and S. Kinoshita,
+\href{https://doi.org/10.2969/jmsj/00530365}{On the regularity of
+homeomorphisms of $E^n$}, J. Math. Soc. Japan \textbf{5} (1953), 365--371.
+
+\bibitem{lcy}
+P. Le Calvez and J.-C. Yoccoz,
+\href{https://doi.org/10.2307/2952463}{Un théorème d'indice pour les
+homéomorphismes du plan au voisinage d'un point fixe},
+Ann. of Math. (2) \textbf{146} (1997), 241--293.
+
+\bibitem{book}
+R.~D. Mauldin (ed.),
+\href{https://doi.org/10.1007/978-3-319-22897-6}{\emph{The Scottish
+Book: Mathematics from the Scottish Café with Selected Problems from
+The New Scottish Book}}, 2nd ed., Springer, 2015. Problem 115 by
+S. Ulam, with commentaries by J.~C. Oxtoby and J. Franks, pp.~207--208.
+
+\bibitem{pries}
+C. Pries, \href{https://arxiv.org/abs/1605.08873v2}{A remark to the
+theorem of Le Calvez and Yoccoz}, arXiv:1605.08873v2 (2019).
+
+\bibitem{ulam}
+S.~M. Ulam,
+\href{https://www.osti.gov/servlets/purl/7218289\#page=39}{\emph{The Scottish Book}},
+LA-6832, Los Alamos Scientific Laboratory, June 1977, Problem 115, p.~33.
+\end{thebibliography}
+\end{document}

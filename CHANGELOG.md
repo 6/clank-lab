@@ -9,6 +9,7 @@ Zenodo records.
 - Proposes a disproof of Graham's conjecture for right triangles with legs 1 and H for all sufficiently large H, allowing reflections.
 - Treats direct motions alone for Lebesgue-measurable colorings.
 - Lean derives the result from a rearrangement inequality of Christ and Iliopoulou. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25784209](https://doi.org/10.5281/zenodo.25784209)
 
 ## full-twist v1 (December 30, 2026)
 

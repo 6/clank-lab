@@ -8,6 +8,8 @@ Written proof, with Theorem 1 checked in Lean assuming a published inequality; n
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25784209](https://doi.org/10.5281/zenodo.25784209)
+
 Theorem 1 allows reflections. For copies obtained by rotation and translation alone, Lemma 2 covers Lebesgue-measurable colorings, and the question for arbitrary colorings stays open. The [Lean proof](lean/Paper.lean) of Theorem 1 assumes one published inequality (Christ–Iliopoulou, Amer. J. Math. 144 (2022), Thm 1.5), stated in Lean as `Graham.ArcOverlap.ChristIliopoulouThm1_5` for second-countable groups and Borel functions only. The [formal statements](lean/README.md) say what each Lean file proves.
 
 ## Abstract
@@ -51,6 +53,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Some right triangle is monochromatic in every 3-coloring of the plane: a proposed disproof of Graham's conjecture}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/long-right-triangles-v1/results/long-right-triangles}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/long-right-triangles-v1/results/long-right-triangles}},
+  doi          = {10.5281/zenodo.25784209}
 }
 ```

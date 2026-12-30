@@ -8,6 +8,8 @@ Computer-assisted; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25792761](https://doi.org/10.5281/zenodo.25792761)
+
 <img src="data/still_life_444.svg" alt="The 444-cell fourfold-rotationally symmetric still life in dark blue, its 588 forced dead convex-hull cells in light blue, its 12-vertex convex hull boundary in red, and the padded image and preimage windows." width="650">
 
 ## Abstract
@@ -43,6 +45,7 @@ Unsatisfiability proofs are generated with [CaDiCaL](https://github.com/arminbie
   author       = {Graham, Peter},
   title        = {{A finite still life solving two strong variants of Conway's unique father problem}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/unique-father-still-life-v1/results/unique-father-still-life}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/unique-father-still-life-v1/results/unique-father-still-life}},
+  doi          = {10.5281/zenodo.25792761}
 }
 ```

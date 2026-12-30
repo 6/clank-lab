@@ -1,0 +1,11 @@
+# Counting trees
+
+Run `python3 checks/check.py` from the parent directory with Python 3.10 or later. The program needs no packages beyond the standard library and takes about a second. It exchanges the contact blocks themselves, without constructing any new braid words. It recomputes the paper table, checks the product in the scope paragraph and compares a drawing generated from the braid word with the SVG.
+
+At an alternating crossing the two ends of the underpass lead to overpasses at neighboring crossings. Make those two neighbors the possible parents. At a positive crossing give the outgoing choice weight one and the incoming choice weight x. Reverse the weights at a negative crossing. This is the Alexander relation on the overpass variables at t equal to minus x, up to multiplying a row by a unit. Each row has diagonal entry one plus x and subtracts the two weighted parent variables. Deleting the final row and column gives the rooted directed tree sum by the matrix-tree theorem. For each of the other sixteen vertices the program chooses one parent and rejects directed cycles. The number of accepted assignments with k choices of weight x is the coefficient of degree k before stripping monomial factors. This is an independent numerical check. No part of the written proof requires the tree calculation.
+
+## Further credits
+
+The enumeration uses the spanning-tree description of the Alexander polynomial of an alternating link due to Richard Crowell. The paper uses the statement of Bankwitz's result in [Donald, McCoy and Vafaee](https://arxiv.org/abs/1610.00401v2), proof of Lemma 3.9, and the diagram conventions of [Kindred](https://arxiv.org/abs/2008.06490v3).
+
+[Henry Chan Jung](https://doi.org/10.5281/zenodo.25719993) studies an explicit pretzel matrix model with at least four successful exchanges out of six. [JuryBu's note](https://github.com/JuryBu/swarm_math/blob/e774c94951d3cea44dcf45d9d2c1ffe80f8c51f1/results/375_fox_trapezoidal_conj310_l3_3braids_periodic_and_rank2_domains/proof.md) treats alternating three-braids and pairs of special domains of homology rank two under additional hypotheses. Here there are two mixed circles. The failure concerns a single exchange in the sense of Figure 11 of the [original preprint](https://arxiv.org/abs/2612.39215v1).

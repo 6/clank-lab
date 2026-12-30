@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## alexander-swap v1 (December 30, 2026)
+
+- Gives a 17-crossing alternating knot that refutes the single-swap Conjecture 3.10 of Cimasoni, Ferretti, Harper, Kohli and Tahar. The broader numerical comparison works for this knot.
+- Includes the written proof, a Lean 4 formalization of Theorem 1 and all supporting lemmas from combinatorial spherical diagrams (taking five cited topological theorems as explicit hypotheses), and an independent directed-tree count.
+
 ## long-right-triangles v1 (December 30, 2026)
 
 - Proposes a disproof of Graham's conjecture for right triangles with legs 1 and H for all sufficiently large H, allowing reflections.

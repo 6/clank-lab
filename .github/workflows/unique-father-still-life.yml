@@ -1,0 +1,32 @@
+name: Unique father still life checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/unique-father-still-life/**'
+      - '.github/workflows/unique-father-still-life.yml'
+  pull_request:
+    paths:
+      - 'results/unique-father-still-life/**'
+      - '.github/workflows/unique-father-still-life.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unique-father-still-life-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check unique-father-still-life
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+      - name: Check still life, convex hull, SAT certificates, and corruption controls
+        working-directory: results/unique-father-still-life
+        run: make -C checks verify

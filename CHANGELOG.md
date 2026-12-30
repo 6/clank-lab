@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## unique-father-still-life v1 (December 30, 2026)
+
+- The paper dated December 30, 2026 constructs an explicit 444-cell fourfold-rotationally symmetric non-strict still life in Conway's Game of Life whose every whole-plane predecessor agrees with it on all 444 live cells and all 588 dead lattice points in its convex hull, settling both open strong variants posed by Salo and Törmä (2022).
+- Includes standalone Python verification code checking stability, the convex hull, and both local SAT encodings, regenerating and DRAT-trim-verifying all four unsatisfiability proofs together with corruption controls.
+
 ## polyomino-order-six v1 (December 30, 2026)
 
 - Constructs an explicit 38-cell hole-free staircase polyomino that tiles a 12 by 19 rectangle with six rotated copies (no reflections) and tiles no rectangle with 1, 2, 3, 4 or 5 copies even with reflections, establishing free and one-sided order 6.

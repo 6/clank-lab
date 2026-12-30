@@ -19,6 +19,7 @@ Zenodo records.
 
 - The paper dated December 30, 2026 constructs an explicit 444-cell fourfold-rotationally symmetric non-strict still life in Conway's Game of Life whose every whole-plane predecessor agrees with it on all 444 live cells and all 588 dead lattice points in its convex hull, settling both open strong variants posed by Salo and Törmä (2022).
 - Includes standalone Python verification code checking stability, the convex hull, and both local SAT encodings, regenerating and DRAT-trim-verifying all four unsatisfiability proofs together with corruption controls.
+- Zenodo: [10.5281/zenodo.25792761](https://doi.org/10.5281/zenodo.25792761)
 
 ## polyomino-order-six v1 (December 30, 2026)
 

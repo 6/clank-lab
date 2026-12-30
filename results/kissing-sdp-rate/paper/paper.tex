@@ -1,0 +1,474 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage[title]{appendix}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Three-point and k-point kissing bounds match the linear programming exponent at subexponential levels (conditional)}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{auxlemma}{Lemma}[section]
+\newcommand{\R}{\mathbb R}
+\newcommand{\emp}{\varnothing}
+\newcommand{\dd}{\,d}
+\title{Three-point and k-point kissing bounds match the linear programming exponent at subexponential levels (conditional)}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+After optimizing the degree in each dimension $n$, the Bachoc--Vallentin three-point bound for kissing numbers grows as $e^{(0.2749027991\ldots+o(1))n}$, matching the Delsarte linear programming bound.
+The same rate holds for the $k$-point bounds of de Laat, Machado, de Oliveira Filho and Vallentin and of Bekker and de Oliveira Filho whenever $\log k=o(n)$.
+These conclusions assume the spherical rate theorem and estimates in a preprint by Andrew Salmon.
+We extend Salmon's concentration argument to Gegenbauer coefficients of either sign and use Hahn--Banach separation to obtain a nearly uniform density on the allowed inner products whose kernel has exponentially small eigenvalues on nonconstant harmonics.
+Multiplying this density over pairs, as in the Euclidean packing argument of janahesse580, gives feasible measures.
+Lean checks the proof for ordered-tuple versions of the programs, assuming Salmon's inputs, standard spherical identities and the Bachoc--Vallentin block factorization; their identification with the published formulations is by hand.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 52C17, 90C22. \quad\textit{arXiv subject:} math.MG.
+
+\section{Introduction}
+The kissing number $\tau_n$ is the largest number of unit balls with disjoint interiors that can touch a central unit ball in $\R^n$ without overlapping it.
+Equivalently, $\tau_n$ is the largest size of a subset of $X=S^{n-1}$ with inner products at most $1/2$ between distinct points \cite[\S1, p.~2]{BV}.
+Throughout, fix $0<s<1$. An $s$-code is a finite subset of $X$ with $x\cdot y\le s$ for distinct points.
+
+The Delsarte bound for polynomials is due to Delsarte, Goethals and Seidel \cite[Theorem~4.3]{DGS}.
+In the series formulation, $\mathcal D_n(s)$ is the infimum of $g(1)$ over
+$g=1+\sum_{j\ge1}c_jP_j$ with nonnegative summable coefficients and $g\le0$ on $[-1,s]$ \cite[Definitions 2.1 and 2.3]{S}, where $P_j$ is the degree $j$ Gegenbauer polynomial for $X$ with $P_j(1)=1$.
+Every $s$-code has at most $\mathcal D_n(s)$ points, so $\mathcal D_n(s)$ is an upper bound on code size.
+Salmon \cite[Theorem~1.1, (1.2) and Remark~1.4]{S} gives the rate
+$F_S(s)=\lim_{n\to\infty} n^{-1}\log\mathcal D_n(s)$, with $F_S(1/2)=0.2749027991\ldots$ in natural logarithms.
+
+Bachoc and Vallentin \cite[\S\S3--5]{BV} improved some finite-dimensional upper bounds on code size by testing triples.
+De Laat et al.\ \cite[\S2]{dL} extended the tests to sets of at most $k$ points (level $k$), and Bekker and de Oliveira Filho \cite[\S3 and Theorem~4.2]{BO} included the empty set and obtained the exact maximum code size $\alpha$ for $k\ge\alpha+2$.
+Each of the five resulting program values (the Bachoc--Vallentin three-point primal $\mathrm{BV}_d$ and dual $\mathrm{BV}_d^*$ at degree $d$, the de Laat et al.\ level-$k$ primal $\Lambda_k$ and dual $\Lambda_k^*$, and the Bekker--de Oliveira Filho level-$k$ value $\Delta_k$) gives an upper bound on the size of every $s$-code.
+For Euclidean packing density, Zubrilina \cite[Theorem~1]{Z} improves on the Cohn--Elkies exponent determined in \cite[Chapter~1, Theorem~1.1]{O}, and janahesse580 \cite[Theorems~1.1--1.2]{H} proves exponential lower bounds for the $k$-point relaxation of Cohn, de Laat and Salmon and the positive-measure Lasserre relaxation of Cohn and Salmon.
+
+Can the spherical programs improve the Delsarte exponent at subexponential levels?
+Our answer is conditional because the analytic inputs come from Salmon's unrefereed preprint \cite{S}; Appendix~\ref{sec:programs} collects the five program formulations (using a star for dual infima).
+
+\begin{theorem}\label{thm:main}
+Fix $0<s<1$. Assume Salmon's spherical rate theorem
+$\lim_{n\to\infty} n^{-1}\log\mathcal D_n(u)=F_S(u)$ for the Delsarte bound, continuity of $F_S$ and the vertical integral and slope estimates \eqref{eq:salmon} for every $0<u<1$ \cite[Theorem~1.1, Lemma~3.9 and Theorem~4.8]{S}.
+Use the standard spherical measure and harmonic identities and the Bachoc--Vallentin Gram factorization listed in Section~\ref{sec:check}.
+For codes on $S^{n-1}$ with inner products at most $s$ between distinct points, let $U_n$ be any of
+\begin{itemize}
+\item the Bekker--de Oliveira Filho level-$k$ supremum $\Delta_k$,
+\item the de Laat--Machado--de Oliveira Filho--Vallentin level-$k$ primal supremum $\Lambda_k$ or dual infimum $\Lambda_k^*$,
+\item the Bachoc--Vallentin three-point primal or dual value optimized over degree, $\inf_{d\ge0}\mathrm{BV}_d$ or $\inf_{d\ge0}\mathrm{BV}_d^*$, respectively, with $\cos\theta=s$ and each infimum over finite integer degrees at that dimension.
+\end{itemize}
+In the level-$k$ programs, for each fixed code of at most $k-2$ points, the kernel is symmetric and positive semidefinite on the whole sphere (with an additional empty choice for $\Delta_k$), even at points that cannot join the code. Continuity is joint in the fixed code and both arguments.
+
+For every $0<r<F_S(s)$ there is a $c=c(r,s)>0$ such that for all sufficiently large $n$ and all integers $2\le k\le e^{cn}$,
+\[
+ e^{nr}\le U_n.
+\]
+The lower bound also holds for $\mathrm{BV}_d$ and $\mathrm{BV}_d^*$ at every degree $d$, allowing infinite values.
+For every sequence $k=k(n)\ge2$ with $\log k=o(n)$,
+\[
+ \lim_{n\to\infty} n^{-1}\log U_n=F_S(s).
+\]
+\end{theorem}
+
+The proof gives the comparison $e^{nr}\le U_n\le\mathcal D_n(s)$ in the same range. Only the lower estimate applies degree by degree.
+At $s=1/2$ this comparison determines the rates of the bounds without determining the growth rate of $\tau_n$ itself.
+
+\paragraph{Proof overview.}
+Lemma~\ref{lem:tail} extends Salmon's concentration estimate to signed Gegenbauer sums, enabling Hahn--Banach separation in Lemma~\ref{lem:density} to produce the new ingredient: a spherical pair density $b\le 1+O(e^{-\delta n})$ whose nonconstant eigenvalues have magnitude at most $e^{-nR}/(1-e^{-nR})$ for a rate $R>r$.
+Section~\ref{sec:products} multiplies $b$ over pairs to build feasible level-$k$ measures, where the spectral estimate controls the compounding pointwise factors after completing a square; Appendix~\ref{sec:deferred} transfers this measure to triples, and Section~\ref{sec:triples} uses Delsarte polynomials for all five upper bounds.
+Kuna, Lebowitz and Speer \cite[(3.1)]{KLS} trace the product construction for point processes to Ambartzumian and Sukiasian \cite{AS}.
+Section~\ref{sec:products} follows the anchor argument of janahesse580 \cite[\S2, (2.3), Proposition~4.1 and (4.1)]{H} for the product measure \eqref{eq:prod}, the decomposition \eqref{eq:block} with its factorial cancellations and factor bound, and the finite-net approximation in Appendix~\ref{sec:continuous}.
+
+\section{From concentration to a pair density}\label{sec:input}
+Let $\mu$ be uniform probability on $X$ and $\nu$ the law of $x\cdot y$ under $\mu^2$, with density $\omega_n(t)$ proportional to $(1-t^2)^{(n-3)/2}$ on $[-1,1]$.
+Take $n\ge3$ and $P_0=1$.
+
+\paragraph{Inputs from Salmon.}
+The upper bound in Salmon's rate theorem uses the moving-subspace construction of OpenAI \cite[Chapter~2]{O} via \cite[\S5, Theorem~5.4]{S}.
+For the lower bound we need two estimates on Laplace transforms.
+For $z\in\mathbb C$ set
+\[
+ I_j(z)=\int e^{nzt}P_j(t)\dd\nu(t),\qquad
+ \Xi_n(z)=\frac1n\log\sup_{j\ge0}|I_j(z)|,
+ \qquad \Theta=(\limsup_n\Xi_n)^* ,
+\]
+where the star denotes upper semicontinuous regularization.
+By \cite[Proposition~2.7 and \S2]{S}, $\Xi_n$ is finite and continuous.
+Let $V_{n,R}$ be the regularized supremum of all subharmonic functions on $\mathbb C$ bounded above by the obstacle
+$\min\{|\operatorname{Re}z|,R+\Xi_n(z)\}$, and define $V_R$ by replacing $\Xi_n$ with $\Theta$.
+For $\sigma>0$ put
+\[
+ \psi_{n,R}(\sigma)=\frac1{2n}\log\left(\frac n\pi
+ \int_{\R}e^{2nV_{n,R}(\sigma+i\eta)}\dd\eta\right),
+ \qquad m_R(\sigma)=\sup_{\eta\in\R} V_R(\sigma+i\eta).
+\]
+For fixed $0<u<1$ and $R=F_S(u)$ we assume
+\begin{equation}\label{eq:salmon}
+ \limsup_n \psi_{n,R}(\sigma)\le m_R(\sigma)\quad(\sigma>0),
+ \qquad \inf_{\sigma>0}m_R(\sigma)/\sigma=u .
+\end{equation}
+The first estimate \cite[Lemma~3.9]{S} controls growth along a vertical line, and the second \cite[Theorem~4.8]{S} gives the best slope $u<s$ from the origin for $m_R$.
+
+By the code bound \cite[Theorem~4.3]{DGS} and its series extension, $F_S(s)>0$: a maximal $s$-code covers $X$ by caps of measure $\nu((s,1])$, exponentially small by the formula for $\omega_n$ and its $O(\sqrt n)$ normalizing factor.
+Fix $0<r<F_S(s)$ and choose $0<u<s$ with $R=F_S(u)>r$ by continuity.
+We use absolute coefficient mass as in Salmon's work on designs \cite[Definition~9.1]{D}, here normalizing by the integral of $|g|$.
+
+\begin{lemma}\label{lem:tail}
+Fix $0<u<s<1$ and $R=F_S(u)$. Assume \eqref{eq:salmon} at $u$.
+For each finite $I\subseteq\{0,1,\ldots\}$ and real coefficients $c_j$, put $g=\sum_{j\in I}c_jP_j$, $A=\sum_{j\in I}|c_j|$ and $M=\int|g|\dd\nu$.
+For some $\gamma>0$ and all sufficiently large $n$, every such sum satisfies
+\[
+ A\le e^{nR}M\quad\Longrightarrow\quad
+                 \int_{t>s}|g|\dd\nu\le e^{-\gamma n}M .
+\]
+\end{lemma}
+\begin{proof}
+Suppose $M>0$ and the hypothesis holds. The case $M=0$ is immediate.
+In place of the nonnegative coefficient step of Salmon's Lemma 2.10, use
+\[
+ \widehat g(z)=\int e^{nzt}g(t)\dd\nu(t),
+ \qquad |\widehat g(z)|
+ \le\min\{M e^{n|\operatorname{Re}z|},A e^{n\Xi_n(z)}\}.
+\]
+The first bound is Salmon's Lemma~2.6, valid for signed $g$. The second follows by the triangle inequality applied to the sum over $j$.
+The entire transform cannot vanish identically, since its derivatives at zero would give vanishing moments against all polynomials, including $g$.
+Thus $n^{-1}\log(|\widehat g|/M)$ is subharmonic, with value $-\infty$ at zeros. The displayed bounds put it below the finite obstacle and hence below $V_{n,R}$.
+
+We tilt the signed density by multiplying by $e^{n\sigma t}$ as in \cite[Lemma~3.1]{S}.
+Extend $p(t)=e^{n\sigma t}g(t)\omega_n(t)$ by zero outside $[-1,1]$.
+It is bounded with compact support. Its Fourier transform at angular frequency $-n\eta$ is $\widehat g(\sigma+i\eta)$, so Plancherel gives
+\[
+ \|p\|_2^2=\frac n{2\pi}\int_{\R}|\widehat g(\sigma+i\eta)|^2\dd\eta
+ \le \tfrac12 M^2 e^{2n\psi_{n,R}(\sigma)} .
+\]
+By Cauchy--Schwarz the desired tail is at most
+$e^{-n\sigma s}\sqrt2\|p\|_2$.
+By \eqref{eq:salmon} choose $\sigma$ with $\sigma s-m_R(\sigma)>2\gamma>0$.
+Eventually $\psi_{n,R}(\sigma)\le m_R(\sigma)+\gamma$.
+The choices of $\sigma$ and $\gamma$ are independent of $g$ and its degree.
+\end{proof}
+
+\begin{lemma}\label{lem:density}
+Assume the conclusion of Lemma~\ref{lem:tail} for $s$, $R>0$ and $\gamma>0$. Set $h=e^{-nR}$, $\varepsilon=2e^{-\gamma n}$, $C=(1+\varepsilon)/(1-h)$ and $\rho=h/(1-h)$.
+For all sufficiently large $n$ there is a Borel function $b:\R\to[0,C]$ with
+$b(t)=0$ for $t>s$, $\int b\dd\nu=1$ and $|\int bP_j\dd\nu|\le\rho$ for every $j\ge1$.
+The operator $T$ on $L^2(\mu)$ with kernel $B(x,y)=b(x\cdot y)$ satisfies
+$\|T-J\|\le\rho$, where $J$ projects onto constants.
+\end{lemma}
+\begin{proof}
+Take $n$ large enough for Lemma~\ref{lem:tail} and $\varepsilon\le1$. Since $R>0$, we have $h<1$.
+Consider the convex subset of $L^\infty(\nu)$ of functions $b_0$ vanishing above $s$ and lying in $[1-\varepsilon,1+\varepsilon]$ elsewhere, almost everywhere.
+Testing against nonnegative integrable functions on each region shows this set is weak-star closed, and it is bounded by $1+\varepsilon$, hence weak-star compact by Banach--Alaoglu.
+Write $G$ and $D$ for the integrals of $|g|$ on $t\le s$ and $t>s$, respectively.
+Choosing the endpoint according to the sign of $g$ gives
+\begin{equation}\label{eq:sup}
+ \max_{b_0}\int(b_0-1)g\dd\nu
+     =\varepsilon G-\int_{t>s} g\dd\nu\ \ge -hA .
+\end{equation}
+If $hA\le M$, then $2D\le\varepsilon(G+D)$ by Lemma~\ref{lem:tail}, so
+$D\le(2-\varepsilon)D\le\varepsilon G$.
+Otherwise the expression is at least $-M>-hA$.
+
+For any finite index set, the compact convex image under the moments
+$\int (b_0-1)P_j\dd\nu$ intersects the cube of radius $h$ in the maximum norm;
+otherwise strict Hahn--Banach separation gives coefficients $c_j$ for which the maximum in \eqref{eq:sup} falls below the minimum on the cube, namely $-hA$.
+Each moment constraint is weak-star closed, so compactness yields one $b_0$ satisfying them all.
+The zeroth gives $\int b_0\dd\nu\in[1-h,1+h]$; choose a Borel representative respecting the restrictions everywhere and divide by its integral to obtain $b$.
+
+On harmonics of degree $j$ the eigenvalue of $T$ is $\int bP_j\dd\nu$.
+The addition formula \cite[(2.1)]{S} gives this for polynomials; approximating $b$ by polynomials in $L^2(\nu)$ gives Hilbert--Schmidt (hence operator-norm) convergence of the kernels since $x\cdot y$ has law $\nu$, and moment convergence by Cauchy--Schwarz.
+The eigenvalue is one on constants and at most $\rho$ in absolute value in every positive degree, so completeness of the spherical harmonics yields the assertion.
+\end{proof}
+
+\section{Products over pairs}\label{sec:products}
+Join distinct points of $X$ when $x\cdot y>s$. This is a topological packing graph \cite[\S2]{dL}, since every finite clique extends to an open clique by continuity.
+Write $I_m$ for independent subsets of size at most $m$, and $I_{=m}$ for the stratum of size $m$.
+Each stratum is a compact quotient of the allowed ordered tuples by permutations, open and closed in $I_m$ by the minimum distance $\sqrt{2-2s}$ between distinct code points.
+
+Put $L=e^{nr}$.
+On $I_{=m}$, $0\le m\le k$, define $\lambda$ by pushing forward to unordered sets the measures
+\begin{equation}\label{eq:prod}
+             \frac{L^m}{m!}\prod_{i<j} B(x_i,x_j)\dd\mu^m .
+\end{equation}
+The densities vanish on collisions and forbidden pairs.
+These are finite Radon measures, with masses $1,L,L^2/2$ on the first three strata.
+
+\paragraph{Positivity at a fixed anchor.}
+For $\Delta_k$ of Bekker and de Oliveira Filho the empty mass must equal one and the objective is the singleton mass.
+The constraint $B_k^*\lambda\in M(I_1^2\times I_{k-2})_{\succeq 0}$, with $B_k$ as in \cite[(1)]{BO}, requires
+\begin{equation}\label{eq:test}
+ \int_{I_k}\ \sum_{Q\cup U\cup V=S} W(Q,U,V)\dd\lambda(S)\ \ge0 ,
+\end{equation}
+where $Q\in I_{k-2}$ is the anchor and $U,V\in I_1$ are the slots.
+Each slot may be empty or hold one point. Overlaps with the anchor and between slots are allowed.
+For $\Delta_k$, the test runs over all jointly continuous real kernels on $I_{k-2}\times I_1^2$ that are symmetric and positive semidefinite in the two slots at each anchor \cite[\S3]{BO}.
+For $\Lambda_k$ and $\Lambda_k^*$ the slot space is $X$ instead of $I_1$ \cite[\S2]{dL}.
+
+Call a slot compatible with $Q$ if its union with $Q$ is independent.
+In three auxiliary programs require continuity only on triples $(Q,U,V)$ with both slots individually compatible, and symmetry and positive semidefiniteness only on that slot space for each $Q$.
+Keep the objectives, normalizations and union sums of Appendix~\ref{sec:programs}.
+
+\begin{lemma}\label{lem:restriction}
+Let $k\ge2$. Every measure feasible for either auxiliary primal is feasible for the corresponding published primal, $\Delta_k$ or $\Lambda_k$.
+Every witness for $\Lambda_k^*$ restricts to an auxiliary dual witness of the same cost.
+\end{lemma}
+
+Lemma~\ref{lem:restriction} is proved in Appendix~\ref{sec:deferred}.
+Hence each auxiliary value is at most its published counterpart (for primal suprema assuming auxiliary feasibility and a published objective bounded above; for the dual infimum assuming published feasibility and an auxiliary objective bounded below), so we use compatible slots for lower bounds and all slots for upper bounds.
+
+Group the terms by $Q$. First consider $W(Q,U,V)=f(U)f(V)$ at that anchor.
+Write $f(x)=f(\{x\})$, $a=f(\emp)+\sum_{u\in Q}f(u)$ and $w(x)=\prod_{u\in Q}B(u,x)$.
+The integrand against $\lambda(dQ)$ becomes
+\begin{align}
+ &a^2+2aL\int wf\dd\mu+L\int wf^2\dd\mu+L^2\langle wf,T(wf)\rangle \nonumber\\
+ &\quad=\left(a+L\int wf\dd\mu\right)^2+L\int wf^2\dd\mu
+             +L^2\langle wf,(T-J)(wf)\rangle . \label{eq:block}
+\end{align}
+The four terms count no new point, a new point in one slot, a repeated new point and two distinct ordered new points.
+For $q=|Q|$ the choices of a new point or an ordered pair cancel the extra factors $q+1$ or $(q+2)(q+1)$ in \eqref{eq:prod}.
+The remaining factors are $w$ for each new point and $B$ between two distinct new points.
+
+Here $L\rho C^q\le1$ plays the role of the hypothesis in \cite[Proposition~4.1]{H}.
+The last two terms in \eqref{eq:block} sum to at least
+$L(1-L\rho C^q)\int wf^2\dd\mu$ by Lemma~\ref{lem:density} and $w^2\le C^qw$.
+For $c=\min(\gamma,R)/2$ and $q\le e^{cn}$,
+$q\log C\le q(\varepsilon+2h)=o(1)$ uniformly once $h\le1/2$.
+Also $L\rho\to0$ since $r<R$. This proves positivity even for bounded Borel $f$.
+
+The finite-net argument of \cite[\S2]{H} in Appendix~\ref{sec:continuous} extends this calculation to continuous positive semidefinite kernels and justifies integration over $Q$.
+
+\paragraph{Nonempty sets and level-$k$ lower bounds.}
+For $\Lambda_k$ of de Laat et al.\ \cite[(3)]{dL}, the test is \eqref{eq:test} on nonempty sets with both slots restricted to singletons; the singleton mass must be one and the objective is one plus twice the pair mass.
+Restrict $\lambda$ to nonempty sets and divide by $L$, giving pair mass $L/2$; the verification uses \eqref{eq:block} with $f(\emp)$ omitted from $a$, integrates over the original anchor measure including $Q=\emp$, and divides by $L$.
+Thus for all sufficiently large $n$, uniformly for $2\le k\le e^{cn}$ with $c=\min(\gamma,R)/2$, weak duality gives $e^{nr}=L\le\Delta_k$ and $1+L\le\Lambda_k\le\Lambda_k^*$.
+
+\section{Triples and the matching upper bounds}\label{sec:triples}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:products} gives the three level-$k$ lower bounds, and Appendix~\ref{sec:deferred} transfers the product measure to ordered triples to prove $1+L\le\mathrm{BV}_d\le\mathrm{BV}_d^*$ at every finite degree $d$, so both degree infima are at least $1+L$.
+We next reduce to polynomials and bound all five values from above by $\mathcal D_n(s)$.
+
+\paragraph{Reduction to polynomials.}
+Polynomials suffice at each fixed $n$.
+For large integers $\ell$ the polynomial
+$((1+t)/2)^\ell-2((1+s)/2)^\ell$ has positive mean by integrating the power over a fixed interval strictly above $s$.
+Its positive-degree coefficients are nonnegative by the Schur product theorem and the harmonic decomposition.
+Normalize the mean to one. Mixing arbitrarily little of this strictly feasible polynomial into a feasible series allows truncation with the sign condition intact, since $|P_j|\le1$ gives uniform convergence.
+Letting the mixing weight tend to zero gives the same infimum $\mathcal D_n(s)$ over polynomials.
+
+\paragraph{Upper bounds.}
+Take any feasible Delsarte polynomial $g$ of degree $d$.
+Its nonconstant coefficients with all matrix variables zero give a feasible point of $\mathrm{BV}_d^*$ with cost $g(1)$, since $g-1\le-1$ on $[-1,s]$.
+For $\Lambda_k^*$ use $g(x\cdot y)-1$ at the empty anchor and zero elsewhere.
+The empty anchor is isolated, and the addition formula gives positive semidefiniteness on all of $X$ for this continuous kernel.
+The union sums are $g(1)-1$ on singletons, at most $-2$ on independent pairs and zero on larger sets, giving cost $g(1)$.
+Let $m$ be the singleton mass of a feasible measure for $\Delta_k$.
+If $m=0$, then $m\le g(1)$ since $g(1)\ge1$.
+For $m>0$, take just the empty anchor, $f(\emp)=-m$ and $f(x)=1$.
+The rank-one test is continuous on the full domain since the empty slot is isolated. It gives $m^2\le m+2\lambda(I_{=2})$.
+Restricting to nonempty sets and dividing by $m$ gives feasibility for $\Lambda_k$, since any test extends by zero on empty slots.
+Thus $m\le g(1)$ as well.
+
+\paragraph{Conclusion.}
+Taking infima over $g$ and using weak duality gives
+$e^{nr}\le U_n\le\mathcal D_n(s)$ for every value in Theorem~\ref{thm:main} in the stated range.
+If $\log k=o(n)$, then $k\le e^{cn}$ eventually for each fixed $0<r<F_S(s)$.
+Taking logarithms and dividing by $n$ gives a lower limit at least $r$ and, by Salmon's rate theorem, an upper limit at most $F_S(s)$.
+Letting $r$ increase to $F_S(s)$ proves the limits.
+\end{proof}
+
+\section{Verification and reproducibility}\label{sec:check}
+The \href{https://github.com/6/clank-lab/tree/kissing-sdp-rate-v1/results/kissing-sdp-rate}{accompanying files} explain how to replay the Lean proofs.
+In \texttt{KissingSDP}, \texttt{main\_theorem} proves Theorem~\ref{thm:main}, and Lemmas~\ref{lem:tail}--\ref{lem:restriction} correspond to \texttt{signed\_concentration}, \texttt{pair\_density\_existence} and \texttt{slot\_restriction}; Appendix~\ref{sec:appendix} lists six auxiliary lemmas.
+The external inputs are Salmon's rate theorem, continuity and \eqref{eq:salmon} from arXiv:2610.21263v1; the spherical inner product law, Gegenbauer bounds, orthogonality, kernel positivity, addition formula \cite[(2.1)]{S} and Parseval's identity for the harmonic decomposition \cite[\S2]{S}; and the Gram factorization of the three-point blocks \cite[Theorem~3.1]{BV}.
+Section~\ref{sec:input} proves $F_S(s)>0$ by cap covering, whereas Lean deduces injectivity of the continuous nonnegative rate from Salmon's slope identity (an interior zero would contradict the intermediate value theorem).
+
+Lean uses finite Borel measures on ordered tuples and kernels invariant under anchor permutations.
+We identify these programs with the unordered Radon formulations by hand in Appendix~\ref{sec:continuous}.
+The kissing-number interpretation at $s=1/2$, the topological packing-graph property and Salmon's decimal for $F_S(1/2)$ also lie outside Lean.
+
+\begin{thebibliography}{10}
+\bibitem{BV} C. Bachoc and F. Vallentin,
+\href{https://doi.org/10.1090/S0894-0347-07-00589-9}{New upper bounds for kissing numbers from semidefinite programming},
+J. Amer. Math. Soc. \textbf{21} (2008), 909--924.
+Numbering from \href{https://arxiv.org/abs/math/0608426v4}{arXiv:math/0608426v4}.
+\bibitem{BO} B. Bekker and F. M. de Oliveira Filho,
+On the convergence of the $k$-point bound for topological packing graphs,
+\href{https://arxiv.org/abs/2306.02725v1}{arXiv:2306.02725v1} (2023).
+\bibitem{dL} D. de Laat, F. C. Machado, F. M. de Oliveira Filho and F. Vallentin,
+\href{https://doi.org/10.1007/s10107-021-01638-x}{$k$-Point semidefinite programming bounds for equiangular lines},
+Math. Program. \textbf{194} (2022), 533--567.
+Numbering from \href{https://arxiv.org/abs/1812.06045v2}{arXiv:1812.06045v2}.
+\bibitem{H} janahesse580, Exponential lower bounds on multipoint and Lasserre relaxations for Euclidean sphere packing,
+\href{https://doi.org/10.5281/zenodo.25690919}{doi:10.5281/zenodo.25690919}, Zenodo, v1.0.0 (2026).
+\bibitem{KLS} T. Kuna, J. L. Lebowitz and E. R. Speer,
+\href{https://doi.org/10.1007/s10955-007-9393-y}{Realizability of point processes},
+J. Stat. Phys. \textbf{129} (2007), 417--439.
+Numbering from \href{https://arxiv.org/abs/math-ph/0612075v2}{arXiv:math-ph/0612075v2}.
+\bibitem{O} OpenAI, \href{https://cdn.openai.com/pdf/ten-proofs-oai.pdf}{Ten advances in mathematics and theoretical computer science}, Chapters~1 and 2 (2026), accessed December 29, 2026.
+\bibitem{S} A. Salmon, The rate of the Delsarte bound for binary codes and spheres,
+\href{https://arxiv.org/abs/2610.21263v1}{arXiv:2610.21263v1} (2026).
+\bibitem{D} A. Salmon, The linear programming exponent of spherical designs,
+\href{https://arxiv.org/abs/2612.00830v1}{arXiv:2612.00830v1} (2026).
+\bibitem{Z} N. Zubrilina, Beyond Cohn--Elkies,
+\href{https://arxiv.org/abs/2612.31342v1}{arXiv:2612.31342v1} (2026).
+\bibitem{AS} R. V. Ambartzumian and H. S. Sukiasian,
+\href{https://doi.org/10.1007/BF00047649}{Inclusion-exclusion and point processes},
+Acta Appl. Math. \textbf{22} (1991), 15--31.
+\bibitem{DGS} P. Delsarte, J. M. Goethals and J. J. Seidel,
+\href{https://doi.org/10.1007/BF03187604}{Spherical codes and designs},
+Geom. Dedicata \textbf{6} (1977), 363--388.
+\end{thebibliography}
+\begin{appendices}
+\section{Statements checked in Lean}\label{sec:appendix}
+The following six lemmas are in \texttt{ProductWitness}.
+
+The lemmas \texttt{support\_estimate} and \texttt{finite\_separation} check the scalar implication in \eqref{eq:sup} and the finite cube argument.
+The lemma \texttt{spectral} bounds a bilinear form from a given operator norm.
+The lemmas \texttt{product\_control} and \texttt{smallness} give a finite version of $L\rho C^q\le1$ when $h\le1/2$, $Lh\le1/4$ and $q(\varepsilon+h)\le1/4$.
+Finally \texttt{anchored} proves nonnegativity in \eqref{eq:block} given the pair estimate and integrability.
+
+All scalar variables are real except for the nonnegative integer $q$.
+In the first lemma $H=hA$ and $T_0$ denotes the signed tail in \eqref{eq:sup}.
+
+\begin{auxlemma}\label{lem:support}
+Suppose $G\ge0$, $T_0\le D$, $0\le\varepsilon\le1$, $H\ge0$ and
+\[
+         H\le G+D\ \Longrightarrow\ 2D\le\varepsilon(G+D).
+\]
+Then $-H\le\varepsilon G-T_0$.
+\end{auxlemma}
+
+\begin{auxlemma}\label{lem:finite}
+Let $I$ be a finite index set, $S\subseteq\R^I$ compact and convex and $h\ge0$.
+If for every $a\in\R^I$ there exists $x\in S$ with
+$-h\sum_{i\in I}|a_i|\le\sum_{i\in I}a_i x_i$, then some $x\in S$ has $|x_i|\le h$ for all $i$.
+\end{auxlemma}
+
+\begin{auxlemma}\label{lem:spectral}
+Let $T,J$ be bounded linear operators on a real inner product space.
+If $\|T-J\|\le\rho$, then for all $x,y$ in that space,
+$|\langle x,Ty\rangle-\langle x,Jy\rangle|\le\rho\|x\|\|y\|$.
+\end{auxlemma}
+
+\begin{auxlemma}\label{lem:power}
+If $C,t\ge0$, $C\le1+t$ and $qt\le1/2$, then $C^q(1-qt)\le1$.
+\end{auxlemma}
+
+\begin{auxlemma}\label{lem:smallness}
+Suppose $C,L,\rho,\varepsilon,h\ge0$, $h\le1/2$, $C(1-h)\le1+\varepsilon$, $\rho(1-h)\le h$,
+$Lh\le1/4$ and $q(\varepsilon+h)\le1/4$. Then $L\rho C^q\le1$.
+\end{auxlemma}
+
+\begin{auxlemma}\label{lem:anchored}
+On a measure space with measure $\mu$, take real functions $w,f$ with $0\le w\le K$ everywhere.
+Assume $L,\rho\ge0$, $L\rho K\le1$ and that $wf^2$ and $(wf)^2$ are integrable.
+If the pair term $P$ satisfies
+\[
+ P\ \ge\ \left(\int wf\dd\mu\right)^2-\rho\int(wf)^2\dd\mu ,
+\]
+then for every $a$,
+\[
+ a^2+2aL\int wf\dd\mu+L\int wf^2\dd\mu+L^2P\ge0 .
+\]
+\end{auxlemma}
+The last statement uses Lean's convention that the integral of a nonintegrable function is zero.
+In \eqref{eq:block} every function integrated is bounded on a probability space.
+
+\section{Continuous kernels and integration over anchors}\label{sec:continuous}
+We use the finite-net argument from the union test in \cite[\S2]{H}.
+For fixed $Q$ the four terms before completing the square define integration of $W(Q,\cdot,\cdot)$ against a finite positive measure on $I_1^2$.
+Each term sums or integrates over the slots just enumerated, with nonnegative weights and total mass obtained by taking $f=1$.
+For the auxiliary tests this measure is supported on pairs of compatible slots, since $w(x)$ vanishes at incompatible points.
+Use the compact space of compatible slots and extend functions by zero elsewhere when integrating. The joint domain is closed, so these extensions of continuous kernels are Borel.
+To approximate $W$ at this $Q$, give formal vectors $v_U$ the inner products
+$\langle v_U,v_V\rangle=W(Q,U,V)$, quotient by null vectors and complete.
+The squared distance between two vectors is the sum of the two diagonal entries minus twice the cross entry.
+Thus $U\mapsto v_U$ is continuous and its image compact.
+Project orthogonally onto the span of a finite $\delta$-net of this image.
+Each residual has norm at most $\delta$, so the projected inner products differ from $W$ by at most $\delta^2$.
+They are finite sums of continuous rank-one kernels by expansion in an orthonormal basis. Positivity passes to the uniform limit.
+
+The original integral over slots is Borel in $Q$.
+In ordered coordinates it uses finite sums of evaluations of $W$ and integrals of bounded Borel functions formed from $W$ and $B$ against $\mu$ or $\mu^2$.
+To order the points measurably, write each strict coordinate inequality as a countable union of closed inequalities.
+Lexicographically sorted tuples in each compact stratum therefore form a countable union of compact sets.
+On each compact set the quotient map is injective with continuous inverse onto its image. These inverses agree on overlaps since the ordering is unique, giving a Borel ordering.
+Thus Fubini gives \eqref{eq:test} without choosing the projections measurably in $Q$.
+
+\paragraph{From ordered tuples to sets.}
+On each stratum the map forgetting order is a continuous surjection between compact metric spaces.
+Its product with the identity on the slot square is again a quotient map.
+Thus continuous kernels invariant under anchor permutations descend to continuous kernels on sets, and conversely by composition. Symmetry and positive semidefiniteness are unchanged.
+Reordering a tuple merely permutes the terms in the union sum, since the tuples have distinct entries and the anchor order is immaterial.
+Push measures forward by forgetting order, or lift them using the Borel ordering above.
+Both operations preserve stratum masses and integrals of union sums.
+Finite Borel measures here are Radon by compact metrizability.
+This identifies both primal objectives and all pointwise dual constraints with those of Appendix~\ref{sec:programs}.
+
+\section{The five programs}\label{sec:programs}
+\paragraph{The three level-$k$ values.}
+Use finite nonnegative Radon measures and the sets $I_m$ of Section~\ref{sec:products}.
+In each primal the union test \eqref{eq:test} runs over all continuous kernels symmetric and positive semidefinite in the two slots for every anchor.
+\begin{itemize}
+\item $\Delta_k$ \cite[\S3]{BO} maximizes singleton mass on $I_k$ with empty mass one. Both slots range over $I_1$.
+\item $\Lambda_k$ \cite[(3)]{dL} maximizes one plus twice the pair mass on $I_k\setminus\{\emp\}$ with singleton mass one. Both slots are singletons.
+\item $\Lambda_k^*$ \cite[(4)]{dL} minimizes $1+z$ over real $z$ and one such kernel with singleton slots. The sum in \eqref{eq:test} before integration must be at most $z$ on singletons, $-2$ on pairs and zero on larger sets.
+\end{itemize}
+
+\paragraph{The two degree-$d$ values.}
+In $\mathrm{BV}_d$ \cite[\S4]{BV} the variable $x'$ is a nonnegative measure of finite support on two domains of sorted inner products: $\Omega_0=\{(t,t,1):-1\le t\le s\}$ (triples with exactly two points equal) and $\Omega$, the sorted triples in $[-1,s]^3$ giving a positive semidefinite Gram matrix with diagonal one.
+Each mass counts all permutations together.
+Write $p=x'(\Omega_0)/3$ and $Z=x'(\Omega)$.
+The primal $\mathrm{BV}_d$ maximizes $1+p$ subject to positive semidefiniteness of the two-by-two matrix with rows $(1,p)$ and $(p,p+Z)$, together with
+\[
+ 3+\int_{\Omega_0}P_j(t)\dd x'\ge0\quad(1\le j\le d),\qquad
+ S_i(1,1,1)+\int_{\Omega_0\cup\Omega}S_i\dd x'\succeq0\quad(0\le i\le d).
+\]
+Here $S_i$ averages the polynomial matrix $Y_i$ of \cite[Theorems~3.1--3.2]{BV} over the six permutations of the inner products.
+For $\mathrm{BV}_d^*$ \cite[Theorem~4.2]{BV}, choose $a_j\ge0$ for $1\le j\le d$, a positive semidefinite two-by-two matrix $(m_{ij})$ and positive semidefinite matrices $F_i$ of the sizes of $S_i$.
+Put $\Phi=\sum_{i=0}^d\langle F_i,S_i\rangle$ using the trace inner product.
+Minimize $1+\sum_j a_j+m_{11}+\Phi(1,1,1)$ subject to
+\begin{align*}
+ \sum_j a_jP_j(t)+2m_{12}+m_{22}+3\Phi(t,t,1)&\le-1 &&(-1\le t\le s),\\
+ m_{22}+\Phi(v)&\le0 &&(v\in\Omega).
+\end{align*}
+Here $S_i(1,1,1)=0$ for $i>0$ as in \cite[\S4]{BV}.
+All five optimizations use suprema or infima without assuming attainment.
+
+\section{Proof of Lemma~\ref{lem:restriction} and three-point lower bounds}\label{sec:deferred}
+\begin{proof}[Proof of Lemma~\ref{lem:restriction}]
+Restrict a published kernel to compatible slots. Joint continuity and positive semidefiniteness pass to the restriction.
+In every summand of \eqref{eq:test}, $Q\cup U$ and $Q\cup V$ are subsets of the independent set $S$, so the sum is unchanged.
+This proves both primal assertions and preserves every pointwise dual inequality with the same scalar.
+\end{proof}
+
+\paragraph{Transfer to triples.}
+Give ordered triples $(x,y,z)$ the following symmetric measure. Use $\mu$ on the diagonal, and on each of the three patterns with exactly two points equal use $LB\dd\mu^2$ on the two different points.
+On distinct triples use
+\[
+             L^2B(x,y)B(x,z)B(y,z)\dd\mu^3 .
+\]
+Away from the diagonal, push this measure forward by sorting the three inner products.
+The resulting $x'$ has $p=L$ and $Z$ equal to the total mass on distinct triples. We will impose finite support last.
+The objective is $1+L$ and, since $L\rho\le1$, the pair constraints
+$3(1+L\int bP_j\dd\nu)\ge0$ hold for $1\le j\le d$ by Lemma~\ref{lem:density}.
+
+Factor out $\mu(dx)$ from the ordered measure.
+The remaining kernel measure in $(y,z)$ integrates $f(y)f(z)$ to \eqref{eq:block} with $Q=\{x\}$ and $a=f(x)$.
+The mass of its distinct part is $Z$ for each $x$ by rotation invariance.
+Taking $f(x)=\xi$ and $f=\zeta$ elsewhere gives
+$\xi^2+2L\xi\zeta+(L+Z)\zeta^2\ge0$, exactly the two-by-two constraint.
+With pole $x$, each $Y_i$ has the form $E_i(y)E_i(z)^{\mathsf T}$, where $E_i$ is the matrix of basis evaluations in \cite[Theorem~3.1]{BV}.
+For every vector $v$, apply \eqref{eq:block} to each coordinate of $E_i(y)^{\mathsf T}v$ and sum.
+This proves positivity of the integrated block.
+Permutations of the vertices induce all permutations of the inner products and preserve the measure.
+Hence replacing $Y_i$ by $S_i$ leaves the integral unchanged, including the diagonal contribution at $(1,1,1)$.
+Finally, on each compact domain $\Omega_0,\Omega$ separately, preserve the mass and all finitely many scalar and matrix entries by a finite atomic measure. For positive mass apply Carath\'eodory's theorem to the normalized integral of these continuous functions.
+This meets the finite support requirement at each $d$ with the same objective.
+
+Consequently $1+L\le\mathrm{BV}_d\le\mathrm{BV}_d^*$ by weak duality, so both degree infima are at least $1+L$.
+\end{appendices}
+\end{document}

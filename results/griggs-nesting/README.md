@@ -8,6 +8,8 @@ Written proof, with all statements, sharpness, and Section 1 inequalities checke
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25803342](https://doi.org/10.5281/zenodo.25803342)
+
 ## Abstract
 
 In 1977, Jerrold R. Griggs conjectured that every finite graded, rank-unimodal poset with the normalized matching property admits a nested chain decomposition. Building on Anderson and Griggs for rank-symmetric posets, Wang for rank two, and Hsu, Logan, and Shahriari, Escamilla, Nicolae, Salerno, Shahriari, and Tirrell, and Chang and Li for rank three, we prove that every rank-three normalized matching poset with level sizes $`(r_0, r_1, r_2, r_0)`$ satisfying $`r_0 < r_1 < r_2`$ is nested whenever an integer multiple $`q r_0`$ lies in $`[r_1, r_2]`$. This improves multiplicative peak thresholds such as $`r_2 > r_0 r_1`$ (and its $\gcd$ refinement $`r_2 > r_0 r_1 - r_0 \gcd(r_1, r_2)`$) to the additive gap threshold $`r_2 \ge r_1 + r_0 - 1`$, settles all cases with $`r_0 \mid r_2`$, and, together with earlier criteria, confines the open reduced rank-three profiles for each fixed $`r_0`$ to at most $`\max(0, r_0 - 3)`$ narrow windows, $`O(r_0^3)`$ profiles in all. A coupled three-layer star-partition theorem settles the upper strip $`r_2 \ge (k+1)(r_0 - 1)`$ (where $`k = \lfloor r_1 / r_0 \rfloor`$) and, via Corollary 2 combined with our other criteria, earlier criteria, and a residual check on eight profiles, settles all rank-three profiles with outer levels at most $8$ or peak at most $14$; the coupled flow construction also extends to higher ranks under divisibility conditions. Griggs's conjecture remains open even in rank three; an exhaustive C++ check of the combined criteria finds that the smallest remaining unresolved reduced profiles lie at peak $15$. All eleven formal statements in the paper (six theorems, two corollaries, two lemmas, and one proposition), together with the sharpness construction in Remark 1 and the Section 1 prior-open and window bounds, are formalized in pure Lean 4 with no external dependencies and no added axioms beyond Lean's standard axioms (citing prior theorems as explicit hypotheses); C++ programs validate the flow constructions on 9,000 posets and compute and verify the paper's tables and peak-15 list.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Griggs's nesting conjecture: additive peak bounds and coupled flows}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/griggs-nesting-v1/results/griggs-nesting}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/griggs-nesting-v1/results/griggs-nesting}},
+  doi          = {10.5281/zenodo.25803342}
 }
 ```

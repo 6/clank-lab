@@ -3,34 +3,33 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amsthm,microtype,enumitem,tikz}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\hypersetup{pdfauthor={Peter Graham},pdftitle={Proof of Ruda's conjecture on nine and ten equal circles in a rectangle}}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={Proof of Ruda's conjecture on nine and ten equal circles in a rectangle, and the optimal packing of eleven}}
 \newtheorem{theorem}{Theorem}
-\theoremstyle{definition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
-\title{Proof of Ruda's conjecture on nine and ten equal~circles~in~a~rectangle}
+\title{Proof of Ruda's conjecture on nine and ten equal~circles~in~a~rectangle, and~the~optimal~packing~of~eleven}
 \author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
-\date{December 28, 2026}
+\date{December 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-In a paper submitted in 1968, Ruda conjectured, and in 1974 stated without proof, that nine or ten equal disks with disjoint interiors cover at most $\pi/4$ of any rectangle containing them. We prove this bound. Equality holds exactly for a single row, a $3\times3$ grid for nine or a $2\times5$ grid for ten, with neighboring disks touching and the rectangle fitted tightly. For $n=9$ or $10$ disks of unit diameter, if the rectangle has area $n+\delta$ with $\delta<1/20000$, the centers match one of these arrangements within $\delta$ in each coordinate, up to swapping axes. We adapt Schaer's method for nine disks in a square. We divide the rectangle of possible centers into cells and bound how far each row and column of centers can deviate from a straight line. Lean checks the coverage and stability bounds, the constructions and the equality cases.
+In 1968 Ruda conjectured, and in 1974 stated without proof, that nine or ten equal disks with disjoint interiors cover at most $\pi/4$ of any rectangle containing them. We prove this bound; equality holds exactly for a single row, a $3\times3$ grid for nine or a $2\times5$ grid for ten, packed tightly with neighboring disks touching. For $n=9$ or $10$ disks of unit diameter in $[0,W]\times[0,H]$ of area $n+\delta$ with $\delta<1/20000$, the centers match one of these arrangements within $\delta$ in each coordinate, up to swapping axes. For eleven disks of radius $r$ we prove the conjecture of Lubachevsky and Graham that Ruda's staggered packing in rows of four, three and four is optimal, with area $16(1+\sqrt3)r^2$, and show that up to labeling and swapping axes no other packing attains this area. We adapt Schaer's method for nine disks in a square, dividing the rectangle of possible centers into cells and bounding the positions of the centers. All of these results are proved in Lean.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 \end{abstract}
 \medskip
 \noindent\textit{MSC 2020:} 52C15, 05B40. \textit{arXiv subject:} math.MG.
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 How much of a rectangle can $n$ equal disks cover if we may choose both sides of the rectangle? A single row of touching disks in a tight rectangle covers $\pi/4$. For which $n$ can we do better?
 
-A packing consists of $n$ closed disks of radius $r>0$ with disjoint interiors in a $W\times H$ rectangle. The covered fraction is $n\pi r^2/(WH)$, so an upper bound of $\pi/4$ is equivalent to $WH\ge4nr^2$.
+A packing consists of $n$ closed disks of radius $r>0$ with disjoint interiors in a $W\times H$ rectangle, which we place as $[0,W]\times[0,H]$. The covered fraction is $n\pi r^2/(WH)$, so an upper bound of $\pi/4$ is equivalent to $WH\ge4nr^2$.
 
-In a paper received on December 20, 1968, Ruda \cite{r69} proved this bound for $n\le8$, omitting some details, conjectured it for nine and ten and gave a denser packing for eleven. For nine and ten, Ruda's Lemma~3 gives the bound when the shorter side is at most $(2+\sqrt3)r$. For ten he also stated it without proof up to $4r$. In 1974 Ruda stated the bound without proof for all rectangles and $n\le10$ \cite[Theorem~28]{r74}. He referred back to his earlier paper, which gives no proof for the remaining widths.
+In a paper submitted in 1968, Ruda \cite{r69} proved this bound for $n\le8$, omitting some details, conjectured it for nine and ten and gave a denser packing for eleven, noting that its optimality was unproved. For nine and ten, Ruda's Lemma~3 gives the bound when the shorter side is at most $(2+\sqrt3)r$. For ten Ruda also stated it without proof up to $4r$. In 1974 Ruda stated the bound without proof for all rectangles and $n\le10$, and asked which arrangements are extremal for more than ten disks \cite[Theorem~28 and Question~14]{r74}; that statement refers back to the earlier paper, which gives no proof for the remaining widths.
 
-Lubachevsky and Graham \cite{lg} and Specht \cite{sp} treat both cases as conjectural. Guastella and an AI coauthor \cite[Prop.~6.1 and Appendix~A]{g} give computer-assisted determinations of the optimal radius for nine and ten disks at selected fixed aspect ratios.
+Lubachevsky and Graham \cite{lg} and Specht \cite{sp} treat the bound for nine and ten as conjectural. For eleven, Lubachevsky and Graham call Ruda's packing the ``conjectured optimum pattern''. Guastella and an AI coauthor \cite[Proposition~6.1 and Appendix~A]{g} give computer-assisted determinations of the optimal radius for nine, ten and eleven disks at selected fixed aspect ratios.
 
-We prove the bound for all rectangles, classify the equality cases and bound each center's displacement near equality. We adapt Schaer's argument for nine disks in a square \cite{sch} by estimating deviations from straight rows and columns separately. Section~3 sketches the proof of Theorem~2. The full proof is formalized in the Lean proof assistant (Section~4).
+We prove the bound for all rectangles (Theorem~\ref{thm:area}), classify the equality cases (Proposition~\ref{prop:sharp}) and bound each center's displacement near equality (Theorem~\ref{thm:stable}). For eleven disks we prove that the minimum area is $16(1+\sqrt3)r^2$ and that, up to labeling and swapping axes, only Ruda's packing attains it (Theorem~\ref{thm:eleven}). We adapt Schaer's argument for nine disks in a square \cite{sch} by estimating deviations from straight rows and columns separately. Section~\ref{sec:outline} outlines the proof of Theorem~\ref{thm:stable}, and Section~\ref{sec:eleven} treats eleven disks. The full proofs are formalized in the Lean proof assistant (Section~\ref{sec:lean}).
 
 \begin{theorem}\label{thm:area}
 Pack closed disks of radius $r>0$ with disjoint interiors in a $W\times H$ rectangle.
@@ -41,7 +40,7 @@ Pack closed disks of radius $r>0$ with disjoint interiors in a $W\times H$ recta
 \end{enumerate}
 \end{theorem}
 
-The area bounds in (i) and (ii) follow from Theorem~2 via Proposition~2. Up to labeling and swapping axes, equality in (i) and (ii) occurs only for a tight single row or the corresponding grid in Figure~1 (Propositions~1 and~3).
+The area bounds in (i) and (ii) follow from Theorem~\ref{thm:stable} via Proposition~\ref{prop:units}. Up to labeling and swapping axes, equality in (i) and (ii) occurs only for a tight single row or a grid in Figure~\ref{fig:packings} (Propositions~\ref{prop:examples} and~\ref{prop:sharp}).
 
 \begin{figure}[!ht]
 \centering
@@ -52,15 +51,15 @@ The area bounds in (i) and (ii) follow from Theorem~2 via Proposition~2. Up to l
 \draw (9,1) -- (19,1) -- (19,5) -- (9,5) -- cycle;
 \foreach \x/\y in {10/2,10/4,12/2,12/4,14/2,14/4,16/2,16/4,18/2,18/4}
   \draw[blue!55!black] (\x,\y) ellipse (1 and 1);
-\draw (22,0.26) -- (30,0.26) -- (30,5.74) -- (22,5.74) -- cycle;
-\foreach \x/\y in {23/1.26,25/1.26,27/1.26,29/1.26,24/3,26/3,28/3,23/4.74,25/4.74,27/4.74,29/4.74}
+\draw (22,0.268) -- (30,0.268) -- (30,5.732) -- (22,5.732) -- cycle;
+\foreach \x/\y in {23/1.268,25/1.268,27/1.268,29/1.268,24/3,26/3,28/3,23/4.732,25/4.732,27/4.732,29/4.732}
   \draw[red!65!black] (\x,\y) ellipse (1 and 1);
 \end{tikzpicture}
-\caption{From left to right, optimal grids for $n=9$ and $n=10$ and a denser packing for $n=11$. The $2\times5$ grid is shown on its side.}
+\caption{\label{fig:packings}Optimal packings for $n=9$, $10$ and $11$. The $10r\times4r$ grid and three-row packing of eleven are rotated from the $W\le H$ orientations in Proposition~\ref{prop:examples} and Theorem~\ref{thm:eleven}.}
 \end{figure}
 
 \noindent\textbf{Constructions and preliminaries.}
-For Theorem~1(iii), stagger rows of four, three and four disks in an $8r\times5.48r$ rectangle. Adjacent rows differ by $r$ horizontally and $1.74r$ vertically, so the squared distance between nearest centers in adjacent rows is $(1+1.74^2)r^2>4r^2$. The area is $43.84r^2$. We make no optimality claim for eleven.
+For Theorem~\ref{thm:area}(iii), stagger rows of four, three and four disks in an $8r\times5.48r$ rectangle, with adjacent rows differing by $r$ horizontally and $1.74r$ vertically. The nearest centers in adjacent rows have squared distance $(1+1.74^2)r^2>4r^2$, and the area is $43.84r^2$. Theorem~\ref{thm:eleven} gives the exact minimum.
 
 \begin{lemma}\label{lem:centers}
 Closed disks of radius $r$ form a packing in a $W\times H$ rectangle if and only if $r>0$ and their centers are inside, at least $r$ from each wall and at least $2r$ apart.
@@ -86,11 +85,11 @@ For every $r>0$ each of these packings covers exactly $\pi/4$ of its rectangle.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-In each case the disks are inscribed in squares of side $2r$ that tile the rectangle. A single row has centers $((2i+1)r,r)$ for $0\le i<n$. Lemmas~1 and~2 give the claim.
+In each case the disks are inscribed in squares of side $2r$ that tile the rectangle. A single row has centers $((2i+1)r,r)$ for $0\le i<n$. Lemmas~\ref{lem:centers} and~\ref{lem:fraction} give the claim.
 \end{proof}
 
-\section{Stability}
-Measure lengths in units of the diameter $2r$. The centers must stay half a diameter from each wall. Removing these margins leaves a rectangle of possible centers with sides $a=W/(2r)-1$ and $b=H/(2r)-1$. By Lemma~1 the centers are at least one unit apart. The full rectangle has area $(1+a)(1+b)=n+\delta$ in these units.
+\section{Stability}\label{sec:stability}
+Measure lengths in units of the diameter $2r$. The centers must stay half a diameter from each wall. Removing these margins leaves a rectangle of possible centers with sides $a=W/(2r)-1$ and $b=H/(2r)-1$. By Lemma~\ref{lem:centers} the centers are at least one unit apart. The full rectangle has area $(1+a)(1+b)=n+\delta$ in these units.
 
 \begin{theorem}\label{thm:stable}
 Let $n\in\{9,10\}$, $0\le a\le b$ and let $n$ points in $[0,a]\times[0,b]$ have pairwise distances at least one. Set $\delta=(1+a)(1+b)-n$. If $\delta<1/20000$, there is a pair $(m,k)$, equal to \textup{(i)} $(0,8)$ or $(2,2)$ for $n=9$ and \textup{(ii)} $(0,9)$ or $(1,4)$ for $n=10$, such that $|a-m|\le\delta$, $|b-k|\le\delta$ and the points match bijectively to $\{0,\ldots,m\}\times\{0,\ldots,k\}$ within $\delta$ in each coordinate.
@@ -102,11 +101,12 @@ The grid has $m+1$ columns and $k+1$ rows. When $m=0$ it is the single row turne
 Let \textup{(i)} $n=9$ or \textup{(ii)} $n=10$. For a packing of $n$ disks of radius $r$ in a $W\times H$ rectangle, take $a,b$ as above and set $\delta=WH/(4r^2)-n$. If $\delta<1/20000$, the side and matching bounds of Theorem~2 hold up to swapping axes for the points $((x-r)/(2r),(y-r)/(2r))$ obtained from disk centers $(x,y)$.
 \end{proposition}
 \begin{proof}
-Order the axes so $W\le H$. Lemma~1 gives $0\le a\le b$ and puts the transformed points in $[0,a]\times[0,b]$ at distances at least one. Now $(1+a)(1+b)-n=\delta$, so Theorem~2 applies.
+Order the axes so $W\le H$. Lemma~\ref{lem:centers} gives $0\le a\le b$ and puts the transformed points in $[0,a]\times[0,b]$ at distances at least one. Now $(1+a)(1+b)-n=\delta$, so Theorem~\ref{thm:stable} applies.
 \end{proof}
 
-\noindent\textit{Proof of Theorem~1.}
-For nine and ten disks, if $\delta<1/20000$, Proposition~2 gives $|a-m|\le\delta$ after ordering the axes. Thus $\delta\ge0$ in all cases, that is, $WH\ge4nr^2$. Proposition~1 gives equality in (i) and (ii). The staggered packing in Section~1 gives (iii).
+\begin{proof}[Proof of Theorem~\ref{thm:area}]
+For nine and ten disks, if $\delta<1/20000$, Proposition~\ref{prop:units} gives $|a-m|\le\delta$ after ordering the axes. Thus $\delta\ge0$ in all cases, that is, $WH\ge4nr^2$. Proposition~\ref{prop:examples} gives equality in (i) and (ii). The staggered packing in Section~\ref{sec:intro} gives (iii).
+\end{proof}
 
 \begin{proposition}\label{prop:sharp}
 For a packing of $n$ disks of radius $r$ in a $W\times H$ rectangle, the following bounds and equality cases hold up to labeling and swapping axes.
@@ -118,99 +118,75 @@ For a packing of $n$ disks of radius $r$ in a $W\times H$ rectangle, the followi
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-Apply Lemma~2 and Theorem~1. At equality the excess area in Proposition~2 is zero, so every side and coordinate error vanishes.
+Apply Lemma~\ref{lem:fraction} and Theorem~\ref{thm:area}. At equality the excess area in Proposition~\ref{prop:units} is zero, so every side and coordinate error vanishes.
 \end{proof}
 
-\section{Proof idea for Theorem 2}
-This section is a sketch. The complete Lean proofs, including all numerical estimates, are \texttt{stableNine} and \texttt{stableTen} (Section~4).
+\section{Proof outline for Theorem 2}\label{sec:outline}
+All Lean declarations named in this section are in \texttt{Rectangle.Stability}, where \texttt{stableNine} and \texttt{stableTen} prove Theorem~\ref{thm:stable} (Section~\ref{sec:lean}). Since $(1+a)^2\le(1+a)(1+b)<n+1/20000$, we have $a\le2.001$ for $n=9$ and $a\le2.163$ for $n=10$. For both counts, \texttt{row} handles $0\le a\le1/16$ via a single column of $n$ cells, and \texttt{stacked} excludes $[1/16,0.88]$ (nine) and $[1/16,0.875]$ (ten) because consecutive vertical gaps exceed~$b$, as in Ruda's Lemma~3 \cite{r69} on its narrower range.
 
-The width $a$ controls the argument. Since $(1+a)^2\le(1+a)(1+b)<n+1/20000$, we have $a\le2.001$ for nine and $a\le2.163$ for ten. For nine points we look for a grid near widths $0$ and $2$, and for ten near widths $0$ and $1$. We exclude all other widths. The table counts columns first and rows second.
+Near a grid, dividing $[0,a]\times[0,b]$ into $(m+1)\times(k+1)$ cells of diagonal less than one puts one point in each cell; alternating bounds on the largest column and row spreads brings both to at most $1/8$, after which \texttt{closeGrid} (via \texttt{rigidity} and \texttt{budget}) combines them with $\delta$ to bound $|a-m|$, $|b-k|$ and every coordinate error by~$\delta$. For nine points, \texttt{stableNine} excludes $[0.88,0.91]$, $[0.91,1.04]$ and $[1.04,1.54]$ by \texttt{transition} (a point away from both side walls), \texttt{fiveRows} (one empty cell in a $2\times5$ division) and \texttt{middle} (a $2\times4$ division of eight small cells cannot hold nine points), and handles $[1.54,2.001]$ by \texttt{almostSquare} via \texttt{squareClose} and \texttt{closeGrid}.
 
-\begin{center}
-\small
-\begin{tabular}{lll}
-$n$ & Range of $a$ & Argument\\
-\hline
-$9,10$ & $[0,1/16]$ & One column of $n$ points.\\
-$9$ & $[1/16,0.88]$ & The vertical gaps require too much height.\\
-$9$ & $[0.88,0.91]$ & A point away from both walls forces a larger gap.\\
-$9$ & $[0.91,1.04]$ & Four full rows force a column taller than $b$.\\
-$9$ & $[1.04,1.54]$ & Eight cells of diagonal less than one cannot hold nine.\\
-$9$ & $[1.54,2.001]$ & Near the $3\times3$ grid.\\
-\hline
-$10$ & $[1/16,0.875]$ & The vertical gaps require too much height.\\
-$10$ & $[0.875,0.98]$ & Two columns would require more width than $a$.\\
-$10$ & $[0.98,1.04]$ & Near the $2\times5$ grid.\\
-$10$ & $[1.04,1.59]$ & Five rows would require more height than $b$.\\
-$10$ & $[1.59,2.163]$ & The middle four points need too much height.
-\end{tabular}
-\end{center}
+For ten points, \texttt{stableTen} covers $[0.875,1.59]$ using \texttt{twoFive} (through \texttt{narrow}$_1$--\texttt{narrow}$_3$), alternating $2\times5$ spread bounds to exclude $[0.875,0.98]$ and $[1.04,1.59]$ and reach \texttt{closeGrid} on $[0.98,1.04]$. On $[1.59,2.163]$, \texttt{wide}$_1$--\texttt{wide}$_3$ bound the middle four points away from both side walls (crowding points near a wall forces height exceeding~$b$), so their three vertical gaps exceed~$b$. On each subinterval, convexity of $(n+1/20000)/(1+a)-1$ and of the unit disk reduces the numerical bounds to the endpoints.
 
-\noindent\textbf{Near a grid.}
-Divide the center rectangle into $(m+1)\times(k+1)$ equal cells of diagonal less than one, assigning each boundary point to just one cell. Each cell holds at most one point. There are $n$ cells and $n$ points, so every cell holds exactly one.
-
-The spread of a column is the difference between the largest and smallest horizontal coordinates of its points. For a row use the vertical coordinates. Let $X$ and $Y$ be the largest column and row spreads, respectively. In a row the horizontal gaps are at least $d=\sqrt{1-Y^2}$. Counting gaps from each end puts the horizontal coordinate of a point in column $j$ between $jd$ and $a-(m-j)d$. Applying the same argument vertically gives the two bounds
+\section{Eleven disks}\label{sec:eleven}
+\begin{theorem}\label{thm:eleven}
+Let $r>0$. The smallest area of a rectangle containing eleven closed disks of radius $r$ with disjoint interiors is $16(1+\sqrt3)r^2$. Up to labeling and swapping axes, only one packing attains it. Its rectangle has sides $W=2(1+\sqrt3)r$ and $H=8r$, and its centers are
 \[
- X\le a-m\sqrt{1-Y^2},\qquad Y\le b-k\sqrt{1-X^2}.
+ (r,(2j+1)r),\quad ((1+2\sqrt3)r,(2j+1)r)\quad(0\le j\le3),\qquad ((1+\sqrt3)r,(2j+2)r)\quad(0\le j\le2).
 \]
-Starting with the cell dimensions, we alternate these inequalities. In the $3\times3$ case we also use a final chord estimate. Either a spread would be negative, which is impossible, or $X,Y\le1/8$.
+\end{theorem}
 
-For $0\le t\le1/8$ we have $\sqrt{1-t^2}\ge1-t/12$. This gives the first inequality below. For the second, $(m+1)(k+1)=n$ gives
+Its area is about $43.71r^2$, compared with $44r^2$ for a single row. As in Section~\ref{sec:stability}, we measure lengths in diameters and pass to the rectangle $[0,a]\times[0,b]$ of possible centers. Since $WH=4r^2(1+a)(1+b)$, it suffices to find all configurations with $(1+a)(1+b)\le4(1+\sqrt3)$.
+
+We divide this rectangle into twelve cells, so one cell is empty, and it can be anywhere. A bound on the spread of a row says little when the row has a gap. We therefore keep a separate interval for each coordinate of each center. This confines the centers to neighborhoods of three columns, and an estimate that is quadratic in the remaining error makes the columns straight.
+
+\begin{lemma}\label{lem:near}
+Let $a\le b$ satisfy $(1+a)(1+b)\le4(1+\sqrt3)$ and let eleven points in $[0,a]\times[0,b]$ have pairwise distances at least one. Then $1.730\le a\le1.733$ and $b\le3.0032$. The points can be labeled $p_0,\ldots,p_3$, $m_0,m_1,m_2$, $q_0,\ldots,q_3$ so that each $p_i$ is within $0.01$ of the left side, each $q_i$ is within $0.01$ of the right side and each $m_j$ is at least $0.01$ from both. Writing $y(\cdot)$ for height, we have $y(p_j)\le y(m_j)\le y(p_{j+1})$ and $y(q_j)\le y(m_j)\le y(q_{j+1})$ for $0\le j\le2$.
+\end{lemma}
+\begin{proof}
+Since $3.306^2>4(1+\sqrt3)$, we have $a<2.306$. Suppose first that $a\le7/8$. By convexity, $b$ is less than the linear function $B$ of $a$ with $B(0)=9.93$ and $B(7/8)=4.83$, and $a^2+(B/10)^2<1$. Two of the eleven points differ in height by at most $b/10$, so they are less than one apart, a contradiction.
+
+We cover $7/8\le a\le2.306$ by 21 intervals. On each we divide a rectangle containing $[0,a]\times[0,b]$ into twelve cells of diagonal less than one, in six rows of two or four rows of three. Each cell holds at most one point, so exactly one cell is empty. This gives $21\cdot12=252$ cases, in each of which every point is known to lie in a certain cell. We then shrink the cells. If two points differ in height by at most $z<1$ and $g^2+z^2\le1$, they differ horizontally by at least $g$. When the first cannot be $g$ to the right of the second, it is at least $g$ to the left, which shortens both horizontal intervals. The same holds with the axes exchanged. In 250 cases some interval becomes empty. In the other two $1.730\le a\le1.733$, there are four rows of three cells, and the empty cell is one of the two inner cells of the middle column. There the intervals give the stated positions. The 21 intervals and all 252 cases are checked in Lean (Section~\ref{sec:lean}).
+\end{proof}
+
+\begin{lemma}\label{lem:rigid}
+Let $a,b$ and the points satisfy the hypotheses and conclusions of Lemma~3. Then $a=\sqrt3$, $b=3$, and $p_i=(0,i)$, $q_i=(\sqrt3,i)$, $m_j=(\sqrt3/2,\,j+1/2)$ for $0\le i\le3$ and $0\le j\le2$.
+\end{lemma}
+\begin{proof}
+Write $h=\sqrt3/2$. Let $X\le0.01$ be the greatest distance of a point $p_i$ or $q_i$ from its own side. Consecutive heights in either outer column differ by at least $\sqrt{1-X^2}\ge1-X^2$. Put $Y=b-3+3X^2$. Three gaps give $Y\ge0$, and each gap is at most $b-2(1-X^2)\le1+Y$. Also $Y\le0.0035$.
+
+One of $p_j$ and $p_{j+1}$ is within $(1+Y)/2$ of $m_j$ in height. Its horizontal distance from $m_j$ is at least $h-0.3Y$, because $(h-0.3Y)^2+((1+Y)/2)^2\le1$. The same holds on the right, so $a\ge2h-0.6Y$. The area bound gives $(1+a)(b-3)\le-4(a-2h)\le2.4Y$, hence $b-3\le0.9Y$ and $Y\le30X^2$. Since $b-3\ge-3X^2$, it also gives $a-2h\le3X^2$. Thus each $m_j$ is at most $h+D$ from either side, where $D=12X^2$.
+
+Now $p_j$ and $p_{j+1}$ each differ in height from $m_j$ by at least $1/2-2D$, because $(h+D)^2+(1/2-2D)^2\le1$. The two differences add up to at most $1+Y$, so each is at most $1/2+T$ with $T=Y+2D$. Each of these points is therefore at least $h-T$ from $m_j$ horizontally, because $(h-T)^2+(1/2+T)^2\le1$. Hence its distance from the side is at most $(h+D)-(h-T)=3D+Y$. The same holds for the $q_i$, and every outer point belongs to such a pair, so
 \[
- \delta=(k+1)(a-m)+(m+1)(b-k)+(a-m)(b-k).
+ X\le3D+Y\le66X^2 .
 \]
-The Lean lemma \texttt{budget} in \texttt{Near.lean} checks the algebra combining this expansion with the spread bounds and $m,k\le10$ to obtain
-\[
- X+Y\le \bigl(a-m(1-Y/12)\bigr)+\bigl(b-k(1-X/12)\bigr)\le\delta .
-\]
-Both terms lie in $[0,\delta]$. Since $mY/12\le\delta$, we get $|a-m|\le\delta$. The bounds $jd$ and $a-(m-j)d$ put each horizontal coordinate within $\delta$ of $j$. The vertical estimates follow in the same way.
+As $66X<1$, we get $X=0$. Then $Y=D=0$, so $b=3$ and $a=2h$, each outer column has unit gaps, and each $m_j$ has horizontal coordinate $h$ and lies midway between its neighbors in height.
+\end{proof}
 
-\medskip
-\noindent\textbf{Excluding other widths.}
-For $a\le1$, consecutive points in vertical order have gaps at least $\sqrt{1-a^2}$. Hence $b\ge(n-1)\sqrt{1-a^2}$, as in Ruda's Lemma~3 \cite{r69} on its narrower range. For nine points and $0.88\le a\le0.91$, two strips along the side walls each hold at most four points by subdivision into four cells. At least one point then lies away from both walls, forcing a larger vertical gap to a neighbor.
+\begin{proof}[Proof of Theorem~\ref{thm:eleven}]
+In the stated packing the nearest centers in one column are $2r$ apart. In adjacent columns the least squared distance is $(\sqrt3r)^2+r^2=4r^2$. By Lemma~\ref{lem:centers} this is a packing, and its area is $16(1+\sqrt3)r^2$. Conversely, take a packing with $WH\le16(1+\sqrt3)r^2$ and order the axes so that $W\le H$. Lemmas~\ref{lem:near} and~\ref{lem:rigid} apply to the rescaled centers and give the stated sides and centers.
+\end{proof}
 
-For nine points and $0.91\le a\le1.04$, a $2\times5$ division leaves just one cell empty. In the column with no empty cell, the four points in full rows are pushed toward the same wall. This narrows their horizontal range and increases at least two of the four vertical gaps required in that column.
+\begin{proposition}\label{prop:fraction}
+A packing of eleven disks of radius $r$ in a $W\times H$ rectangle covers a fraction of at most $11\pi/(16(1+\sqrt3))\approx0.7906$. Equality holds if and only if, up to labeling and swapping axes, it is the packing of Theorem~3.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:fraction} the fraction is $11\pi r^2/(WH)$. Apply Theorem~\ref{thm:eleven}.
+\end{proof}
 
-For ten points and $0.875\le a\le1.59$ all ten cells are occupied. Outside the near-grid interval the spread inequalities would force $X<0$ or $Y<0$.
+\section{Formal verification}\label{sec:lean}
+Every theorem, lemma and proposition in this paper is proved in the \href{https://github.com/6/clank-lab/tree/circle-grids-v2/results/circle-grids}{Lean package}. The main declarations are \texttt{Rectangle.optimalNine}, \texttt{Rectangle.optimalTen}, \texttt{Rectangle.Stability.stableNine}, \texttt{Rectangle.Stability.stableTen} and \texttt{Eleven.optimalEleven}; the accompanying README in the Lean package gives the full table of declaration names and instructions for reproducing the verification.
 
-For ten points and $1.59\le a\le2.163$, order the points from left to right. The fourth through seventh lie far enough from both side walls to be close together horizontally. In vertical order their three gaps would sum to more than $b$.
-
-\medskip
-\noindent\textbf{Numerical estimates.}
-The function $(n+1/20000)/(1+a)-1$ is convex and bounds $b$ from above. Its chord on each subinterval therefore gives a linear upper bound on $b$. Two points at distance at least one with horizontal gap at most $h$ have vertical gap at least $v$ whenever $h^2+v^2\le1$. For $h,v$ linear in $a$, convexity of the unit disk reduces this test to the two endpoints.
-
-For example, on $[1.59,1.73]$ the ten-point calculation in \texttt{Margin.lean} uses a linear upper bound for $b$ with endpoint values $2.8611$ and $2.6631$. In one case, counting from either side wall, the fourth and fifth points are at distances at least $w$ and $u$ from that wall, respectively. Their lower bounds $w,u$ vary linearly with endpoint values $(0.6400,0.5520)$ and $(0.7320,0.8490)$. The calculation pairs $h=a-2w$ with $v=p$ and $h=a-w-u$ with $v=q$, where $p$ interpolates $0.9507$ and $0.7798$, and $q$ interpolates $0.9759$ and $0.9443$. The three gaps together require at least $p+2q$. The sums $2.9025$ and $2.6684$ exceed the respective height bounds.
-
-\section{Formal verification}
-In the \href{https://github.com/6/clank-lab/tree/circle-grids-v1/results/circle-grids}{Lean package} all names below are in the namespace \texttt{Rectangle}. The table abbreviates \texttt{Deductions} by D and \texttt{Stability} by S.
-
-\begin{center}
-\small
-\begin{tabular}{ll}
-Paper & Lean declarations in order\\
-\hline
-Theorem 1(i,ii) & \texttt{optimalNine}, \texttt{optimalTen}\\
-Theorem 1(iii) & \texttt{D.eleven\_general\_r}\\
-Lemma 1 & \texttt{packing\_iff}\\
-Lemma 2 & \texttt{D.coverage\_eq}\\
-Proposition 1(i,ii) & \texttt{D.attains\_grid\_nine}, \texttt{D.attains\_grid\_ten}\\
-Proposition 1(iii,iv) & \texttt{D.attains\_row\_nine}, \texttt{D.attains\_row\_ten}\\
-Theorem 2 & \texttt{S.stableNine}, \texttt{S.stableTen}\\
-Proposition 2 & \texttt{D.packing\_stable\_nine}, \texttt{D.packing\_stable\_ten}\\
-Proposition 3(i,ii) & \texttt{D.coverage\_le\_nine}, \texttt{D.coverage\_le\_ten}\\
-Proposition 3(iii,iv) & \texttt{D.equality\_nine}, \texttt{D.equality\_ten}
-\end{tabular}
-\end{center}
-
-The first two declarations prove $nr^2/(WH)\le1/4$ and the existence of equality cases. The explicit constructions for each positive radius are in \texttt{Deductions}. Lean defines a packing by containment and disjoint interiors. The proofs use only Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The README gives instructions for rerunning the checks.
+The first two declarations prove $nr^2/(WH)\le1/4$ and the existence of equality cases, and the explicit constructions and deductions for nine and ten disks are in \texttt{Rectangle.Deductions}. For every $r>0$, \texttt{Eleven.optimalEleven} states that some packing has area $16(1+\sqrt3)r^2$, that every packing needs at least this area, and that equality forces the sides and centers of Theorem~\ref{thm:eleven}. The file \texttt{Eleven/Certificates.lean} lists the 21 intervals and, for each of the 252 cases of Lemma~\ref{lem:near}, the steps that shrink the cells. Lean's kernel checks every step. Lean defines a packing by containment and disjoint interiors, and the proofs use only Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \footnotesize
 \begin{thebibliography}{6}\setlength{\itemsep}{0pt}
 \bibitem{r69} M. Ruda, \href{https://real.mtak.hu/199771/1/cut_MATFIZ_19_1_-_2_1970_pp73_-_87.pdf#page=11}{Körelhelyezések téglalapokon}, Magyar Tud. Akad. Mat. Fiz. Oszt. Közl. 19 (1969, volume dated 1970), 73--87.
-\bibitem{r74} M. Ruda, \href{https://real.mtak.hu/188009/1/cut_MATFIZ_1977_3_-_4_pp203_-_237.pdf#page=16}{Alakzatrendszerek tömörségével kapcsolatos vizsgálatok}, Magyar Tud. Akad. Mat. Fiz. Oszt. Közl. 23 (1974), 203--237.
-\bibitem{lg} B. D. Lubachevsky and R. Graham, \href{https://arxiv.org/abs/math/0405148}{Dense packings of congruent circles in rectangles with a variable aspect ratio}, in B. Aronov, S. Basu, J. Pach and M. Sharir (eds.), \emph{Discrete and Computational Geometry}, Algorithms Combin. 25, Springer (2003), 633--650.
+\bibitem{r74} M. Ruda, \href{https://real.mtak.hu/188009/1/cut_MATFIZ_1977_3_-_4_pp203_-_237.pdf#page=16}{Alakzatrendszerek tömörségével kapcsolatos vizsgálatok}, Magyar Tud. Akad. Mat. Fiz. Oszt. Közl. 23 (1974, volume dated 1977), 203--237.
+\bibitem{lg} B. D. Lubachevsky and R. Graham, \href{https://arxiv.org/abs/math/0405148}{Dense packings of congruent circles in rectangles with a variable aspect ratio}, in B. Aronov, S. Basu, J. Pach and M. Sharir (eds.), \emph{Discrete and Computational Geometry}, Algorithms Combin. 25, Springer (2003), 633--650, arXiv:math/0405148.
 \bibitem{sp} E. Specht, \href{https://doi.org/10.1016/j.cor.2012.05.011}{High density packings of equal circles in rectangles with variable aspect ratio}, Comput. Oper. Res. 40 (2013), 58--69.
-\bibitem{sch} J. Schaer, \href{https://doi.org/10.4153/CMB-1965-018-9}{The densest packing of 9 circles in a square}, Canad. Math. Bull. 8 (1965), 273--277.
 \bibitem{g} A. Guastella (with an AI coauthor from Anthropic), \href{https://doi.org/10.5281/zenodo.25383988}{Optimal packings of seven and eight equal circles in rectangles: computer-assisted proofs}, version 1.0.0, Zenodo (2026), doi:10.5281/zenodo.25383988.
+\bibitem{sch} J. Schaer, \href{https://doi.org/10.4153/CMB-1965-018-9}{The densest packing of 9 circles in a square}, Canad. Math. Bull. 8 (1965), 273--277.
 \end{thebibliography}
 \end{document}

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## kissing-sdp-rate v1 (December 30, 2026)
+
+- Gives a conditional proof that the three-point kissing number bound and two related hierarchies at subexponential levels match the exponential rate of the linear programming bound.
+- States the inputs from Andrew Salmon’s preprint and includes Lean proofs of the conditional theorem and nine lemmas.
+
 ## uniform-las-vergnas v1 (December 30, 2026)
 
 - Constructs a uniform oriented matroid of rank 53 on 96 elements with no mutation, answering Gu and Knauer's Question 1.4 on uniform counterexamples to Las Vergnas's 1980 simplex conjecture.

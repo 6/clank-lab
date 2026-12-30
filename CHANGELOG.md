@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves Williams's triangle criterion for every number of strands with the linear type A dual lifts.
 - Includes a proof guide and Lean proofs of both directions in two conventions for the order of the factors.
+- Zenodo: [10.5281/zenodo.25782078](https://doi.org/10.5281/zenodo.25782078)
 
 ## circle-grids v2 (December 29, 2026)
 

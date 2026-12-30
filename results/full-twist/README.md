@@ -8,6 +8,8 @@ Checked in Lean from the definitions, for the triangle test in the Artin present
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25782078](https://doi.org/10.5281/zenodo.25782078)
+
 ## Abstract
 
 We prove Nathan Williams's full-twist conjecture in type A for the linear Coxeter element c = (1 2 ⋯ n) and all n ≥ 1. Place the vertices of the complete graph Kₙ counterclockwise from 1 to n on a circle; to each edge ij attach a full twist of strands i and j in the n-strand braid group Bₙ, namely the square of Bessis's dual lift of the transposition (ij). Multiplying these twists once per edge gives the full twist of all n strands if and only if every triangle's edges occur in counterclockwise order up to rotation. Necessity was known; we prove sufficiency for all n and give a direct proof of necessity. Inducting on n, we collect the last strand's twists in a free group and use a Fox pairing to delete one vertex at a time. Lean checks both directions of this triangle test in the Artin presentation.
@@ -55,6 +57,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Proof of Williams's full-twist conjecture for the linear Coxeter element in type A}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/full-twist-v1/results/full-twist}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/full-twist-v1/results/full-twist}},
+  doi          = {10.5281/zenodo.25782078}
 }
 ```

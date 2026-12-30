@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## oriented-trees v2 (December 29, 2026)
+
+- The README now uses Bulín's name in place of a pronoun. The paper, the theorem and its checks are unchanged.
+
 ## et0l-word v1 (December 29, 2026)
 
 - Proves the ET0L clause of the conjecture of Ciobanu, Elder and Ferov that a finitely generated group has an ET0L word problem if and only if it is virtually free.

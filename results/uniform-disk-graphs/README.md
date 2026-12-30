@@ -8,6 +8,8 @@ Written proof, with a Lean proof from twelve facts and the existence of a vertex
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25792547](https://doi.org/10.5281/zenodo.25792547)
+
 ## Abstract
 
 We prove that the disk graphs of all handlebodies of genus at least two are uniformly hyperbolic: in every geodesic triangle with corners at vertices, each vertex on a side is within 1,540,000 of a vertex on another side. This answers a question suggested by Ng and Schleimer and recorded by Andrew, Hensel, Hughes and Wade; Masur and Schleimer proved hyperbolicity for each fixed genus. Representing a finite family of meridians in minimal position and repeatedly cutting along a fixed guide yields a sequence of maps taking each meridian to the class of an essential resulting curve. If the middle vertex of a four-edge geodesic of the disk graph with vertices in the family is at distance at least ten from its image, the images of the two ends are at distance at most three, a contraction related to results of Clay, Rafi and Schleimer, Handel and Mosher, and Hilion and Horbez. Lean derives the bound from the existence of a vertex and formalized statements of twelve published facts about curves, surfaces and disks.
@@ -81,6 +83,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Uniform hyperbolicity of the disk graphs of handlebodies}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/uniform-disk-graphs-v1/results/uniform-disk-graphs}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/uniform-disk-graphs-v1/results/uniform-disk-graphs}},
+  doi          = {10.5281/zenodo.25792547}
 }
 ```

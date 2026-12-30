@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## uniform-las-vergnas v1 (December 30, 2026)
+
+- Constructs a uniform oriented matroid of rank 53 on 96 elements with no mutation, answering Gu and Knauer's Question 1.4 on uniform counterexamples to Las Vergnas's 1980 simplex conjecture.
+- Checks the rank-53 uniform chirotope and the absence of mutations in Lean from the definitions, with independent Python checks of the seed table and propagation bounds; no simplicial tope follows by the standard equivalence for uniform oriented matroids.
+- This work has not yet been reviewed by experts.
+
 ## unique-father-still-life v1 (December 30, 2026)
 
 - The paper dated December 30, 2026 constructs an explicit 444-cell fourfold-rotationally symmetric non-strict still life in Conway's Game of Life whose every whole-plane predecessor agrees with it on all 444 live cells and all 588 dead lattice points in its convex hull, settling both open strong variants posed by Salo and Törmä (2022).

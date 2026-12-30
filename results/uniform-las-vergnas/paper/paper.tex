@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,enumitem}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={A uniform counterexample to Las Vergnas's simplex conjecture: an answer to a question of Gu and Knauer}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{connectingstep}{Connecting step}
+
+\title{A uniform counterexample to Las Vergnas's simplex conjecture: an answer to a question of Gu and Knauer}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1980, Las Vergnas conjectured that every simple oriented matroid has a simplicial tope, a conjecture that Gu and Knauer recently disproved with a nonuniform rank-7 example on 24 elements while asking whether uniform counterexamples exist. We construct a uniform oriented matroid of rank 53 on 96 elements with no mutation, answering Gu and Knauer's question in the affirmative. Starting from an explicit 12-element uniform flag whose normalized replacement matrix is never constant on 3-subsets, we apply three weighted self-joins and propagate sign-constancy bounds on the normalized replacement matrix to exclude rank-1 factorizations on all 53-subsets. In Lean 4, we formalize the sign assignment on all 53-subsets of a 96-element set and prove from the definitions that it satisfies all uniform three-term Grassmann--Pl\"ucker relations and that reversing the sign of any single basis violates at least one of them (that is, it has no mutation). By the standard equivalence between mutations and simplicial topes in uniform oriented matroids, the example has no simplicial tope.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 52C40, 05B35. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+In 1980, Las Vergnas \cite{LV80} conjectured that every simple oriented matroid has a \emph{simplicial tope}: in a simple oriented matroid of rank~$r$, every tope (full-dimensional cell of its pseudosphere representation) has at least~$r$ facets, and it is simplicial if it has exactly~$r$ facets \cite{BLVSZ99,GK26}. This holds for realizable oriented matroids \cite{Sha79}, rank~$3$ \cite{FH93}, uniform rank~$4$ on fewer than $13$ elements \cite{BR01}, uniform rank-$4$ matroid polytopes \cite{Miy20}, and uniform oriented matroids on at most $9$ elements \cite{KM23}. Uniform oriented matroids with a mutation-free element (in no simplicial tope) exist on $20$ elements \cite{RG93}, $17$ elements (Bokowski and Rohlfs \cite{BR01}), and $13$ elements in rank~$4$ \cite{Hal04}.
+
+Gu and Knauer \cite{GK26} recently used iterated parallel connections along a mutation-free element to construct a simple rank-$7$ oriented matroid on $24$ elements with no simplicial tope, refuting Las Vergnas's conjecture, and showed uniform mutation graphs are disconnected for $r \ge 7$ and $n \ge r + 17$. Because their example is nonuniform, they asked (Question~1.4): \emph{``Are there uniform counterexamples to Las Vergnas' conjecture?''} We answer yes with an explicit uniform oriented matroid of rank~$53$ on $96$ elements that has no mutation, hence no simplicial tope. We make no claim of minimality for the parameters $r = 53$ and $n = 96$.
+
+\begin{theorem}\label{thm:main}
+There exists a uniform chirotope $\chi$ of rank $53$ on $\{0,1,\dots,95\}$ with no mutation: for every $53$-subset $B$, reversing the sign of $\chi$ on $B$ (and its permutations) violates at least one uniform three-term Grassmann--Pl\"ucker relation.
+\end{theorem}
+
+\begin{theorem}[Roudneff--Sturmfels {\cite[Corollary~3.5]{RS88}}; Bj\"orner et al.~{\cite[Section~7.3]{BLVSZ99}}; see also {\cite{GK26}}]\label{thm:mut-simplex}
+In a uniform oriented matroid of rank $r$ on a finite ground set $E$, an $r$-subset $B \subseteq E$ is a mutation if and only if there is a simplicial tope whose facets are supported by the elements of $B$.
+\end{theorem}
+
+\begin{connectingstep}\label{cor:no-simplicial}
+Let $M$ be the uniform oriented matroid of rank $53$ on $96$ elements defined by the chirotope $\chi$ of Theorem~\ref{thm:main}. Because $M$ is uniform of rank $53 \ge 2$ on $96$ elements, every $2$-subset is independent (no loops or parallel elements), so $M$ is simple \cite{BLVSZ99}. By Theorem~\ref{thm:main}, $M$ has no mutation, so by Theorem~\ref{thm:mut-simplex} it has no simplicial tope. In particular, the answer to Question~1.4 of Gu and Knauer \cite{GK26} is yes.
+\end{connectingstep}
+
+Theorem~\ref{thm:main} is formally proved from the definitions in Lean~4, while Connecting step~\ref{cor:no-simplicial} applies the cited equivalence in Theorem~\ref{thm:mut-simplex} and stays outside Lean. Companion Python scripts in \texttt{checks/} independently check the finite seed data and weight grids against Lean's literals (Section~\ref{sec:verification}).
+
+Gu and Knauer's iterated parallel-connection examples are far from uniform \cite{GK26}. To preserve uniformity, we instead double a \emph{flag} of uniform chirotopes across all ranks simultaneously via \emph{weighted self-joins} (Section~\ref{sec:flags}). Any mutation forces a rank-$1$ factorization of a normalized replacement matrix $D$, which splits under a self-join into two diagonal child blocks and two constant cross blocks determined by the weights (Section~\ref{sec:blocks}). Starting from an explicit $12$-element flag $h$ with $P_h(3) = \emptyset$ (completed from a $13$-element rank-$4$ chirotope table $H$ found by computer search and checked in Python to have a mutation-free element; Section~\ref{sec:construction}), two weighted self-joins produce a $48$-element flag whose constancy profile blocks every interior split of rank~$53$, while an additional row-constancy obstruction at size~$5$ blocks the two endpoints $(5,48)$ and $(48,5)$ in a final unweighted self-join (Section~\ref{sec:construction}).
+
+\section{Chirotopes, flags, and weighted self-joins}\label{sec:flags}
+
+Let $E$ be a finite linearly ordered set of size $n$. Following Carvalho and Guedes de Oliveira \cite[Definition~2.1]{CG04} and Bremner and Schewe \cite{BS11}, a \emph{uniform chirotope} of rank $r$ on $E$ is an alternating map $\chi : E^r \to \{-1,0,+1\}$ vanishing on repeated tuples and taking values in $\{-1,+1\}$ on distinct $r$-tuples such that, for every $(r-2)$-subset $U \subseteq E$ and all $x < y < z < t$ in $E \setminus U$, writing $p(i,j) = \chi(\mathrm{sort}(U \cup \{i,j\}))$, the three products
+\begin{equation}\label{eq:gp}
+p(x,y)\,p(z,t), \qquad -\,p(x,z)\,p(y,t), \qquad p(x,t)\,p(y,z)
+\end{equation}
+are not all equal. Permuting $U$ multiplies all three terms by the same sign, sorting $U$ into the two remaining entries contributes the same total parity to each product, permuting $(x,y,z,t)$ permutes the three terms up to a common sign, and repeated entries yield zeros or a canceling pair. Thus \eqref{eq:gp} is equivalent to the full uniform three-term Grassmann--Pl\"ucker axiom \cite{CG04,BS11}. A \emph{mutation} of $\chi$ is an $r$-subset $B \subseteq E$ whose sign reversal (extended by alternation) still satisfies \eqref{eq:gp}.
+
+\begin{definition}\label{def:flag}
+A \emph{flag} on $E$ is a sign map $f : 2^E \to \{-1,+1\}$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item (\emph{ordinary GP}) for every $U \subseteq E$ and $x < y < z < t$ outside $U$, the three products $f(U\cup\{x,y\})f(U\cup\{z,t\})$, $-f(U\cup\{x,z\})f(U\cup\{y,t\})$, $f(U\cup\{x,t\})f(U\cup\{y,z\})$ are not all equal;
+\item (\emph{adjacent-row GP}) for every $U \subseteq E$ and $x < y < z$ outside $U$, the three products $f(U\cup\{x,y\})f(U\cup\{z\})$, $-f(U\cup\{x,z\})f(U\cup\{y\})$, $f(U\cup\{y,z\})f(U\cup\{x\})$ are not all equal.
+\end{enumerate}
+\end{definition}
+
+Equivalently, each rank row $|S|=k$ is a uniform chirotope, and rows $k$ and $k+1$ combine into a rank-$(k+1)$ uniform chirotope on $E \cup \{p\}$ (with a new greatest element $p$) via $\chi(S)=f(S)$ for $|S|=k+1$ avoiding $p$ and $\chi(S\cup\{p\})=f(S)$ for $|S|=k$.
+
+\begin{definition}\label{def:join}
+Given a flag $a$ on $E$ ($|E|=n$) and any sign matrix $w : \{0,\dots,n\}^2 \to \{-1,+1\}$, let $E_1 \sqcup E_2$ be two disjoint ordered copies of $E$ with $E_1 < E_2$. The \emph{weighted self-join} $f = a \otimes_w a$ on $E_1 \sqcup E_2$ is
+\[
+f(U \cup V) = w(|U|, |V|)\, a(U)\, a(V) \qquad (U \subseteq E_1,\; V \subseteq E_2).
+\]
+\end{definition}
+
+\begin{lemma}\label{lem:products}
+If $a$ is a flag on $E$ and $w : \{0,\dots,n\}^2 \to \{-1,+1\}$ is any sign matrix, then $f = a \otimes_w a$ is a flag on $E_1 \sqcup E_2$.
+\end{lemma}
+
+\begin{proof}
+Fix $S = U \cup V$ with $|U|=i$, $|V|=j$. For ordinary GP with $x < y < z < t$ outside $S$, split by side: in cases $(4,0)$ and $(0,4)$, common weight and opposite-side factors cancel, giving ordinary GP for $a$; in $(3,1)$ and $(1,3)$, canceling $w(i+2,j)w(i+1,j+1)a(V)a(V\cup\{t\})$ (or its mirror) gives adjacent-row GP for $a$ (reversed in $(1,3)$, preserving non-equality); in $(2,2)$ with $x,y \in E_1$ and $z,t \in E_2$, the second and third products $-f(S\cup\{x,z\})f(S\cup\{y,t\})$ and $+f(S\cup\{x,t\})f(S\cup\{y,z\})$ share the factor $w(i+1,j+1)^2 a(U\cup\{x\})a(U\cup\{y\})a(V\cup\{z\})a(V\cup\{t\})$ and hence have opposite signs.
+
+For adjacent-row GP with $x < y < z$ outside $S$, cases $(3,0)$ and $(0,3)$ cancel common factors to give adjacent-row GP for $a$. In $(2,1)$ ($x,y \in E_1$, $z \in E_2$), the second and third products share all factors and have opposite signs; in $(1,2)$, the first and second products cancel identically.
+\end{proof}
+
+\section{Normalized replacement matrices and block propagation}\label{sec:blocks}
+
+For a flag $f$ on $E$ and $S \subseteq E$, define for $x \in S$ and $y \in E \setminus S$ the replacement matrix $R_f(S;x,y) = (-1)^{[x>y]} f((S\setminus\{x\})\cup\{y\})$ and the \emph{normalized replacement matrix}
+\[
+D_f(S; x, y) = (-1)^{[x > y]}\, f(S)\, f\bigl((S \setminus \{x\}) \cup \{y\}\bigr)\, f(S \setminus \{x\})\, f(S \cup \{y\}).
+\]
+Since $D_f(S;x,y) = \bigl(f(S)f(S\setminus\{x\})\bigr) R_f(S;x,y) f(S\cup\{y\})$, $D_f(S)$ factors as $r(x)c(y)$ if and only if $R_f(S)$ does.
+
+\begin{lemma}\label{lem:factor}
+Let $f$ be a flag on $E$ ($|E|=n$) and $0 < |S| < n$. If $S$ is a mutation of row $|S|$ of $f$, then there exist $r : S \to \{-1,+1\}$ and $c : E \setminus S \to \{-1,+1\}$ with $D_f(S;x,y) = r(x)\,c(y)$ for all $x \in S$, $y \in E \setminus S$.
+\end{lemma}
+
+\begin{proof}
+This is the necessity direction of Roudneff and Sturmfels \cite[Theorem~3.4]{RS88}; we prove it directly from \eqref{eq:gp}. For distinct $x,y \in S$ and distinct $z,t \in E \setminus S$, set $U = S \setminus \{x,y\}$. In the unordered three-term GP relation on $(U;x,y,z,t)$ (obtained from \eqref{eq:gp} by adjacent transpositions), flipping $S = U \cup \{x,y\}$ negates the first product while leaving the other two unchanged. Both triples must contain both signs, so the second and third products agree before the middle minus:
+\[
+(-1)^{[z<x]+[t<y]} f(U\cup\{x,z\})f(U\cup\{y,t\})
+= (-1)^{[t<x]+[z<y]} f(U\cup\{x,t\})f(U\cup\{y,z\}).
+\]
+Equivalently, $R_f(S;x,z)\,R_f(S;y,t) = R_f(S;x,t)\,R_f(S;y,z)$ for all $x,y \in S$ and $z,t \notin S$ (trivially if $x=y$ or $z=t$). Fixing any pivot $x_0 \in S$, $y_0 \notin S$ gives $R_f(S;x,y) = R_f(S;x,y_0)\cdot R_f(S;x_0,y)R_f(S;x_0,y_0)$, and rescaling rows and columns yields the factorization of $D_f(S)$.
+\end{proof}
+
+Define the \emph{constancy profile} $P_f(k) \subseteq \{-1,+1\}$ ($0 \le k \le n$) to be the set of signs $d$ for which some $k$-subset $S$ satisfies $D_f(S;x,y)=d$ for all $x \in S$, $y \notin S$ (so $P_f(0) = P_f(n) = \{-1,+1\}$ vacuously). Given a weight matrix $w$ on $\{0,\dots,n\}^2$, define
+\begin{align*}
+\mathrm{ll}_w(i,j) &= w(i-1,j)\,w(i+1,j), \qquad
+\mathrm{rr}_w(i,j) = w(i,j-1)\,w(i,j+1), \\
+\mathrm{lr}_w(i,j) &= w(i,j)\,w(i-1,j+1)\,w(i-1,j)\,w(i,j+1), \\
+\mathrm{rl}_w(i,j) &= -\,w(i,j)\,w(i+1,j-1)\,w(i+1,j)\,w(i,j-1).
+\end{align*}
+Extend $w$ by setting $w(a,b) = +1$ outside $\{0,\dots,n\}^2$; out-of-range values enter $\mathrm{ll}_w(i,j)$ or $\mathrm{rr}_w(i,j)$ only when $i \in \{0,n\}$ or $j \in \{0,n\}$ (where $P_a(0)=P_a(n)=\{-1,+1\}$ makes the membership vacuous), and enter $\mathrm{lr}_w(i,j)$ or $\mathrm{rl}_w(i,j)$ only when the corresponding cross block is empty.
+
+\begin{lemma}\label{lem:blocks}
+Let $f = a \otimes_w a$ on $E_1 \sqcup E_2$ ($|E|=n$) and $S = U \cup V$ with $|U|=i$, $|V|=j$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The four blocks of $D_f(S)$ are $\mathrm{ll}_w(i,j)\,D_a(U;x,y)$ on $U \times (E_1\setminus U)$, $\mathrm{rr}_w(i,j)\,D_a(V;x,y)$ on $V \times (E_2\setminus V)$, $\mathrm{lr}_w(i,j)$ on $U \times (E_2\setminus V)$, and $\mathrm{rl}_w(i,j)$ on $V \times (E_1\setminus U)$.
+\item If $D_f(S) \equiv d$, then $\mathrm{ll}_w(i,j)\,d \in P_a(i)$, $\mathrm{rr}_w(i,j)\,d \in P_a(j)$, $\mathrm{lr}_w(i,j)=d$ if $i>0, j<n$, and $\mathrm{rl}_w(i,j)=d$ if $j>0, i<n$.
+\item If $n = 24$, $i + j = 5$, and every row of $D_f(S)$ is individually constant, then $\mathrm{ll}_w(i,j)\,\mathrm{lr}_w(i,j) \in P_a(i)$ and $\mathrm{rr}_w(i,j)\,\mathrm{rl}_w(i,j) \in P_a(j)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows by substituting Definition~\ref{def:join} into $D_f$: opposite-side factors cancel on the diagonal blocks, all four factors of $a$ cancel on the cross blocks, and $(-1)^{[x>y]}$ gives $+1$ on LR and $-1$ on RL. Part~(ii) is immediate from~(i). For~(iii), $i+j=5$ and $n=24$ ensure $E_1 \setminus U$ and $E_2 \setminus V$ are both nonempty. Picking $z_2 \in E_2 \setminus V$, row constancy at any $x \in U$ forces $D_f(S;x,y) = D_f(S;x,z_2) = \mathrm{lr}_w(i,j)$ for all $y \in E_1 \setminus U$, so $D_a(U) \equiv \mathrm{ll}_w(i,j)\,\mathrm{lr}_w(i,j)$; the right half is symmetric.
+\end{proof}
+
+\section{The rank-53 construction and proof of the main results}\label{sec:construction}
+
+Start from the uniform rank-$4$ chirotope $H$ on $\{0,\dots,12\}$ (715 bases in \texttt{data/H.txt}), found by a computer search inspired by Hall's construction~\cite{Hal04} (its isomorphism relation to Hall's example was not determined); the standalone script \texttt{checks/independent.py} (Section~\ref{sec:verification}) verifies that $H$ is a uniform rank-$4$ chirotope with $15$ mutations, none containing element~$12$. Set $h(S) = H(S \cup \{12\})$ for $|S|=3$ and $h(S) = H(S)$ for $|S|=4$ on $E_0 = \{0,\dots,11\}$. Complete $h$ to all $4{,}096$ subsets of $E_0$ recursively: for $|S|>4$ (increasing $|S|$), set $h(S) = h(S \setminus \{\min S\})$; for $|S|<3$ (decreasing $|S|$), let $e = \min(E_0 \setminus S)$ and set $h(S) = (-1)^{|\{u \in S : u > e\}|} h(S \cup \{e\})$.
+
+\begin{lemma}\label{lem:seed}
+The $12$-element sign table $h$ is a flag on $\{0,\dots,11\}$ and satisfies $P_h(3) = \emptyset$.
+\end{lemma}
+
+Lemma~\ref{lem:seed} is a finite verification over all $4{,}096$ subsets (239,360 GP checks plus the size-$3$ constancy test), discharged inside the Lean kernel in \texttt{Checks.lean} and \texttt{SeedProof.lean} for Lean's embedded 4,096-bit literal \texttt{LV.signBits}; agreement of \texttt{LV.signBits} with the table completed from \texttt{data/H.txt} is checked in Python by \texttt{replay.py}.
+
+We now iterate Definition~\ref{def:join} three times ($12 \to 24 \to 48 \to 96$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{First join ($24$ elements):} Set $w_1(i,0)=w_1(0,j)=+1$ and $w_1(i,j) = c_1(i,j-1)\,w_1(i-1,j)\,w_1(i,j-1)\,w_1(i-1,j-1)$ for $1 \le i,j \le 12$, where $c_1(i,j) = -1$ if $i \le 3$ and $+1$ otherwise. Define $F = h \otimes_{w_1} h$.
+\item \emph{Second join ($48$ elements):} Set $\tilde w_2(0,j)=+1$, $\tilde w_2(i,0)=(-1)^{\lfloor i/2 \rfloor}$, and fill $\tilde w_2(i,j)$ by the same four-term recurrence for $1 \le i,j \le 24$ using
+\[
+c_2(i,j) = \begin{cases}
+-1 & \text{if } i+j \le 15 \text{ and } ([i \le 3] \ne [j \ge 3]),\\
+-1 & \text{if } i+j > 15 \text{ and } (i \le 3 \text{ or } (i \le 12 \text{ and } j = 23)),\\
++1 & \text{otherwise}.
+\end{cases}
+\]
+Twist by $w_2(i,j) = (-1)^{\lfloor \max(0, i+j-35)/2 \rfloor}\tilde w_2(i,j)$ and define $G = F \otimes_{w_2} F$.
+\item \emph{Third join ($96$ elements):} Let $w_3 \equiv +1$ on $\{0,\dots,48\}^2$ and set $M_{96} = G \otimes_{+1} G$. Restrict $M_{96}$ to rank~$53$.
+\end{enumerate}
+
+The bitmask encodings of $w_1$ and $w_2$ are listed in Appendix~\ref{app:tables}.
+
+\begin{proposition}\label{prop:grids}
+The flags $F$ and $G$ satisfy:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $P_F(3) = \emptyset$, and $P_F(k) \subseteq \{+1\}$ for $4 \le k \le 15$;
+\item $P_G(k) = \emptyset$ for $3 \le k \le 15$, and $P_G(k) \subseteq \{+1\}$ for $16 \le k \le 37$;
+\item no $5$-subset $S$ of $G$ has every row of $D_G(S)$ individually constant.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Using only $P_h(3)=\emptyset$ from Lemma~\ref{lem:seed}, Lemma~\ref{lem:blocks}(ii) reduces~(i) to $169$ pairs $(i,j) \in \{0,\dots,12\}^2$ and~(ii) to $625$ pairs $(i,j) \in \{0,\dots,24\}^2$. Lemma~\ref{lem:blocks}(iii) reduces~(iii) to the $6$ splits $i+j=5$: $(2,3)$ and $(3,2)$ require an element of $P_F(3)=\emptyset$, $(0,5)$ and $(1,4)$ require $-1 \in P_F(j)$, and $(4,1)$ and $(5,0)$ require $-1 \in P_F(i)$. All three finite checks are kernel-decided in \texttt{Grids.lean}.
+\end{proof}
+
+\begin{lemma}\label{lem:obstruction}
+If $G$ is any $48$-element flag satisfying Proposition~\ref{prop:grids}\textup{(ii)--(iii)}, then for every $53$-subset $S$ of $G \otimes_{+1} G$, the matrix $D(S)$ does not factor as $r(x)\,c(y)$.
+\end{lemma}
+
+\begin{proof}
+Write $S = U \cup V$ with $|U|=i$, $|V|=j$, $i+j=53$, so $5 \le i,j \le 48$. With all weights $+1$, Lemma~\ref{lem:blocks}(i) gives $\mathrm{ll}=\mathrm{rr}=\mathrm{lr}=+1$ and $\mathrm{rl}=-1$. Suppose $D(S;x,y) = r(x)\,c(y)$. Fix $a \in U$ and $b \in V$. Then $r(b)\,c(y) = -1$ makes $c(y) = -r(b)$ constant on $E_1 \setminus U$, and $r(a)\,c(y) = +1$ makes $c(y) = r(a)$ constant on $E_2 \setminus V$.
+
+If $i = 5$ (so $j = 48$), then $D_G(U;x,y) = r(x)\,c(y) = -r(x)\,r(b)$ is independent of $y \in E_1 \setminus U$, so every row of $D_G(U)$ is individually constant, contradicting Proposition~\ref{prop:grids}(iii). The case $j = 5$ is symmetric. (When one half is full, the missing off-diagonal block leaves the row signs $r(x)$ free, which is why row constancy must be excluded at size~$5$.)
+
+Otherwise $6 \le i,j \le 47$, so we may pick $s \in E_1 \setminus U$ and $t \in E_2 \setminus V$. Then $r(x)\,c(t) = +1$ forces $r(x) = r(a)$ on $U$, and $r(x)\,c(s) = -1$ forces $r(x) = r(b)$ on $V$. Hence $D_G(U) \equiv -r(a)r(b)$ and $D_G(V) \equiv +r(a)r(b)$, giving $-d \in P_G(i)$ and $+d \in P_G(j)$ for $d = r(a)r(b)$. Since $P_G(k)=\emptyset$ for $3 \le k \le 15$, both $i$ and $j$ lie in $\{16,\dots,37\}$, where Proposition~\ref{prop:grids}(ii) gives $P_G(i), P_G(j) \subseteq \{+1\}$, contradicting $\{-d,+d\} = \{-1,+1\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:seed} and three applications of Lemma~\ref{lem:products}, $M_{96} = G \otimes_{+1} G$ is a flag, so its rank-$53$ row satisfies \eqref{eq:gp}. Identifying its ordered ground set with $\{0,\dots,95\}$ defines a uniform rank-$53$ chirotope $\chi$. If any $53$-subset $B$ were a mutation of $\chi$, Lemma~\ref{lem:factor} would produce a rank-$1$ factorization of $D_{M_{96}}(B)$, contradicting Lemma~\ref{lem:obstruction} and Proposition~\ref{prop:grids}.
+\end{proof}
+
+\section{Formal verification and reproducibility}\label{sec:verification}
+
+The companion Lean~4 package (\texttt{lean/}, pinned to Lean~4.34.0, with no external dependencies and no Mathlib) proves Theorem~\ref{thm:main} from the definitions. Its headline theorem in \texttt{Challenge.lean} (alias of \texttt{LV.counterexample} in \texttt{Uniform.lean}) states:
+\begin{quote}\footnotesize\ttfamily
+theorem uniform\_no\_mutation :\\
+\hspace*{1em}UniformChirotope 53 LV.witness $\wedge$\\
+\hspace*{1em}$\forall$ b : Subset 96, card b = 53 $\to$ $\neg$ UniformChirotope 53 (flipSign LV.witness b)
+\end{quote}
+Here \texttt{Subset 96} denotes \texttt{Fin 96 $\to$ Bool}, \texttt{card s} counts set bits via \texttt{List.finRange 96}, and \texttt{LV.witness} evaluates $M_{96}$ via \texttt{LV.layout} in \texttt{Labels.lean}. Signs encode $+1$ as \texttt{false}, $-1$ as \texttt{true}, and products as XOR; the clause \texttt{a = b $\vee$ b = c} says $(a,\neg b,c)$ are not all equal, matching \eqref{eq:gp}.
+
+Running \texttt{lake build} checks all proofs (deciding finite checks in the kernel via \texttt{decide +kernel}), runs unit tests, and verifies via \texttt{\#guard\_msgs} that \texttt{uniform\_no\_mutation}, \texttt{LV.counterexample}, and \texttt{LV.noMutation} (as well as every \texttt{Challenge} wrapper in Table~\ref{tab:lean-map}) use only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no \texttt{sorry}, \texttt{native\_decide}, or external axioms. The exported dependency closure of \texttt{LV.counterexample}, \texttt{LV.noMutation}, and \texttt{LV.noSimplex} from the core modules (3,125 declarations; \texttt{uniform\_no\_mutation} is a definitional alias of \texttt{LV.counterexample}) also passed independent kernel replay with \texttt{lean4export} and \texttt{nanoda}. Outside Lean remain (1) the identification of \eqref{eq:gp} on increasing subsets with a uniform chirotope (Section~\ref{sec:flags}), (2) the cited equivalence in Theorem~\ref{thm:mut-simplex} used in Connecting step~\ref{cor:no-simplicial}, and (3) the verification that Lean's literal seed table \texttt{signBits} and weight masks \texttt{w1}, \texttt{w2} match the table completed from \texttt{data/H.txt} and the recurrences of Section~\ref{sec:construction} (checked by \texttt{replay.py}), together with the mutation count of $H$ (checked by \texttt{independent.py}). Theorem~\ref{thm:main} as an existence statement does not depend on~(3).
+
+In \texttt{checks/}, two independent Python checkers verify \texttt{data/H.txt}: \texttt{check.py} checks 239,360 seed GP relations and all splits, and \texttt{independent.py} checks 366,080 relations on the 13-element augmented ground set (ranks~2 to~11; ranks~1 and~12 have none), the 15 mutations of $H$, symbolic product GP, all $169+625+6+44$ splits, and the endpoint relaxation control. The script \texttt{replay.py} checks that Lean's literals match all 4,096 seed signs, 64 popcounts, and 794 grid weights, and \texttt{verify.sh} runs both checkers, \texttt{replay.py}, and two corruption tests (flipping the first sign of \texttt{H.txt}, and replacing all signs with $+$). To rerun, execute \texttt{cd lean \&\& lake build} (about one minute on one core with \texttt{elan}) and \texttt{cd checks \&\& sh verify.sh} (a few seconds with Python~3.10+).
+
+\begin{appendices}
+\section{Weight tables and Lean module map}\label{app:tables}
+
+In \texttt{Grids.lean}, row $i$ of $w_1$ ($0 \le i \le 12$) and $w_2$ ($0 \le i \le 24$) is encoded as an integer whose bit $j$ is $1$ exactly when the weight is $-1$:
+\begin{itemize}[nosep]
+\item $w_1$: rows $0, 2$ are $0$; rows $1$ and $3$--$12$ are $2730$.
+\item $w_2$ (rows $0$--$24$):
+$0$, $11206650$, $32767$, $11190277$, $27970218$, $11194362$, $27970901$, $11193349$, $27970730$, $11193594$, $27970773$, $11193541$, $27970762$, $11193546$, $30749493$, $9777973$, $30067914$, $10144970$, $30225205$, $10040117$, $30198986$, $10079434$, $30192437$, $10089269$, $30190794$.
+\end{itemize}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\begin{tabular}{lll}
+Statement & Lean declaration or role & Location \\
+\hline
+Theorem~\ref{thm:main} & \texttt{Challenge.uniform\_no\_mutation} (\texttt{LV.counterexample}) & \texttt{Challenge.lean}, \texttt{Uniform.lean} \\
+Theorem~\ref{thm:mut-simplex} & Cited equivalence (outside Lean) & \cite{RS88,BLVSZ99,GK26} \\
+Connecting step~\ref{cor:no-simplicial} & Direct consequence of Theorems~\ref{thm:main} and~\ref{thm:mut-simplex} & Outside Lean \\
+Lemma~\ref{lem:products} & \texttt{LV.products} & \texttt{Product.lean} \\
+Lemma~\ref{lem:factor} & \texttt{Challenge.factor\_D\_of\_flip} (\texttt{LV.onlyRow}, \texttt{factor\_of\_flip}) & \texttt{Challenge.lean}, \texttt{Main.lean} \\
+Lemma~\ref{lem:blocks}(i) & \texttt{Challenge.four\_blocks} (\texttt{LV.leftBlock}--\texttt{rlBlock}) & \texttt{Challenge.lean}, \texttt{Blocks.lean} \\
+Lemma~\ref{lem:blocks}(ii) & \texttt{Challenge.block\_constancy} & \texttt{Challenge.lean} \\
+Lemma~\ref{lem:blocks}(iii) & \texttt{Challenge.block\_rows\_size5} & \texttt{Challenge.lean} \\
+Lemma~\ref{lem:seed} & \texttt{Challenge.seed\_flag\_and\_gap} (\texttt{LV.goodSeed}, \texttt{seedGap}) & \texttt{Challenge.lean}, \texttt{SeedProof.lean} \\
+Proposition~\ref{prop:grids}(i) & \texttt{Challenge.prop\_grid\_F} (\texttt{LV.coverStep}, \texttt{LV.grid1}) & \texttt{Challenge.lean}, \texttt{Grids.lean} \\
+Proposition~\ref{prop:grids}(ii) & \texttt{Challenge.prop\_grid\_G} (\texttt{LV.coverStep}, \texttt{LV.grid2}) & \texttt{Challenge.lean}, \texttt{Grids.lean} \\
+Proposition~\ref{prop:grids}(iii) & \texttt{Challenge.prop\_rows\_G} (\texttt{LV.endStep}, \texttt{LV.boundary}) & \texttt{Challenge.lean}, \texttt{Grids.lean} \\
+Lemma~\ref{lem:obstruction} & \texttt{LV.obstruction} & \texttt{Obstruction.lean} \\
+\end{tabular}
+\caption{Correspondence between paper statements and Lean declarations.}\label{tab:lean-map}
+\end{table}
+\end{appendices}
+
+\begin{thebibliography}{99}
+
+\bibitem{BLVSZ99}
+A.~Bj\"orner, M.~Las Vergnas, B.~Sturmfels, N.~White, and G.~M.~Ziegler,
+\emph{Oriented Matroids}, 2nd ed., Encyclopedia of Mathematics and its Applications, vol.~46, Cambridge University Press, Cambridge, 1999.
+
+\bibitem{BR01}
+J.~Bokowski and H.~Rohlfs,
+On a mutation problem for oriented matroids,
+\emph{European J.\ Combin.} \textbf{22} (2001), no.~5, 617--626.
+
+\bibitem{BS11}
+D.~Bremner and L.~Schewe,
+Edge-graph diameter bounds for convex polytopes with few facets,
+\emph{Exp.\ Math.} \textbf{20} (2011), no.~3, 229--237, arXiv:0809.0915.
+
+\bibitem{CG04}
+P.~Carvalho and A.~Guedes de Oliveira,
+Intersection and linking numbers in oriented matroids,
+\emph{Discrete Comput.\ Geom.} \textbf{31} (2004), no.~2, 305--317.
+
+\bibitem{FH93}
+K.~Fukuda and K.~Handa,
+Antipodal graphs and oriented matroids,
+\emph{Discrete Math.} \textbf{111} (1993), no.~1--3, 245--256.
+
+\bibitem{GK26}
+Q.~Gu and K.~Knauer,
+Neither simpliciality nor mutation connectivity: conjectures of Las Vergnas and Cordovil--Las Vergnas fail,
+arXiv:2609.15850v1 (2026).
+
+\bibitem{Hal04}
+H.~T.~Hall,
+\emph{Counterexamples in Discrete Geometry},
+PhD thesis, University of California, Berkeley, 2004.
+
+\bibitem{KM23}
+K.~Knauer and T.~Marc,
+Corners and simpliciality in oriented matroids and partial cubes,
+\emph{European J.\ Combin.} \textbf{112} (2023), 103714.
+
+\bibitem{LV80}
+M.~Las Vergnas,
+Convexity in oriented matroids,
+\emph{J.\ Combin.\ Theory Ser.\ B} \textbf{29} (1980), no.~2, 231--243.
+
+\bibitem{Miy20}
+H.~Miyata,
+A two-dimensional topological representation theorem for matroid polytopes of rank $4$,
+\emph{European J.\ Combin.} \textbf{86} (2020), 103065.
+
+\bibitem{RG93}
+J.~Richter-Gebert,
+Oriented matroids with few mutations,
+\emph{Discrete Comput.\ Geom.} \textbf{10} (1993), no.~3, 251--269.
+
+\bibitem{RS88}
+J.-P.~Roudneff and B.~Sturmfels,
+Simplicial cells in arrangements and mutations of oriented matroids,
+\emph{Geom.\ Dedicata} \textbf{27} (1988), no.~2, 153--170.
+
+\bibitem{Sha79}
+R.~W.~Shannon,
+Simplicial cells in arrangements of hyperplanes,
+\emph{Geom.\ Dedicata} \textbf{8} (1979), no.~2, 179--187.
+
+\end{thebibliography}
+\end{document}

@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that every rank-3 normalized matching poset with level sizes (r0, r1, r2, r0) and r0 < r1 < r2 admits a nested chain decomposition whenever an integer multiple q*r0 lies in [r1, r2], improving earlier multiplicative peak bounds (r2 > r0*r1 and its gcd refinement) to the additive gap bound r2 >= r1 + r0 - 1.
 - Proves a coupled three-layer star-partition theorem settling r2 >= (floor(r1/r0) + 1)(r0 - 1), which via Corollary 2 combined with Theorem 1, Theorem 4, earlier criteria, and a residual check on eight profiles settles all rank-3 profiles with outer levels at most 8 or peak at most 14, plus higher-rank extensions under divisibility chains; the conjecture remains open even in rank 3.
 - All eleven formal statements (six theorems, two corollaries, two lemmas, and one proposition), together with Remark 1 and the Section 1 prior-open and window bounds, are formalized in pure Lean 4 (zero external dependencies, cited prior theorems declared as explicit hypotheses; for Lemma 2, only part (c) uses Edmonds); the counts in Table 1 and Table 2 and the peak-15 list are computed by checks/count_tuples.cpp, accompanied by constructive C++ tests and TeX table verification; this work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25803342](https://doi.org/10.5281/zenodo.25803342)
 
 ## kissing-sdp-rate v1 (December 30, 2026)
 

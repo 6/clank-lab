@@ -13,6 +13,7 @@ Zenodo records.
 
 - Proves that the disk graphs of all handlebodies of genus at least two are hyperbolic with one constant, answering a question suggested by Ng and Schleimer (Problem 4 of Andrew, Hensel, Hughes and Wade).
 - Lean checks the proof from twelve facts about curves, surfaces and disks and the existence of a vertex. The facts are taken from published theorems. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25792547](https://doi.org/10.5281/zenodo.25792547)
 
 ## alexander-swap v1 (December 30, 2026)
 

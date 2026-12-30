@@ -1,0 +1,635 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{float}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Uniform hyperbolicity of the disk graphs of handlebodies}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\Hc}{\widetilde H}
+\newcommand{\Sc}{\widetilde S}
+\newcommand{\op}[1]{\operatorname{#1}}
+\newcommand{\own}{\op{own}}
+\newcommand{\pl}{\op{pl}}
+\newcommand{\up}{\op{up}}
+\newcommand{\cls}{\op{cls}}
+\newcommand{\Ok}{\op{Ok}}
+\newcommand{\Ins}{\op{Ins}}
+\newcommand{\Und}{\op{Und}}
+\newcommand{\Surv}{\op{Surv}}
+\newcommand{\Same}{\op{Same}}
+\newcommand{\Capp}{\op{Cap}}
+\newcommand{\Above}{\op{Above}}
+\newcommand{\Link}{\op{Link}}
+\newcommand{\Dj}{\op{Dj}}
+\newcommand{\Cr}{\op{Cr}}
+\newcommand{\IsX}{\op{IsX}}
+\newcommand{\val}{\op{val}}
+\newcommand{\none}{\mathrm{none}}
+\newcommand{\Near}{\op{Near}}
+\newcommand{\inv}{^{-1}}
+
+\title{Uniform hyperbolicity of the disk graphs of handlebodies}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 28, 2026}
+
+\setlength{\emergencystretch}{2.5em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the disk graphs of all handlebodies of genus at least two are uniformly hyperbolic: in every geodesic triangle with corners at vertices, each vertex on a side is within 1,540,000 of a vertex on another side. This answers a question suggested by Ng and Schleimer and recorded by Andrew, Hensel, Hughes and Wade; Masur and Schleimer proved hyperbolicity for each fixed genus. Representing a finite family of meridians in minimal position and repeatedly cutting along a fixed guide yields a sequence of maps taking each meridian to the class of an essential resulting curve. If the middle vertex of a four-edge geodesic of the disk graph with vertices in the family is at distance at least ten from its image, the images of the two ends are at distance at most three, a contraction related to results of Clay, Rafi and Schleimer, Handel and Mosher, and Hilion and Horbez. Lean derives the bound from the existence of a vertex and formalized statements of twelve published facts about curves, surfaces and disks.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 57K20, 20F65. \textit{arXiv subject:} math.GT.
+
+\section{Introduction}
+
+Throughout, handlebodies have genus $g\ge2$. Is there one $\delta$ such that geodesic triangles in their disk graphs are $\delta$-thin? We prove that there is. A geodesic triangle (with vertex corners) is \emph{$\delta$-thin} if every vertex on a side lies within $\delta$ of another side.
+
+Let $P_g$ be a closed disk with $g$ round holes. A \emph{handlebody} of genus $g$ is a $3$-manifold homeomorphic to $P_g\times[0,1]$. Its boundary $S=\partial H$ joins two copies of $P_g$ by $g+1$ annuli along their boundary circles; each annulus and circle has Euler characteristic $0$, so $S$ is closed, connected, of Euler characteristic $2(1-g)$ and genus $g$ (outside Lean; Section~\ref{sec:formal}). We call $H$ smooth and $S$ \emph{smoothly embedded} if $H$ is a smooth manifold and the inclusion of $S$ is a smooth embedding with injective derivative everywhere.
+
+A simple closed curve on $S$ is \emph{essential} if it is not null-homotopic on $S$, and a \emph{meridian} if it also bounds a properly embedded disk in $H$. The \emph{disk graph} $\mathcal D(H)$ has unoriented free-homotopy classes of meridians as vertices, distinct vertices joined by a unit edge when they have disjoint representatives, with distance $d$. By \cite[Proposition~1.10]{fm}, isotopy classes of meridians on $S$ give the same graph, the $1$-skeleton of the disk complex as defined in \cite{ahhw} (the full subcomplex of the curve complex spanned by meridians). Homeomorphisms preserve disk bounding, essentiality, free homotopy and disjointness (inducing isometries of disk graphs), and rounding corners of $P_g\times[0,1]$ gives a smooth handlebody (both outside Lean; Section~\ref{sec:formal}), so we may assume $H$ is smooth. Problem~4 of Andrew, Hensel, Hughes and Wade \cite{ahhw}, suggested by Ng and Schleimer, asks: ``Are the disc complexes uniformly hyperbolic?'' Masur and Schleimer \cite[Theorem~20.4]{ms} and Hamenst\"adt \cite[Theorem~4]{hamdisk} proved hyperbolicity for each fixed genus.
+
+\begin{theorem}\label{thm:main}
+Let $H$ be a smooth handlebody of genus at least two, with its boundary $S$ smoothly embedded, so that $\mathcal D(H)$ has a vertex \textup{(Lemma~\ref{lem:vertex})}. Then $\mathcal D(H)$ is connected, and in every geodesic triangle in it whose corners are vertices, each vertex on one side is within $1{,}540{,}000$ of a vertex on one of the other two sides. So the disk graphs of all handlebodies of genus at least two, without marked points, are hyperbolic with one constant.
+\end{theorem}
+
+\begin{corollary}\label{cor:quasi}
+Let $H$ be a smooth handlebody of genus at least two, with its boundary $S$ smoothly embedded. All vertices $w,x,y,z$ of $\mathcal D(H)$ satisfy Gromov's four-point inequality
+\[
+d(x,z)+d(y,w)\le\max\bigl(d(x,y)+d(z,w),\,d(y,z)+d(x,w)\bigr)+2\cdot 4{,}620{,}001.
+\]
+\end{corollary}
+
+Under the same twelve formalized facts (with the collar on $\partial H$), the Lean proofs (\texttt{uniformly\_thin}, \texttt{uniformly\_hyperbolic}) apply more generally to any compact smooth $3$-manifold $H$ and closed surface $S$ smoothly embedded onto an open subset of $\partial H$ (hence a connected component by connectivity) whose meridian graph has a vertex. Section~\ref{sec:formal} lists the assumptions and what Lean checks.
+
+\emph{Earlier work.} Uniform hyperbolicity holds for all connected curve graphs of finite-type orientable surfaces \cite{aougab,bowditch,crs,hpw} and for nonseparating curve graphs in genus at least two \cite{rasmussen}. Meridians are uniformly quasiconvex in the curve graph of $S$ (Vokes \cite{vokes}, noting this also follows from Hamenst\"adt), which does not by itself bound intrinsic distances in $\mathcal D(H)$. Surgery contractions are due to Handel and Mosher \cite[Proposition~6.5]{hm} for free splittings and Hilion and Horbez \cite[Proposition~7.1]{hh} for spheres (each for fixed rank), and to Clay, Rafi and Schleimer \cite[Lemma~3-3]{crs} for arcs and curves; they pass from closed to once-punctured surfaces \cite[Theorem~7-2]{crs}, a route blocked for disks because adding one marked point on the boundary of a genus $g\ge 2$ handlebody destroys hyperbolicity \cite[Theorem~2]{hamspot}. Unlike unicorn paths \cite[Definition~3.1]{hpw}, our surgery cuts only where both pieces remain null-homotopic in $H$ and keeps \emph{trivial} pieces (null-homotopic on $S$); following them yields the contraction. Appendix~\ref{app:quoted} collects these background results.
+
+\section{Overview of the proof}\label{sec:overview}
+
+Fix a finite set $A$ of vertices and a \emph{guide} $x\in A$. Cutting $A$ along $x$ produces essential curves whose classes define maps $F_t\colon A\to\mathcal D(H)$ at each stage $t$. The core is the \emph{four-edge rule} (Theorem~\ref{thm:process}(d), Section~\ref{sec:rule}): on any four-edge geodesic $P,E,M,B,Q$ of $\mathcal D(H)$ with vertices in $A$, if $d(M,F_t(M))\ge 10$ then $d(F_t(P),F_t(Q))\le 3$, because otherwise cuts of $E$ and $B$ form nested chains around a single crossing where trivial pieces force one class to sit near two far descendants of $M$. From Theorem~\ref{thm:process}, a linear area bound on planar projections of closed paths yields uniform thinness (Section~\ref{sec:filling}).
+
+\section{Drawings of families of meridians}\label{sec:drawings}
+
+Choose simple closed representatives of $A$ on $S$ intersecting pairwise minimally and transversely, with no triple points. Cut $x$ open outside the other curves, fix a lift of this interval to $\partial\Hc$ ($\Hc$ the universal cover of $H$), and pick a base point on each $v\ne x$ off all other curves. Points of $x$ on other curves are \emph{hits}; hits \emph{lie on one lift} of a curve if their lifts on the fixed interval do.
+
+Each $v\ne x$ is null-homotopic in $H$, so it lifts to closed curves in $\partial\Hc$. Initially $v$ is its only \emph{current curve}, and every hit is \emph{unused} until a cut ends there. A current curve of $v$ may be cut along the interval $I\subset x$ between two of its unused hits on one lift if no other unused hit of $v$ lies between them. Then $v$ crosses $x$ in opposite directions there (fact~(O) in Appendix~\ref{app:drawing}). The \emph{cut} deletes short pieces at the two hits and inserts two copies of $I$, one on each side of $x$, called \emph{caps} (Figure~\ref{fig:cut}), producing two null-homotopic current curves. Viewing $v$ as a disk boundary and each cut as a chord gives disjoint chords and regions corresponding to current curves; a region with one chord is a \emph{leaf}, made of an \emph{arc} of $v$ and one cap.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.72]
+\begin{scope}
+\draw[thick] (-3,0)--(3,0) node[right] {$x$};
+\draw[blue,thick] (-1.5,-1.2)--(-1.5,1.2) (1.5,-1.2)--(1.5,1.2);
+\draw[gray] (-.4,-1.2)--(-.4,1.2) (.5,-1.2)--(.5,1.2);
+\node[blue] at (-1.85,1.0) {$v$};
+\node[blue] at (1.85,1.0) {$v$};
+\end{scope}
+\draw[->] (3.9,0)--(4.9,0);
+\begin{scope}[xshift=8.8cm]
+\draw[thick] (-3,0)--(3,0) node[right] {$x$};
+\draw[blue,thick] (-1.5,1.2)--(-1.5,.85) .. controls (-1.5,.2) and (1.5,.2) .. (1.5,.85)--(1.5,1.2);
+\draw[blue,thick] (-1.5,-1.2)--(-1.5,-.85) .. controls (-1.5,-.2) and (1.5,-.2) .. (1.5,-.85)--(1.5,-1.2);
+\draw[gray] (-.4,-1.2)--(-.4,1.2) (.5,-1.2)--(.5,1.2);
+\end{scope}
+\end{tikzpicture}
+\caption{A cut of $v$ along the interval $I\subset x$ between two hits; other curves (gray) cross both caps.}\label{fig:cut}
+\end{figure}
+Current curves satisfy:
+\begin{enumerate}
+\item[(P1)] \emph{Parity.} Two lifts to $\partial\Hc$ never cross exactly once for: (i)~a lift of $x$ and a lift of a current curve; (ii)~lifts of current curves of distinct members, if neither has an unused hit inside a cap interval of the other; (iii)~an interval of $x$ between two unused hits on one lift of a current curve, and another lift of it or of a disjoint current curve; (iv)~an arc of a member with both ends on one lift of a leaf of another member, and another lift of that leaf, if the arc has no hit in the leaf's cut interval.
+\item[(P2)] Every leaf is essential on $S$. If one child of a cut is trivial, the other has the parent's class.
+\item[(P3)] Essential current curves of one member at the same or consecutive stages, and disjoint essential current curves of distinct members, represent equal or adjacent vertices.
+\item[(P4)] Two arcs of distinct members meeting only at their ends, with lifts to $\partial\Hc$ sharing endpoints, form a meridian. A trivial current curve bounds a disk $U\subset S$: no arc of another member between hits $p,q$ lies in $U$ together with the segment of $x$ between $p$ and $q$, nor crosses the trivial curve just twice in one cap over $p,q$ while staying in $U$ in between.
+\end{enumerate}
+
+The rest uses only a combinatorial record. For finite $A\subset V(G)$ and $x\in A$, a \emph{drawing} of $(A,x)$ in $G$ numbers the hits along $x$ and records each hit's member, \emph{place}, and crossing \emph{direction}; each crossing's places on both curves; group labels on places such that two hits of the same member share a label iff their lifts on the fixed interval lie on one lift of that member; and each current curve's class after any set of cuts (a vertex of $G$ or ``trivial''). These satisfy 23 conditions (Appendix~\ref{app:drawing}) expressing (P1)--(P4), with two predicates replacing $U$; we retain the geometric terminology.
+
+\begin{proposition}\label{prop:drawing}
+Let $H$ be a smooth handlebody of genus at least two, with its boundary $S$ smoothly embedded, and let $G=\mathcal D(H)$. For every finite set $A$ of vertices and every $x\in A$, the pair $(A,x)$ has a drawing in $G$.
+\end{proposition}
+
+Proposition~\ref{prop:drawing} is proved in Appendix~\ref{app:drawing}; together with the next theorem it yields Theorem~\ref{thm:main}.
+
+\begin{theorem}\label{thm:graph}
+Let $G$ be a nonempty graph in which $(A,x)$ has a drawing for every finite set $A$ of vertices and every $x\in A$. Then
+\begin{enumerate}
+\item[\textup{(i)}] $G$ is connected,
+\item[\textup{(ii)}] in every geodesic triangle in $G$ with corners at vertices, each vertex on one side is within $1{,}540{,}000$ of a vertex on one of the other two sides.
+\end{enumerate}
+\end{theorem}
+
+\section{The surgery process}
+
+A \emph{return} is an interval of $x$ between two unused hits on one lift of a current curve; by (P1) one exists while any current curve meets $x$. At each stage, cut along an inclusion-minimal return. By (P1) it contains no unused hit of the cut member or of any disjoint current curve, so the cut is allowed and current curves of one member or of adjacent members remain simple and disjoint.
+
+\begin{theorem}\label{thm:process}
+Let $x\in A$, and let $(A,x)$ have a drawing in the connected graph $G$. Then there are $N\ge 0$ and maps $F_0,\dots,F_N$ from $A$ to the vertices of $G$ such that, for all $t$ and all $u,v\in A$,
+\begin{enumerate}
+\item[\textup{(a)}] $F_0(v)=v$ and $F_t(x)=x$,
+\item[\textup{(b)}] $d(F_t(v),F_{t+1}(v))\le 2$ for $t<N$, and $d(x,F_N(v))\le 1$,
+\item[\textup{(c)}] $d(F_t(u),F_t(v))\le 1$ if $u$ and $v$ are adjacent,
+\item[\textup{(d)}] $d(F_t(P),F_t(Q))\le 3$ if $P,E,M,B,Q\in A$ is a path with $d(P,Q)=4$ and $d(M,F_t(M))\ge 10$.
+\end{enumerate}
+\end{theorem}
+
+Let $F_t(v)$ be the class of any essential current curve of $v$ at stage $t$ (one exists since $v$ is uncut or has a leaf, by (P2)). This gives (a); (P3) and the fact that no curve meets $x$ at stage $N$ give (b); disjointness for adjacent members gives (c). Section~\ref{sec:rule} proves (d).
+
+\section{The four-edge rule}\label{sec:rule}
+
+A cut is \emph{inside} the interval of a cut $a$ if its interval lies in that of $a$ (including $a$ itself). A chord is \emph{beyond} another if the latter separates it from the base point. In distances, an essential current curve stands for its class.
+
+\begin{lemma}\label{lem:persist}
+Let $(A,x)$ have a drawing, let $T$ be the set of cuts made up to some stage and let $D$ consist of the cuts in $T$ inside the interval of a cut $a\in T$. Let $v\ne w$ be members other than $x$. If $v$ and $w$ have disjoint essential current curves after the cuts in $D$ alone, then they have such curves after all cuts in $T$.
+\end{lemma}
+
+Lemmas~\ref{lem:persist} and~\ref{lem:unique} are proved in Appendix~\ref{app:filling}.
+
+\begin{lemma}\label{lem:unique}
+Let $(A,x)$ have a drawing, and let $E\ne B$ be members adjacent to a member $M$. Let $T$ be the set of cuts made up to some stage, let $C$ consist of the cuts in $T$ inside the interval of a cut $a\in T$ of $M$, and let $k$ be an essential current curve of $M$ after the cuts in $C$ with $d(M,k)\ge 3$. Let $e$ and $b$ be leaves of $E$ and $B$ after the cuts in $C$ whose arcs do not contain the base points of $E$ and $B$. Then the arc of $E$ in $e$ and the arc of $B$ in $b$ cross at most once.
+\end{lemma}
+
+\begin{proposition}\label{prop:pair}
+Let $(A,x)$ have a drawing in the connected graph $G$, and let $E\ne B$ be members adjacent to a member $M$. Suppose that at some stage $M$ has an essential current curve $m$ with $d(M,m)\ge 10$. Then at this stage $E$ and $B$ have disjoint essential current curves.
+\end{proposition}
+
+\begin{proof}
+Take all leaves with arcs missing the base points; one lies at or beyond every chord. Since $M$ is cut, it meets $x$, so its neighbors $E,B$ differ from $x$.
+
+\emph{Two nested intervals.} Let $T$ be the cuts at this stage, $k_2$ a leaf of $M$ with cut $J$ (so $d(M,k_2)\ge 9$ by (P3)), and $D\subset T$ the cuts inside the interval of $J$. By Lemma~\ref{lem:persist}, it suffices to work after $D$, where $k_2$ stays a leaf. Take a minimal allowed subset of cuts of $M$ in $D$ producing an essential curve at distance $\ge 4$ from $M$, and let $k_1$ be a leaf of $M$ after them, with cut $a$. Omitting one cut gives an essential curve within $3$ of $M$, so $3\le d(M,k_1)\le 4$ by (P3). Let $C\subset D$ be the cuts inside the interval of $a$. Since the chosen cuts use all hits of $M$ inside the interval of $a$, they include all cuts of $M$ in $C$; hence $k_1$ is a leaf after $C$, and $d(k_1,k_2)\ge 5$.
+
+\emph{One crossing.} Both $E$ and $B$ have cuts in $C$ (otherwise an uncut neighbor is disjoint from $M$ and $k_1$, contradicting $d(M,k_1)\ge 3$). Let $e_0,b_0$ be chords of leaves of $E,B$ after $C$; by Lemma~\ref{lem:unique} their arcs cross at most once.
+
+Assume $E$ and $B$ have no disjoint essential curves after $D$. Any chord $c$ of $E$ in $D$ at or beyond $e_0$ and any $c'$ of $B$ at or beyond $b_0$ have leaves at or beyond them after $D$. Essential leaves must cross, and not once in their caps by (P1), so their arcs meet at the unique crossing $Z$ of the arcs of $e_0$ and $b_0$. Hence all such chords separate $Z$ from the base point and are nested: write them $e_0,\dots,e_r$ and $b_0,\dots,b_s$, assuming $r\le s$.
+
+\emph{Trivial pieces.} Let $R_i$ be the current curve of $E$ after $D$ between $e_i$ and $e_{i+1}$. We prove by induction on $i$ that
+\begin{equation}\label{eq:matched}
+\text{no end of } b_j \text{ with } j>i \text{ lies in the interval of } e_i,
+\end{equation}
+and that $R_i$ is trivial for $i<r$. For $i=0$, each $b_j$ ($j>0$) lies outside $C$; since $M$ and $B$ are adjacent, their cuts do not interleave (else caps would cross), so no end of $b_j$ lies in the interval of $a$, which contains that of $e_0$.
+
+Given \eqref{eq:matched} for $i<r$, if $R_i$ were essential, compare it with the leaf $\ell$ of $B$ at $b_s$ ($s\ge r>i$). The arc of $\ell$ contains $Z$, whereas the arcs of $R_i$ miss it, so their arcs are disjoint by Lemma~\ref{lem:unique}. By \eqref{eq:matched}, the cap of $\ell$ misses the cap of $R_i$ at $e_i$; thus they cross at most once (at $e_{i+1},b_s$), hence not at all by (P1), a contradiction. The step from \eqref{eq:matched} for $i$ to $i+1$ is in Appendix~\ref{app:filling}: otherwise $B$ enters the disk of $R_i$ through the cap at $e_{i+1}$, violating (P4).
+
+\emph{Conclusion.} Let $y$ be the class of the leaf of $E$ at $e_0$ after $C$. Undoing the cuts of $E$ in $D\setminus C$ one by one, always choosing a cut whose interval lies in no other remaining one, keeps the remaining cuts allowed; undoing cuts not beyond $e_0$ leaves regions beyond $e_0$ unchanged. Since $R_0,\dots,R_{r-1}$ are trivial, (P2) preserves the leaf's class, so the leaf at $e_r$ also has class $y$. Disjointness from $M$ after $C$ and $D$ gives $d(y,k_1)\le 1$ and $d(y,k_2)\le 1$, contradicting $d(k_1,k_2)\ge 5$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:process}(d)]
+Since $d(P,Q)=4$, $E\ne B$. Proposition~\ref{prop:pair} gives disjoint essential curves $e,b$ of $E,B$ at stage $t$; by (c) and (P3), $d(F_t(P),e)\le 1$, $d(e,b)\le 1$, and $d(b,F_t(Q))\le 1$, so $d(F_t(P),F_t(Q))\le 3$.
+\end{proof}
+
+\section{From the four-edge rule to hyperbolicity}\label{sec:filling}
+
+For functions $f,g$ on the vertices and a path $c=(v_0,\dots,v_n)$ put
+\[
+\Omega(c)=\sum_{i<n}\bigl(f(v_i)+f(v_{i+1})\bigr)\bigl(g(v_{i+1})-g(v_i)\bigr),
+\]
+twice the signed area of the closed polygon $(f(v_i),g(v_i))$ when $c$ is closed.
+
+\begin{lemma}\label{lem:area}
+Let $G$ be a connected graph such that the conclusion of Theorem~\ref{thm:process} holds for all finite $A$ and $x\in A$, and let $f$ and $g$ be integer functions on the vertices that change by at most $1$ along each edge. Then every closed path $c$ of length $n$ satisfies $|\Omega(c)|\le 96{,}250\,n$.
+\end{lemma}
+
+If all vertices of $c$ lie within $125$ of $v_0$, the bound is immediate. Otherwise apply Theorem~\ref{thm:process} with guide $v_0$ to $c$ and geodesics between its vertices until some vertex moves by at least $124$. This isolates a stretch whose inner vertices moved by at least $10$ and whose ends moved by at most $9$; replacing each four-edge block by a path of length $\le 3$ between images shortens $c$ while bounding the area change per edge saved.
+
+\begin{theorem}\label{thm:thin}
+Let $G$ be as in Lemma~\ref{lem:area}. In every geodesic triangle in $G$ with corners at vertices, each vertex on one side is within $1{,}540{,}000$ of a vertex on one of the other two sides.
+\end{theorem}
+
+Let $D$ be the maximal distance from a side to the other two over triangles of perimeter $\le n$, attained at $a$. A subsegment $\sigma$ around $a$, from $b$ to $c$, and a detour $\tau$ outside the open $D$-ball around $a$ form a closed path of length $\le 32D$; taking $f=d(\cdot,\tau)$ and $g=d(\cdot,b)$ gives $2D^2\le \Omega\le 96{,}250\cdot 32D$, so $D\le 1{,}540{,}000$. Full proofs of Lemma~\ref{lem:area}, Theorem~\ref{thm:thin} and Theorem~\ref{thm:graph}(i) appear in Appendix~\ref{app:filling}.
+
+The bound is independent of the genus $g\ge 2$: Proposition~\ref{prop:drawing} supplies drawings and Lemma~\ref{lem:vertex} a vertex, while Theorem~\ref{thm:graph} bounds every nonempty graph with drawings using only the genus-free constants in Table~\ref{tab:constants} (Appendix~\ref{app:filling}).
+
+\section{Formal verification}\label{sec:formal}
+
+Theorem~\ref{thm:main} rests on \texttt{handlebody\_thin} in Lean~4 with Mathlib. For a smooth $3$-manifold $M$ homeomorphic to $P_g\times[0,1]$ ($g\ge2$) and a smooth embedding \texttt{i} of a surface $S$ onto $\partial M$, vertices of \texttt{diskGraph i} are free-homotopy classes (either orientation) of essential simple closed curves on $S$ bounding a disk with a neighborhood $\Delta\times(-1,1)$ as in Lemma~\ref{lem:dehn}, matching $\mathcal D(H)$ by Lemma~\ref{lem:dehn}. The conclusion is
+\begin{center}
+\texttt{(diskGraph i).Connected} $\wedge$ \texttt{ThinTriangles (diskGraph i) 1540000},
+\end{center}
+where \texttt{ThinTriangles G D} states thinness for all geodesic walks. Its hypotheses are that \texttt{diskGraph i} has a vertex and twelve published facts about $S$ and $M$ (parts (a)--(c), (e)--(g), (i)--(n) of Lemma~\ref{lem:published}, with (g) assumed for $S$ and $M$, giving thirteen Lean hypotheses). Only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
+
+Outside Lean are that $(H,\partial H)$ satisfies the twelve formalized hypotheses (matching Lemma~\ref{lem:published} and its conventions in Appendix~\ref{app:drawing} to Lean), that $\mathcal D(H)$ has a vertex (Lemma~\ref{lem:vertex}), the reduction to smooth handlebodies, and that $\partial H$ has genus $g$. Part~(g) applies because $H$ and $\partial H$ are connected, and implies connectedness.
+
+Lean also checks Corollary~\ref{cor:quasi} (\texttt{handlebody\_hyperbolic}), Proposition~\ref{prop:drawing} (\texttt{handlebody\_drawing}), every numbered statement of Sections~\ref{sec:drawings}--\ref{sec:filling}, and Lemmas~\ref{lem:regular}, \ref{lem:dehn}, \ref{lem:corners} and~\ref{lem:example}. The handlebody theorems are instances of \texttt{uniformly\_thin}, \texttt{uniformly\_hyperbolic} and \texttt{pictures} for any compact smooth $3$-manifold $M$ and closed surface $S$ embedded onto an open subset of $\partial M$ (one component by~(g)). Lean proofs may take different routes from the printed ones.
+
+The files (Lean 4.34.0, Mathlib \texttt{5ed2965256}) are in \texttt{lean/} at
+\begin{center}\small\url{https://github.com/6/clank-lab/tree/uniform-disk-graphs-v1/results/uniform-disk-graphs}\end{center}
+
+An OpenAI model wrote the original proof (with larger constants); an Anthropic model wrote the Lean proof, Lemma~\ref{lem:unique} with the present constants, the appendices, and this text.
+
+\begin{appendices}
+
+\section{Handlebodies give drawings}\label{app:drawing}
+
+This appendix proves Proposition~\ref{prop:drawing} (\texttt{handlebody\_drawing} in \texttt{Statements.lean}, via \texttt{pictures} in \texttt{Handlebody.lean}). Lettered labels such as (L) mark intermediate steps. Section~\ref{sub:fields} outlines the 23 fields of the Lean structure \texttt{Picture} in order: fields 1--11 describe the record, (P1) is 18--21, (P2) is 12--13, (P3) is 14--17, and (P4) is 22--23.
+
+\subsection{Published theorems}\label{sub:published}
+
+Here a \emph{surface} is connected, oriented and of finite type \cite{fm}; curves are continuous unless called smooth, and a closed curve is \emph{simple} if injective. Crossings are counted with multiplicity: $|\{(s,t):f(s)=f'(t)\}|$ for closed curves $f,f'$, and $|\{(s,t):s\ne t,\,f(s)=f(t)\}|$ for self-crossings of $f$ (twice the count in \cite{dgs}, with the same minimizers). Two simple closed curves are \emph{transverse} if they meet finitely many times and cross there, and in \emph{minimal position} if no representatives in their free homotopy classes have fewer crossings; they form a \emph{bigon} if an embedded closed disk with interior disjoint from both curves has boundary formed by one arc of each meeting only at their ends. A curve system is \emph{regular} if it has finitely many crossings, each a double point mapped to the coordinate axes in local charts, and \emph{minimally crossing} if every curve and every pair minimize crossings in their free homotopy classes. A submanifold of a smooth manifold $M$ is \emph{neat} if it meets $\partial M$ exactly in its boundary and is nowhere tangent to $\partial M$.
+
+\begin{lemma}\label{lem:published}
+\begin{enumerate}
+\item[\textup{(a)}] Let $S$ be a triangulizable surface. Then any regular system of closed curves on $S$ can be transformed to a minimally crossing system by a series of Reidemeister moves \textup{\cite[Theorem~1]{dgs}}.
+\item[\textup{(b)}] If two transverse simple closed curves in a surface are in minimal position, then they do not form a bigon \textup{\cite[Proposition~1.7]{fm}}.
+\item[\textup{(c)}] If transverse simple closed curves in a surface $S$ do not form any bigons, then in the universal cover of $S$ any lift of one and any lift of the other intersect in at most one point \textup{\cite[Lemma~1.8]{fm}}.
+\item[\textup{(d)}] Two essential simple closed curves in a surface are isotopic if and only if they are homotopic \textup{\cite[Proposition~1.10]{fm}}.
+\item[\textup{(e)}] Let $M$ be a smooth $3$-manifold and $C\subset\partial M$ a smoothly embedded circle that is null-homotopic in $M$. Then there is a neat smooth disk in $M$ with boundary $C$ \textup{(\cite[Theorem~3.4]{meierscott}, for the trivial group)}.
+\item[\textup{(f)}] If a simple closed curve in a surface is null-homotopic, it bounds a disk \textup{\cite[Theorem~1.7]{epstein}}.
+\item[\textup{(g)}] A path-connected, locally path-connected and semilocally simply-connected space has a simply-connected covering space \textup{\cite[Section~1.3]{hatcherat}}.
+\item[\textup{(h)}] In a geodesic space that satisfies the four-point inequality for Gromov products with constant $\delta$, the Hausdorff distance between a $(\lambda,C)$-quasigeodesic on a compact interval and a geodesic segment with the same endpoints is at most $92\lambda^2(C+\delta)$ \textup{\cite[Theorem~1.1]{gs}}.
+\item[\textup{(i)}] Let $X$ be a closed $1$-manifold and $S$ an oriented surface. A smooth map $X\to S$ is \emph{generic} if it is an immersion whose only self-intersections are transverse double points. The generic maps form a dense open subset of the space of all smooth maps $X\to S$ \textup{\cite[Section~5.5]{goldman}}.
+\item[\textup{(j)}] Any closed curve on a surface can be approximated by a smooth closed curve, and a close enough approximation is homotopic to it \textup{\cite[Section~1.2.2]{fm}}.
+\item[\textup{(k)}] Let $f_0$ and $f_1$ be homotopic embeddings of a circle in the interior of a surface, such that the image of $f_0$ is two-sided and does not bound a disk. Then $f_0$ is ambient isotopic to $f_1$ \textup{\cite[Theorem~2.1]{epstein}}.
+\item[\textup{(l)}] If $M$ is a compact manifold with boundary, then $\partial M$ has a collar neighborhood \textup{\cite[Proposition~3.42]{hatcherat}}.
+\item[\textup{(m)}] A closed surface of genus at least two has a hyperbolic metric. For such a metric, every closed curve that is not null-homotopic is homotopic to a closed geodesic, and if the curve is simple, so is the geodesic \textup{\cite[Theorem~1.2 and Propositions~1.3 and~1.6]{fm}}.
+\item[\textup{(n)}] A neat submanifold has a tubular neighborhood. Every vector bundle over a contractible paracompact space is trivial \textup{\cite[Theorem~4.6.3 and Corollary~4.2.5]{hirsch}}.
+\end{enumerate}
+\end{lemma}
+
+Reidemeister moves preserve free homotopy classes. In~(a), de Graaf and Schrijver's regularity (finitely many intersections, each a double point mapped to two crossing lines in a local disk chart) matches \texttt{RegularSystem}, and our ordered-pair self-crossing count is twice theirs with the same minimizers. Two conventions of \cite[Sections~1.2.1--1.2.3]{fm} differ slightly from ours: their minimal position minimizes common points among simple curves (which equals our pair count for simple curves, so our minimal position implies theirs), and their bigons may contain curve points in the interior; hence their criterion yields~(b) (the only direction used), and their proof of~(c) uses an innermost disk whose interior misses both curves, giving~(c) under our definition. Closed curves in~(j) and~(m) are arbitrary continuous maps from $S^1$. In~(m), a closed oriented smooth surface $S$ of genus at least two admits a smooth hyperbolic metric compatible with its smooth structure, so its simple closed geodesics are smooth with constant nonzero speed in that structure, giving \texttt{SmoothRepresentative}.
+
+Part~(e) is a form of Dehn's lemma (see also \cite[Corollary to Theorem~5]{my}, \cite[Corollary~3.2]{hatcher}). Meier and Scott state it for finite group actions under their standing assumptions on equivariant curves transverse to the exceptional set; the trivial group satisfies all conditions. They credit Meeks and Yau \cite{myeq} and quote Edmonds's wording \cite{edmonds}, who gave a piecewise linear proof; the smooth neat-disk version is Meier and Scott's (we rely on their arXiv version and have not seen the published one). Density of generic maps in~(i) also follows from \cite[Theorem~II.5.6 and Corollary~III.3.3]{gg}; see also \cite[Section~1.1]{calegari}.
+
+\begin{lemma}\label{lem:regular}
+Let $S$ be a closed oriented smooth surface. For all closed curves $f_1,\dots,f_n$ on $S$ there is a regular system $h_1,\dots,h_n$ of closed curves on $S$ such that $h_i$ is homotopic to $f_i$ for every $i$.
+\end{lemma}
+
+\begin{proof}
+(\texttt{closed\_surface\_general\_position} in \texttt{Statements.lean}, via \texttt{Generic.lean}.) Let $X$ be the disjoint union of $n$ circles and $f\colon X\to S$ the map of $f_1,\dots,f_n$. By Lemma~\ref{lem:published}(j),(i), $f$ is homotopic on each circle to a generic smooth immersion $h$ with only transverse double points. At any double point $P=h(p)=h(q)$ ($p\ne q$), local chart parametrizations $\alpha,\beta$ of $h$ near $p,q$ have linearly independent derivatives at $0$, so $(s,t)\mapsto\alpha(s)+\beta(t)$ has a local inverse sending $h(I),h(I')$ to the two axes for small open arcs $I\ni p,I'\ni q$; shrinking the chart avoids the compact set $h(X\setminus(I\cup I'))\not\ni P$. Finally, crossings are isolated (near $(p_0,q_0)$ either $p_0=q_0$, impossible since $h$ is an immersion, or $(p,q)\in I\times I'$ forces $p=p_0,q=q_0$), so compactness of $X\times X$ makes them finite.
+\end{proof}
+
+\begin{lemma}\label{lem:dehn}
+Let $H$ be a smooth handlebody of genus at least two, with its boundary $S$ smoothly embedded, and let $f$ be an essential simple closed curve on $S$ that is null-homotopic in $H$. Then $f$ bounds a disk $\Delta$ in $H$ with a neighborhood $\Delta\times(-1,1)$ that meets $S$ in $\partial\Delta\times(-1,1)$.
+\end{lemma}
+
+\begin{proof}
+(\texttt{handlebody\_bounds} in \texttt{Statements.lean}, via \texttt{Collar.lean}.) By Lemma~\ref{lem:published}(m), $f$ is homotopic to a simple closed geodesic $f'$ (a smoothly embedded circle), which by Lemma~\ref{lem:published}(e),(n) bounds a neat smooth disk $\Delta'\subset H$ with trivial rank-one tubular neighborhood $\Delta'\times(-1,1)$ meeting $\partial H=S$ in $\partial\Delta'\times(-1,1)$. Since $f$ is essential, Lemma~\ref{lem:published}(k) gives an ambient isotopy $g_t$ of $S$ from $\mathrm{id}_S$ to $g_1$ with $g_1\circ f'=f$. On a collar $S\times[0,1)$ of $S$ in $H$ (Lemma~\ref{lem:published}(l)), $(s,r)\mapsto(g_{1-2r}(s),r)$ for $r\le\frac12$ (and the identity elsewhere) is a homeomorphism of $H$ carrying $\Delta'$ and its neighborhood to the required disk and neighborhood.
+\end{proof}
+
+\subsection{The curves}
+
+As in \cite{ahhw}, $\mathcal D(H)$ is defined by curves:
+\begin{enumerate}
+\item[(N)] If vertices $a,b$ have disjoint representatives, then $\Near(a,b)$ ($a=b$ or $a,b$ are adjacent).
+\end{enumerate}
+A \emph{compressing disk} is a properly embedded disk in $H$ with essential boundary on $S$.
+
+\begin{lemma}\label{lem:vertex}
+Let $H$ be a handlebody of genus $g\ge 2$. The disk complex of $H$, whose vertices are the isotopy classes of compressing disks in $H$, has dimension $3g-4$ \textup{\cite[Section~1]{ckl}}. In particular, $\mathcal D(H)$ has a vertex.
+\end{lemma}
+
+By Lemma~\ref{lem:dehn}, a simple closed curve on $S$ null-homotopic in $H$ is either null-homotopic on $S$ or a meridian. Fix finite $A$ and $x\in A$. A curve is \emph{flat} at a point if a chart maps it to a line; two curves \emph{cross} if a chart maps them to the coordinate axes. By Lemmas~\ref{lem:regular}, \ref{lem:published}(a) and~\ref{lem:dehn} (\texttt{Regular.lean}, \texttt{Handlebody.lean}), we choose representatives $\gamma_v$ ($v\in A$) such that: (C1) each $\gamma_v$ is a flat simple closed curve and distinct ones meet finitely and cross there; (C2) distinct $\gamma_v,\gamma_w$ are in minimal position; (C3) no point lies on three curves. By (C2) and Lemma~\ref{lem:published}(b),(c):
+\begin{enumerate}
+\item[(L)] For $v\ne w$ in $A$, a lift of $\gamma_v$ and a lift of $\gamma_w$ to the universal cover $\Sc$ of $S$ meet at most once.
+\end{enumerate}
+
+\subsection{The record}\label{sub:record}
+
+The construction below is formalized in \texttt{Band.lean}--\texttt{Exists.lean} (\texttt{exists\_scene}) and \texttt{Scene.lean}.
+
+\emph{Hits and strip.} Pick base points $o\in\gamma_x$ and $o_v\in\gamma_v$ ($v\ne x$) off all other curves, and orient $S$ and all $\gamma_v$. Walking along $\gamma_x$ from $o$ numbers the hits $0,\dots,N-1$; $\own(u)$ is the unique member through hit $u$ (and $\own(u)=x$ for $u\ge N$). Calling the left side of $\gamma_x$ \emph{above}, $\up(u)$ records whether $\gamma_{\own(u)}$ crosses from below to above at $u$. Starting from the neighborhood $\partial\Delta\times(-1,1)$ of $\gamma_x$ (Lemma~\ref{lem:dehn}) and straightening near the hits yields a homeomorphism $\Phi\colon(0,1)\times(-2,2)\to S$ onto an open \emph{strip} such that $y=0$ is an arc of $\gamma_x\setminus\{o\}$ containing all hits at $(\xi_u,0)$ ($\xi_0<\dots<\xi_{N-1}$), $y>0$ is above, and the other curves meet the strip solely in vertical segments over $\xi_u$ (the part $|y|\le1$ is the \emph{fiber} at $u$).
+
+\emph{Places.} For $v\in A\setminus\{x\}$, number the intersection points of $\gamma_v$ from $o_v$ in increasing positive integers (\emph{places}), with hits getting multiples of $4$ and other crossings getting integers $\equiv 2\pmod 4$. Let $\pl(u)$ be the place of hit $u$ (and $0$ for $u\ge N$), and $\Cr(v,w,s,t)$ mean that place $s$ of $\gamma_v$ equals place $t$ of $\gamma_w$ (for distinct $v,w\in A\setminus\{x\}$; false otherwise). Extend places to a parametrization $\gamma_v\colon[0,L_v]\to S$ (constant at $o_v$ for $s\ge L_v$) with $\gamma_v(\pl(u)+s)=\Phi(\xi_u,\pm s)$ for $|s|\le\frac32$ according to $\up(u)$.
+
+\emph{The group.} Let $\Hc$ be a simply-connected cover of $H$ (Lemma~\ref{lem:published}(g)), $\Lambda\cong\pi_1(H)$ its deck group, and $S'\subset\Hc$ the preimage of $S$. Because each $\gamma_v$ is null-homotopic in $H$, deck transformations act freely on its lifts (\texttt{Cover.lean}):
+\begin{enumerate}
+\item[(T)] The lifts of a null-homotopic simple closed curve $\gamma$ on $S$ to $S'$ are $\lambda\hat\gamma$ ($\lambda\in\Lambda$), all distinct and disjoint.
+\end{enumerate}
+Fix a lift $\hat\Phi$ of $\Phi$ to $S'$, the lift $\hat x$ containing $\hat\Phi(r,0)$, $\hat u=\hat\Phi(\xi_u,0)$, one lift $\hat\gamma_v$ per $v\ne x$, and one lift $\hat q$ per crossing $q\notin\gamma_x$. Define $h(v,s)\in\Lambda$ (\texttt{H} in Lean) by $\hat\gamma_v(\pl(u))=h(v,\pl(u))\hat u$ at hits, $\hat\gamma_v(s)=h(v,s)\hat q$ at crossings, and $1$ otherwise. Then: (H1) $\hat u$ lies uniquely on $h(v,\pl(u))\inv\hat\gamma_v$; (H2) $\Cr(v,w,s,t)$ implies $\hat\gamma_v(s)=h(v,s)h(w,t)\inv\hat\gamma_w(t)$.
+
+\subsection{Relations between hits, places and chords}
+
+A \emph{chord} is $c=(c_1,c_2)\in\mathbb N^2$; $c$ \emph{belongs to} $v$ if $\own(c_1)=v$. For finite chord sets $C,C'$, the Lean predicates (\texttt{Picture.lean}) are:
+\begin{itemize}
+\item $u$ is a \emph{hit of} $v$: $u<N$ and $\own(u)=v$. $\Ins(c,z)$: $z$ is strictly between $\pl(c_1),\pl(c_2)$. $\Und(c,u)$: $c_1<u<c_2$.
+\item $\Surv(C,u)$: $u$ is not an end of a chord in $C$ belonging to $\own(u)$.
+\item $\Same(C,v,z,z')$: $\Ins(c,z)\Leftrightarrow\Ins(c,z')$ for all $c\in C$ belonging to $v$.
+\item $\Capp(C,v,z,c)$: $c\in C$ belongs to $v$, and $\Ins(c',z)\Leftrightarrow\Ins(c',\pl(c_1))$ for all other $c'\in C$ belonging to $v$.
+\item $\Above(c,z)$: $\up(a)\Leftrightarrow\Ins(c,z)$, where $a\in\{c_1,c_2\}$ has the smaller place. $\Link(c,c')$: exactly one of $\Und(c,c_1')$ and $\Und(c,c_2')$ holds.
+\item $\Ok(C,v)$: every $c\in C$ of $v$ satisfies \texttt{chord} ($c_1<c_2$ hits of $v$ with $h(v,\pl(c_1))=h(v,\pl(c_2))$) and \texttt{clear} (no surviving hit $u$ of $v$ has $\Und(c,u)$); distinct $c,c'\in C$ of $v$ satisfy \texttt{ends} (no shared end), \texttt{place} ($\Ins(c,\pl(c_1'))\Leftrightarrow\Ins(c,\pl(c_2'))$) and \texttt{pos} (not $\Link(c,c')$).
+\item $\Dj(C,v,z,w,z')$: \texttt{arcs} (no $\Cr(v,w,s,t)$ with $\Same(C,v,z,s)$ and $\Same(C,w,z',t)$), \texttt{left} (no surviving hit $u$ of $w$ with $\Same(C,w,z',\pl(u))$ and $\Und(c,u)$ for a $c$ with $\Capp(C,v,z,c)$), \texttt{right} (symmetric), and \texttt{caps} (if $\Capp(C,v,z,c)$, $\Capp(C,w,z',c')$ and $\Link(c,c')$, then not $\Above(c,z)\Leftrightarrow\Above(c',z')$).
+\item $\IsX(C,v,z,w,z',q)$: either $q=(s,t)$ with $\Cr(v,w,s,t)$, $\Same(C,v,z,s)$, $\Same(C,w,z',t)$ (with $\val(v,w,q)=h(v,s)h(w,t)\inv$), or $q=(c,c')$ with $\Capp(C,v,z,c)$, $\Capp(C,w,z',c')$, $\Link(c,c')$, $\Above(c,z)\Leftrightarrow\Above(c',z')$ (with $\val(v,w,q)=h(v,\pl(c_1))h(w,\pl(c_1'))\inv$).
+\end{itemize}
+
+\subsection{Cut curves}
+
+The construction and required conclusions below are checked in Lean, with geometric interpretations noted in prose; we outline each part with its Lean modules and theorems.
+
+\emph{Regions} (\texttt{Region.lean}). Given $v\in A\setminus\{x\}$ and $\Ok(C,v)$, let $K=\{c\in C : \own(c_1)=v\}$ and $I_c\subset\gamma_x\setminus\{o\}$ be the interval between hits $c_1,c_2$. Drawing each $c\in K$ as a chord on an abstract disk bounded by $\gamma_v$, \texttt{ends} and \texttt{place} make the chords disjoint (\texttt{cutC\_disjoint}, \texttt{no\_common}). Any place $z$ with $4\nmid z$ (or surviving hit) lies on a unique region $R(z)$; $\Same(C,v,z,z')$ means $R(z)=R(z')$ and $\Capp(C,v,z,c)$ means $c$ lies on $\partial R(z)$.
+
+\emph{Sides and parity} (\texttt{Sides.lean}, \texttt{TrivialSides.lean}, \texttt{Count.lean}, \texttt{Per.lean}). Any lift $\hat D\subset S'$ of a flat null-homotopic simple closed curve $D\subset S$ separates $S'$ into two sides: a locally constant function $\sigma\colon S'\setminus\hat D\to\{0,1\}$ flips across $\hat D$ (\texttt{exists\_sides} for essential $D$ from Lemma~\ref{lem:dehn} via a lifted map $\Hc\to\mathbb R/\mathbb Z$; \texttt{trivial\_sides} for null-homotopic $D$ from Lemma~\ref{lem:published}(f)). Consequently, any closed curve or arc in $S'$ whose ends join in $S'\setminus\hat D$, and which meets $\hat D$ in only finitely many parameter times with a transverse crossing (\texttt{Pass}) at each, has an even number of crossings (\texttt{Sides.count}, \texttt{Sides.even}); all curves in Section~\ref{sub:fields} meet these hypotheses by transversality and compactness.
+
+\emph{Opposite directions} (\texttt{Signs.lean}, theorem \texttt{signs}). By induction on chords nested inside $I_c$, using \texttt{clear}, \texttt{ends}, \texttt{pos} and two-sidedness:
+\begin{enumerate}
+\item[(O)] For every $c\in K$, $\gamma_v$ crosses $\gamma_x$ at $c_1$ and $c_2$ in opposite directions.
+\end{enumerate}
+
+\emph{The drawn curve $D(v,C,z)$} (\texttt{Drawn.lean}, \texttt{Lift.lean}, \texttt{Where.lean}, \texttt{Flat.lean}, \texttt{Pass.lean}). At each chord $c$ on $\partial R(z)$, by~(O) the two arcs arrive from side $\varepsilon=\pm 1$ ($\varepsilon=1$ iff $\Above(c,z)$); replacing their fiber segments at $c_1,c_2$ by the cap $\{\Phi(r,\varepsilon(1-\min(r-\xi_{c_1},\xi_{c_2}-r))):\xi_{c_1}\le r\le\xi_{c_2}\}$ gives $D(v,C,z)$ (\texttt{crv} in \texttt{Drawn.lean}). Same-side caps cross transversely iff their intervals link (\texttt{caps\_disjoint}, \texttt{Cross.lean}). By \texttt{clear}, \texttt{pos}, \texttt{ends} and $h(v,\pl(c_1))=h(v,\pl(c_2))$, Lean verifies $D(v,C,z)$ is a flat simple closed curve with a closed lift to $S'$ (hence null-homotopic in $H$), disjoint across distinct regions (\texttt{drawn\_simple}, \texttt{drawn\_disjoint}, \texttt{drawn\_straight}, \texttt{region\_facts}). In prose, homotoping each cap in the contractible strip rel endpoints onto the half-fibers and $I_c$ shows $D(v,C,z)$ is homotopic on $S$ to the arcs of $R(z)$ closed by $I_c$. Its lift $\hat D(v,C,z)$ (\texttt{drawn\_lift}) matches surviving hits via $h(v,\pl(u))\inv$ (\texttt{drawn\_hit}, \texttt{Scene.guide\_mem}) and, absent cap-fiber crossings, maps crossings of $D(v,C,z)$ and $D(w,C,z')$ uniquely to lift crossings with shift $\val(v,w,q)$ (\texttt{Scene.at\_lift}, \texttt{Scene.at\_of}).
+
+\emph{Class and one more cut} (\texttt{Class.lean}, \texttt{Shift.lean}, \texttt{Parent.lean}, \texttt{Holo.lean}, \texttt{Handlebody.lean}). Set $\cls(v,C,z)=\none$ for $v\notin A$, and for $v\in A$ set it to \texttt{classOf} of \texttt{crv} on $[0,L_v)$ ($\none$ if null-homotopic on $S$ or not a meridian, else its vertex; \texttt{Class.lean}, \texttt{Handlebody.lean}). Uncut curves give $v$ (\texttt{Known.whole}); other \texttt{Picture} fields query $\cls$ only at admissible indices ($\Ok(C,v)$, $4\nmid z$). Adding chord $c$ splits $R$ into $R_1,R_2$ with curves $D_1,D_2$: for essential $D$, pushing $D$ in $\partial\Delta\times(-1,1)$ avoids the new cap and $D_j$ (\texttt{push\_off} in \texttt{Shift.lean}, \texttt{Known.parent} in \texttt{Parent.lean}). If $D_1$ is trivial, its lift to $\Sc$ closes, so \texttt{Scene.cut\_lift} (\texttt{Holo.lean}) gives $D_2$ the same lifted endpoint shift and vertex as $D$ (\texttt{Known.cut} in \texttt{Cuts.lean}); in prose, concatenating $D_1,D_2$ cancels the opposite traversals of $I_c$.
+
+\subsection{The conditions}\label{sub:fields}
+
+The 23 fields of \texttt{Picture} (\texttt{Picture.lean}) are proved in full in Lean and assembled in \texttt{pictures\_of} (\texttt{Handlebody.lean}). Below we group them in order, stating the abstract properties used for a general graph $G$ together with their geometric Lean proofs.
+
+\begin{enumerate}
+\item[\textbf{1--9.}] \emph{Record and minimal position} (\texttt{own\_mem}, \texttt{guide\_free}, \texttt{pl\_inj}, \texttt{pl\_mod}, \texttt{cr\_mod}, \texttt{cr\_symm}, \texttt{cr\_inj}, \texttt{cr\_adj}, \texttt{guide\_adj}). Immediate from the indexing of hits, places and crossings in Section~\ref{sub:record} and from (C2)--(C3) (\texttt{Handlebody.lean}; \texttt{Scene.cr\_inj}, \texttt{Known.guide\_adj} in \texttt{Known.lean}).
+\item[\textbf{10--11.}] \emph{Congruence and uncut curves} (\texttt{congr}, \texttt{whole}). A region and its drawn curve depend only on its boundary chords and sides, and an uncut $v\in A$ gives $D(v,C,z)=\gamma_v$ (\texttt{Known.congr}, \texttt{Known.whole} in \texttt{Known.lean}).
+\item[\textbf{12--13.}] \emph{Leaves and trivial children} (\texttt{leaf}, \texttt{cut}; property~(P2)). A one-cap curve is essential, and when one child of a cut is trivial, the other has the parent's class. Geometrically, a one-cap curve cannot close in $\Sc$ by~(L) (\texttt{Known.leaf} in \texttt{Cuts.lean}; this and 13, 22, 23 use that $S$ has no marked points), and \texttt{Known.cut} (\texttt{Cuts.lean}) proves 13.
+\item[\textbf{14--17.}] \emph{Disjointness and nearness} (\texttt{system}, \texttt{parent}, \texttt{disjoint}, \texttt{off}; property~(P3)). Distinct regions of $v$, a parent and child across one cut, two curves satisfying $\Dj$, or a curve with no surviving hit on $\gamma_x$ give $\Near$ classes; geometrically their drawn curves have disjoint representatives, giving $\Near$ by~(N) (\texttt{Known.system}, \texttt{Known.disjoint}, \texttt{Known.off} in \texttt{Known.lean}; \texttt{Known.parent} in \texttt{Parent.lean}).
+\item[\textbf{18--21.}] \emph{Parity / second witnesses} (\texttt{guide\_pair}, \texttt{guide\_between}, \texttt{cross\_pair}, \texttt{arc\_between}; property~(P1)). Abstractly, each field supplies a second witness with the same group label: a second surviving hit $u'\ne u$ of $v$ in the same region with equal $h$-label (18), or of $w$ strictly between $p$ and $q$ (19); a second crossing $q'\ne q$ with $\IsX$ and equal $\val$ when no cap meets a surviving hit of the other curve (20); or a second crossing $(s_2,t_2)$ of $v,w$ with $s_2\ne s_1$ between $s,s'$ and equal $h(v,\cdot)h(w,\cdot)\inv$ (21). Geometrically, each follows from \texttt{Sides.even} (\texttt{Per.lean}) on the corresponding lifts (\texttt{Scene.guide\_pair}, \texttt{Scene.guide\_between} in \texttt{Guide.lean}; \texttt{Scene.cross\_pair} in \texttt{Cross.lean}; \texttt{Scene.arc\_between} in \texttt{Arc.lean}).
+\item[\textbf{22.}] \emph{Dehn loop} (\texttt{dehn}; first part of~(P4)). Abstractly, given $v\ne w$ and crossings $\Cr(v,w,s,t)$, $\Cr(v,w,s',t')$ ($s\ne s'$) with equal $h(v,\cdot)h(w,\cdot)\inv$ and no intermediate $\Cr(v,w,s_1,t_1)$ with $s_1$ between $s,s'$ and $t_1$ between $t,t'$, there exists a vertex $y$ of $G$ such that $\Near(y,a)$ for every $m\in A\setminus\{x,v,w\}$, $\Ok(C,m)$, $4\nmid z$, and $\cls(m,C,z)=a\ne\none$ whose region has no crossings with $v$ or $w$ and no cap over a hit of $v$ between $s,s'$ or of $w$ between $t,t'$. Geometrically, the arcs $\alpha\subset\gamma_v$, $\beta\subset\gamma_w$ form a simple closed curve $Y$ null-homotopic in $H$ and essential on $S$ by~(L), yielding a meridian $y$ by Lemma~\ref{lem:dehn} disjoint from $D(m,C,z)$ (\texttt{Known.dehn} in \texttt{Pair.lean}).
+\item[\textbf{23.}] \emph{Trivial disk} (\texttt{disk}; second part of~(P4)). When $\Ok(C,v)$, $4\nmid z$, and $\cls(v,C,z)=\none$, there exist predicates $X$ and $W$ forming \texttt{Disk} (\texttt{Picture.lean}); geometrically, for $v\in A\setminus\{x\}$, $D=D(v,C,z)$ bounds a closed disk $U\subset S$ by Lemma~\ref{lem:published}(f) (\texttt{inside\_of} in \texttt{Inside.lean}), with $X(u)$ meaning hit $u$ lies in $U$ and $W(w,t)$ meaning place $t$ of $\gamma_w$ lies in $U$ (checked by \texttt{Known.disk} in \texttt{Disk.lean}, with \texttt{Known.no\_disk} in \texttt{Trivial.lean}):
+\begin{itemize}
+\item[(a)] \texttt{guide}: for $u<u'<N$ with $\own(u),\own(u')\ne v$, $X(u)\Leftrightarrow X(u')$ when no surviving hit of $v$ in $D$'s region lies between $u$ and $u'$;
+\item[(b)] \texttt{move}: for $w\ne v$ and odd $t$, $W(w,t)\Leftrightarrow W(w,t+2)$ when $t+1$ is neither a hit of $w$ nor a crossing of $\gamma_w$ with $D$;
+\item[(c)--(d)] \texttt{free\_up}, \texttt{free\_down}: for $w\ne v$ and a hit $u$ of $w$, if no cap of $D$ over $u$ lies above (resp.\ below) $\gamma_x$, then $W(w,\pl(u)+s)\Leftrightarrow X(u)$, where $s=+1$ if $\up(u)$ holds (for \texttt{free\_up}) or fails (for \texttt{free\_down}), and $s=-1$ otherwise;
+\item[(e)--(f)] \texttt{one\_up}, \texttt{one\_down}: for $w\ne v$ and a hit $u$ of $w$, the same with $W(w,\pl(u)+s)\Leftrightarrow\neg X(u)$ when a unique cap of $D$ over $u$ lies above (resp.\ below) $\gamma_x$;
+\item[(g)] \texttt{noGuide} and (h) \texttt{noCap}: for $w\ne v$ and hits $p,q$ of $w$ with $\pl(p)<\pl(q)$, no arc $\beta\subset\gamma_w$ from $p$ to $q$ with $W(w,t)$ on all odd $t$ between them and no interior hits under caps or crossings with $D$ can either (g) avoid caps at $p,q$ while $X(p),X(q)$ hold and no surviving hit of $D$ lies between $p,q$ on $\gamma_x$, or (h) cross a single cap $c$ over $p,q$ uniquely at the exit from $p$ and arrival at $q$; either case would make $\beta$ homotopic in $U$ (plus the strip) to the segment of $\gamma_x$ between $p$ and $q$, contradicting~(L).
+\end{itemize}
+\end{enumerate}
+
+This completes the proof of the proposition.\hfill$\square$
+
+\section{Proofs for Sections~\ref{sec:rule} and~\ref{sec:filling}}\label{app:filling}
+
+Every numbered result proved below is formally verified in Lean (Section~\ref{sec:formal}); the prose arguments follow the same structure, though individual steps may be arranged differently in Lean.
+
+\begin{proof}[Proof of Lemma~\ref{lem:persist}]
+(\texttt{stage\_persist}.) Let $T_0\subset T$ be the cuts before a stage and $c\in T$ the next cut; we show disjoint essential curves of $v,w$ after $D\cup T_0$ persist after $D\cup T_0\cup\{c\}$. Each $D\cup T_0$ satisfies $\Ok$: every condition except \texttt{clear} is hereditary, and for \texttt{clear}, any hit of the member owning $c_1\in D$ inside $c_1$ is used by a cut of that same member in $T$, whose interval lies inside $c_1$ by \texttt{pos} and \texttt{ends}, hence in $D$. If $c\notin D\cup T_0$ cuts one of the disjoint essential curves $e,f$, say $e$ along $I$, then $f$ has no unused hit in $I$: else (P1) yields a second one on the same lift, giving a smaller return after $T_0$ alone when $c$ was chosen. Nor can the new caps cross a cap of $f$ (which would put one end of $I$ in that cap's interval, crossing $e$). Thus $f$ is disjoint from both children of $e$, and one child is essential by (P2).
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:unique}]
+(\texttt{stage\_crossing\_unique}.) Let $\alpha\subset E$, $\beta\subset B$ be the arcs. Since $E,B$ are adjacent to $M$, the interval of $a$ contains no unused hits of $M,E,B$, so $e$ and $b$ meet only in $\alpha\cap\beta$ and in at most one cap crossing. Call crossings \emph{equivalent} if they have the same label $\val(E,B,\cdot)$ (equal $h(E,\cdot)h(B,\cdot)\inv$, i.e.\ on the same pair of lifts to $\partial\Hc$). If two points of $\alpha\cap\beta$ are equivalent, take a closest pair $p,q$ along $\alpha$. Then $\alpha[p,q]$ and $\beta[p,q]$ meet only at $p,q$: any third point $w$ would be equivalent to $p$ (closer), or else by (P1) (condition~21) $\alpha$ has a second crossing with $b$ of the same label as $w$ between $p$ and $q$ (again closer). Condition~22 (\texttt{dehn}) then yields a vertex $y$ with $\Near(y,M)$ and $\Near(y,k)$: since $E,B$ are adjacent to $M$, $M$ has no crossings with $E$ or $B$ (condition~8), and $k$ has its sole cap at $a$, whose interval contains no hits of the leaf arcs $\alpha,\beta$. Thus $d(M,k)\le 2$, contradicting $d(M,k)\ge 3$. Hence points of $\alpha\cap\beta$ are pairwise inequivalent; by (P1) (condition~20) none is alone in its label class, so each is equivalent to the unique cap crossing, leaving at most one.
+\end{proof}
+
+\begin{proof}[End of the proof of Proposition~\ref{prop:pair}]
+(\texttt{Disks.propagate}, \texttt{Nested.matched\_next}.) Assume \eqref{eq:matched} for $i<r$, so $R_i$ is trivial, with predicates $X,W$ from Condition~23 (parts (a)--(h) of Appendix~\ref{app:drawing}). Let $\beta$ be the arc of $B$ beyond $b_{i+1}$ (with ends) and $c'=e_{i+1}$. Since $E,B$ are adjacent to $M$, all their hits in $J$ are used after $D$. Moreover, no crossing of $E$ with $\beta$ lies on $R_i$ (as $Z\notin R_i$), and by \eqref{eq:matched} any hit on $\beta$ in $J$ lies under no cap of $R_i$ except possibly $c'$ (and hits outside $J$ lie under no cap).
+
+Suppose an end $p$ of some $b_j$ ($j>i+1$) lies in the interval of $c'$. Let $q$ (resp.\ $p^-$) be the next (resp.\ previous) hit of $B$ on $\beta$ inside $J$. Between $p$ and $q$, $W$ is constant on odd places: use (b) across non-hits, and (c)--(d) ($W(t)\Leftrightarrow X(u)\Leftrightarrow W(t+2)$) across hits (none under a cap). This common value must be false: if true, all hits of $E$ in $J$ are used, so $X(p)\Leftrightarrow X(q)$ by (a); if $X(p),X(q)$ hold, (e)--(f) force the cap $c'$ not to cross $B$ at the exit from $p$ or arrival at $q$, contradicting (g); if $X(p),X(q)$ fail, (c)--(d) force $c'$ to cross $B$ at both, contradicting (h). Symmetrically, $W$ is false on odd places between $p^-$ and $p$. Yet $c'$ crosses $B$ on exactly one side of $p$, so (c)--(f) give opposite values of $W$ at the two odd places adjacent to $p$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:graph}]
+(\texttt{connected\_of\_pictures}, \texttt{thin\_of\_pictures}.) Applying the process to $A=\{v,x\}$ produces a chain of equal or adjacent vertices from $v$ to $x$, so $G$ is connected and Theorems~\ref{thm:process} and~\ref{thm:thin} apply.
+\end{proof}
+
+In the next two proofs $G$ is as in Section~\ref{sec:filling} and (a)--(d) refer to Theorem~\ref{thm:process}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:area}]
+(\texttt{area\_le}.) Reversing a path negates $\Omega$, $\Omega$ is additive, and shifting $f$ by a constant preserves $\Omega$ on closed paths. Setting $f(v_0)=0$ on a closed path of length $L$ gives $|f(v_i)|\le\min(i,L-i)$ and
+\begin{equation}\label{eq:short}
+|\Omega|\le2\sum_{i<L}\min(i,L-i)=2\lfloor L^2/4\rfloor\le 33{,}024\quad\text{if } L\le257.
+\end{equation}
+We induct on $n$. If every vertex of $c$ lies within $125$ of $x=v_0$, then $|\Omega(c)|\le 250\,n$. Otherwise apply Theorem~\ref{thm:process} to $x$ and the vertices of $c$ plus chosen geodesics between them, stopping at the first stage $t$ where some vertex of $c$ moves by at least $124$ (so all move by $\le 125$ by (b)). Since movements of adjacent vertices differ by $\le 2$ by (c) and $v_0$ stays fixed, $c$ contains a stretch of at least $116$ edges whose inner vertices moved by $\ge 10$ and whose ends moved by $\le 9$. Split it into $k\ge 29$ four-edge blocks and at most three single edges with endpoints $p_0,\dots,p_m$ ($m\le k+3$). By (d) and (c), $d(F_t(p_{i-1}),F_t(p_i))\le 3$ on each block and $\le 1$ on each single edge.
+
+Let $\gamma_i$ be a geodesic from $p_i$ to $F_t(p_i)$. Replacing the stretch by $\gamma_0$, geodesics between $F_t(p_{i-1}),F_t(p_i)$, and $\gamma_m\inv$ gives a closed path $c'$ of length at most $n-k+18<n$ (since $|\gamma_0|,|\gamma_m|\le 9$). Decomposing $\Omega(c)-\Omega(c')=\sum_{i=1}^m\Omega(c_i)$ along loops $c_i$ of length $\le 4+125+3+125=257$, \eqref{eq:short} and induction yield
+\[
+|\Omega(c)|\le 96{,}250\,(n-k+18)+33{,}024\,(k+3)\le 96{,}250\,n\qquad(k\ge 29).\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:thin}]
+(\texttt{thin\_of\_surgery}.) Fix $n$, and let $D\ge 0$ be the maximum, over all geodesic triangles of perimeter $\le n$ and all vertices on a side, of the distance to the other two sides (bounded by $n$ and attained, as the set of distances is finite and includes $0$ from a constant triangle). If $D=0$ there is nothing to prove; otherwise $D\ge 1$, and we pick a triangle attaining $D$ at $a$ on side $\alpha$.
+
+For any geodesic $\sigma$ through $a$ from $b$ to $c$ and any path $\tau$ from $c$ to $b$ outside the open $D$-ball around $a$, let $f=d(\cdot,\tau)$ and $g=d(\cdot,b)$. Then $\Omega(\tau)=0$, $g$ rises by $1$ per edge on $\sigma$, and $f(v_i)+f(v_{i+1})\ge|f(v_{i+1})^2-f(v_i)^2|$ gives $\Omega(\sigma)\ge 2f(a)^2\ge 2D^2$. By Lemma~\ref{lem:area},
+\begin{equation}\label{eq:far}
+2D^2\le 96{,}250\,(|\sigma|+|\tau|).
+\end{equation}
+
+Let $\sigma$ be the part of $\alpha$ within $2D$ of $a$, with ends $b,c$ (each a corner or at distance $2D$ from $a$). Join $b,c$ by geodesics of length $\le D$ to $b',c'$ on other sides (keeping corners fixed); these stay at distance $\ge D$ from $a$, with $d(a,b')\le 3D$ and $d(b',c')\le 6D$. If $b',c'$ lie on one side, that side joins them in length $\le 6D$. Otherwise they lie on two sides meeting at a corner $z$, forming with a geodesic $[b',c']$ a triangle of perimeter $\le n$. If $d(b',z)\le 9D$, following the sides via $z$ has length $\le 15D+9D$. Else let $u$ on $[b',z]$ have $d(b',u)=9D$; by choice of $D$, $u$ is within $D$ of some $u'$ on the other two sides, necessarily on $[c',z]$ (else $d(b',u)\le 7D$), so $d(u',c')\le d(u',u)+d(u,b')+d(b',c')\le 16D$. Following $[c',u']$, a geodesic $[u',u]$ (at distance $\ge 9D-3D-D=5D$ from $a$), and $[u,b']$ has length $\le 26D$. Adding the geodesics from $b,c$ yields $|\tau|\le 28D$ and $|\sigma|\le 4D$, so \eqref{eq:far} gives $2D^2\le 96{,}250\cdot 32D$ and $D\le 1{,}540{,}000$.
+\end{proof}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\hline
+Quantity & Bound & Reason\\
+\hline
+two disjoint essential curves & $1$ & definition of an edge\\
+move of $F_t(v)$ in one stage & $2$ & Theorem~\ref{thm:process}(b)\\
+distance $d(M,k_2)$ & $\ge 9$ & $10-1$, Proposition~\ref{prop:pair}\\
+distance $d(M,k_1)$ & $3$ to $4$ & $4-1$ and $3+1$, Proposition~\ref{prop:pair}\\
+distance $d(k_1,k_2)$ & $\ge 5$ & $9-4$, and $5>1+1$\\
+images of ends of a four-edge block & $3$ & $1+1+1$, Theorem~\ref{thm:process}(d)\\
+largest movement at chosen stage & $124$ to $125$ & $123+2$, Lemma~\ref{lem:area}\\
+edges in the stretch & $\ge 116$ & $2\cdot58$, since $2\cdot 57<124-9$\\
+blocks of four edges & $k\ge29$ & $116/4$\\
+length of a comparison loop & $257$ & $4+125+3+125$\\
+$|\Omega|$ of a comparison loop & $33{,}024$ & $2\lfloor257^2/4\rfloor$\\
+$|\Omega|$ per edge & $96{,}250$ & $33{,}024(k+3)\le96{,}250(k-18)$ for $k\ge29$\\
+closed path in Theorem~\ref{thm:thin} & $32D$ & $4D+D+(16+1+9)D+D$\\
+thinness $D$ & $1{,}540{,}000$ & $2D^2\le96{,}250\cdot32D$\\
+four-point constant & $4{,}620{,}001$ & $3\cdot1{,}540{,}000+1$, Lemma~\ref{lem:corners}\\
+\hline
+\end{tabular}
+\caption{The numbers in the proof. None depends on the genus.}\label{tab:constants}
+\end{table}
+
+\section{The four-point inequality}\label{app:corners}
+
+\begin{lemma}\label{lem:corners}
+Let $G$ be a connected graph and $\delta$ a nonnegative integer such that, in every geodesic triangle in $G$ with corners at vertices, each vertex on one side is within $\delta$ of a vertex on one of the other two sides. Then for all vertices $w,x,y,z$ of $G$
+\[
+d(x,z)+d(y,w)\le\max\bigl(d(x,y)+d(z,w),\,d(y,z)+d(x,w)\bigr)+2(3\delta+1).
+\]
+\end{lemma}
+
+\begin{proof}
+Choose geodesics between all pairs of $w,x,y,z$. Let $p$ be the last vertex on the geodesic from $x$ to $z$ that is within $\delta$ of a vertex $q$ on the one from $x$ to $w$. Then $p$ or the next vertex is within $\delta$ of a vertex $r$ on the geodesic from $z$ to $w$. Here $d(x,w)=d(x,q)+d(q,w)\ge d(x,p)+d(p,w)-2\delta$, and in the same way $d(z,w)\ge d(z,p)+d(p,w)-2\delta-2$. So
+\[
+2d(p,w)+d(x,z)\le d(x,w)+d(z,w)+4\delta+2.
+\]
+The vertex $p$ is within $\delta$ of a vertex $s$ on the geodesic from $x$ to $y$ or from $z$ to $y$. In the first case $d(x,w)+d(y,w)\le d(x,y)+2d(s,w)\le d(x,y)+2d(p,w)+2\delta$. Together this gives $d(x,z)+d(y,w)\le d(x,y)+d(z,w)+6\delta+2$. The second case is the same with $x$ and $z$ exchanged.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:quasi}]
+This is Lemma~\ref{lem:corners} with $\delta=1{,}540{,}000$, by Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Results of others}\label{app:quoted}
+
+The introduction compares our work with the following results of others. They are background, and no proof in this paper uses them.
+
+\begin{lemma}\label{lem:earlier}
+\begin{enumerate}
+\item[\textup{(a)}] The disk complex of every handlebody is hyperbolic \textup{\cite[Theorem~20.4]{ms}}.
+\item[\textup{(b)}] If the curve graph of a compact oriented surface is connected, then for every triangle in it formed by geodesic edge paths there is a vertex of the curve graph within $17$ of each of the three sides \textup{\cite[Theorem~1.1]{hpw}}.
+\item[\textup{(c)}] There is a $\delta$ such that the graph of nonseparating curves of every oriented surface of finite type and positive genus is $\delta$-hyperbolic. In genus one, curves that meet at most once are joined \textup{\cite[Theorem~1.1]{rasmussen}}.
+\item[\textup{(d)}] Let $S$ be a compact connected oriented surface of genus $g$ with $n$ boundary components, where $3g-3+n\ge2$. Let $\Sigma$ be a system of arcs and curves on $S$, as in \textup{\cite[Section~2]{crs}}, and $\omega$ a directed arc with inner distance at least $6$ from $\Sigma$. In the surgery sequences towards $\omega$ of two subsystems of $\Sigma$, subordinate to that of $\Sigma$, there is a common descendant, and until then the inner distance of $\Sigma$ to its descendants is at most $5$ \textup{\cite[Lemma~3-3]{crs}}.
+\item[\textup{(e)}] The constant of hyperbolicity of the curve graph of a closed surface of genus $g$ with $3g-3\ge 2$ is at most that of the once-punctured surface of the same genus \textup{\cite[Theorem~7-2]{crs}}.
+\item[\textup{(f)}] Let $F$ be a free group of finite rank at least two. Take a stack of four combing rectangles of free splittings of $F$, as Handel and Mosher do, with rows $T^0,\dots,T^4$ and columns $T_0,\dots,T_J$, such that the bottom row $T^0$ is a fold sequence and $T_J^2$ is the union of its subgraphs $\rho_J$ and $\beta_J$. If there are at least $4\operatorname{rank}(F)-3$ free splitting units between $T_I^0$ and $T_J^0$, then their construction shows that $T_j^0$ and $T_j^4$ are at distance at most two for all $j\le I$ \textup{\cite[Figure~10 and Proposition~6.5]{hm}}.
+\item[\textup{(g)}] For sphere systems of a fixed rank there is a constant $K$ with the following property. In a combing diagram whose left column is a path $\Sigma^0\supseteq\Sigma^1\subseteq\Sigma^2\supseteq\Sigma^3\subseteq\Sigma^4$, there is a time from which on the two outer surgery paths fellow travel, and up to which the first of them has diameter less than $K$ \textup{\cite[Proposition~7.1]{hh}}.
+\item[\textup{(h)}] There is a $K$ such that, for every compact orientable $3$-manifold $M$ and every component $S$ of its boundary, the disk graph of $(M,S)$ is $K$-quasiconvex in the curve graph of $S$ \textup{\cite[Theorem~10.1.1]{vokes}}.
+\item[\textup{(i)}] The disk graph of a handlebody of genus at least two with one marked point on its boundary is not hyperbolic \textup{\cite[Theorem~2]{hamspot}}.
+\item[\textup{(j)}] The disk graph of a handlebody of genus at least two is hyperbolic \textup{\cite[Theorem~4]{hamdisk}}.
+\item[\textup{(k)}] Take essential properly embedded arcs on a compact oriented surface, with chosen ends and pairwise in minimal position. The arcs on the unicorn path between two of them are these two and the embedded arcs formed by joining, at a common intersection point of the two arcs, the subarc of each running from its chosen end to that point. For three such arcs, every arc on the unicorn path between two of them is at distance at most one in the arc graph from an arc on one of the other two unicorn paths \textup{\cite[Definition~3.1 and Lemma~3.3]{hpw}}.
+\end{enumerate}
+\end{lemma}
+
+\section{An example}\label{app:example}
+
+\begin{lemma}\label{lem:example}
+In the graph with vertices $0,1,2,3$ in which all pairs except $0,1$ are adjacent, $(A,x)$ has a drawing for every finite set $A$ of vertices and every $x\in A$.
+\end{lemma}
+
+In Lean this is \texttt{Example.hasPictures}. The drawings are written down directly, without a surface or a handlebody. In one of them a cut occurs. That is \texttt{Example.really\_cut}. So the 23 conditions of a drawing can be satisfied together, also when there is something to cut.
+
+\end{appendices}
+
+\begin{thebibliography}{99}
+
+\bibitem{ahhw}
+N.~Andrew, S.~Hensel, S.~Hughes and R.~D. Wade,
+\emph{Problems on handlebody groups},
+R. Soc. Open Sci. \textbf{13} (2026), 250502. \href{https://doi.org/10.1098/rsos.250502}{doi:10.1098/rsos.250502}.
+
+\bibitem{aougab}
+T.~Aougab,
+\emph{Uniform hyperbolicity of the graphs of curves},
+Geom. Topol. \textbf{17} (2013), 2855--2875.
+
+\bibitem{bowditch}
+B.~H. Bowditch,
+\emph{Uniform hyperbolicity of the curve graphs},
+Pacific J. Math. \textbf{269} (2014), 269--280.
+
+\bibitem{calegari}
+D.~Calegari,
+\emph{Notes on 3-manifolds}, Chapter 1: Combinatorial foundations,
+version of December 7, 2021. \url{https://math.uchicago.edu/~dannyc/courses/3manifolds_2014/3_manifolds_notes.pdf}.
+
+\bibitem{ckl}
+S.~Cho, Y.~Koda and J.~H. Lee,
+\emph{Disk surgery and the primitive disk complexes of the 3-sphere},
+Topology Appl. \textbf{272} (2020), 107092. \href{https://arxiv.org/abs/1812.10241}{arXiv:1812.10241}.
+
+\bibitem{crs}
+M.~Clay, K.~Rafi and S.~Schleimer,
+\emph{Uniform hyperbolicity of the curve graph via surgery sequences},
+Algebr. Geom. Topol. \textbf{14} (2014), 3325--3344.
+
+\bibitem{dgs}
+M.~de~Graaf and A.~Schrijver,
+\emph{Making curves minimally crossing by Reidemeister moves},
+J. Combin. Theory Ser. B \textbf{70} (1997), 134--156.
+
+\bibitem{edmonds}
+A.~L. Edmonds,
+\emph{A topological proof of the equivariant Dehn lemma},
+Trans. Amer. Math. Soc. \textbf{297} (1986), 605--615. \href{https://doi.org/10.1090/S0002-9947-1986-0854087-X}{doi:10.1090/S0002-9947-1986-0854087-X}.
+
+\bibitem{epstein}
+D.~B.~A. Epstein,
+\emph{Curves on 2-manifolds and isotopies},
+Acta Math. \textbf{115} (1966), 83--107. \href{https://doi.org/10.1007/BF02392203}{doi:10.1007/BF02392203}.
+
+\bibitem{fm}
+B.~Farb and D.~Margalit,
+\emph{A Primer on Mapping Class Groups},
+Princeton Univ. Press, Princeton, 2012. Numbers as in the authors' version 5.0.
+
+\bibitem{goldman}
+W.~M. Goldman,
+\emph{Invariant functions on Lie groups and Hamiltonian flows of surface group representations},
+Invent. Math. \textbf{85} (1986), 263--302. \href{https://doi.org/10.1007/BF01389091}{doi:10.1007/BF01389091}.
+
+\bibitem{gg}
+M.~Golubitsky and V.~Guillemin,
+\emph{Stable Mappings and Their Singularities},
+Grad. Texts in Math. \textbf{14}, Springer, New York, 1973. \href{https://doi.org/10.1007/978-1-4615-7904-5}{doi:10.1007/978-1-4615-7904-5}.
+
+\bibitem{gs}
+S.~Gou\"ezel and V.~Shchur,
+\emph{A corrected quantitative version of the Morse lemma},
+J. Funct. Anal. \textbf{277} (2019), 1258--1268.
+
+\bibitem{hamdisk}
+U.~Hamenst\"adt,
+\emph{Hyperbolic relatively hyperbolic graphs and disk graphs},
+Groups Geom. Dyn. \textbf{10} (2016), 365--405. \href{https://doi.org/10.4171/ggd/352}{doi:10.4171/ggd/352}.
+
+\bibitem{hamspot}
+U.~Hamenst\"adt,
+\emph{Spotted disk and sphere graphs I},
+New York J. Math. \textbf{27} (2021), 881--902. \href{https://arxiv.org/abs/2106.05663}{arXiv:2106.05663}.
+
+\bibitem{hm}
+M.~Handel and L.~Mosher,
+\emph{The free splitting complex of a free group, I: Hyperbolicity},
+Geom. Topol. \textbf{17} (2013), 1581--1670.
+
+\bibitem{hatcher}
+A.~Hatcher,
+\emph{Notes on Basic 3-Manifold Topology},
+\url{https://pi.math.cornell.edu/~hatcher/3M/3Mdownloads.html}.
+
+\bibitem{hatcherat}
+A.~Hatcher,
+\emph{Algebraic Topology},
+Cambridge Univ. Press, Cambridge, 2002. \url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}.
+
+\bibitem{hpw}
+S.~Hensel, P.~Przytycki and R.~C.~H. Webb,
+\emph{1-slim triangles and uniform hyperbolicity for arc graphs and curve graphs},
+J. Eur. Math. Soc. \textbf{17} (2015), 755--762.
+
+\bibitem{hh}
+A.~Hilion and C.~Horbez,
+\emph{The hyperbolicity of the sphere complex via surgery paths},
+J. Reine Angew. Math. \textbf{730} (2017), 135--161.
+
+\bibitem{hirsch}
+M.~W. Hirsch,
+\emph{Differential Topology},
+Grad. Texts in Math. \textbf{33}, Springer, New York, 1976. \href{https://doi.org/10.1007/978-1-4684-9449-5}{doi:10.1007/978-1-4684-9449-5}.
+
+\bibitem{ms}
+H.~Masur and S.~Schleimer,
+\emph{The geometry of the disk complex},
+J. Amer. Math. Soc. \textbf{26} (2013), 1--62.
+
+\bibitem{my}
+W.~H. Meeks, III and S.-T. Yau,
+\emph{The classical Plateau problem and the topology of three-dimensional manifolds},
+Topology \textbf{21} (1982), 409--442. \href{https://doi.org/10.1016/0040-9383(82)90021-0}{doi:10.1016/0040-9383(82)90021-0}.
+
+\bibitem{myeq}
+W.~H. Meeks, III and S.-T. Yau,
+\emph{Topology of three-dimensional manifolds and the embedding problems in minimal surface theory},
+Ann. of Math. (2) \textbf{112} (1980), 441--484.
+
+\bibitem{meierscott}
+J.~Meier and E.~Scott,
+\emph{An equivariant Laudenbach--Po\'enaru theorem},
+Groups Geom. Dyn., published online. \href{https://doi.org/10.4171/ggd/945}{doi:10.4171/ggd/945}. Numbers as in the arXiv version, \href{https://arxiv.org/abs/2501.10524}{arXiv:2501.10524v1}.
+
+\bibitem{rasmussen}
+A.~J. Rasmussen,
+\emph{Uniform hyperbolicity of the graphs of nonseparating curves via bicorn curves},
+Proc. Amer. Math. Soc. \textbf{148} (2020), 2345--2357.
+
+\bibitem{vokes}
+K.~M. Vokes,
+\emph{Uniform quasiconvexity of the disc graphs in the curve graphs},
+in Beyond Hyperbolicity, London Math. Soc. Lecture Note Ser. \textbf{454},
+Cambridge Univ. Press, Cambridge, 2019, 223--231.
+
+\end{thebibliography}
+
+\end{document}

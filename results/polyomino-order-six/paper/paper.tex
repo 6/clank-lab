@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{booktabs,enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={A polyomino of order 6: an answer to a question of Barequet, Golomb and Klarner},
+  pdfauthor={Peter Graham}
+}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{A polyomino of order 6: an answer to a question of Barequet, Golomb and Klarner}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Klarner defined the order of a polyomino in 1969 as the least number of congruent copies that tile a rectangle, if any do, and Golomb asked in 1989 whether every even order occurs; Stanley and Barequet, Golomb, and Klarner single out order~6 as the smallest missing even order, with the latter explicitly asking whether a polyomino of order~6 exists. We construct an explicit hole-free staircase polyomino $P_{38}$ with $38$ cells and bounding box $12 \times 5$ that has order~$6$. Six copies of $P_{38}$ obtained by translations and quarter-turn rotations alone, with no reflections, tile a $12 \times 19$ rectangle. Conversely, no $k$ congruent copies of $P_{38}$ tile any rectangle for $1 \le k \le 5$, even when reflections are allowed; thus $P_{38}$ has order~$6$ both as a free polyomino and as a one-sided polyomino. The proof of the exclusions is elementary and self-contained, and does not invoke the nonexistence of polyominoes of orders~$3$ or~$5$. Every part of the main theorem---including connectedness, hole-freeness, the $12 \times 5$ bounding box, non-rectangularity, the six-copy tiling, and all smaller-order exclusions---is formally verified in pure-kernel Lean~4 with no external dependencies, and the four non-trivial smaller factor rectangles are independently certified unsatisfiable by DRAT and LRAT proof logs.
+
+This work has not yet been reviewed by experts. The proofs, the Lean formalization, the SAT certificates, the figure and the text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05B45, 05B50, 52C20. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}\label{sec:intro}
+
+A \emph{polyomino} is a finite nonempty edge-connected set of unit squares (cells) of the integer grid~$\mathbb{Z}^2$, where two cells $(x_1, y_1)$ and $(x_2, y_2)$ are edge-adjacent if $|x_1 - x_2| + |y_1 - y_2| = 1$. A polyomino is \emph{hole-free} (or \emph{simply connected}) if its complement $\mathbb{Z}^2 \setminus P$ is edge-connected. Let $D_4$ denote the dihedral group of eight linear lattice isometries of $\mathbb{Z}^2$ (rotations by multiples of $90^\circ$ and reflections), and let $C_4 \subset D_4$ be its subgroup of four proper rotations. A \emph{congruent copy} of $P$ is a set $g(P) = \{\sigma(c) + t : c \in P\}$ with $\sigma \in D_4$ and $t \in \mathbb{Z}^2$; it is a \emph{rotation copy} if $\sigma \in C_4$. For positive integers $a$ and $b$, we write $R(a, b) = \{0, 1, \dots, a - 1\} \times \{0, 1, \dots, b - 1\}$ for the $a \times b$ grid rectangle.
+
+Following Klarner~\cite{klarner1965,klarner1969}, the \emph{order} (or \emph{free order}) of a polyomino $P$ is the smallest positive integer $k$ such that $k$ pairwise disjoint congruent copies of $P$ partition some rectangle $R(a, b)$, if such a $k$ exists. The \emph{one-sided order} is defined in the same way using rotation copies only. A polyomino has order~$1$ if and only if it is a rectangle, and order~$2$ if and only if it is a non-rectangular half of a rectangle~\cite[p.~374]{handbook2017}. Stewart and Wormstein~\cite{stewart1992} proved that no polyomino has order~$3$. Golomb~\cite{golomb1989} constructed polyominoes of order $4s$ for every integer $s \ge 1$ and asked which orders can occur, in particular whether every even order occurs; sporadic examples of orders of the form $4s + 2$, such as $10$ and $18$, were already known~\cite{klarner1969,handbook2017}. Stanley~\cite{stanley2004} lists ``order~$6$?'' as open, and Barequet, Golomb and Klarner~\cite[Fig.~14.7.6, p.~376]{handbook2017} explicitly ask, ``Is there any polyomino of order~$6$?'' (without claiming they were the first to pose the question). The same figure displays the nearest known examples: a $12$-omino admitting a six-copy rectangle tiling that already has order~$2$ (illustrating why ruling out smaller $k$ is essential) and Michael Reid's order-$6$ heptabolo made of seven congruent isosceles right triangles. Recently, an unrefereed Lean-formalized preprint of Hughes~\cite{hughes2026} ruled out order~$5$ by proving that no rectangle is tiled by five congruent copies of a non-rectangular polyomino.
+
+In this note we settle the order-$6$ question in the affirmative, both for free and for one-sided polyominoes.
+
+\begin{theorem}\label{thm:main}
+Let $P_{38} \subset \mathbb{Z}^2$ be the $38$-cell set
+\[
+  P_{38} = \{(x, y) \in \mathbb{Z}^2 : 0 \le x < 12,\; 0 \le y < h_x\},
+  \qquad h = (5, 4, 4, 4, 4, 4, 3, 2, 2, 2, 2, 2).
+\]
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $P_{38}$ is an edge-connected, hole-free, non-rectangular polyomino with bounding box $12 \times 5$.
+\item Six pairwise disjoint rotation copies of $P_{38}$ (using no reflections) partition the rectangle $R(12, 19)$.
+\item For every $k \in \{1, 2, 3, 4, 5\}$ and all positive integers $a, b$, no $k$ pairwise disjoint congruent copies of $P_{38}$ (allowing all eight symmetries of $D_4$) partition $R(a, b)$.
+\end{enumerate}
+Consequently, $P_{38}$ has both free order~$6$ and one-sided order~$6$.
+\end{theorem}
+
+The witness $P_{38}$ was found by a computer (SAT) search over six-copy rectangle tilings organized by structural lemmas of Hughes~\cite{hughes2026}; however, the proof of Theorem~\ref{thm:main} given here is self-contained and depends neither on that search nor on Stewart and Wormstein~\cite{stewart1992} or Hughes~\cite{hughes2026}. We do not know whether there exists a polyomino of order~$6$ with fewer than $38$ cells. Whether any polyomino has an odd order greater than~$5$ also remains unresolved: as of 2017, no polyomino of odd order greater than~$1$ was known and whether any odd order above~$3$ exists was open~\cite[p.~375]{handbook2017}, prior to Hughes's unrefereed order-$5$ exclusion~\cite{hughes2026}.
+
+Section~\ref{sec:witness} constructs $P_{38}$ and proves parts~(i)--(ii); Section~\ref{sec:exclusions} proves part~(iii); Section~\ref{sec:verification} summarizes Lean~4 and SAT verification.
+
+\section{The polyomino \texorpdfstring{$P_{38}$}{P38} and its \texorpdfstring{$12 \times 19$}{12x19} tiling}\label{sec:witness}
+
+The polyomino $P_{38}$ is a Young-diagram staircase of width~$12$ and height~$5$, with column heights $h = (5, 4, 4, 4, 4, 4, 3, 2, 2, 2, 2, 2)$ and row lengths $(12, 12, 7, 6, 1)$; see Figure~\ref{fig:tiling}. Its area is $\sum_{x=0}^{11} h_x = 38$, which is strictly less than its bounding-box area $12 \times 5 = 60$, so $P_{38}$ is not a rectangle.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+Every cell $(x, y) \in P_{38}$ connects vertically downward through $(x, y - 1), \dots, (x, 0)$ to the bottom row $y = 0$, and then horizontally leftward to $(0, 0)$, staying inside $P_{38}$ because $h_x \ge 2 > 0$ for all $0 \le x < 12$. Hence $P_{38}$ is edge-connected.
+
+To see that $P_{38}$ is hole-free, take any cell $(x, y) \in \mathbb{Z}^2 \setminus P_{38}$. If $x < 0$, $x \ge 12$, $y < 0$ or $y \ge 5$, this cell already lies outside the bounding box $[0, 12) \times [0, 5)$. Otherwise $0 \le x < 12$ and $h_x \le y < 5$. Moving upward to $(x, 5)$ stays outside $P_{38}$ because every cell on this path has height at least $h_x$. Since the complement of the bounding box is edge-connected, $\mathbb{Z}^2 \setminus P_{38}$ is edge-connected.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{The six proper-rotation placements of $P_{38}$ that partition $R(12, 19)$.}
+\label{tab:placements}
+\smallskip
+\begin{tabular}{cccc}
+\toprule
+Map & Rotation & Image of $(x, y)$ & Bounding box in $R(12, 19)$ \\
+\midrule
+$g_A$ & $0^\circ$   & $(x,\, y)$             & $[0, 12) \times [0, 5)$ \\
+$g_B$ & $180^\circ$ & $(11 - x,\, 18 - y)$   & $[0, 12) \times [14, 19)$ \\
+$g_C$ & $90^\circ$  & $(11 - y,\, x + 2)$    & $[7, 12) \times [2, 14)$ \\
+$g_D$ & $90^\circ$  & $(5 - y,\, x + 4)$     & $[1, 6) \times [4, 16)$ \\
+$g_E$ & $270^\circ$ & $(y + 6,\, 14 - x)$    & $[6, 11) \times [3, 15)$ \\
+$g_F$ & $270^\circ$ & $(y,\, 16 - x)$        & $[0, 5) \times [5, 17)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+Define six maps $g_A, g_B, g_C, g_D, g_E, g_F \colon \mathbb{Z}^2 \to \mathbb{Z}^2$ as in Table~\ref{tab:placements}, and write $A = g_A(P_{38}), \dots, F = g_F(P_{38})$. Each linear part lies in $C_4$ (determinant $+1$), so each image is a rotation copy of $P_{38}$ of size~$38$. Their bounding boxes all lie inside $R(12, 19)$, and the tiling is invariant under the $180^\circ$ central rotation $(u, v) \mapsto (11 - u, 18 - v)$, which exchanges $A \leftrightarrow B$, $C \leftrightarrow F$, and $D \leftrightarrow E$.
+
+It suffices to verify that every cell $(u, v) \in R(12, 19)$ lies in at least one of the six copies; since $6 \times 38 = 228 = |R(12, 19)|$, covering forces pairwise disjointness. By the central symmetry, we need only check the six columns $0 \le u \le 5$:
+\begin{itemize}[leftmargin=2em,topsep=3pt,itemsep=1pt]
+\item For $u = 0$: $A$ covers $0 \le v \le 4$, $F$ covers $5 \le v \le 16$, and $B$ covers $17 \le v \le 18$.
+\item For $u = 1$: $A$ covers $0 \le v \le 3$, $D$ covers $v = 4$, $F$ covers $5 \le v \le 16$, and $B$ covers $17 \le v \le 18$.
+\item For $u = 2$: $A$ covers $0 \le v \le 3$, $D$ covers $4 \le v \le 9$, $F$ covers $10 \le v \le 16$, and $B$ covers $17 \le v \le 18$.
+\item For $u = 3$: $A$ covers $0 \le v \le 3$, $D$ covers $4 \le v \le 10$, $F$ covers $11 \le v \le 16$, and $B$ covers $17 \le v \le 18$.
+\item For $u = 4$: $A$ covers $0 \le v \le 3$, $D$ covers $4 \le v \le 15$, $F$ covers $v = 16$, and $B$ covers $17 \le v \le 18$.
+\item For $u = 5$: $A$ covers $0 \le v \le 3$, $D$ covers $4 \le v \le 15$, and $B$ covers $16 \le v \le 18$.
+\end{itemize}
+In each column $0 \le u \le 5$, the intervals partition $\{0, 1, \dots, 18\}$. By $180^\circ$ symmetry the same holds for columns $6 \le u \le 11$. Hence the six copies partition $R(12, 19)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.38]
+  \begin{scope}[shift={(0,7)}]
+    \fill[blue!22] (0,0) -- (12,0) -- (12,2) -- (7,2) -- (7,3) -- (6,3) -- (6,4) -- (1,4) -- (1,5) -- (0,5) -- cycle;
+    \begin{scope}
+      \clip (0,0) -- (12,0) -- (12,2) -- (7,2) -- (7,3) -- (6,3) -- (6,4) -- (1,4) -- (1,5) -- (0,5) -- cycle;
+      \draw[step=1,gray!55,very thin] (0,0) grid (12,5);
+    \end{scope}
+    \draw[thick,black] (0,0) -- (12,0) -- (12,2) -- (7,2) -- (7,3) -- (6,3) -- (6,4) -- (1,4) -- (1,5) -- (0,5) -- cycle;
+    \node[font=\scriptsize,anchor=south] at (0.5,5+.08) {$5$};
+    \node[font=\scriptsize,anchor=south] at (1.5,4+.08) {$4$};
+    \node[font=\scriptsize,anchor=south] at (2.5,4+.08) {$4$};
+    \node[font=\scriptsize,anchor=south] at (3.5,4+.08) {$4$};
+    \node[font=\scriptsize,anchor=south] at (4.5,4+.08) {$4$};
+    \node[font=\scriptsize,anchor=south] at (5.5,4+.08) {$4$};
+    \node[font=\scriptsize,anchor=south] at (6.5,3+.08) {$3$};
+    \node[font=\scriptsize,anchor=south] at (7.5,2+.08) {$2$};
+    \node[font=\scriptsize,anchor=south] at (8.5,2+.08) {$2$};
+    \node[font=\scriptsize,anchor=south] at (9.5,2+.08) {$2$};
+    \node[font=\scriptsize,anchor=south] at (10.5,2+.08) {$2$};
+    \node[font=\scriptsize,anchor=south] at (11.5,2+.08) {$2$};
+    \foreach \x in {0,5,10,11} \node[font=\scriptsize,anchor=north] at (\x+0.5,-0.15) {\x};
+    \foreach \y in {0,4} \node[font=\scriptsize,anchor=east] at (-0.15,\y+0.5) {\y};
+    \node[font=\small] at (6,-2) {(a) $P_{38}$ (38 cells, $12 \times 5$)};
+  \end{scope}
+  \begin{scope}[shift={(16,0)}]
+    \fill[blue!22] (0,0) -- (12,0) -- (12,2) -- (7,2) -- (7,3) -- (6,3) -- (6,4) -- (1,4) -- (1,5) -- (0,5) -- cycle;
+    \fill[red!20] (0,17) -- (5,17) -- (5,16) -- (6,16) -- (6,15) -- (11,15) -- (11,14) -- (12,14) -- (12,19) -- (0,19) -- cycle;
+    \fill[green!22] (7,2) -- (12,2) -- (12,14) -- (10,14) -- (10,9) -- (9,9) -- (9,8) -- (8,8) -- (8,3) -- (7,3) -- cycle;
+    \fill[orange!26] (1,4) -- (6,4) -- (6,16) -- (4,16) -- (4,11) -- (3,11) -- (3,10) -- (2,10) -- (2,5) -- (1,5) -- cycle;
+    \fill[violet!20] (6,3) -- (8,3) -- (8,8) -- (9,8) -- (9,9) -- (10,9) -- (10,14) -- (11,14) -- (11,15) -- (6,15) -- cycle;
+    \fill[teal!22] (0,5) -- (2,5) -- (2,10) -- (3,10) -- (3,11) -- (4,11) -- (4,16) -- (5,16) -- (5,17) -- (0,17) -- cycle;
+    \begin{scope}
+      \draw[step=1,gray!55,very thin] (0,0) grid (12,19);
+    \end{scope}
+    \draw[thick,black] (0,0) -- (12,0) -- (12,2) -- (7,2) -- (7,3) -- (6,3) -- (6,4) -- (1,4) -- (1,5) -- (0,5) -- cycle;
+    \draw[thick,black] (0,17) -- (5,17) -- (5,16) -- (6,16) -- (6,15) -- (11,15) -- (11,14) -- (12,14) -- (12,19) -- (0,19) -- cycle;
+    \draw[thick,black] (7,2) -- (12,2) -- (12,14) -- (10,14) -- (10,9) -- (9,9) -- (9,8) -- (8,8) -- (8,3) -- (7,3) -- cycle;
+    \draw[thick,black] (1,4) -- (6,4) -- (6,16) -- (4,16) -- (4,11) -- (3,11) -- (3,10) -- (2,10) -- (2,5) -- (1,5) -- cycle;
+    \draw[thick,black] (6,3) -- (8,3) -- (8,8) -- (9,8) -- (9,9) -- (10,9) -- (10,14) -- (11,14) -- (11,15) -- (6,15) -- cycle;
+    \draw[thick,black] (0,5) -- (2,5) -- (2,10) -- (3,10) -- (3,11) -- (4,11) -- (4,16) -- (5,16) -- (5,17) -- (0,17) -- cycle;
+    \node[font=\small] at (4.5,1.5) {$g_A$};
+    \node[font=\small] at (7.5,17.5) {$g_B$};
+    \node[font=\small] at (10.5,6.5) {$g_C$};
+    \node[font=\small] at (4.5,8.5) {$g_D$};
+    \node[font=\small] at (7.5,10.5) {$g_E$};
+    \node[font=\small] at (1.5,12.5) {$g_F$};
+    \foreach \x in {0,5,10,11} \node[font=\scriptsize,anchor=north] at (\x+0.5,-0.15) {\x};
+    \foreach \y in {0,5,10,15,18} \node[font=\scriptsize,anchor=east] at (-0.15,\y+0.5) {\y};
+    \node[font=\small] at (6,-2) {(b) 6-copy tiling of $R(12, 19)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) The $38$-cell staircase polyomino $P_{38}$, with column heights labeled above each column. (b) A partition of $R(12, 19)$ into six rotation copies $g_A(P_{38}), \dots, g_F(P_{38})$ (Table~\ref{tab:placements}), drawn at the same cell scale.}
+\label{fig:tiling}
+\end{figure}
+
+\section{Nonexistence of smaller rectangle tilings}\label{sec:exclusions}
+
+We now prove Theorem~\ref{thm:main}(iii) by elementary counting.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(iii)}]
+Suppose $k \in \{1, 2, 3, 4, 5\}$ pairwise disjoint congruent copies of $P_{38}$ (under the full group $D_4$ of rotations and reflections) partition a rectangle $R(a, b)$. By transposing if necessary, assume $a \le b$. Comparing areas gives $ab = 38k$. Since $P_{38}$ has bounding box $12 \times 5$, any congruent copy inside $R(a, b)$ forces $a \ge 5$ and $b \ge 12$.
+
+Listing all $17$ factorizations $ab = 38k$ with $1 \le a \le b$ and $1 \le k \le 5$:
+\begin{itemize}[leftmargin=2em,topsep=3pt,itemsep=1pt]
+\item $k = 1$ ($38$): $1 \times 38$, $2 \times 19$;
+\item $k = 2$ ($76$): $1 \times 76$, $2 \times 38$, $4 \times 19$;
+\item $k = 3$ ($114$): $1 \times 114$, $2 \times 57$, $3 \times 38$, and $6 \times 19$;
+\item $k = 4$ ($152$): $1 \times 152$, $2 \times 76$, $4 \times 38$, and $8 \times 19$;
+\item $k = 5$ ($190$): $1 \times 190$, $2 \times 95$, and $5 \times 38$, $10 \times 19$.
+\end{itemize}
+Thirteen of these $17$ rectangles satisfy $a < 5$ and are excluded immediately (including all cases $k = 1, 2$). Four rectangles remain:
+\[
+  (k, a, b) \in \{(3, 6, 19),\; (4, 8, 19),\; (5, 10, 19),\; (5, 5, 38)\}.
+\]
+In all four cases $a \le 10 < 12$, so no horizontal ($12 \times 5$) copy fits in $R(a, b)$. Every tile in the partition is therefore \emph{vertical}, with bounding box $5 \times 12$. Regardless of reflection or $180^\circ$ rotation, the row widths of a vertical copy of $P_{38}$ from one end of its $12$-row span to the other are
+\[
+  (5, 4, 4, 4, 4, 4, 3, 2, 2, 2, 2, 2)
+  \qquad\text{or its reversal}\qquad
+  (2, 2, 2, 2, 2, 3, 4, 4, 4, 4, 4, 5).
+\]
+
+\paragraph{Case 1: $(k, a, b) = (k, 2k, 19)$, $k \in \{3, 4, 5\}$.}
+Consider the five-row middle band
+\[
+  M = \{(u, v) \in R(2k, 19) : 7 \le v \le 11\},
+\]
+which has $|M| = 5 \cdot 2k = 10k$ cells. Every vertical copy $T$ inside $R(2k, 19)$ occupies $12$ consecutive rows $\{y_0, y_0 + 1, \dots, y_0 + 11\}$ with $0 \le y_0 \le 7$. Because $y_0 \le 7$ and $y_0 + 11 \ge 11$, every copy $T$ intersects all five rows of $M$. Since every row of $T$ has width at least~$2$, we have $|T \cap M| \ge 10$ for every copy~$T$. Summing over the $k$ copies gives
+\[
+  10k = |M| = \sum_{T} |T \cap M| \ge 10k,
+\]
+so $|T \cap M| = 10$ for every copy~$T$. Thus every copy meets each of the five rows of $M$ in exactly~$2$ cells, meaning its five width-$2$ rows are precisely $\{7, 8, 9, 10, 11\}$.
+
+Consequently, the remaining seven rows of $T$ (of widths $5, 4, 4, 4, 4, 4, 3$) must lie either in $\{0, 1, \dots, 6\}$ (which forces $y_0 = 0$ and puts the width-$5$ end row of $T$ on row $v = 0$) or in $\{12, 13, \dots, 18\}$ (which forces $y_0 = 7$ and puts the width-$5$ end row of $T$ on row $v = 18$). Therefore every copy $T$ contributes $5$ cells to the two boundary rows $E = \{(u, v) \in R(2k, 19) : v = 0 \text{ or } v = 18\}$. Summing over all $k$ copies yields $5k \le |E| = 2 \cdot 2k = 4k$, a contradiction.
+
+\paragraph{Case 2: $(k, a, b) = (5, 5, 38)$.}
+Any vertical copy $T$ inside $R(5, 38)$ intersects row $v = 0$ only if its span begins at $y_0 = 0$, in which case $T$ meets row $v = 0$ in either $2$ or $5$ cells (its two end-row widths). Thus every copy meets row $v = 0$ in $0$, $2$, or $5$ cells. Since row $v = 0$ has $5$ cells and no sum of~$2$s equals~$5$, some copy $T^*$ must contribute all $5$ cells of row $v = 0$ with its width-$5$ end row, while all other copies are disjoint from row $v = 0$.
+
+Because $T^*$ places its width-$5$ end row on $v = 0$, its adjacent row on $v = 1$ has width~$4$, leaving exactly $5 - 4 = 1$ cell of row $v = 1$ to be covered by the remaining four copies. Every other copy avoids row $v = 0$, so row $v = 1$ is either outside its span or one of its two end rows; hence each remaining copy intersects row $v = 1$ in $0$, $2$, or $5$ cells. No sum of integers from $\{0, 2, 5\}$ equals~$1$, a contradiction.
+\end{proof}
+
+\section{Formal and computational verification}\label{sec:verification}
+
+Every part of Theorem~\ref{thm:main} is formally checked in pure-kernel Lean~4; independent Python checkers verify the witness, hole-freeness, tables, and drawings, and the four non-trivial exclusions are also certified unsatisfiable by DRAT and LRAT proofs.
+
+\subsection{Lean 4 formalization}
+
+The self-contained file \texttt{Order6.lean} (Lean~4.34.0; no external dependencies, \texttt{sorry}, or \texttt{native\_decide}) defines the explicit $38$-cell list \texttt{P38} (proved in \texttt{p38\_mem\_iff} to equal $\{(x, y) \in \mathbb{Z}^2 : 0 \le x < 12,\, 0 \le y < h_x\}$ via \texttt{colHeight}), grid adjacency (\texttt{Adj}), connectedness (\texttt{Connected}), hole-freeness (\texttt{HoleFree}, edge-connectedness of $\mathbb{Z}^2 \setminus S$ via \texttt{ComplReachable}), exact bounding boxes (\texttt{BoundingBox}), $D_4$ (\texttt{Sym}) and $C_4$ (\texttt{Sym.isRotation}), lattice isometries (\texttt{GridIso}), and $k$-copy tilings (\texttt{Tiling}). Inside namespace \texttt{Order6}, parts (i)--(iii) of Theorem~\ref{thm:main} are proved directly for \texttt{P38} by \texttt{p38\_part\_i} (combining \texttt{p38\_nodup}, \texttt{p38\_length}, \texttt{p38\_connected}, \texttt{p38\_hole\_free}, \texttt{p38\_bounding\_box}, and \texttt{p38\_non\_rectangular}), \texttt{p38\_tiles\_12x19\_rotations}, and \texttt{p38\_no\_tiling\_lt\_6}, combined in \texttt{p38\_order\_six}:
+\begin{quote}\footnotesize\ttfamily
+$\vdash$ P38.Nodup $\land$ P38.length = 38 $\land$ Connected P38 $\land$ HoleFree P38 $\land$\\
+BoundingBox P38 12 5 $\land$ ($\forall$ a b g, $\neg$ Tiling P38 a b [g]) $\land$\\
+($\exists$ gs : List GridIso, gs.length = 6 $\land$ ($\forall$ g $\in$ gs, g.sym.isRotation) $\land$ Tiling P38 12 19 gs) $\land$\\
+($\forall$ (a b : Nat) (gs : List GridIso), 1 $\le$ gs.length $\to$ gs.length $\le$ 5 $\to$ $\neg$ Tiling P38 a b gs).
+\end{quote}
+The same witness \texttt{P38} proves \texttt{exists\_order6\_polyomino}, and \texttt{Challenge.lean} restates all headline theorems for \texttt{P38} with sanity checks. The definition \texttt{Tiling P a b gs} requires every placed cell to lie in $R(a, b)$, distinct copies $i \ne j$ in \texttt{gs} to have disjoint images, and every cell of $R(a, b)$ to be covered, covering all $17$ smaller factor rectangles inside the Lean kernel. Both \texttt{Order6.lean} and \texttt{Challenge.lean} enforce with \texttt{\#guard\_msgs in \#print axioms} during \texttt{lake build} that every headline theorem uses only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Reading ``free and one-sided order~$6$'' as a minimum is not a separate Lean definition: it follows in words from \texttt{p38\_tiles\_12x19\_rotations} and \texttt{p38\_no\_tiling\_lt\_6}, and the correspondence between the Lean definitions and Section~\ref{sec:intro} is checked by inspection rather than inside Lean.
+
+\subsection{SAT, DRAT, and LRAT certificates}
+
+As an independent check of the four non-trivial exclusions in Section~\ref{sec:exclusions}, each rectangle $R(a, b)$ with $(k, a, b) \in \{(3, 6, 19), (4, 8, 19), (5, 5, 38), (5, 10, 19)\}$ is encoded as an exact-cover Boolean satisfiability instance over all legal placements of $P_{38}$ under all eight symmetries of $D_4$. For each cell, one clause requires at least one covering placement. To allow at most one, the encoder uses pairwise exclusions for up to eight covering placements and a sequential counter for more than eight. Table~\ref{tab:sat} records the dimensions and proof sizes for the four CNF instances.
+
+\begin{table}[ht]
+\centering
+\caption{Exact-cover CNF instances and DRAT/LRAT unsatisfiability proofs for the four non-trivial smaller factor rectangles (full $D_4$ symmetry).}
+\label{tab:sat}
+\begin{tabular}{ccccrr}
+\toprule
+$(k, a, b)$ & Placements & Variables & Clauses & LRAT additions & LRAT bytes \\
+\midrule
+$(3, 6, 19)$  &  $64$ & $2{,}298$ &  $6{,}958$ & $4$ & $137$ \\
+$(4, 8, 19)$  & $128$ & $4{,}744$ & $14{,}176$ & $4$ & $403$ \\
+$(5, 5, 38)$  & $108$ & $3{,}914$ & $11{,}754$ & $2$ & $102$ \\
+$(5, 10, 19)$ & $192$ & $7{,}202$ & $21{,}358$ & $4$ & $614$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each CNF formula is audited clause-by-clause against the exact-cover specification; both its LRAT and DRAT proof logs are checked against the hash-pinned CNF by a standalone pure-Python RUP checker (\texttt{check\_lrup.py}), and the DRAT logs are also checked independently by \texttt{drat-trim}. The SAT certificates verify only the unsatisfiability of these four residual factor rectangles under $D_4$; they do not check the $6$-copy tiling of $R(12, 19)$, connectedness, hole-freeness, or the $13$ smaller factor rectangles with $a < 5$. The Lean proof, exact-cover encoder, DRAT/LRAT certificates, and witness checkers are available at:\\
+{\small\url{https://github.com/6/clank-lab/tree/polyomino-order-six-v1/results/polyomino-order-six}}
+
+\begin{thebibliography}{10}
+\small\setlength{\itemsep}{-1pt}
+
+\bibitem{handbook2017}
+G.~Barequet, S.~W. Golomb, and D.~A. Klarner,
+\emph{Polyominoes},
+Chapter~14 in \emph{Handbook of Discrete and Computational Geometry}
+(J.~E. Goodman, J.~O'Rourke, and C.~D. T\'oth, eds.), 3rd ed.,
+CRC Press, Boca Raton, FL, 2017.
+Preliminary version (July 29, 2017):
+\url{https://www.csun.edu/~ctoth/Handbook/chap14.pdf}.
+
+\bibitem{golomb1989}
+S.~W. Golomb,
+\emph{Polyominoes which tile rectangles},
+J. Combin. Theory Ser.~A \textbf{51} (1989), no.~1, 117--124.
+\href{https://doi.org/10.1016/0097-3165(89)90082-4}{doi:10.1016/0097-3165(89)90082-4}.
+
+\bibitem{hughes2026}
+T.~B. Hughes,
+\emph{No Rectangle Is Tiled by Five Congruent Copies of a Non-Rectangular Polyomino},
+Hexagon 2612.00732v1 (December 8, 2026), unrefereed preprint.
+\url{https://hexagonmath.org/2612.00732v1}.
+
+\bibitem{klarner1965}
+D.~A. Klarner,
+\emph{Some results concerning polyominoes},
+Fibonacci Quart. \textbf{3} (1965), no.~1, 9--20.
+\url{https://www.fq.math.ca/Scanned/3-1/klarner.pdf}.
+
+\bibitem{klarner1969}
+D.~A. Klarner,
+\emph{Packing a rectangle with congruent $N$-ominoes},
+J. Combin. Theory \textbf{7} (1969), no.~2, 107--115.
+\href{https://doi.org/10.1016/S0021-9800(69)80044-X}{doi:10.1016/S0021-9800(69)80044-X}.
+
+\bibitem{stanley2004}
+R.~P. Stanley,
+\emph{Tilings},
+Clay Public Lecture transparencies, Park City, Utah, July 16, 2004
+(revised November 10, 2005).
+\url{https://math.mit.edu/~rstan/transparencies/tilings.pdf}.
+
+\bibitem{stewart1992}
+I.~N. Stewart and A.~Wormstein,
+\emph{Polyominoes of order $3$ do not exist},
+J. Combin. Theory Ser.~A \textbf{61} (1992), no.~1, 130--136.
+\href{https://doi.org/10.1016/0097-3165(92)90058-3}{doi:10.1016/0097-3165(92)90058-3}.
+
+\end{thebibliography}
+\end{document}

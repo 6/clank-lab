@@ -8,6 +8,8 @@ Checked in Lean from the definitions, for the chirotope and mutations; not yet r
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25792824](https://doi.org/10.5281/zenodo.25792824)
+
 The passage headed "Connecting step" in the paper is a short linking argument. It was checked by a separate AI session that had no part in writing it, not by machine proof. Every theorem, proposition and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. In review, before the last fixes, an independent AI reader compared the main result's wording with its Lean statement; one supporting lemma's wording was not separately compared. 5 Lean statements are too long to print with our definitions written out in full, so that form of each is left out of the check's output: Challenge.uniform_no_mutation, Challenge.four_blocks, Challenge.prop_grid_F, Challenge.prop_grid_G and Challenge.prop_rows_G. The Lean files state each with the definitions by name.
 
 Lean proves from the definitions that our explicit rank-53 sign assignment on 96 elements satisfies all uniform three-term Grassmann–Plücker relations and has no mutation. Three items remain outside Lean: identifying that alternating sign condition on increasing subsets with a uniform chirotope, the cited standard equivalence between mutations and simplicial topes in uniform oriented matroids (which yields the absence of simplicial topes), and the Python check (`replay.py`) verifying that Lean's literal seed and weight tables match the table completed from `data/H.txt` and the recursive weight definitions in the paper (Theorem 1 as an existence statement does not depend on this third check).
@@ -53,6 +55,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A uniform counterexample to Las Vergnas's simplex conjecture: an answer to a question of Gu and Knauer}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/uniform-las-vergnas-v1/results/uniform-las-vergnas}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/uniform-las-vergnas-v1/results/uniform-las-vergnas}},
+  doi          = {10.5281/zenodo.25792824}
 }
 ```

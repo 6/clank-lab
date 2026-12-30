@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## long-right-triangles v1 (December 30, 2026)
+
+- Proposes a disproof of Graham's conjecture for right triangles with legs 1 and H for all sufficiently large H, allowing reflections.
+- Treats direct motions alone for Lebesgue-measurable colorings.
+- Lean derives the result from a rearrangement inequality of Christ and Iliopoulou. This work has not yet been reviewed by experts.
+
 ## full-twist v1 (December 30, 2026)
 
 - Proves Williams's triangle criterion for every number of strands with the linear type A dual lifts.

@@ -12,6 +12,8 @@ Written proof, with Lean and Python checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25792466](https://doi.org/10.5281/zenodo.25792466)
+
 ## Abstract
 
 Cimasoni, Ferretti, Harper, Kohli and Tahar conjecture that every alternating link of positive complexity admits a crossing swap (their Figure 11) with a trapezoidal Alexander difference.
@@ -51,6 +53,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A counterexample to the crossing-swap conjecture of Cimasoni, Ferretti, Harper, Kohli and Tahar}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/alexander-swap-v1/results/alexander-swap}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/alexander-swap-v1/results/alexander-swap}},
+  doi          = {10.5281/zenodo.25792466}
 }
 ```

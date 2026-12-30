@@ -12,7 +12,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25756050](https://doi.org/10.5281/zenodo.25756050)
+Archived on Zenodo: [doi:10.5281/zenodo.25777494](https://doi.org/10.5281/zenodo.25777494)
 
 Every theorem, proposition and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one.
 
@@ -80,6 +80,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Proof of Ruda's conjecture on nine and ten equal circles in a rectangle, and the optimal packing of eleven}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/circle-grids-v2/results/circle-grids}},
-  doi          = {10.5281/zenodo.25756050}
+  doi          = {10.5281/zenodo.25777494}
 }
 ```

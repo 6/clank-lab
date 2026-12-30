@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## full-twist v1 (December 30, 2026)
+
+- Proves Williams's triangle criterion for every number of strands with the linear type A dual lifts.
+- Includes a proof guide and Lean proofs of both directions in two conventions for the order of the factors.
+
 ## circle-grids v2 (December 29, 2026)
 
 - Adds a section on eleven disks. The smallest rectangle holding eleven disks of radius r has area 16(1+√3)r², and only Ruda's packing in staggered rows of four, three and four attains it. The proof is checked in Lean from the definitions.

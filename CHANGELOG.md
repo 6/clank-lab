@@ -14,6 +14,7 @@ Zenodo records.
 - Constructs a uniform oriented matroid of rank 53 on 96 elements with no mutation, answering Gu and Knauer's Question 1.4 on uniform counterexamples to Las Vergnas's 1980 simplex conjecture.
 - Checks the rank-53 uniform chirotope and the absence of mutations in Lean from the definitions, with independent Python checks of the seed table and propagation bounds; no simplicial tope follows by the standard equivalence for uniform oriented matroids.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25792824](https://doi.org/10.5281/zenodo.25792824)
 
 ## unique-father-still-life v1 (December 30, 2026)
 

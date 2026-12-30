@@ -1,6 +1,7 @@
 import Stable
 import First
 import Rectangle.Control
+import Eleven
 
 /-! Statements in disk coordinates and in units of one diameter.
 All tests here are checked by the default Lake build. -/
@@ -32,6 +33,47 @@ private theorem readBound {n : ℕ} (h : Bound n ∧ Attains n) : Upper n ∧ Sh
 example : Upper 9 ∧ Sharp 9 := readBound optimalNine
 example : Upper 10 ∧ Sharp 10 := readBound optimalTen
 example : ¬ Upper 11 := fun h => eleven fun _ _ _ _ _ p => h _ _ _ _ _ (same.mpr p)
+
+/-- The 4-3-4 packing: walls at 0 and W, 0 and H, with the centers written out. -/
+def FourThreeFour (r W H : ℝ) (x y : Fin 11 → ℝ) : Prop :=
+  W = 2*(1+√3)*r ∧ H = 8*r ∧ ∃ e : Equiv.Perm (Fin 11),
+    (∀ i, i.val < 4 → x (e i) = r ∧ y (e i) = (2*i.val+1)*r) ∧
+    (∀ i, 4 ≤ i.val → i.val < 7 →
+      x (e i) = (1+√3)*r ∧ y (e i) = (2*((i.val : ℝ)-4)+2)*r) ∧
+    (∀ i, 7 ≤ i.val →
+      x (e i) = (1+2*√3)*r ∧ y (e i) = (2*((i.val : ℝ)-7)+1)*r)
+
+private theorem readStaggered {r W H : ℝ} {x y : Fin 11 → ℝ} (hr : 0 < r)
+    (s : Eleven.Staggered r W H x y) : FourThreeFour r W H x y := by
+  obtain ⟨w, h, e, p, q⟩ := s
+  have back {f : Fin 11 → ℝ} {i : Fin 11} {c : ℝ} (t : Eleven.unit r f i = c) :
+      f i = (1+2*c)*r := by
+    unfold Eleven.unit at t
+    rw [div_eq_iff (by positivity)] at t
+    linarith
+  refine ⟨by rw [w]; ring, h, e, fun i hi => ?_, fun i lo hi => ?_, fun i lo => ?_⟩
+  · have t := p false ⟨i.val, hi⟩
+    exact ⟨(back t.1).trans (by simp), (back t.2).trans (by ring)⟩
+  · have ei : Eleven.mid ⟨i.val-4, by omega⟩ = i := Fin.ext (by simp only [Eleven.mid]; omega)
+    have t := q ⟨i.val-4, by omega⟩
+    rw [ei] at t
+    exact ⟨(back t.1).trans (by ring),
+      (back t.2).trans (by simp only [Nat.cast_sub lo]; push_cast; ring)⟩
+  · have ei : Eleven.outer true ⟨i.val-7, by omega⟩ = i :=
+      Fin.ext (by simp only [Eleven.outer, ite_true]; omega)
+    have t := p true ⟨i.val-7, by omega⟩
+    rw [ei] at t
+    exact ⟨(back t.1).trans (by simp),
+      (back t.2).trans (by simp only [Nat.cast_sub lo]; push_cast; ring)⟩
+
+example (r : ℝ) (hr : 0 < r) :
+    (∃ W H x y, Disks (n := 11) r W H x y ∧ W*H = 16*(1+√3)*r^2) ∧
+    ∀ W H x y, Disks (n := 11) r W H x y → 16*(1+√3)*r^2 ≤ W*H ∧
+      (W*H = 16*(1+√3)*r^2 → FourThreeFour r W H x y ∨ FourThreeFour r H W y x) := by
+  obtain ⟨⟨W, H, x, y, p, a⟩, h⟩ := Eleven.optimalEleven r hr
+  exact ⟨⟨W, H, x, y, same.mpr p, a⟩, fun W H x y d =>
+    ⟨(h W H x y (same.mp d)).1, fun t =>
+      ((h W H x y (same.mp d)).2 t).imp (readStaggered hr) (readStaggered hr)⟩⟩
 
 def Grid {n : ℕ} (x y : Fin n → ℝ) (a b : ℝ) (m k : ℕ) : Prop :=
   let δ := (1+a)*(1+b) - n
@@ -83,3 +125,11 @@ example : ¬ Test 2 1 4 2 (fun i => 1 + (i.val : ℤ)) (gridY 2) := by unfold Te
 /-- info: 'Rectangle.Stability.rigidity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Rectangle.Stability.rigidity
+
+/-- info: 'Eleven.optimalEleven' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Eleven.optimalEleven
+
+/-- info: 'Eleven.coverage_eleven' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Eleven.coverage_eleven

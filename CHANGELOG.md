@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## circle-grids v2 (December 29, 2026)
+
+- Adds a section on eleven disks. The smallest rectangle holding eleven disks of radius r has area 16(1+√3)r², and only Ruda's packing in staggered rows of four, three and four attains it. The proof is checked in Lean from the definitions.
+- Retitled to include eleven. The theorems and proofs for nine and ten disks are unchanged.
+- This work has not yet been reviewed by experts.
+
 ## oriented-trees v2 (December 29, 2026)
 
 - The README now uses Bulín's name in place of a pronoun. The paper, the theorem and its checks are unchanged.

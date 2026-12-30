@@ -1,0 +1,370 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Griggs's nesting conjecture: additive peak bounds and coupled flows}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{Griggs's nesting conjecture: additive peak bounds and coupled flows}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1977, Jerrold R. Griggs conjectured that every finite graded, rank-unimodal poset with the normalized matching property admits a nested chain decomposition. Building on Anderson and Griggs for rank-symmetric posets, Wang for rank two, and Hsu, Logan, and Shahriari, Escamilla, Nicolae, Salerno, Shahriari, and Tirrell, and Chang and Li for rank three, we prove that every rank-three normalized matching poset with level sizes $(r_0, r_1, r_2, r_0)$ satisfying $r_0 < r_1 < r_2$ is nested whenever an integer multiple $q r_0$ lies in $[r_1, r_2]$. This improves multiplicative peak thresholds such as $r_2 > r_0 r_1$ (and its $\gcd$ refinement $r_2 > r_0 r_1 - r_0 \gcd(r_1, r_2)$) to the additive gap threshold $r_2 \ge r_1 + r_0 - 1$, settles all cases with $r_0 \mid r_2$, and, together with earlier criteria, confines the open reduced rank-three profiles for each fixed $r_0$ to at most $\max(0, r_0 - 3)$ narrow windows, $O(r_0^3)$ profiles in all. A coupled three-layer star-partition theorem settles the upper strip $r_2 \ge (k+1)(r_0 - 1)$ (where $k = \lfloor r_1 / r_0 \rfloor$) and, via Corollary~2 combined with our other criteria, earlier criteria, and a residual check on eight profiles, settles all rank-three profiles with outer levels at most $8$ or peak at most $14$; the coupled flow construction also extends to higher ranks under divisibility conditions. Griggs's conjecture remains open even in rank three; an exhaustive C++ check of the combined criteria finds that the smallest remaining unresolved reduced profiles lie at peak $15$. All eleven formal statements in the paper (six theorems, two corollaries, two lemmas, and one proposition), together with the sharpness construction in Remark~1 and the Section~1 prior-open and window bounds, are formalized in pure Lean~4 with no external dependencies and no added axioms beyond Lean's standard axioms (citing prior theorems as explicit hypotheses); C++ programs validate the flow constructions on $9{,}000$ posets and compute and verify the paper's tables and peak-$15$ list.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+
+\medskip
+\noindent\textit{MSC 2020:} 06A07, 05A18, 05C21. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+
+Let $P = (P, \le)$ be a finite graded poset of rank $h$ with levels $L_0, \dots, L_h$ of positive sizes $r_i = |L_i|$. For $S \subseteq L_i$, let $\Gamma_j(S)$ denote the elements of $L_j$ comparable to some element of $S$. We say $P$ has the \emph{normalized matching property} (NMP) if $|S|/r_i \le |\Gamma_j(S)|/r_j$ for all $0 \le i, j \le h$ and $S \subseteq L_i$, and write $P \in NM(r_0, \dots, r_h)$. The poset $P$ is \emph{rank-unimodal} if $r_0 \le \dots \le r_m \ge \dots \ge r_h$ for some peak $m$. A \emph{nested chain decomposition} (or \emph{nesting}) is a chain partition $\mathcal{C}$ of $P$ such that $|C_1| \le |C_2|$ implies $\{r(x) : x \in C_1\} \subseteq \{r(x) : x \in C_2\}$ for all $C_1, C_2 \in \mathcal{C}$, where $r(x)$ is the rank of $x$. When $P$ is rank-unimodal, every chain in a nesting spans a contiguous rank interval (and hence uses only cover edges in the bipartite graphs $G_{i,i+1}$ between $L_i$ and $L_{i+1}$): if a chain $C \in \mathcal{C}$ met $L_i$ and $L_k$ ($i < k$) while skipping an intermediate rank $j \in (i, k)$, then every chain $C' \in \mathcal{C}$ meeting $L_j$ would satisfy $|C'| > |C|$ (otherwise nesting forces $j \in \operatorname{ranks}(C)$) and hence $\{i, k\} \subseteq \operatorname{ranks}(C')$, giving $r_j \le \min(r_i, r_k) - 1$ (since $C$ also meets $L_i$ and $L_k$) and contradicting rank-unimodality. For example, a nesting of $P \in NM(2,3,4,2)$ consists of two $\{0,1,2,3\}$-chains, one $\{1,2\}$-chain, and one $\{2\}$-chain.
+
+In 1977, Griggs \cite{Griggs1977} (see also \cite{Griggs1988,Griggs1995}) conjectured that every finite graded, rank-unimodal NMP poset admits a nesting. Anderson \cite{Anderson1968} and Griggs \cite{Griggs1977} proved the rank-symmetric case in all ranks, and Wang \cite{Wang2005} proved all of rank $2$. For rank $3$, Hsu, Logan, and Shahriari \cite{HLS09} reduced the conjecture, by padding the smaller outer level with ghosts, contracting equal adjacent levels, and taking duals, to $NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$. They proved nesting when $r_1 \ge r_2 - \lceil r_2/r_0 \rceil + 1$, $r_1 = r_0 + 1$, $r_2 > r_0 r_1$, or $r_1 \mid r_2$ (\cite{HLS09}; restated in \cite[Theorem~2.3]{CL18}). Escamilla, Nicolae, Salerno, Shahriari, and Tirrell \cite[Theorem~1.4]{ENSST11} (restated in \cite[Theorem~2.4]{CL18}) added $r_0 \mid r_1$, $(r_0 + 1) \mid r_1$, the nonnegativity criterion $f(i) \ge 0$ recalled in Appendix~\ref{app:finite}, and (in the erratum \cite{ENSST11err}) $r_2 > r_0 r_1 - r_0 \gcd(r_1, r_2)$. Chang and Li \cite[Theorems~2.5 and~2.6]{CL18} proved nesting when $r_0, r_1 \mid (r_2 - 1)$ or $k r_0 \le r_1 \le k(r_0 + 1)$ for some $k \ge 1$ (the intervals $[k r_0, k(r_0 + 1)]$ cover every integer $\ge r_0^2 - r_0$, so failure for every $k \ge 1$ forces $r_1 < r_0^2 - r_0$). As noted in \cite[Section~2]{CL18}, these criteria settled all reduced profiles with $r_2 \le 11$ and left five open profiles with $r_2 \le 13$, namely $(6,8,12,6)$, $(6,9,12,6)$, $(5,8,13,5)$, $(6,8,13,6)$, and $(6,9,13,6)$. They also settle $r_0 \le 3$ (for $r_0 \le 2$, $r_0 < r_1 < r_0^2 - r_0$ is empty; for $r_0 = 3$, $r_1 = 4$ is $r_0 + 1$ and $r_1 = 5$ has $f(1) = \lceil 6/(r_2 - 3) \rceil - 1 \ge 0$ for all $r_2 > 5$) and leave $O(r_0^5)$ open reduced profiles for each fixed $r_0$ (since $r_1 < r_0^2 - r_0$ and $r_2 \le r_0 r_1 < r_0^3$ from \cite[Theorems~2.3(c) and~2.6]{CL18}).
+
+Earlier cloning arguments \cite{ENSST11,CL18} $k$-clone one outer level $L_3$ to apply Wang's rank-$2$ theorem to $NM(r_1, r_2, k r_0)$. Here we impose demand $q$ on both $L_0$ and $L_3$ simultaneously; when $r_1 < q r_0$, this corresponds to $q$-cloning both outer levels into the non-unimodal profile $(q r_0, r_1, r_2, q r_0)$, so neither Anderson--Griggs nor Wang applies directly. Instead, routing a coupled $q r_0$-flow through capacities $[1, \lceil q r_0 / r_1 \rceil]$ on $L_1$ and $[0, 1]$ on $L_2$ followed by $1/q$ scaling on a contracted unit-capacity network extracts $r_0$ vertex-disjoint $4$-chains extending to a nesting. All of our flow constructions use the standard scaled integer uniform-flow characterization of NMP \cite{Griggs1977,Hoffman1960} (Lemma~\ref{lem:uniform} below; dividing its integer flow by $|A||B|$ yields a rational uniform flow $f_{i,i+1}$ with supplies $1/|A|$ on $A$ and demands $1/|B|$ on $B$), combined with Hoffman's circulation integrality theorem \cite{Hoffman1960}.
+
+\begin{lemma}\label{lem:uniform}
+A bipartite graph $G = (A \sqcup B, E)$ with $|A|, |B| \ge 1$ has NMP if and only if there exists a non-negative integer flow $f \colon E \to \mathbb{Z}_{\ge 0}$ with $\sum_{v \in B} f(u, v) = |B|$ for all $u \in A$ and $\sum_{u \in A} f(u, v) = |A|$ for all $v \in B$.
+\end{lemma}
+
+\begin{proof}
+For the forward direction, the blow-up with $|A||B|$ vertices on each side, duplicating each $u \in A$ into $|B|$ copies and each $v \in B$ into $|A|$ copies, satisfies Hall's marriage condition by NMP; projecting a perfect matching back to $G$ gives an integral flow $f \colon E \to \mathbb{Z}_{\ge 0}$ with row sums $|B|$ and column sums $|A|$. Conversely, given such a flow $f$ and any $S \subseteq A$, double counting yields $|B||S| = \sum_{u \in S} \sum_{v \in \Gamma(S)} f(u, v) \le \sum_{v \in \Gamma(S)} \sum_{u \in A} f(u, v) = |A||\Gamma(S)|$, which is NMP.
+\end{proof}
+
+\begin{theorem}\label{thm:Fq}
+Let $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$. If there exists an integer $q$ such that $r_1 \le q r_0 \le r_2$ \textup{(}equivalently, $\lfloor r_2 / r_0 \rfloor r_0 \ge r_1$\textup{)}, then $P$ is nested.
+\end{theorem}
+
+\begin{corollary}\label{cor:Fq}
+Let $P \in NM(r_0, r_1, r_2, r_3)$ be a rank-unimodal rank-$3$ NMP poset with $\hat{r}_0 = \max(r_0, r_3) < \min(r_1, r_2)$, $a = \min(r_1, r_2)$, and $b = \max(r_1, r_2)$. Then $P$ is nested whenever \textup{(a)} $b - a \ge \hat{r}_0 - 1$, or \textup{(b)} $\hat{r}_0 \mid b$, or \textup{(c)} $b \le 13$ \textup{(}using \cite{Anderson1968,Griggs1977} when $a = b$, and \cite{HLS09,ENSST11} as restated in \cite[Theorems~2.3 and~2.4]{CL18} in \textup{(c)}\textup{)}.
+\end{corollary}
+
+Combined with \cite[Theorem~2.3(a)]{CL18}, Theorem~\ref{thm:Fq} confines the open reduced rank-$3$ profiles for each fixed $r_0$ (formalized in \texttt{Challenge.lean} as \texttt{sec1\_window\_bounds}, with the prior-work bounds above formalized as \texttt{sec1\_prior\_bounds}): absence of a multiple $q r_0 \in [r_1, r_2]$ forces $k r_0 < r_1 < r_2 < (k+1) r_0$ with $k = \lfloor r_1 / r_0 \rfloor \ge 1$ and $r_2 - r_1 \le r_0 - 2$; since $\lceil r_2 / r_0 \rceil = k + 1$, failure of \cite[Theorem~2.3(a)]{CL18} ($r_1 \ge r_2 - \lceil r_2 / r_0 \rceil + 1$) forces $r_2 - r_1 \ge k + 1$, hence $1 \le k \le r_0 - 3$. This leaves at most $\max(0, r_0 - 3)$ narrow windows, each holding $O(r_0^2)$ pairs $(r_1, r_2)$---$O(r_0^3)$ open profiles in all, down from $O(r_0^5)$. Coupling the bottom three levels via a balanced star-partition network $N_{012}$ penetrates these windows.
+
+\begin{theorem}\label{thm:N012}
+Let $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$. Write $r_2 = d r_1 + s$ \textup{(}$d = \lfloor r_2 / r_1 \rfloor \ge 1$, $0 \le s < r_1$\textup{)} and $r_2 = q r_0 + \rho$ \textup{(}$q = \lfloor r_2 / r_0 \rfloor \ge 1$, $0 \le \rho < r_0$\textup{)}. If for every $1 \le a \le r_0$ and $r_0 + 1 - a \le b \le r_0 - 1$ \textup{(}setting $c = a + b - r_0 \ge 1$\textup{)},
+\[
+  \bigl(q a + \max(0, a + \rho - r_0)\bigr) + \left\lceil \frac{r_2 b}{r_0} \right\rceil - r_2 > d(c - 1) + \min(c - 1, s),
+\]
+then $P$ is nested.
+\end{theorem}
+
+\begin{corollary}\label{cor:N012}
+\begin{enumerate}
+\item[\textup{(i)}] Let $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$, $k = \lfloor r_1 / r_0 \rfloor \ge 1$, and $d, \rho$ as in Theorem~\ref{thm:N012}. Then $P$ is nested whenever \textup{(a)} $r_2 \ge (k + 1)(r_0 - 1)$ \textup{(}in particular $r_2 \in \{2 r_0 - 2, 2 r_0 - 1\}$ for $k = 1$\textup{)}, or \textup{(b)} $r_2 \ge (d + 1) r_0$ and $\rho(r_0 - \rho) < r_2$.
+\item[\textup{(ii)}] Combined with \cite{Anderson1968,Griggs1977}, \cite{Wang2005}, \cite{HLS09} \textup{(}restated in \cite[Theorem~2.3]{CL18}\textup{)}, \cite[Theorem~1.4(a)--(c)]{ENSST11} \textup{(}restated in \cite[Theorem~2.4(a)--(c)]{CL18}\textup{)}, Theorem~\ref{thm:Fq}, and Theorem~\ref{thm:N123}, every rank-unimodal rank-$3$ NMP poset $P \in NM(r_0, r_1, r_2, r_3)$ with $\max(r_0, r_3) \le 8$ or $\max(r_1, r_2) \le 14$ is nested.
+\end{enumerate}
+\end{corollary}
+
+Table~\ref{tab:counts} (computed and checked directly against the TeX table by \texttt{checks/count\_tuples.cpp}, not formalized in Lean) tracks the open reduced rank-$3$ profiles after each criterion: Theorem~\ref{thm:Fq} drives the drop from $O(r_0^5)$ to $O(r_0^3)$, Corollary~\ref{cor:N012}(a)--(b) roughly halves what remains (e.g., $390 \to 195$ at $r_0 = 20$), and Appendix~\ref{app:N123} trims the edges further.
+
+\begin{theorem}\label{thm:higher}
+Let $P \in NM(r_0, r_1, \dots, r_{h-1}, r_0)$ be a rank-unimodal NMP poset of rank $h \ge 3$ with $r_0 < r_i$ for all $1 \le i \le h - 1$. Then $P$ is nested in each of the following cases \textup{(}and their poset duals\textup{)}:
+\begin{enumerate}
+\item[\textup{(a)}] $h \ge 3$, $r_0 < r_1 \le \cdots \le r_{h-2} < r_{h-1}$, $r_1 \mid r_2 \mid \cdots \mid r_{h-2}$, and $r_{h-2} \le q r_0 \le r_{h-1}$ for some integer $q$ \textup{(}in particular whenever $r_{h-1} \ge r_{h-2} + r_0 - 1$\textup{)};
+\item[\textup{(b)}] $h \ge 4$, $r_0 < r_1 \le \cdots \le r_{h-3} \le r_{h-1} < r_{h-2}$, $r_1 \mid \cdots \mid r_{h-3}$, and $r_0 \mid r_{h-1}$ \textup{(}in rank $4$, $r_0 \mid r_3$ alone\textup{)};
+\item[\textup{(c)}] $h \ge 4$, $r_0 < r_1 \le \cdots \le r_{h-3} \le r_{h-2} < r_{h-1}$, $r_1 \mid \cdots \mid r_{h-3}$, and $r_0 \mid r_{h-2}$ \textup{(}in rank $4$, $r_0 \mid r_2$ alone\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+Griggs's conjecture remains open even in rank $3$. Combining the criteria in this paper with \cite{HLS09,ENSST11,CL18} yields the following necessary conditions on any still-unresolved reduced rank-$3$ profile $(r_0, r_1, r_2, r_0)$ (a direct summary of the stated theorems, with the window bounds formalized as \texttt{sec1\_window\_bounds} in \texttt{Challenge.lean}): $k r_0 < r_1 < r_2 < (k+1)(r_0 - 1)$ with $k = \lfloor r_1 / r_0 \rfloor$ and $1 \le k \le r_0 - 3$ (from Theorem~\ref{thm:Fq}, Corollary~\ref{cor:N012}(a), and \cite[Theorem~2.3(a)]{CL18}), $r_2 - r_1 \ge k + 1$ (from \cite[Theorem~2.3(a)]{CL18}), $t(r_0 - t) \ge r_1$ where $t = r_1 \bmod r_0$ (from Theorem~\ref{thm:N123}), $\rho(r_0 - \rho) \ge r_2$ where $\rho = r_2 \bmod r_0$ whenever $k \ge 2$ (from Corollary~\ref{cor:N012}(b), since $k \ge 2$ gives $d = 1$ and $r_2 > 2 r_0 = (d + 1) r_0$), and failure of \cite[Theorem~1.4(c)]{ENSST11} (restated in \cite[Theorem~2.4(c)]{CL18}) as well as Theorems~\ref{thm:twoflow} and~\ref{thm:eulerian}. Exhaustive enumeration by \texttt{checks/count\_tuples.cpp} (not formalized in Lean) shows that the smallest reduced profiles remaining open under all these criteria lie at peak $15$: $(9,11,15,9)$, $(9,12,15,9)$, and $(10,12,15,10)$.
+
+\begin{table}[!ht]
+\centering
+\caption{Open reduced rank-$3$ profiles $(r_0, r_1, r_2, r_0)$ remaining after prior work \cite{HLS09,ENSST11,CL18}, Theorem~\ref{thm:Fq}, Corollary~\ref{cor:N012}(a)--(b), and Appendix~\ref{app:N123} (Theorems~\ref{thm:N123}, \ref{thm:twoflow}, and~\ref{thm:eulerian}), computed by \texttt{checks/count\_tuples.cpp}.}
+\label{tab:counts}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$r_0$ & Prior & $+$ Thm.~\ref{thm:Fq} & $+$ Cor.~\ref{cor:N012}(a),(b) & $+$ Thm.~\ref{thm:N123} & $+$ Thm.~\ref{thm:twoflow} & $+$ Thm.~\ref{thm:eulerian} \\
+\midrule
+6  & 617     & 0   & 0   & 0   & 0   & 0   \\
+7  & 1,576   & 0   & 0   & 0   & 0   & 0   \\
+8  & 3,378   & 6   & 0   & 0   & 0   & 0   \\
+9  & 6,582   & 11  & 2   & 2   & 2   & 2   \\
+10 & 11,724  & 22  & 6   & 6   & 6   & 6   \\
+12 & 31,474  & 53  & 21  & 21  & 18  & 17  \\
+16 & 144,633 & 168 & 76  & 73  & 73  & 71  \\
+20 & 462,502 & 390 & 195 & 191 & 183 & 178 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Coupled two-end flows: proof of Theorem~\ref{thm:Fq} and Corollary~\ref{cor:Fq}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Fq}]
+Since $q r_0 \ge r_1 > r_0$, we have $q \ge 2$. Set $D = \lceil q r_0 / r_1 \rceil$; because $q r_0 / r_1 < q$ and $q \in \mathbb{Z}$, we have $1 \le D \le q$. Build the directed network $N_q$ on $\{S, T\} \cup L_0 \cup L_1^{\mathrm{in}} \cup L_1^{\mathrm{out}} \cup L_2^{\mathrm{in}} \cup L_2^{\mathrm{out}} \cup L_3$ with lower and upper capacities $[l, u]$: $[q, q]$ on $S \to x$ ($x \in L_0$) and $y \to T$ ($y \in L_3$); $[0, D]$ on $x \to u^{\mathrm{in}}$ ($(x, u) \in E(G_{01})$); $[1, D]$ on $u^{\mathrm{in}} \to u^{\mathrm{out}}$ ($u \in L_1$); and $[0, 1]$ on $u^{\mathrm{out}} \to v^{\mathrm{in}}$ ($G_{12}$), $v^{\mathrm{in}} \to v^{\mathrm{out}}$ ($v \in L_2$), and $v^{\mathrm{out}} \to y$ ($G_{23}$).
+
+Scaling the uniform NMP flows $f_{01}, f_{12}, f_{23}$ (Lemma~\ref{lem:uniform}) by $q r_0$ yields a feasible fractional flow of value $q r_0$: each $x \in L_0$ sends $q$; each edge $(x, u)$ carries $q r_0 f_{01}(x, u) \le q r_0 / r_1 \le D$; each $u^{\mathrm{in}} \to u^{\mathrm{out}}$ carries $q r_0 / r_1 \in [1, D]$ (since $r_1 \le q r_0$); every edge in $G_{12}$, $L_2^{\mathrm{in}} \to L_2^{\mathrm{out}}$, and $G_{23}$ carries at most $q r_0 / r_2 \le 1$ (since $q r_0 \le r_2$); and each $y \in L_3$ receives $q$. By Hoffman's integrality theorem \cite{Hoffman1960}, $N_q$ admits an integral flow $F$ of value $q r_0$.
+
+For each $u \in L_1$, define the star $S_u = \{v \in L_2 : F(u^{\mathrm{out}}, v^{\mathrm{in}}) = 1\} \subseteq \Gamma_{12}(u)$. Because every $v^{\mathrm{in}} \to v^{\mathrm{out}}$ has capacity $[0, 1]$, the stars $\{S_u : u \in L_1\}$ are pairwise disjoint, $1 \le |S_u| = F(u^{\mathrm{in}}, u^{\mathrm{out}}) \le D$, and each $v \in \bigsqcup_{u \in L_1} S_u$ has a unique $y(v) \in L_3$ with $F(v^{\mathrm{out}}, y(v)) = 1$.
+
+Form the contracted unit-capacity network $H$ on $\{S', T'\} \cup L_0 \cup L_1^{\mathrm{in}} \cup L_1^{\mathrm{out}} \cup L_3$, giving every edge capacity $[0, 1]$: include $S' \to x$, $u^{\mathrm{in}} \to u^{\mathrm{out}}$, $y \to T'$, an edge $x \to u^{\mathrm{in}}$ whenever $F(x, u^{\mathrm{in}}) > 0$, and an edge $u^{\mathrm{out}} \to y$ whenever $\{v \in S_u : y(v) = y\} \neq \emptyset$. Dividing $F$ by $q$ defines a fractional flow $g$ of value $r_0$ on $H$:
+\[
+  g(S', x) = g(y, T') = 1, \quad g(x, u^{\mathrm{in}}) = \frac{F(x, u^{\mathrm{in}})}{q}, \quad g(u^{\mathrm{in}}, u^{\mathrm{out}}) = \frac{|S_u|}{q}, \quad g(u^{\mathrm{out}}, y) = \frac{m(u, y)}{q},
+\]
+where $m(u, y) = |\{v \in S_u : y(v) = y\}|$. Every edge carries flow in $[0, 1]$ because $F(x, u^{\mathrm{in}}) \le |S_u| \le D \le q$ and $m(u, y) \le |S_u| \le D \le q$, and conservation holds at every vertex (since $F(S, x) = F(y, T) = q$). By integrality, $H$ admits $r_0$ vertex-disjoint paths $(x_i, u_i, y_i)$ ($i = 1, \dots, r_0$). For each $i$, pick $v_i \in S_{u_i}$ with $y(v_i) = y_i$; disjointness of the stars makes $v_1, \dots, v_{r_0}$ distinct, yielding $r_0$ vertex-disjoint $4$-chains $\{x_i < u_i < v_i < y_i\}$. For each remaining $u \in L_1 \setminus \{u_1, \dots, u_{r_0}\}$, pick any $v_u \in S_u$ for a $2$-chain $\{u < v_u\}$; the remaining $r_2 - r_1$ elements of $L_2$ form $1$-chains. This is a nesting of $P$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:Fq}]
+Pad the smaller outer level to $\hat{r}_0$ as in \cite{HLS09} and dualize if $r_1 > r_2$ to obtain $P' \in NM(\hat{r}_0, a, b, \hat{r}_0)$. If $a = b$, then $P'$ is rank-symmetric and rank-unimodal, hence nested \cite{Anderson1968,Griggs1977}. Otherwise $\hat{r}_0 < a < b$: in (a), among the $\hat{r}_0$ consecutive integers $a, \dots, a + \hat{r}_0 - 1 \le b$, one is divisible by $\hat{r}_0$; in (b), $b$ itself is a multiple of $\hat{r}_0$; in (c), \cite{HLS09,ENSST11} settle every reduced profile with $b \le 13$ except $(4,6,13,4)$, $(6,8,12,6)$, $(6,9,12,6)$, $(5,8,13,5)$, $(6,8,13,6)$, and $(6,9,13,6)$, each having $q \hat{r}_0 \in \{10, 12\} \subseteq [a, b]$. Apply Theorem~\ref{thm:Fq} and delete the ghosts.
+\end{proof}
+
+\section{Balanced star-partitions: proof of Theorem~\ref{thm:N012} and Corollary~\ref{cor:N012}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:N012}]
+Build the directed three-layer network $N_{012}$ on $\{S, T\} \cup L_0 \cup L_1^{\mathrm{in}} \cup L_1^{\mathrm{out}} \cup L_2$ with capacities $[q, q + 1]$ on $S \to x$ ($x \in L_0$), $[0, \infty]$ on $x \to u^{\mathrm{in}}$ ($G_{01}$), $[d, d + 1]$ on $u^{\mathrm{in}} \to u^{\mathrm{out}}$ ($u \in L_1$), $[0, 1]$ on $u^{\mathrm{out}} \to v$ ($G_{12}$), and $[1, 1]$ on $v \to T$ ($v \in L_2$). Scaling $f_{01}, f_{12}$ (Lemma~\ref{lem:uniform}) by $r_2$ gives a feasible fractional flow of value $r_2$ (since $r_2/r_0 = q + \rho/r_0 \in [q, q+1]$, $r_2/r_1 = d + s/r_1 \in [d, d+1]$, and $r_2 f_{12}(u, v) \le 1$), so Hoffman's integrality theorem yields an integral flow $F$ of value $r_2$.
+
+Set $S_u = \{v \in L_2 : F(u^{\mathrm{out}}, v) = 1\} \subseteq \Gamma_{12}(u)$. Then $L_2 = \bigsqcup_{u \in L_1} S_u$ partitions $L_2$ into $s$ stars of size $d + 1$ and $r_1 - s$ stars of size $d$. For any $A \subseteq L_0$ ($|A| = a$) with $U = \Gamma_{01}(A)$ and $\Sigma_A = \bigsqcup_{u \in U} S_u$, every edge leaving $A$ enters $U$, so
+\[
+  |\Sigma_A| = \sum_{u \in U} |S_u| = \sum_{u \in U} \sum_{x \in L_0} F(x, u^{\mathrm{in}}) \ge \sum_{x \in A} F(S, x) \ge q a + \max(0, a + \rho - r_0),
+\]
+because $F(S, x) \in \{q, q+1\}$ with exactly $\rho$ vertices attaining $q + 1$.
+
+Let $K$ be the bipartite graph between $L_1$ and $L_3$ with $(u, y) \in E(K)$ iff $S_u \cap \Gamma_{23}(y) \neq \emptyset$. As in Theorem~\ref{thm:Fq}, $r_0$ vertex-disjoint paths in $L_0 \xrightarrow{G_{01}} L_1 \xrightarrow{K} L_3$ extend via the stars $S_u$ to a nesting of $P$. We verify Menger's condition: for any $A \subseteq L_0$ ($|A| = a$) and $B \subseteq L_3$ ($|B| = b$) with $c = a + b - r_0 \ge 1$, set $U = \Gamma_{01}(A)$ and $W = \Gamma_K(B)$. If $b = r_0$, then $\Gamma_{23}(B) = L_2$ by NMP, hence $W = L_1$ (as $|S_u| \ge d \ge 1$) and $|U \cap W| = |U| \ge \lceil r_1 a / r_0 \rceil > a = c$. Otherwise $1 \le b \le r_0 - 1$, and $V_B = \Gamma_{23}(B)$ satisfies $|V_B| \ge \lceil r_2 b / r_0 \rceil$ by NMP on $G_{23}$. Every $v \in \Sigma_A \cap V_B$ belongs to $S_u$ for some $u \in U \cap W$, so $\Sigma_A \cap V_B \subseteq \bigsqcup_{u \in U \cap W} S_u$. Since at most $s$ stars have size $d + 1$,
+\[
+  d |U \cap W| + \min(|U \cap W|, s) \ge |\Sigma_A \cap V_B| \ge |\Sigma_A| + |V_B| - r_2 > d(c - 1) + \min(c - 1, s)
+\]
+by hypothesis. As $x \mapsto d x + \min(x, s)$ is strictly increasing on $\mathbb{Z}_{\ge 0}$ ($d \ge 1$), we obtain $|U \cap W| \ge c$. By Menger's theorem, $r_0$ vertex-disjoint paths exist and $P$ is nested.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:N012}]
+We prove (a) and (b) here; the finite verification of $\max(r_0, r_3) \le 8$ and $\max(r_1, r_2) \le 14$ is in Appendix~\ref{app:finite}. For (a), if $r_0 \mid r_1$ or $r_2 \ge (k+1) r_0$, Theorem~\ref{thm:Fq} applies ($q = k$ or $k+1$). Otherwise $k r_0 + 1 \le r_1 < r_2 < (k+1) r_0$, so write $r_2 = (k+1) r_0 - \delta$ with $1 \le \delta \le k + 1$; then $q = k$, $\rho = r_0 - \delta$, $d = 1$ (since $r_2 < (k+1) r_0 < 2 r_1$), and $r_0 - \delta = r_2 - k r_0 \ge 2$. Let $1 \le a \le r_0$ and $r_0 + 1 - a \le b \le r_0 - 1$ with $c = a + b - r_0 \ge 1$.
+
+If $k = 1$, then $\delta \in \{1, 2\}$ and $a = r_0 + c - b \ge 2 \ge \delta = r_0 - \rho$, so $q a + \max(0, a + \rho - r_0) = 2 a - \delta$. For $\delta = 1$, $b < r_0$ gives $\lceil (2 r_0 - 1) b / r_0 \rceil = 2 b$, hence $(2a - 1) + 2b - (2 r_0 - 1) = 2 c > 2(c - 1) \ge (c - 1) + \min(c - 1, s)$. For $\delta = 2$, $2 b < 2 r_0$ gives $\lceil (2 r_0 - 2) b / r_0 \rceil = 2 b - \lfloor 2 b / r_0 \rfloor \ge 2 b - 1$, hence $(2a - 2) + (2b - 1) - (2 r_0 - 2) = 2 c - 1 > 2(c - 1)$.
+
+For both (a) with $k \ge 2$ and (b), the convex piecewise-linear function $a \mapsto -\frac{\rho}{r_0} a + \max(0, a + \rho - r_0)$ on $[0, r_0]$ has slope $-\frac{\rho}{r_0} \le 0$ on $[0, r_0 - \rho]$ and slope $1 - \frac{\rho}{r_0} > 0$ on $[r_0 - \rho, r_0]$, so it achieves its minimum at $a = r_0 - \rho$, giving $q a + \max(0, a + \rho - r_0) \ge \frac{r_2}{r_0} a - \frac{\rho(r_0 - \rho)}{r_0}$. Combining this with $\lceil r_2 b / r_0 \rceil \ge \frac{r_2}{r_0} b$ and $d(c - 1) + \min(c - 1, s) \le (d + 1)(c - 1)$ yields
+\[
+  \bigl(q a + \max(0, a + \rho - r_0)\bigr) + \left\lceil \frac{r_2 b}{r_0} \right\rceil - r_2 - (d + 1)(c - 1) \ge \left(\frac{r_2}{r_0} - (d + 1)\right)(c - 1) + \frac{r_2 - \rho(r_0 - \rho)}{r_0}.
+\]
+In (b), the right-hand side is strictly positive directly. In (a) with $k \ge 2$, we have $d = 1$, $r_2 > 2 r_0$, and $r_2 - \rho(r_0 - \rho) = (k + 1 - \delta) r_0 + \delta(\delta - 1) > 0$ (since $k + 1 - \delta \ge 0$, $\delta(\delta - 1) \ge 0$, and $k \ge 2$ prevents both from vanishing). Theorem~\ref{thm:N012} applies.
+\end{proof}
+
+\section{Higher-rank coupled flows: proof of Theorem~\ref{thm:higher}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:higher}]
+For (a), for each $1 \le i \le h - 3$, set $c_i = r_{i+1} / r_i \in \mathbb{Z}_{\ge 1}$. Scaling $f_{i,i+1}$ by $r_{i+1}$ and applying flow integrality to $G_{i,i+1}$ partitions $L_{i+1}$ into $r_i$ stars of size $c_i$. Composing across $i = 1, \dots, h - 3$ yields a spanning forest $\bigsqcup_{u \in L_1} T_u$ of $L_1 \cup \dots \cup L_{h-2}$ with $r_1$ disjoint rooted trees, where every vertex in $L_i$ has $c_i$ children in $L_{i+1}$ and every root $u \in L_1$ has $r_{h-2} / r_1$ leaves in $L_{h-2}$.
+
+Set $D_j = \lceil q r_0 / r_j \rceil$ ($1 \le j \le h - 2$); since $r_1 > r_0$, $D_1 \le q$. Build $N_q$ on $\{S, T\} \cup L_0 \cup \bigcup_{j=1}^{h-1}(L_j^{\mathrm{in}} \cup L_j^{\mathrm{out}}) \cup L_h$, restricting $L_1 \to \dots \to L_{h-2}$ to tree edges of $\bigsqcup_u T_u$, with capacities $[q, q]$ on $S \to L_0$ and $L_h \to T$; $[0, D_1]$ on $G_{01}$; $[r_{h-2}/r_j, D_j]$ on $b^{\mathrm{in}} \to b^{\mathrm{out}}$ ($b \in L_j$, $1 \le j \le h - 2$) and on each tree edge entering $b \in L_{i+1}$; and $[0, 1]$ on $G_{h-2,h-1}$, $L_{h-1}^{\mathrm{in}} \to L_{h-1}^{\mathrm{out}}$, and $G_{h-1,h}$. Sending $q r_0 f_{01}$ on $G_{01}$, flow $q r_0 / r_j$ through each $b \in L_j$ and its incoming tree edge (conserved since $c_i (q r_0 / r_{i+1}) = q r_0 / r_i$), and $q r_0 f_{h-2,h-1}, q r_0 f_{h-1,h}$ on the top two layers gives a feasible fractional flow of value $q r_0$. Hoffman's integrality theorem yields an integral flow $F$ assigning to each leaf $v \in L_{h-2}$ a non-empty star $S_v \subseteq L_{h-1}$ of vertices $w$, pairwise disjoint across leaves, where each $w \in S_v$ carries unit flow to a unique neighbor $y(w) \in L_h$ (each $y \in L_h$ receiving $q$ such vertices), with $F(u) = \sum_{v \in T_u \cap L_{h-2}} |S_v| \le D_1 \le q$ for each $u \in L_1$.
+
+Build the contracted unit-capacity network $H$ on $\{S', T'\} \cup L_0 \cup L_1^{\mathrm{in}} \cup L_1^{\mathrm{out}} \cup L_h$, placing $x \to u^{\mathrm{in}}$ when $F(x, u^{\mathrm{in}}) > 0$ and $u^{\mathrm{out}} \to y$ when some $w \in \bigsqcup_{v \in T_u \cap L_{h-2}} S_v$ has $y(w) = y$. Dividing $F$ by $q$ yields a feasible fractional flow of value $r_0$ on $H$ (as $|\{w \in \bigsqcup_{v \in T_u \cap L_{h-2}} S_v : y(w) = y\}| / q \le F(u)/q \le D_1 / q \le 1$). Integrality extracts $r_0$ vertex-disjoint paths $(x_i, u_i, y_i)$, expanding via $T_{u_i}$ and $S_{v_i}$ to $r_0$ chains $\{0, \dots, h\}$. Inductively for $j = 1, \dots, h - 2$, descending one root-to-leaf path from each untouched root in $L_j$ to a leaf $v \in L_{h-2}$ and taking one $w \in S_v$ yields $r_j - r_{j-1}$ chains $\{j, \dots, h - 1\}$ (since each higher chain uses one child per level). The remaining $r_{h-1} - r_{h-2}$ elements of $L_{h-1}$ form $\{h - 1\}$-chains, nesting $P$.
+
+For (b), write $r_{h-1} = q r_0$ ($q \ge 2$) and build $\bigsqcup_{u \in L_1} T_u$ on $L_1 \cup \dots \cup L_{h-3}$ as in (a) (for $h = 4$, just isolated vertices $L_1$). Build $N_q$ of value $r_{h-1}$ with tree capacities $[r_{h-3}/r_j, \lceil r_{h-1}/r_j \rceil]$ on $L_1, \dots, L_{h-3}$, capacity $[0, 1]$ on $G_{h-3,h-2}$, $L_{h-2}^{\mathrm{in}} \to L_{h-2}^{\mathrm{out}}$, $G_{h-2,h-1}$, and $G_{h-1,h}$ (feasible since $r_{h-1} < r_{h-2}$), $[1, 1]$ on $L_{h-1}^{\mathrm{in}} \to L_{h-1}^{\mathrm{out}}$, and $[q, q]$ on $L_0, L_h$. In the resulting integral flow $F$, every $z \in L_{h-1}$ is paired one-to-one with a distinct $w(z) \in L_{h-2}$, carries unit flow to a unique $y(z) \in L_h$ (each $y \in L_h$ receiving $q$ vertices of $L_{h-1}$), and is assigned to a unique leaf of $L_{h-3}$, with every leaf receiving a non-empty star of pairs. Dividing $F$ by $q$ on the contracted network $H$ (edge $u^{\mathrm{out}} \to y$ when some $z$ above a leaf of $T_u$ has $y(z) = y$) extracts $r_0$ chains $\{0, \dots, h\}$. Peeling untouched subtrees at levels $j = 1, \dots, h - 3$ yields $r_j - r_{j-1}$ chains $\{j, \dots, h - 1\}$; the remaining $r_{h-1} - r_{h-3}$ elements $z \in L_{h-1}$ keep their partners $w(z)$ as chains $\{h - 2, h - 1\}$; the leftover $r_{h-2} - r_{h-1}$ elements of $L_{h-2}$ form $\{h - 2\}$-chains. Part (c) is identical with $r_{h-2} = q r_0$, swapping $[1, 1]$ to $L_{h-2}$ and $[0, 1]$ to $L_{h-1}$ (so every $v \in L_{h-2}$ pairs one-to-one with $w(v) \in L_{h-1}$ carrying unit flow to $y(w(v)) \in L_h$, each $y \in L_h$ receiving $q$ units), yielding $r_{h-2} - r_{h-3}$ chains $\{h - 2, h - 1\}$ and $r_{h-1} - r_{h-2}$ singletons $\{h - 1\}$.
+\end{proof}
+
+\section{Verification and reproducibility}
+
+All eleven formal statements in this paper (Lemma~\ref{lem:uniform}, Theorems~\ref{thm:Fq}--\ref{thm:higher}, Corollaries~\ref{cor:Fq}--\ref{cor:N012}, Proposition~\ref{prop:unpadded}, Lemma~\ref{lem:matroid}, and Theorems~\ref{thm:N123}--\ref{thm:eulerian}), together with the sharpness construction in Remark~1 (\texttt{rem\_sharpness}) and the Section~1 prior-open and window bounds (\texttt{sec1\_prior\_bounds} and \texttt{sec1\_window\_bounds} in \texttt{Challenge.lean}), are formalized in pure Lean~4. The exact counts in Tables~\ref{tab:counts} and~\ref{tab:residual} and the peak-$15$ frontier are computed and verified verbatim against \texttt{paper.tex} by \texttt{checks/count\_tuples.cpp}. Two companion artifacts accompany the release bundle:
+\begin{enumerate}
+\item A standalone Lean~4 package (\texttt{Challenge.lean}, supporting modules under \texttt{Griggs/}, and \texttt{GriggsBalancedFlow.lean}) with no external dependencies, no \texttt{sorry}, no \texttt{native\_decide}, and no axioms beyond \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} formalizes max-flow min-cut, Hoffman's circulation integrality, Hall's marriage theorem, finite bipartite Mendelsohn--Dulmage, three-layer Menger, balanced alternating orientations, all eleven formal statements, Remark~1, and the Section~1 prior/window bounds. Lemma~\ref{lem:uniform}, Theorems~\ref{thm:Fq}, \ref{thm:N012}, \ref{thm:higher}, and~\ref{thm:N123}, Corollary~\ref{cor:N012}(a)--(b), Lemma~\ref{lem:matroid}(a)--(b), Remark~1, and the Section~1 bounds use zero external hypotheses. Corollary~\ref{cor:Fq}, the finite bound in Corollary~\ref{cor:N012}, Proposition~\ref{prop:unpadded}, Lemma~\ref{lem:matroid}(c), and Theorems~\ref{thm:twoflow}--\ref{thm:eulerian} take the needed cases and directions of six cited published results (\cite{Griggs1977} nesting consequence, rank-unimodal case of \cite{Wang2005}, \cite{HLS09} and clauses~(a)--(c) of \cite{ENSST11} via \cite[Theorems~2.3 and~2.4]{CL18}, and the sufficient directions of \cite[Theorem~1]{Edmonds1965} and \cite[Theorem~2]{Edmonds1965b}) as explicit named hypotheses no stronger than the published theorems. In Corollary~\ref{cor:N012}, \texttt{cor\_N012\_ab} proves (i) and \texttt{cor\_N012\_finite} proves (ii), using only clause~(c) of \cite[Theorem~1.4]{ENSST11}.
+The four poset inputs require \texttt{IsGraded}. For any NMP poset in our more general \texttt{GradedPoset} model, the Lean theorem \texttt{GradedPoset.\allowbreak coverSubposet\_reduction} proves that the suborder generated by adjacent levels is graded and retains NMP, the same levels, and hence any rank unimodality or symmetry. Every nesting of this suborder lifts to the original poset. Lean also derives the packing and covering corollaries from Edmonds's two criteria (\texttt{edmonds\_disjoint\_bases}, \texttt{edmonds\_covering\_bases}).
+\item Two standalone C++20 programs (\texttt{verify\_stage\_b.cpp} and \texttt{count\_tuples.cpp}) execute the flow constructions of Theorems~\ref{thm:Fq}, \ref{thm:N012}, and~\ref{thm:higher} on $9{,}000$ extremal and random NMP posets in ranks $3$--$5$, passing every constructed chain partition through a single general-rank independent nesting validator (\texttt{validate\_nesting}); verify every printed cell of Table~\ref{tab:counts}, every full printed cell (profile, range, formula, inequality, and separators) of Table~\ref{tab:residual}, and the printed Section~1 peak-$15$ frontier (including the full Theorem~\ref{thm:N012} test) directly against \texttt{paper.tex}; and run nine isolated negative mutation controls (vertex collision, non-edge cover, unnested partition, mutated Table~\ref{tab:counts}, mutated Table~\ref{tab:residual} value, inequality, and decimal corruptions, mutated Section~1 frontier quadruple, and a perturbed $f(1)$-value), requiring exit code~$42$ and the exact mismatch tag. Replay instructions and timings are given in the accompanying README.
+\end{enumerate}
+
+{\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Anderson1968}
+I.~Anderson, \emph{On the divisors of a number}, J.\ London Math.\ Soc.\ \textbf{43} (1968), 410--418.
+
+\bibitem{CL18}
+Y.-L.~Chang and W.-T.~Li, \emph{Some remarks on nestings in the normalized matching posets of rank $3$}, Order \textbf{36} (2019), 501--505; preprint \href{https://arxiv.org/abs/1709.01768}{arXiv:1709.01768v1}.
+
+\bibitem{Edmonds1965}
+J.~Edmonds, \emph{Minimum partition of a matroid into independent subsets}, J.\ Res.\ Nat.\ Bur.\ Standards Sect.\ B \textbf{69B} (1965), 67--72.
+
+\bibitem{Edmonds1965b}
+J.~Edmonds, \emph{Lehman's switching game and a theorem of Tutte and Nash-Williams}, J.\ Res.\ Nat.\ Bur.\ Standards Sect.\ B \textbf{69B} (1965), 73--77.
+
+\bibitem{ENSST11}
+E.~G.~Escamilla, A.~C.~Nicolae, P.~R.~Salerno, S.~Shahriari, and J.~O.~Tirrell, \emph{On nested chain decompositions of normalized matching posets of rank $3$}, Order \textbf{28} (2011), 357--373.
+
+\bibitem{ENSST11err}
+E.~G.~Escamilla, A.~C.~Nicolae, P.~R.~Salerno, S.~Shahriari, and J.~O.~Tirrell, \emph{Erratum to: On nested chain decompositions of normalized matching posets of rank $3$}, Order \textbf{28} (2011), 375--376.
+
+\bibitem{Griggs1977}
+J.~R.~Griggs, \emph{Sufficient conditions for a symmetric chain order}, SIAM J.\ Appl.\ Math.\ \textbf{32} (1977), 807--809.
+
+\bibitem{Griggs1988}
+J.~R.~Griggs, \emph{Problems on chain partitions}, Discrete Math.\ \textbf{72} (1988), 157--162.
+
+\bibitem{Griggs1995}
+J.~R.~Griggs, \emph{Matchings, cutsets, and chain partitions in graded posets}, Discrete Math.\ \textbf{144} (1995), 33--46.
+
+\bibitem{Hoffman1960}
+A.~J.~Hoffman, \emph{Some recent applications of the theory of linear inequalities to extremal combinatorial analysis}, in Proc.\ Sympos.\ Appl.\ Math., Vol.~10, Amer.\ Math.\ Soc., Providence, RI, 1960, pp.~113--127.
+
+\bibitem{HLS09}
+T.~Hsu, M.~J.~Logan, and S.~Shahriari, \emph{Methods for nesting rank $3$ normalized matching rank-unimodal posets}, Discrete Math.\ \textbf{309} (2009), 521--531.
+
+\bibitem{MD58}
+N.~S.~Mendelsohn and A.~L.~Dulmage, \emph{Some generalizations of the problem of distinct representatives}, Canad.\ J.\ Math.\ \textbf{10} (1958), 230--241.
+
+\bibitem{Wang2005}
+Y.~Wang, \emph{Nested chain partitions of LYM posets}, Discrete Appl.\ Math.\ \textbf{145} (2005), 493--497.
+
+\end{thebibliography}
+}
+
+\clearpage
+\begin{appendices}
+
+\section{Finite verification of Corollary~\ref{cor:N012} and unpadded rank-$3$ posets}\label{app:finite}
+
+We first record the exact statement of \cite[Theorem~1.4(c)]{ENSST11} (restated in \cite[Theorem~2.4(c)]{CL18}) used in the finite part of Corollary~\ref{cor:N012}: a poset $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$ is nested whenever
+\[
+  f(i) = \left\lceil \frac{r_0(1 + i)}{r_2 - r_0} \right\rceil - \left\lfloor \frac{r_0 i}{r_1 - r_0} \right\rfloor \ge 0 \qquad \text{for all } 1 \le i \le r_1 - r_0 - 1.
+\]
+
+\begin{proof}[Proof of the final claim of Corollary~\ref{cor:N012}]
+Given a rank-unimodal poset $P \in NM(r_0, r_1, r_2, r_3)$ with $\max(r_0, r_3) \le 8$ or $\max(r_1, r_2) \le 14$, assume $r_1 \le r_2$ by poset duality (which preserves rank-unimodality, $\max(r_0, r_3)$, and $\max(r_1, r_2)$). If $r_0 \le r_1 \le r_2 \le r_3$ (monotone profile), composing saturating matchings across consecutive levels nests $P$ directly; if $r_0 > r_1 = r_2 \ge r_3$, taking the poset dual again yields the monotone case (and $r_0 > r_1 < r_2$ or $r_0 > r_1 = r_2 < r_3$ violates rank-unimodality). Thus $r_0 \le r_1 \le r_2$ and $r_3 \le r_2$. If $r_1 = r_2$, then $r_0, r_3 \le r_1 = r_2$, so padding the smaller outer level to $\max(r_0, r_3)$ yields a rank-symmetric, rank-unimodal NMP poset \cite{Anderson1968,Griggs1977}; deleting the ghosts nests $P$. Otherwise $r_0 \le r_1 < r_2$ and $r_3 < r_2$: if $r_0 = r_1$ or $r_3 \ge r_1$, padding $L_0$ up to $r_1$ and contracting a perfect matching between $L_0'$ and $L_1$ reduces $P$ to the rank-unimodal rank-$2$ NMP poset $NM(r_1, r_2, r_3)$ \cite{Wang2005}, and deleting the ghosts nests $P$. In the remaining case $\max(r_0, r_3) < r_1 < r_2$, padding the smaller outer level to $\hat{r}_0 = \max(r_0, r_3)$ as in \cite{HLS09} preserves rank-unimodality and reduces $P$ to a poset $P' \in NM(\hat{r}_0, r_1, r_2, \hat{r}_0)$ with $\hat{r}_0 < r_1 < r_2$ and either $\hat{r}_0 \le 8$ or $r_2 \le 14$ (relabeled below as $r_0 = \hat{r}_0$).
+
+Write $r_1 = k r_0 + t$ with $k = \lfloor r_1 / r_0 \rfloor \ge 1$ and $0 \le t < r_0$. Every profile with $r_2 \ge (k+1)(r_0 - 1)$ is settled by Corollary~\ref{cor:N012}(a) (and Theorem~\ref{thm:Fq}); every profile with $r_1 = r_0 + 1$ or $r_2 - r_1 \le k$ is settled by \cite{HLS09} (restated in \cite[Theorem~2.3(a) and~(b)]{CL18}); and every profile with $t(r_0 - t) < r_1$ is settled by Theorem~\ref{thm:N123} below. For $r_0 \le 8$ and $k \ge 2$, if $t = 0$ then Theorem~\ref{thm:Fq} applies ($q = k$), and if $t \ge 1$ then $t(r_0 - t) \le r_0^2 / 4 \le 2 r_0 < k r_0 + t = r_1$, so Theorem~\ref{thm:N123} applies; similarly, $r_2 \le 14$ and $k \ge 2$ force $r_0 \le 6$, already covered.
+
+Any remaining profile therefore satisfies $k = 1$, $r_0 + 2 \le r_1 < r_2 \le 2 r_0 - 3$, and $r_2 - r_1 \ge 2$, so $r_2 \ge r_0 + 4$. Thus $r_0 \le 6$ is empty ($r_0 + 4 > 2 r_0 - 3$) and $r_2 \le 14$ forces $r_0 \le 10$. Listing all integer triples $(r_0, r_1, r_2)$ with $7 \le r_0 \le 10$, $r_0 + 2 \le r_1 \le r_2 - 2$, $r_2 \le 2 r_0 - 3$, and ($r_0 \le 8$ or $r_2 \le 14$) yields exactly the eight residual profiles in Table~\ref{tab:residual}, each satisfying \cite[Theorem~1.4(c)]{ENSST11} (restated in \cite[Theorem~2.4(c)]{CL18}).
+\end{proof}
+
+\begin{table}[!ht]
+\centering
+\caption{The eight residual profiles in Corollary~\ref{cor:N012} closed by \cite[Theorem~1.4(c)]{ENSST11} (restated in \cite[Theorem~2.4(c)]{CL18}).}
+\label{tab:residual}
+\small
+\begin{tabular}{lll}
+\toprule
+Profile $(r_0, r_1, r_2, r_0)$ & Range $1 \le i \le r_1 - r_0 - 1$ & Values of $f(i)$ \\
+\midrule
+$(7, 9, 11, 7)$    & $i = 1$        & $f(1) = 4 - 3 = 1 \ge 0$ \\
+$(8, 10, 12, 8)$   & $i = 1$        & $f(1) = 4 - 4 = 0 \ge 0$ \\
+$(8, 10, 13, 8)$   & $i = 1$        & $f(1) = 4 - 4 = 0 \ge 0$ \\
+$(8, 11, 13, 8)$   & $i \in \{1,2\}$ & $f(1) = 4 - 2 = 2,\ f(2) = 5 - 5 = 0$ \\
+$(9, 11, 13, 9)$   & $i = 1$        & $f(1) = 5 - 4 = 1 \ge 0$ \\
+$(9, 11, 14, 9)$   & $i = 1$        & $f(1) = 4 - 4 = 0 \ge 0$ \\
+$(9, 12, 14, 9)$   & $i \in \{1,2\}$ & $f(1) = 4 - 3 = 1,\ f(2) = 6 - 6 = 0$ \\
+$(10, 12, 14, 10)$ & $i = 1$        & $f(1) = 5 - 5 = 0 \ge 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When the two outer levels have unequal sizes, avoiding padding gives a direct bound in terms of $\min(r_0, r_3)$.
+
+\begin{proposition}\label{prop:unpadded}
+Every finite graded, rank-unimodal rank-$3$ NMP poset $P \in NM(r_0, r_1, r_2, r_3)$ with $r_0 \neq r_3$ and $\min(r_0, r_3) \le 7$ is nested \textup{(}using \cite{Anderson1968,Griggs1977} and \cite{Wang2005} for degenerate and equal-middle profiles\textup{)}.
+\end{proposition}
+
+\begin{proof}
+By poset duality, assume $r_1 \le r_2$. If $r_0 \le r_1 \le r_2 \le r_3$ (monotone profile), composing saturating matchings $M_{01} \colon L_0 \hookrightarrow L_1$, $M_{12} \colon L_1 \hookrightarrow L_2$, and $M_{23} \colon L_2 \hookrightarrow L_3$ yields $r_0$ chains $\{0,1,2,3\}$, $r_1 - r_0$ chains $\{1,2,3\}$, $r_2 - r_1$ chains $\{2,3\}$, and $r_3 - r_2$ singletons $\{3\}$; if $r_0 > r_1 = r_2 \ge r_3$, taking the poset dual again yields the monotone case already handled. If $r_0, r_3 \le r_1 = r_2$, padding the smaller outer level to $\max(r_0, r_3)$ yields a rank-symmetric, rank-unimodal NMP poset \cite{Anderson1968,Griggs1977}; deleting the ghosts nests $P$. If $r_0 = r_1 < r_2 > r_3$ or $r_0 < r_1 \le r_3 \le r_2$, padding $L_0$ up to $r_1$ and contracting a perfect matching between $L_0'$ and $L_1$ reduces $P$ to $NM(r_1, r_2, r_3)$ \cite{Wang2005}; deleting the ghosts nests $P$.
+
+Thus we may assume $r_0, r_3 < r_1 < r_2$ with $a = \min(r_0, r_3) \le 7$ and $b = \max(r_0, r_3) \ge a + 1$. Apply Lemma~\ref{lem:matroid} below to $L_1, L_2, L_3$ ($r_1 = k r_3 + t$, $k \ge 1$, $0 \le t < r_3$) to obtain $M_F \colon L_1 \hookrightarrow L_2$, $L_1 = \bigsqcup_{y \in L_3} A_y$ with $|A_y| \in \{k, k+1\}$, and $H(F)$ between $L_0$ and $L_3$ with edge $(x, y)$ iff $\Gamma_{01}(x) \cap A_y \neq \emptyset$. Note that $4(s^2 - a s + 2 a) = (2 s - a)^2 + a(8 - a) > 0$ for all $1 \le a \le 7$ and $s \in \mathbb{Z}$.
+
+If $r_0 = a < b = r_3$ and $S \subseteq L_0$ ($|S| = s \in \{1, \dots, a\}$) has $|\Gamma_{H(F)}(S)| \le s - 1$, then $\frac{r_1}{a} s \le |\Gamma_{01}(S)| \le k(s - 1) + \min(s - 1, t)$, giving
+\[
+  0 \ge (k b + t) s - a\bigl(k(s - 1) + \min(s - 1, t)\bigr) \ge s + a + t s - a \min(s - 1, t) \ge s^2 - a s + 2 a > 0,
+\]
+a contradiction. Thus $H(F)$ has an $L_0$-saturating matching $\pi \colon L_0 \hookrightarrow L_3$, giving $r_0$ chains $\{0,1,2,3\}$, $r_3 - r_0$ chains $\{1,2,3\}$ (picking one $u_y \in A_y$ for each $y \notin \pi(L_0)$), $r_1 - r_3$ chains $\{1,2\}$, and $r_2 - r_1$ singletons $\{2\}$.
+
+If $r_3 = a < b = r_0$ and $J \subseteq L_3$ ($|J| = j \in \{1, \dots, a\}$) has $|\Gamma_{H(F)}(J)| \le j - 1$, then $U_J = \bigsqcup_{y \in J} A_y$ satisfies $|U_J| \ge k j + \max(0, j + t - a)$ and $\Gamma_{01}(L_0 \setminus \Gamma_{H(F)}(J)) \subseteq L_1 \setminus U_J$, so NMP on $G_{01}$ gives $b |U_J| \le r_1(j - 1)$, whence
+\[
+  0 \ge b\bigl(k j + \max(0, j + t - a)\bigr) - (k a + t)(j - 1) \ge j + a + (a + 1)\max(0, j + t - a) - t(j - 1) \ge j^2 - a j + 2 a > 0,
+\]
+a contradiction. Thus $H(F)$ has an $L_3$-saturating matching $\sigma \colon L_3 \hookrightarrow L_0$, giving a matching $N_1 = \{(\sigma(y), u_y) : y \in L_3\}$ in $G_{01}$ with $u_y \in A_y$. Applying the Mendelsohn--Dulmage theorem \cite{MD58} to $N_1$ and an $L_0$-saturating matching of $G_{01}$ yields an $L_0$-saturating matching $N_2 \colon L_0 \hookrightarrow L_1$ whose image still covers $\{u_y : y \in L_3\}$, producing $r_3$ chains $\{0,1,2,3\}$, $r_0 - r_3$ chains $\{0,1,2\}$, $r_1 - r_0$ chains $\{1,2\}$, and $r_2 - r_1$ singletons $\{2\}$.
+\end{proof}
+
+\section{Secondary balanced-flow and matroid-switching results}\label{app:N123}
+
+We collect the $N_{123}$ balanced-flow results used in Corollary~\ref{cor:N012}, Proposition~\ref{prop:unpadded}, and Table~\ref{tab:counts}. Parts~(a)--(b) of Lemma~\ref{lem:matroid} use zero external hypotheses; only part~(c) uses Edmonds's theorems.
+
+\begin{lemma}\label{lem:matroid}
+Let $P \in NM(r_0, r_1, r_2, r_3)$ with $r_3 < r_1 < r_2$, and write $r_1 = k r_3 + t$ \textup{(}$k = \lfloor r_1 / r_3 \rfloor \ge 1$, $0 \le t < r_3$\textup{)}. Construct $N_{123}$ on $\{S, T\} \cup L_1 \cup L_2^{\mathrm{in}} \cup L_2^{\mathrm{out}} \cup L_3$ with capacities $[1, 1]$ on $S \to L_1$, $[0, 1]$ on $G_{12}$, $L_2^{\mathrm{in}} \to L_2^{\mathrm{out}}$, and $G_{23}$, and $[k, k + 1]$ on $L_3 \to T$. Let $\mathcal{F}(N_{123})$ be the set of integral flows of value $r_1$.
+\begin{enumerate}
+\item[\textup{(a)}] $\mathcal{F}(N_{123})$ is non-empty. Each $F \in \mathcal{F}(N_{123})$ defines an $L_1$-saturating matching $M_F \colon L_1 \hookrightarrow L_2$ and a partition $L_1 = \bigsqcup_{y \in L_3} A_y$ with $M_F(A_y) \subseteq \Gamma_{23}(y)$ and $|A_y| \in \{k, k+1\}$, having $t$ big vertices $B(F) = \{y \in L_3 : |A_y| = k+1\}$.
+\item[\textup{(b)}] The family $\mathcal{B} = \{B(F) : F \in \mathcal{F}(N_{123})\}$ is the set of bases of a matroid $\mathcal{G}$ of rank $t$ on $L_3$ satisfying $\mathrm{rk}_{\mathcal{G}}(Y) \ge \frac{t}{r_3} |Y|$ for every $Y \subseteq L_3$.
+\item[\textup{(c)}] For $t \ge 1$ \textup{(}using \cite[Theorem~1]{Edmonds1965} and \cite[Theorem~2]{Edmonds1965b}\textup{)}, $\mathcal{G}$ has at least $\lfloor r_3 / t \rfloor$ pairwise disjoint bases, and there exist $B_0, B_1 \in \mathcal{B}$ with $B_0 \cap B_1 = \emptyset$ when $2 t \le r_3$ and $B_0 \cup B_1 = L_3$ when $2 t \ge r_3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), scaling $f_{12}, f_{23}$ by $r_1$ gives a feasible fractional flow $f^*$ (inflow $r_1 / r_2 < 1$ on $L_2$ and $r_1 / r_3 = k + t / r_3 \in [k, k+1]$ on $L_3$), so Hoffman's integrality theorem yields $F \in \mathcal{F}(N_{123})$. For (b), given $F_1, F_2 \in \mathcal{F}(N_{123})$ with $y_1 \in B(F_1) \setminus B(F_2)$, the difference $F_2 - F_1$ on $N_{123} \setminus \{S, T\}$ decomposes into residual paths from $B(F_1) \setminus B(F_2)$ to $B(F_2) \setminus B(F_1)$ plus cycles; augmenting along the path from $y_1$ exchanges $y_1$ for some $y_2 \in B(F_2) \setminus B(F_1)$. Integrality of the flow polytope gives $\mathrm{rk}_{\mathcal{G}}(Y) = \max_{F \in \mathcal{F}(N_{123})} \sum_{y \in Y} (F(y, T) - k) \ge \sum_{y \in Y} (f^*(y, T) - k) = \frac{t}{r_3} |Y|$. Part (c) follows as a corollary of Edmonds's matroid partitioning theorem \cite[Theorem~1]{Edmonds1965} and matroid packing theorem \cite[Theorem~2]{Edmonds1965b}: setting $m = \lfloor r_3 / t \rfloor$, every $X \subseteq L_3$ satisfies $m(\mathrm{rk}_{\mathcal{G}}(L_3) - \mathrm{rk}_{\mathcal{G}}(X)) \le \frac{r_3}{t}(t - \frac{t}{r_3}|X|) = |L_3 \setminus X|$, so \cite[Theorem~2]{Edmonds1965b} partitions $L_3$ into $m$ spanning sets, each containing a basis, yielding $m$ pairwise disjoint bases (and in particular two disjoint bases when $2 t \le r_3$); when $2 t \ge r_3$, every $A \subseteq L_3$ satisfies $|A| \le \frac{2 t}{r_3}|A| \le 2\,\mathrm{rk}_{\mathcal{G}}(A)$, so \cite[Theorem~1]{Edmonds1965} partitions $L_3$ into two independent sets, each extending to a basis $B_0, B_1 \in \mathcal{B}$ with $B_0 \cup B_1 = L_3$.
+\end{proof}
+
+\begin{theorem}\label{thm:N123}
+Let $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$ and $r_1 = k r_0 + t$ \textup{(}$k = \lfloor r_1 / r_0 \rfloor \ge 1$, $0 \le t < r_0$\textup{)}. If $t(r_0 - t) < r_1$ \textup{(}in particular whenever $r_1 > r_0^2 / 4$\textup{)}, then $P$ is nested.
+\end{theorem}
+
+\begin{proof}
+Take any $F \in \mathcal{F}(N_{123})$ (Lemma~\ref{lem:matroid}, $r_3 = r_0$) and form $H(F)$ between $L_0$ and $L_3$ with edge $(x, y)$ iff $\Gamma_{01}(x) \cap A_y \neq \emptyset$. A perfect matching in $H(F)$ yields $r_0$ vertex-disjoint $4$-chains, extended to a nesting by $M_F$. If $S \subseteq L_0$ ($|S| = s \in \{1, \dots, r_0\}$) has $|\Gamma_{H(F)}(S)| \le s - 1$, then $\frac{r_1}{r_0} s \le |\Gamma_{01}(S)| \le k(s - 1) + \min(s - 1, t)$, so $g(s) = r_1 s - r_0(k(s - 1) + \min(s - 1, t)) \le 0$. Since $g$ is piecewise linear with breakpoints $s \in \{1, t + 1, r_0\}$, where $g(1) = r_1 > 0$, $g(t + 1) = r_1 - t(r_0 - t) > 0$, and $g(r_0) = k r_0 > 0$, no such $S$ exists.
+\end{proof}
+
+\begin{remark}[Sharpness among $G_{01}$-blind methods when $r_0 \mid r_2$]
+Suppose $r_2 = d r_0$ and $t(r_0 - t) \ge r_1$. Let $G_{23}$ consist of $r_0$ disjoint stars $V_y$ ($y \in L_3$) of size $d$ (which has NMP). For any $L_1$-saturating matching $M \colon L_1 \hookrightarrow L_2$, the $t$ stars $J \subseteq L_3$ of largest load $c_y = |M(L_1) \cap V_y|$ satisfy $\sum_{y \in J} c_y \ge t(k + 1)$. Since $t(r_0 - t) \ge r_1$ is equivalent to $\frac{r_1}{r_0}(t + 1) \le t(k + 1)$, choosing a subset $U \subseteq \bigcup_{y \in J} M^{-1}(V_y)$ of size $t(k + 1)$, putting a complete bipartite graph between a $(t + 1)$-subset $S \subseteq L_0$ and $U$, and joining $L_0 \setminus S$ completely to $L_1$ produces an NMP graph $G_{01}$ for which $M$ admits no nesting ($S$ reaches only $J$). Thus $t(r_0 - t) < r_1$ is sharp among methods choosing $M$ from $(G_{12}, G_{23})$ alone whenever $r_0 \mid r_2$ (every such profile is settled by Theorem~\ref{thm:Fq}).
+\end{remark}
+
+\begin{theorem}\label{thm:twoflow}
+Let $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$ and $r_1 = k r_0 + (k + 1)$, where $k \ge 1$ and $(k + 1)(k + 2) \le r_0 < (k + 1)(k + 3)$. Then $P$ is nested.
+\end{theorem}
+
+\begin{proof}
+Here $t = k + 1$. For every $s \in \{1, \dots, r_0\} \setminus \{k + 2\}$, if $1 \le s \le k + 1$ then $r_0(k(s-1) + s - 1) = k r_0 s + (s - 1 - k) r_0 \le k r_0 s < r_1 s$, and if $s \ge k + 3$ then $r_0(k(s-1) + k + 1) = k r_0 s + r_0 < k r_0 s + (k+1)(k+3) \le r_1 s$. Thus in any $F \in \mathcal{F}(N_{123})$, a subset $S \subseteq L_0$ violates Hall's condition in $H(F)$ only if $S$ is \emph{critical}: $|S| = k + 2$ and $|\Gamma_{01}(S)| = (k + 1)^2$, with $\Gamma_{01}(S) = \bigcup_{y \in B(F)} A_y$.
+
+If $S_1, S_2$ are distinct critical sets with $1 \le a = |S_1 \cap S_2| \le k + 1$, then $b = |S_1 \cup S_2| = 2(k+2) - a \ge k + 3$. By NMP, $|\Gamma_{01}(S_1 \cap S_2)| \ge k a + 1$ and $|\Gamma_{01}(S_1 \cup S_2)| \ge k b + 2$ (as $(k+1) b \ge (k+1)(k+3) > r_0$). Submodularity gives $2(k+1)^2 \ge k(a + b) + 3 = 2 k^2 + 4 k + 3$, a contradiction. Thus the critical sets $S_1, \dots, S_p$ are pairwise disjoint, so $p \le \lfloor r_0 / (k + 2) \rfloor = k + 1$; furthermore $|S_i \cup S_j| = 2(k+2) \ge k + 3$ gives $|\Gamma_{01}(S_i \cup S_j)| \ge 2 k(k+2) + 2 = |\Gamma_{01}(S_i)| + |\Gamma_{01}(S_j)|$, so $U_i = \Gamma_{01}(S_i)$ are pairwise disjoint.
+
+By Lemma~\ref{lem:matroid}(c), $\mathcal{G}$ has $\lfloor r_0 / (k + 1) \rfloor = k + 2 > p$ pairwise disjoint big bases $B_0, \dots, B_{k+1}$ realized by $F_0, \dots, F_{k+1} \in \mathcal{F}(N_{123})$. If some $F_j$ has no violating critical set, $P$ is nested. Otherwise, by pigeonhole, two flows---say $F_0, F_1$ with $B_0 \cap B_1 = \emptyset$---are blocked by the same critical set $U_1 = \Gamma_{01}(S_1)$. Under $F_1$, total inflow to $B_0$ is $k(k + 1) < (k + 1)^2 = |U_1|$.
+
+If some $v^* = M_0(u^*) \in M_0(U_1) \cap M_1(L_1)$ has $y_1(M_1^{-1}(v^*)) = y^* \notin B_0$, keep $M_0$ and reassign $u^* \in U_1$ from $y_0(u^*) \in B_0$ to $y^*$: every block stays in $\{k, k+1\}$ and the $k + 1$ big blocks split across $U_1$ and $L_1 \setminus U_1$, so no $U_j$ contains all of them and Hall holds.
+
+Otherwise, every vertex of $M_0(U_1) \cap M_1(L_1)$ maps into $B_0$ under $F_1$, forcing $M_0(U_1) \setminus M_1(L_1) \neq \emptyset$. Pick $v_a \in M_0(U_1) \setminus M_1(L_1)$ and follow its $M_0 \triangle M_1$ alternating path $v_a = M_0(u_1) - u_1 - M_1(u_1) - u_2 - \dots - u_m - M_1(u_m) \in M_1(L_1) \setminus M_0(L_1)$. Let $u_i$ ($1 \le i \le m$) be the last vertex of $U_1$ on this path, and form $M^*$ by switching $u_i, \dots, u_m$ from $M_0$ to $M_1$. If $i = m$, reassigning $u_m \in U_1$ to $y_1(u_m) \in B_1$ splits the $k + 1$ big blocks and satisfies Hall. If $i < m$, keep $y_0$ outside $\{u_i, \dots, u_m\}$ and assign $u_j \mapsto y_0(u_{j+1}) \notin B_0$ ($i \le j < m$) and $u_m \mapsto y_1(u_m) \notin B_1$. Then $y_0(u_i) \in B_0$ drops to size $k$ and $y_1(u_m)$ gains $u_m \notin U_1$. If $y_1(u_m) = y_0(u_i)$ or $y_1(u_m) \notin B_0$, all blocks stay in $\{k, k+1\}$ and no $U_j$ contains all $k + 1$ big blocks.
+
+In the remaining subcase $y_1(u_m) \in B_0 \setminus \{y_0(u_i)\}$, the block $y_1(u_m)$ has size $k + 2$ ($k + 1$ in $U_1$ and $u_m \notin U_1$), $k - 1$ other blocks of $B_0$ have size $k + 1$ (inside $U_1$), and the remaining $r_0 - k$ blocks have size $k$. Suppose $S \subseteq L_0$ ($|S| = s \in \{1, \dots, r_0\}$) has $|\Gamma_{H'}(S)| \le s - 1$:
+\begin{enumerate}
+\item For $1 \le s \le k$, any $s - 1$ blocks cover at most $(k+2) + (s-2)(k+1) = k(s-1) + s \le k s < k s + 1 \le |\Gamma_{01}(S)|$ (and $0 < k + 1$ for $s = 1$).
+\item For $s = k + 1$, the $k$ largest blocks cover $k^2 + k + 1 \le |\Gamma_{01}(S)|$, forcing $\Gamma_{01}(S)$ to be their exact union (contained in $U_1 \cup \{u_m\}$ and containing $u_m \notin U_1$, so $S \not\subseteq S_1$). Setting $a = |S \cap S_1| \le k$: if $a \ge 1$, then $|S \cup S_1| = 2k + 3 - a \ge k + 3$, so submodularity gives $2k^2 + 3k + 2 = |\Gamma_{01}(S)| + |U_1| \ge (k a + 1) + (k(2k + 3 - a) + 2) = 2k^2 + 3k + 3$; if $a = 0$, then $|\Gamma_{01}(S \cup S_1)| \ge 2k^2 + 3k + 2 > k^2 + 2k + 2 = |U_1 \cup \{u_m\}|$. Both are impossible.
+\item For $s \ge k + 3$, total excess over $k$ across all blocks is $k + 1$, so any $s - 1$ blocks cover at most $k(s - 1) + (k + 1) < |\Gamma_{01}(S)|$.
+\item For $s = k + 2$, any $k + 1$ blocks cover at most $(k + 1)^2$, forcing $S = S_j$ critical ($\Gamma_{01}(S_j) = U_j$). Inside $U_1$, any $k + 1$ blocks cover at most $k(k+1) + k = k^2 + 2k < (k+1)^2$; inside $U_j$ ($j \neq 1$), at most $k(k+1) < (k+1)^2$.
+\end{enumerate}
+Hence Hall's condition holds and $P$ is nested.
+\end{proof}
+
+\begin{theorem}\label{thm:eulerian}
+Let $P \in NM(r_0, r_1, r_2, r_0)$ with $r_0 < r_1 < r_2$. Write $r_1 = k r_0 + t$ \textup{(}$k = \lfloor r_1 / r_0 \rfloor \ge 1$, $0 \le t < r_0$\textup{)} and $t' = \min(t, r_0 - t)$. If
+\[
+  t'(r_0 - 2 t') + \frac{r_0}{2}(r_2 - r_1) < r_1,
+\]
+then $P$ is nested.
+\end{theorem}
+
+\begin{proof}
+If $t = 0$, then $P$ is nested by Theorem~\ref{thm:Fq} (with $q = k$). Otherwise $t \ge 1$, so Lemma~\ref{lem:matroid}(c) provides two flows $F_0, F_1 \in \mathcal{F}(N_{123})$ whose big sets $B_0, B_1$ satisfy $B_0 \cap B_1 = \emptyset$ when $2 t \le r_0$ and $B_0 \cup B_1 = L_3$ when $2 t > r_0$. Let $M_0, M_1 \colon L_1 \hookrightarrow L_2$ be their matchings. The multiset union $M_0 \cup M_1$ decomposes into even cycles (including length-$2$ cycles for shared edges of $M_0 \cap M_1$) and $s = |M_0(L_1) \setminus M_1(L_1)| \le r_2 - r_1$ alternating paths $P_1, \dots, P_s$, each running from $v_j^L \in M_0(L_1) \setminus M_1(L_1)$ (with $F_0$-target $y_j^L$) to $v_j^R \in M_1(L_1) \setminus M_0(L_1)$ (with $F_1$-target $y_j^R$).
+
+Form the multigraph $Q$ on $L_3$ with $s$ edges $\{y_j^L, y_j^R\}$. Pairing its $2 r$ odd-degree vertices ($r \le s \le r_2 - r_1$) with $r$ dummy edges and orienting each Eulerian component consistently yields an orientation of $Q$ such that $\delta_y = \frac{1}{2}(\deg^-(y) - \deg^+(y)) \in \{-\frac{1}{2}, 0, \frac{1}{2}\}$ for every $y \in L_3$, with exactly $r$ vertices attaining $-\frac{1}{2}$. Define $M \subseteq M_0 \cup M_1$ by choosing $M_0$ on every cycle and every path oriented $y_j^R \to y_j^L$, and $M_1$ on every path oriented $y_j^L \to y_j^R$ (on any loop $y_j^L = y_j^R$, either choice contributes zero net imbalance $\delta_y$). Let $K(M)$ be the bipartite graph between $L_1$ and $L_3$ with edge $(u, y)$ whenever $(M(u), y)$ carries flow in $F_0$ or $F_1$, and define a fractional flow $\phi$ on $K(M)$ assigning weight $1/2$ to both the $F_0$- and $F_1$-edges of each $u$ with $M(u) \in M_0(L_1) \cap M_1(L_1)$, and weight $1$ to each chosen path endpoint. Then every $y \in L_3$ receives $\mathrm{in}_\phi(y) = \mathrm{in}_{\mathrm{avg}}(y) + \delta_y$, where $\mathrm{in}_{\mathrm{avg}}(y) = \frac{1}{2}(\mathrm{in}_{F_0}(y) + \mathrm{in}_{F_1}(y))$.
+
+For any $A \subseteq L_0$ ($|A| = a$) and $B \subseteq L_3$ ($|B| = b$) with $c = a + b - r_0 \ge 1$, set $U = \Gamma_{01}(A)$ and $W = \Gamma_{K(M)}(B)$. In both regimes ($2 t \le r_0$ and $2 t > r_0$), $\sum_{y \in B} \mathrm{in}_{\mathrm{avg}}(y) \ge \frac{r_1}{r_0} b - \frac{t'(r_0 - 2 t')}{r_0}$. Since at most $r$ vertices have $\delta_y = -\frac{1}{2}$ and every $u \in W$ sends total $\phi$-flow at most $1$,
+\[
+  |W| \ge \sum_{y \in B} \mathrm{in}_\phi(y) \ge \frac{r_1}{r_0} b - \frac{t'(r_0 - 2 t')}{r_0} - \frac{r}{2}.
+\]
+Because $|U| \ge \frac{r_1}{r_0} a$ by NMP, we obtain
+\[
+  |U \cap W| \ge |U| + |W| - r_1 \ge (c - 1) + \left(\frac{r_1}{r_0} - 1\right)(c - 1) + \frac{r_1 - t'(r_0 - 2 t') - \frac{r_0}{2} r}{r_0} > c - 1.
+\]
+By Menger's theorem, $L_0 \to L_1 \xrightarrow{K(M)} L_3$ admits $r_0$ vertex-disjoint paths, which together with $M$ give a nesting of $P$.
+\end{proof}
+
+\end{appendices}
+
+\end{document}

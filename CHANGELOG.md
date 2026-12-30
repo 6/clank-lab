@@ -18,6 +18,7 @@ Zenodo records.
 
 - Gives a 17-crossing alternating knot that refutes the single-swap Conjecture 3.10 of Cimasoni, Ferretti, Harper, Kohli and Tahar. The broader numerical comparison works for this knot.
 - Includes the written proof, a Lean 4 formalization of Theorem 1 and all supporting lemmas from combinatorial spherical diagrams (taking five cited topological theorems as explicit hypotheses), and an independent directed-tree count.
+- Zenodo: [10.5281/zenodo.25792466](https://doi.org/10.5281/zenodo.25792466)
 
 ## long-right-triangles v1 (December 30, 2026)
 

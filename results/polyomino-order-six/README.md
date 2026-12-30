@@ -12,6 +12,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25792601](https://doi.org/10.5281/zenodo.25792601)
+
 ## Abstract
 
 Klarner defined the order of a polyomino in 1969 as the least number of congruent copies that tile a rectangle, if any do, and Golomb asked in 1989 whether every even order occurs; Stanley and Barequet, Golomb, and Klarner single out order 6 as the smallest missing even order, with the latter explicitly asking whether a polyomino of order 6 exists. We construct an explicit hole-free staircase polyomino $P_{38}$ with 38 cells and bounding box $12 \times 5$ that has order 6. Six copies of $P_{38}$ obtained by translations and quarter-turn rotations alone, with no reflections, tile a $12 \times 19$ rectangle. Conversely, no $k$ congruent copies of $P_{38}$ tile any rectangle for $1 \le k \le 5$, even when reflections are allowed; thus $P_{38}$ has order 6 both as a free polyomino and as a one-sided polyomino. The proof of the exclusions is elementary and self-contained, and does not invoke the nonexistence of polyominoes of orders 3 or 5. Every part of the main theorem—including connectedness, hole-freeness, the $12 \times 5$ bounding box, non-rectangularity, the six-copy tiling, and all smaller-order exclusions—is formally verified in pure-kernel Lean 4 with no external dependencies, and the four non-trivial smaller factor rectangles are independently certified unsatisfiable by DRAT and LRAT proof logs.
@@ -53,6 +55,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{A polyomino of order 6: an answer to a question of Barequet, Golomb and Klarner}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/polyomino-order-six-v1/results/polyomino-order-six}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/polyomino-order-six-v1/results/polyomino-order-six}},
+  doi          = {10.5281/zenodo.25792601}
 }
 ```

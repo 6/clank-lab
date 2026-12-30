@@ -8,6 +8,7 @@ Zenodo records.
 
 - Constructs an explicit 38-cell hole-free staircase polyomino that tiles a 12 by 19 rectangle with six rotated copies (no reflections) and tiles no rectangle with 1, 2, 3, 4 or 5 copies even with reflections, establishing free and one-sided order 6.
 - Includes the paper, a zero-dependency pure-kernel Lean 4 proof covering every part of Theorem 1 (including hole-freeness and exact bounding box), DRAT and LRAT unsatisfiability certificates for the four non-trivial smaller factor rectangles, and standalone Python witness checkers.
+- Zenodo: [10.5281/zenodo.25792601](https://doi.org/10.5281/zenodo.25792601)
 
 ## uniform-disk-graphs v1 (December 30, 2026)
 

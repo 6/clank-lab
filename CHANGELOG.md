@@ -8,6 +8,7 @@ Zenodo records.
 
 - Gives a conditional proof that the three-point kissing number bound and two related hierarchies at subexponential levels match the exponential rate of the linear programming bound.
 - States the inputs from Andrew Salmon’s preprint and includes Lean proofs of the conditional theorem and nine lemmas.
+- Zenodo: [10.5281/zenodo.25792890](https://doi.org/10.5281/zenodo.25792890)
 
 ## uniform-las-vergnas v1 (December 30, 2026)
 

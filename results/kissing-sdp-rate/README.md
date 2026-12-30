@@ -8,6 +8,8 @@ Written proof, with the conditional theorem and nine lemmas in Lean; not yet rev
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25792890](https://doi.org/10.5281/zenodo.25792890)
+
 ## Abstract
 
 After optimizing the degree in each dimension $n$, the Bachoc–Vallentin three-point bound for kissing numbers grows as $e^{(0.2749027991\ldots+o(1))n}$, matching the Delsarte linear programming bound.
@@ -56,6 +58,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Three-point and k-point kissing bounds match the linear programming exponent at subexponential levels (conditional)}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/kissing-sdp-rate-v1/results/kissing-sdp-rate}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/kissing-sdp-rate-v1/results/kissing-sdp-rate}},
+  doi          = {10.5281/zenodo.25792890}
 }
 ```

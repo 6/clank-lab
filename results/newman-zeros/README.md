@@ -8,6 +8,8 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25834826](https://doi.org/10.5281/zenodo.25834826)
+
 ## Abstract
 
 For $n\ge21$ with residue $1,7,15,21,25$ or $27$ modulo $30$, no polynomial of degree $n$ with coefficients $0$ or $1$, constant term $1$ and no zero on the unit circle has exactly two zeros in the open unit disk, counted with multiplicity. Reversal also rules out exactly $n-2$ such zeros. Together with the constructions of Hare and Jankauskas, this proves their conjecture that these are the only exceptions among counts $2$ through $n-2$ for Newman polynomials of all degrees $n\ge21$ with no zero on the unit circle. We use the Schur–Cohn quadratic form to restrict both ends of the coefficient sequence to eventually periodic patterns. By inserting coordinates, we extend vectors that rule out early departures from these patterns to rule out arbitrarily late ones. Lean checks this reduction to finitely many tests, which two independent programs verify in exact arithmetic.
@@ -50,6 +52,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Proof of a conjecture of Hare and Jankauskas on counting zeros of Newman polynomials}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/newman-zeros-v1/results/newman-zeros}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/newman-zeros-v1/results/newman-zeros}},
+  doi          = {10.5281/zenodo.25834826}
 }
 ```

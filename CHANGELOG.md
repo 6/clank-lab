@@ -8,6 +8,7 @@ Zenodo records.
 
 - Proves the exclusion in Hare and Jankauskas's Conjecture 2.5 for Newman polynomials with no zeros on the unit circle. Together with their existence theorems this classifies the possible counts from two to two fewer than the degree for every degree at least 21.
 - Lean checks the reduction. Two programs check the finite certificates. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25834826](https://doi.org/10.5281/zenodo.25834826)
 
 ## griggs-nesting v1 (December 30, 2026)
 

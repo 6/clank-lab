@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25784209](https://doi.org/10.5281/zenodo.25784209)
+Archived on Zenodo: [doi:10.5281/zenodo.25836700](https://doi.org/10.5281/zenodo.25836700)
 
 Theorem 1 concerns congruent copies, including reflections. With only rotations and translations, Lemma 2 covers Lebesgue-measurable colorings. To our knowledge, the question remains open for arbitrary colorings under this restriction. The [Lean proof](lean/finite/Full.lean) of Theorem 1 is `Graham.Full.monochromatic`. The [formal statements](lean/README.md) say what each Lean file proves.
 
@@ -58,6 +58,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Graham's triangle conjecture is false for congruent copies: monochromatic right triangles in every 3-colouring of the plane}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/long-right-triangles-v2/results/long-right-triangles}},
-  doi          = {10.5281/zenodo.25784209}
+  doi          = {10.5281/zenodo.25836700}
 }
 ```

@@ -60,7 +60,8 @@ def verify_figure(data, entry):
 
 
 def read_figure(checkout, slug, entry):
-    source = checkout / "results" / slug / entry["path"]
+    """Read an entry's path in the result's folder, or site/figures/<slug>.svg if it has none."""
+    source = checkout / "results" / slug / entry["path"] if "path" in entry else checkout / "site" / "figures" / f"{slug}.svg"
     data = source.read_bytes()
     verify_figure(data, entry)
     return data

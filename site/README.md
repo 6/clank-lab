@@ -57,7 +57,9 @@ contacting Hexagon. Papers are matched by exact title. Zenodo updates keep the I
 
 A paper page shows the first SVG in the result's README, with its alt text as
 the caption, so write the alt text for all readers. An entry in
-`site/figures.json` overrides the file, alt text or caption.
+`site/figures.json` overrides the file, alt text or caption. If the entry has no
+`path`, the file is `site/figures/<slug>.svg`, for a figure that is only in the
+paper or was redrawn for the site.
 
 ## Summaries
 

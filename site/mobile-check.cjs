@@ -40,7 +40,7 @@ try {
             el.getBoundingClientRect().right > innerWidth + 1 || el.getBoundingClientRect().left < -1).length
         }));
         if (metrics.viewport !== 375 || metrics.scrollWidth > 375 || metrics.bodyWidth > 375 ||
-            metrics.horizontalElements || metrics.minTapHeight < 44 || metrics.font !== '17px' ||
+            metrics.horizontalElements || metrics.minTapHeight < 44 || metrics.font !== '18px' ||
             metrics.textAdjust !== '100%') {
           throw new Error(`Mobile layout failed for ${name}/${colorScheme}: ${JSON.stringify(metrics)}`);
         }
@@ -53,7 +53,7 @@ try {
       await context.close();
     }
     fs.writeFileSync(path.join(saved, 'metrics.json'), JSON.stringify(results, null, 2) + '\n');
-    console.log('Mobile PASS: 375px, light/dark, no overflow, 17px text, tap heights >=44px; ' +
+    console.log('Mobile PASS: 375px, light/dark, no overflow, 18px text, tap heights >=44px; ' +
       results.map(result => result.screenshot).join(', '));
   } finally {
     await browser.close();

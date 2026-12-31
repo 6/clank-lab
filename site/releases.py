@@ -38,3 +38,14 @@ def paper_release_links(checkout, slugs):
             raise ValueError(f"Release tag {tag} is missing the {folder} directory")
         links[slug] = f"{REPOSITORY}/tree/{tag}/{folder}"
     return links
+
+
+def tagged_files(checkout, slug, path):
+    """Yield a file's contents at each release tag of a result, newest first."""
+    git = ["git", "-C", str(checkout)]
+    tags = subprocess.run(git + ["tag", "--list", slug + "-v*"], capture_output=True, text=True).stdout.split()
+    numbered = [(int(m[1]), tag) for tag in tags if (m := re.fullmatch(re.escape(slug) + r"-v([1-9][0-9]*)", tag))]
+    for _, tag in sorted(numbered, reverse=True):
+        result = subprocess.run(git + ["show", f"refs/tags/{tag}:{path}"], capture_output=True)
+        if result.returncode == 0:
+            yield result.stdout

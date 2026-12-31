@@ -46,7 +46,7 @@ ANALYTICS_TOKEN = "def81e7808e74f5892703cd1e4f68521"
 STYLE = """:root{color-scheme:light dark}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:light-dark(#fdfbf3,#121212);font-size:18px;line-height:1.5}
-main{max-width:42rem;padding:1rem 1.125rem 3rem}
+main{max-width:42rem;padding:1rem 1.4rem 3rem}
 h1{font-size:1.8rem;line-height:1.2;margin:.5rem 0}
 h2{font-size:1.3rem;line-height:1.3}
 h1,p,li,code,a{overflow-wrap:anywhere}
@@ -54,7 +54,8 @@ a{text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}
 hr{margin:1.25rem 0}
 .mascot{margin:0}.mascot img{display:block;width:100px;height:100px}
 .papers{list-style:none;padding:0}.papers li{margin:0 0 1.1rem}.papers li div{font-size:17px}
-h3{font-size:1.1rem;margin:2rem 0 1rem}
+h3{font-size:1.1rem;margin:1.5rem 0 1rem}
+.month{border-top:1px solid light-dark(#bbb,#555);margin-top:1.75rem}
 .category{font-style:italic}
 .filter select{font:inherit;max-width:100%}
 math[display="block"]{display:block;overflow-x:auto;padding:.25em 0}

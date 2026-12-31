@@ -1,6 +1,6 @@
 import unittest
 
-from build import FILTER_SCRIPT, category_filter, document
+from build import FILTER_SCRIPT, category_filter, display_name, document
 from check import Page, check_page
 
 
@@ -12,6 +12,10 @@ class CategoryTests(unittest.TestCase):
             self.assertIn(option, menu)
         self.assertEqual(menu.count("<option"), 3)
         self.assertIn(".papers li:not(.number-theory)", style)
+
+    def test_author_is_shown_given_name_first(self):
+        self.assertEqual(display_name("Doe, Jane A."), "Jane A. Doe")
+        self.assertEqual(display_name("Example Collaboration"), "Example Collaboration")
 
     def test_only_the_exact_filter_script_is_accepted(self):
         menu, style = category_filter([{"category": "Geometry"}])

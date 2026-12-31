@@ -72,6 +72,7 @@ PAPER_STYLE = """
 FIGURE_STYLE = """
 .paper-figure{margin:1.5rem 0}
 .paper-figure img{display:block;max-width:100%;height:auto;background:light-dark(transparent,white)}
+@media(prefers-color-scheme:light){.paper-figure img{mix-blend-mode:multiply}}
 .paper-figure figcaption{font-size:.9rem;margin-top:.5rem}"""
 
 
@@ -156,6 +157,12 @@ addEventListener("hashchange", read);
 menu.addEventListener("change", () => history.replaceState(null, "",
   menu.value === "all" ? location.pathname + location.search : "#" + menu.value));
 })()"""
+
+
+def display_name(author):
+    """Turn Zenodo's "Family, Given" into "Given Family" for the page; citation tags keep Zenodo's form."""
+    family, comma, given = author.partition(", ")
+    return f"{given} {family}" if comma else author
 
 
 def hexagon_url(paper):
@@ -307,7 +314,7 @@ def build(checkout, output, base_url, manifest):
         abstract, kept_credit = paper_abstract(paper["abstract"])
         credits += kept_credit
         body = ('<nav class="links" aria-label="Site"><a href="../../">All papers</a></nav>'
-                f'<h1>{html.escape(title)}</h1><p class="authors">{html.escape("; ".join(paper["authors"]))}</p>'
+                f'<h1>{html.escape(title)}</h1><p class="authors">{html.escape(", ".join(map(display_name, paper["authors"])))}</p>'
                 f'{published}{updated}<p class="links">{pdf_link}</p><p class="links">{doi_link}{hexagon_link}{code_link}</p><hr>'
                 '<section class="paper-summary" aria-labelledby="paper-summary-heading">'
                 '<h2 id="paper-summary-heading">In short</h2>'

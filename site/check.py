@@ -384,7 +384,7 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
                 raise ValueError(f"{relative_figure}: {error}") from error
             expected_files.add(relative_figure)
         visible = normal(" ".join(page.body))
-        require(all(normal(author) in visible for author in paper["authors"]), "Missing visible author in " + label)
+        require(all(normal(build.display_name(author)) in visible for author in paper["authors"]), "Missing visible author in " + label)
         expected_links = ["../../", slug + ".pdf", doi_url]
         if paper.get("hexagon_id"):
             expected_links.append(build.hexagon_url(paper))

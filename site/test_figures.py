@@ -45,6 +45,15 @@ class FigureTests(unittest.TestCase):
         self.assertEqual(page.captions, [self.entry["caption"]])
         self.assertEqual((self.output / FIGURE_FILE).read_bytes(), SVG)
 
+    def test_entry_without_path_uses_the_site_folder(self):
+        drawn = self.root / "site" / "figures" / "example.svg"
+        drawn.parent.mkdir(parents=True)
+        drawn.write_bytes(SVG)
+        del self.entry["path"]
+        page = Page("<body>" + self.render({"example": self.entry}) + "</body>")
+        self.assertEqual(page.captions, [self.entry["caption"]])
+        self.assertEqual((self.output / FIGURE_FILE).read_bytes(), SVG)
+
     def test_unlisted_svg_is_omitted(self):
         self.approved.write_bytes(SVG)
         self.assertEqual(self.render({}), "")

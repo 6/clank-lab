@@ -1,7 +1,7 @@
 import Std
 
-/- Statement and reduction only. Use the real field for R.
-   Neither analytic input below has a Lean proof here. -/
+/- This file reduces the claim over R to two analytic inputs.
+   For R = ℝ, Graham.Full.realInputs in Full.lean proves both. -/
 open Lean.Grind Std
 namespace Graham
 variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R]

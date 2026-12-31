@@ -4,6 +4,13 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## long-right-triangles v2 (December 31, 2026)
+
+- Lean now proves both inputs to the main theorem.
+- Version 1 assumed the rearrangement inequality of Christ and Iliopoulou.
+- The title has changed. Version 1 was called "Some right triangle is monochromatic in every 3-coloring of the plane: a proposed disproof of Graham's conjecture".
+- The theorem is now called `Graham.Full.monochromatic`. The mathematics is unchanged.
+
 ## newman-zeros v1 (December 31, 2026)
 
 - Proves the exclusion in Hare and Jankauskas's Conjecture 2.5 for Newman polynomials with no zeros on the unit circle. Together with their existence theorems this classifies the possible counts from two to two fewer than the degree for every degree at least 21.

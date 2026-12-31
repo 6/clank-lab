@@ -69,7 +69,8 @@ class FetchRetryTest(unittest.TestCase):
                 self.assertEqual(zenodo.fetch(API_URL), [])
                 self.assertEqual(urlopen.call_count, 2)
         self.assertEqual(self.pauses(), [1] * 8 + [60])
-        self.assertEqual(self.stderr.getvalue().count("\n"), len(errors))
+        # Python may add its own warnings to stderr, so count only the retry messages.
+        self.assertEqual(self.stderr.getvalue().count("Retrying "), len(errors))
 
     def test_body_timeout_restarts_request(self):
         urlopen = self.opener(Response(TimeoutError(TIMEOUT)), Response(b"[]"))

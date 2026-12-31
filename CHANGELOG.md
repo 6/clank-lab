@@ -10,6 +10,7 @@ Zenodo records.
 - Version 1 assumed the rearrangement inequality of Christ and Iliopoulou.
 - The title has changed. Version 1 was called "Some right triangle is monochromatic in every 3-coloring of the plane: a proposed disproof of Graham's conjecture".
 - The theorem is now called `Graham.Full.monochromatic`. The mathematics is unchanged.
+- Zenodo: [10.5281/zenodo.25836700](https://doi.org/10.5281/zenodo.25836700)
 
 ## newman-zeros v1 (December 31, 2026)
 

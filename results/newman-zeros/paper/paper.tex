@@ -1,0 +1,410 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{pdfauthor={Peter Graham},
+  pdftitle={Proof of a conjecture of Hare and Jankauskas on counting zeros of Newman polynomials}}
+\newtheorem{connectingstep}{Connecting step}
+\newtheorem{proposition}{Proposition}
+\newcommand{\tr}{^{\mathsf T}}
+\title{Proof of a conjecture of Hare and Jankauskas on counting zeros of Newman polynomials}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For $n\ge21$ with residue $1,7,15,21,25$ or $27$ modulo $30$,
+no polynomial of degree $n$ with coefficients $0$ or $1$, constant
+term $1$ and no zero on the unit circle has exactly two zeros in
+the open unit disk, counted with multiplicity.
+Reversal also rules out exactly $n-2$ such zeros.
+Together with the constructions of Hare and Jankauskas, this proves
+their conjecture that these are the only exceptions among counts
+$2$ through $n-2$ for Newman polynomials of all degrees $n\ge21$
+with no zero on the unit circle.
+We use the Schur--Cohn quadratic form to restrict both ends of the
+coefficient sequence to eventually periodic patterns.
+By inserting coordinates, we extend vectors that rule out early
+departures from these patterns to rule out arbitrarily late ones.
+Lean checks this reduction to finitely many tests, which two
+independent programs verify in exact arithmetic.
+
+This work has not yet been reviewed by experts. The proofs, computations,
+Lean formalizations, code and text across this series of AI-assisted
+mathematics papers were produced by AI models from OpenAI, Anthropic
+and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 11R09, 26C10. \textit{arXiv subject:} math.NT.
+
+\section{Introduction}
+
+A Newman polynomial is a polynomial
+$f(z)=\sum_{i=0}^n a_i z^i$ with $a_i\in\{0,1\}$ and $a_0=a_n=1$.
+Call $(k,n)$ admissible if some such $f$ has no zero on the unit circle
+and exactly $k$ zeros in the open unit disk, counted with multiplicity.
+For example, in degree $21$ all counts from $3$ to $18$ occur, but
+$2$ and $19$ do not.
+
+Put $E=\{1,7,15,21,25,27\}$ and write $n\bmod 30$ for the least
+nonnegative residue. Hare and Jankauskas~\cite[Theorems 2.1, 2.3, 2.4
+and Conjecture 2.5]{HJ} proved admissibility for $3\le k\le n-3$
+when $n\ge7$. For $k=2,n-2$ they proved it for $3\le n\le20$ and for
+$n>20$ with $n\bmod 30\notin E$. For $2\le k\le n-2$ they found all exceptions
+through degree $35$. They conjectured that for $n\ge21$ and $2\le k\le n-2$,
+$(2,n)$ and $(n-2,n)$ with $n\bmod 30\in E$ ``form the complete set''
+of exceptions.
+
+We prove the missing exclusions (Theorem~\ref{thm:main}) and deduce
+the classification (Theorem~\ref{thm:classification}). Both use the
+finite checks in Proposition~\ref{prop:checks}.
+
+\begin{connectingstep}[Theorem 1]\label{thm:main}
+If $n\ge21$ and $n\bmod 30\in E$, neither $(2,n)$ nor $(n-2,n)$
+is admissible.
+\textup{This follows by applying Proposition~\ref{prop:exclusion}
+to the tests verified in Proposition~\ref{prop:checks}.}
+\end{connectingstep}
+
+\begin{connectingstep}[Theorem 2]\label{thm:classification}
+For $n\ge21$ and $2\le k\le n-2$, the pair $(k,n)$ fails to be
+admissible if and only if $n\bmod 30\in E$ and $k\in\{2,n-2\}$.
+\textup{Apply Proposition~\ref{prop:classification} with
+Proposition~\ref{prop:checks} and Theorems 2.1 and 2.3 of Hare and Jankauskas.}
+\end{connectingstep}
+
+\paragraph{Proof idea.}
+Suppose $n$ is as in Theorem~\ref{thm:main} and a Newman polynomial
+$f$ of degree $n$ has no zero on the unit circle and exactly two zeros
+in the open unit disk, counted with multiplicity.
+Its Schur--Cohn form is nonsingular with two negative eigenvalues.
+The end coefficients alone can force the form to be nonpositive on a
+three-dimensional subspace, a contradiction. For $n\ge71$ the initial
+test restricts the first 56 bit pairs to prefixes of eventually periodic
+patterns.
+We must rule out a first departure at any position $56\le k\le n-16$.
+A common multiplier reduces the pattern to two polynomials of degree
+at most eight, leaving a gap of zeros before the proposed departure.
+We can lengthen the gap while preserving nonpositivity on a
+three-dimensional subspace, so only bounded gaps need testing.
+Overlap then forces $f(-1)\le0$, whereas
+our hypotheses imply $f(-1)>0$.
+
+\section{Reduction to finite tests}\label{sec:reduction}
+
+\begin{proposition}\label{prop:exclusion}
+Assume conditions (S) and (I) of Section~\ref{sec:ends} and (D) of Section~\ref{sec:gap}.
+If $n\ge21$ and $n\bmod 30\in E$, neither $(2,n)$ nor $(n-2,n)$
+is admissible.
+\end{proposition}
+
+Suppose first that $(2,n)$ is admissible under these hypotheses.
+Fix a polynomial $f$ witnessing this and put $b_i=a_{n-i}$.
+We have $f(-1)>0$. Indeed $f(0)=1$, there are no positive real zeros,
+and nonreal zeros occur in conjugate pairs. Thus the number of zeros in $(-1,0)$ is even, counting multiplicity.
+
+\subsection{A test on both ends}\label{sec:test}
+
+The reciprocal $f^*(z)=z^n f(1/z)$ is coprime to $f$. Otherwise their
+monic gcd over $\mathbb Q$ is integral and its roots are closed under
+inversion with multiplicity. Let $d$ count the roots of the gcd inside the
+disk, with multiplicity. Then $1\le d\le2$ and the gcd has degree $2d$.
+The quotient of $f$ by the gcd has
+positive degree and constant term $\pm1$. The product of its root
+moduli is one, so at least one of its roots is inside. Hence $d=1$.
+The roots of the gcd are then real, since a nonreal conjugate pair
+related by inversion would lie on the circle. Write them as $r,1/r$
+with $|r|>1$. For $|z|\ge2$ the leading term dominates the sum of the
+other terms in modulus, so $|r|<2$. This gives
+$2<|r+1/r|<5/2$, impossible for an integer.
+
+For two binary strings $a,b$ of length at least $j$, call the sequence
+of bit pairs $(a_i,b_i)$ for $0\le i<j$ the length-$j$ prefix. For any two integer strings put
+\[
+ T_j(a)_{il}=\begin{cases}a_{i-l}&l\le i,\\0&l>i,\end{cases}
+ \qquad H_j=T_j(a)T_j(a)\tr-T_j(b)T_j(b)\tr,\quad 0\le i,l<j.
+\]
+For our two ends the Schur--Cohn form $H_n$ is nonsingular with two
+negative eigenvalues. To see the sign convention, $H_n$ is the coefficient
+matrix in $z,\bar w$ of
+\[
+ \frac{f(z)\overline{f(w)}-f^*(z)\overline{f^*(w)}}{1-z\bar w}
+ =\sum_{i=1}^n (|r_i|^2-1)P_i(z)\overline{P_i(w)},
+ \qquad P_i(z)=\prod_{l<i}(z-r_l)\prod_{l>i}(1-\bar r_l z),
+\]
+where $r_1,\ldots,r_n$ are the roots. The equality follows by telescoping
+the products. In a relation among the $P_i$, evaluation at $r_1$
+kills all terms except the first, by coprimality and reality of $f$.
+Divide the remaining relation by $z-r_1$ and repeat. Thus the $P_i$
+are independent even for repeated roots, proving the assertion by
+congruence.
+
+Consequently no $H_j$ for $j\le n$ can be nonpositive on a
+three-dimensional subspace, since it is a leading submatrix of $H_n$.
+A certificate at length $j$ is a $j\times3$ real
+matrix $P$ satisfying
+\[
+ \det(P\tr P)>0,\qquad P\tr H_j P\ \text{diagonal with each diagonal entry}\ \le0.
+\]
+We say a pair is \emph{rejected through length $N$} if it has such a
+certificate at some $j\le N$. Its columns are independent, and extending
+them by zeros works for every continuation.
+
+\subsection{The possible ends}\label{sec:ends}
+
+The first four words $(u,x,v,y)$ in each row of Appendix~\ref{app:rows} prescribe two
+infinite words $uxxx\cdots$ and $vyyy\cdots$. Read them as series
+$U,V$ in increasing order of exponent. The two repeating blocks have the same
+length $p=|x|=|y|$. For rows 0 and 1 we also allow the shifted pair
+$(1+z^d)(U,V)$ for every positive odd integer $d$. The original series
+are supported on even exponents, so these sums are binary. For example,
+row 0 starts with $U=1+z^2+z^6+z^{10}+\cdots$ and $V=1$.
+Let $G_j$ consist of the length-$j$ prefixes of these sequences of bit pairs.
+
+Our first two conditions are as follows.
+\begin{itemize}
+\item[(S)] For every Newman polynomial of degree $21\le n\le70$ with
+$n\bmod30\in E$, its coefficients paired with their reversal are
+rejected through length $n$ or its value at $-1$ is nonpositive.
+\item[(I)] Every binary prefix of length 71 starting with $(1,1)$
+is rejected through length 71 or begins with a member of $G_{56}$.
+\end{itemize}
+For our polynomial no rejection is possible by Section~\ref{sec:test}.
+Thus (S) rules out $n\le70$ since $f(-1)>0$. For $n\ge71$, (I) gives
+the length-56 prefix in $G_{56}$.
+
+\subsection{Normalizing a departure}
+
+Suppose the length-$k$ prefix belongs to $G_k$ but the length-$(k+1)$
+prefix does not belong to $G_{k+1}$, where $56\le k\le n-16$.
+Choose any pattern representing the length-$k$ prefix.
+If there is no shift or it starts at
+$d\ge k$, call the prefix plain and set $d=0$. Otherwise the prefix
+is shifted and $0<d<k$.
+The bit pair at index $k$ differs from the prediction. For a plain prefix
+of row 0 or 1 with $k$ odd, the bit pair $(1,1)$ is also impossible, since it starts a
+shift at $k$.
+
+Let $D=1$ in the plain case and $D=1+z^d$ otherwise. Multiply $f$ and $f^*$ by $M=(1-z^p)/D$. This replaces $H_j$ by
+$T_j(M)H_j T_j(M)\tr$, an invertible congruence since $M(0)=1$.
+Modulo $z^{k+16}$ the resulting pair is
+\[
+ (A+z^kR,B+z^kS),\qquad (A,B)=(1-z^p)(U,V).
+\]
+Here $A,B$ have degree at most eight. Form two polynomials whose
+coefficients, indexed from zero, are the actual minus predicted bits
+at positions $k$ through $k+15$. Multiplying them by $M$ modulo
+$z^{16}$ gives $R,S$.
+
+For now let $L$ be any positive multiple of $p$. Put $\ell=56+((k-56)\bmod L)$. Take $d'=d$ for $d<16$.
+Otherwise choose $d'\in\{17,19\}$ congruent to $d$ modulo four.
+If the same 16 actual bit pairs are used at $\ell$
+with shift $d'$, we get exactly the same $R,S$. Indeed $p\mid L$, and
+the unshifted parts are already periodic. For a shifted prefix $p=4$,
+and both $k-d$ and $\ell-d'$ are at least one, where periodicity has
+begun. The option of starting a shift is preserved, and the multiplier
+is unchanged modulo $z^{16}$.
+
+\subsection{Lengthening the gap}\label{sec:gap}
+
+We show how to carry a certificate for the normalized pair from gap
+position $\ell$ to position $k$. For $t\ge56$ and a vector $w$ of
+length $t+16$, extended by zeros, put
+\[
+ F_i(A,R,t,w)=\sum_{h=0}^8 A_h w_{i+h}+\sum_{h=0}^{15}R_h w_{i+t+h}.
+\]
+The normalized form at $t$ is
+$\sum_{i\ge0}(F_i(A,R,t,w)^2-F_i(B,S,t,w)^2)$.
+Insert $L$ coordinates just before $w_{24}$, keeping the old entries
+in order, to form $w'$. For $i<16$ the low indices end at 23 and the
+high indices move by $L$, so replacing $(t,w)$ by $(t+L,w')$ preserves
+these terms. For $i\ge16$ the high entries vanish. All terms from
+$i=24$ onwards reappear unchanged starting at $24+L$.
+
+The local sum is the sum over $16\le i<24$ of the differences of
+squares above with $R=S=0$. Its counterpart after insertion runs
+over $16\le i<24+L$. We allow either no restriction on a sequence $w$
+or the single constraint
+\[
+ w_{24}-w_{25}+w_{27}-w_{28}=0.
+\]
+
+\noindent\textbf{(D)} For each row there exist a multiple $L$ of $p$
+with $1\le L\le30$, a real linear map from real sequences to real
+sequences whose first $L$ output entries are inserted, and a choice
+of restriction as above, satisfying both requirements below.
+\begin{itemize}
+\item For every real sequence satisfying the restriction, insertion
+preserves the local sum and the restriction.
+\item For each $56\le\ell<56+L$ allow $d'=0$ and, in rows 0 and 1,
+also every positive odd $d'\le19$. For each such $d'$ consider
+all strings of 16 bit pairs starting at $\ell$. Omit those beginning
+with the predicted pair and, if $d'=0$ in row 0 or 1 with $\ell$ odd,
+also those beginning with $(1,1)$.
+In every other case the normalized pair
+$(A+z^\ell R,B+z^\ell S)$ obtained from these bits at $\ell$ with
+shift $d'$ is rejected through length $\ell+16$ by columns satisfying
+the restriction after zero extension.
+\end{itemize}
+
+Choose these data for our row. The insertion is injective since
+deleting the inserted entries recovers $w$. Thus it carries any
+nonpositive three-space satisfying the restriction to another such
+space for the form with the longer gap.
+By (D) we can take the three certificate columns for our normalized
+departure and pad them by zeros to length $\ell+16$. After $(k-\ell)/L$ insertions, congruence gives
+a three-dimensional subspace on which $H_{k+16}$ is nonpositive.
+Since $k+16\le n$, this contradicts Section~\ref{sec:test}.
+Thus no first departure occurs for $56\le k\le n-16$. Starting
+from the length-56 prefix in Section~\ref{sec:ends}, induction gives
+that the length-$(n-15)$ prefix belongs to $G_{n-15}$.
+
+\subsection{The overlap}
+
+For $16\le i\le n-16$ the two prescriptions must agree at $a_i=b_{n-i}$.
+For a plain prefix we are past both initial strings. For each residue
+of $n$ modulo $120$ reducing into $E$, compare the two periodic bits for
+$i=16,\ldots,23$. This covers a full period since $p\le8$ and $p\mid120$. The table leaves just
+row 14, which forces $f=1+z+z^3+\cdots+z^n$ since $n$ is odd.
+This contradicts $f(-1)>0$.
+
+For a shifted prefix choose $j=17$ or $19$ so that $n-j\equiv2\pmod4$.
+Then $b_j=a_{n-j}=1$ by the even part of $U$, so $d\le j$.
+Every even index $i$ with $a_i=1$ now gives an odd index $i+d\le n$
+with $a_{i+d}=1$. For $i<16$ this follows from the front pattern
+since $i+d\le34$. Otherwise $b_{n-i}=1$ is at an odd index of the
+back pattern, so it comes from the even index $n-i-d$ of $V$.
+Thus $b_{n-i-d}=1$ as claimed. This injection gives $f(-1)\le0$,
+again impossible.
+
+Finally inversion sends the roots of $f$ to those of $f^*$ with
+multiplicity. There are no zeros at zero or on the circle, so reversal
+interchanges counts $2$ and $n-2$. \hfill$\square$
+
+\begin{proposition}\label{prop:classification}
+Assume conditions (S) and (I) of Section~\ref{sec:ends} and (D) of Section~\ref{sec:gap}.
+Assume also Theorems 2.1 and 2.3 of Hare and Jankauskas.
+For $n\ge21$ and $2\le k\le n-2$, the pair $(k,n)$ fails to be
+admissible if and only if $n\bmod 30\in E$ and $k\in\{2,n-2\}$.
+\end{proposition}
+
+\begin{proof}
+Proposition~\ref{prop:exclusion} rules out the stated pairs. Hare and
+Jankauskas give every other pair in the range by Theorem 2.1 for
+$3\le k\le n-3$ and Theorem 2.3 for the two remaining counts.
+\end{proof}
+
+\section{Verification and reproducibility}\label{sec:check}
+
+\begin{proposition}\label{prop:checks}
+Conditions (S), (I) and (D) hold. In (D) one may take the lengths
+and recurrences in Appendix~\ref{app:rows} and impose the constraint
+only in row 15. Both searches give integer certificates, and every
+departure branch ends by the tenth bit pair.
+\end{proposition}
+
+\begin{proof}
+Start with $(1,1)$ and discard a prefix when given a certificate.
+At each remaining prefix of length $j$ make the following checks
+and, if $j<71$, try all four next bit pairs.
+For $21\le j\le70$ with $j\bmod30\in E$ and $a_i=b_{j-i}$ for
+$1\le i<j$, append a final $1$ to $a$ and check that its alternating
+sum is nonpositive. This gives (S). At length 71 check membership
+of the length-56 prefix in $G_{56}$ for (I).
+
+For (D) check $p\mid L$ and $1\le L\le30$ in each row. For the
+tabulated $q(z)=\sum_{h=0}^g q_h z^h$, start with $s_i=w_{24+i}$
+for $0\le i<g$ and use $\sum_{h=0}^g q_h s_{i+h}=0$ for $i\ge0$.
+Insert $s_0,\ldots,s_{L-1}$, all zero if $g=0$. This map is linear
+with integer coefficients since $|q_g|=1$. Compare the local sums
+as symmetric matrices in $w_{16},\ldots,w_{31}$. In row 15 eliminate
+$w_{24}$ by the constraint and check that insertion preserves it.
+For each $\ell,d'$ in (D) try all allowed first pairs. After $h$ pairs
+test for a certificate at length $\ell+h$ using the first $h$
+correction coefficients and enforcing the column restriction.
+If necessary try all four next pairs. Each certificate covers every
+completion to 16 pairs since later bits cannot alter these coefficients.
+
+Independent Python and C++ checkers reconstruct both trees, checking
+all continuations, the matrix products and determinants, and the
+22 insertion identities in exact arithmetic. They agree on 106,691
+discarded prefixes in the first tree and 5,360 in the second.
+The short cases include degrees $21,25,27,31$.
+\end{proof}
+
+In \texttt{Endpoint.lean}, \texttt{HJ.exclusion} and
+\texttt{HJ.classification} prove Propositions~\ref{prop:exclusion}
+and~\ref{prop:classification} respectively. Both take
+\texttt{HJ.Cases.Inputs} as a hypothesis. Its three fields \texttt{short}, \texttt{initial} and \texttt{cases}
+are (S), (I) and (D), respectively.
+The classification also takes \texttt{HJ.Cited}, the two existence
+theorems. In both statements \texttt{HJ.admissible} counts complex
+roots of modulus less than one with multiplicity and requires
+nonvanishing on the circle. The proofs use only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. Lean checks the
+reduction, including overlap and reversal. The correspondence between
+programs and hypotheses was checked by inspection. Lean proves neither
+that correspondence nor the cited theorems. The applications of
+Proposition~\ref{prop:checks} in Theorems~\ref{thm:main}
+and~\ref{thm:classification} are outside Lean.
+
+The \href{https://github.com/6/clank-lab/tree/newman-zeros-v1/results/newman-zeros}{accompanying files}
+give instructions under ``Check it.'' The certificate replay including negative tests
+took about 37 CPU seconds and Lean with cached dependencies about 75.
+
+\begin{thebibliography}{1}
+\bibitem{HJ}
+K.~G. Hare and J.~Jankauskas,
+\href{https://doi.org/10.1090/mcom/3570}{On Newman and Littlewood
+polynomials with a prescribed number of zeros inside the unit disk},
+\emph{Math. Comp.} \textbf{90} (2021), 831--870.
+Numbering follows \href{https://arxiv.org/abs/1910.13994v1}{arXiv:1910.13994v1}.
+\end{thebibliography}
+
+\clearpage
+\begin{appendices}
+\section{Pairs of words and insertion rules}\label{app:rows}
+
+The words $u,v$ start at index zero. Repeat $x,y$ immediately after
+them. The last two columns give the insertion length and the polynomial
+of the recurrence. Rows 0 and 1 also allow a copy shifted by a
+positive odd number of positions (Section~\ref{sec:ends}).
+Our insertion for row 15 uses the constraint in Section~\ref{sec:gap}.
+
+\begin{center}
+\begin{tabular}{rllllrl}
+\toprule
+Row & $u$ & $x$ & $v$ & $y$ & $L$ & $q(z)$\\
+\midrule
+0 & \texttt{1} & \texttt{0100} & \texttt{1} & \texttt{0000} & 4 & $1$\\
+1 & \texttt{1} & \texttt{0100} & \texttt{1} & \texttt{0001} & 4 & $1-z^4$\\
+2 & \texttt{1} & \texttt{01100} & \texttt{1} & \texttt{00000} & 10 & $1+z$\\
+3 & \texttt{1} & \texttt{0110} & \texttt{1} & \texttt{0000} & 12 & $1+z^3$\\
+4 & \texttt{1} & \texttt{011100} & \texttt{1} & \texttt{000000} & 6 & $1+z+z^2$\\
+5 & \texttt{1} & \texttt{0110} & \texttt{1} & \texttt{0011} & 4 & $1-z^4$\\
+6 & \texttt{1} & \texttt{01100} & \texttt{1} & \texttt{10001} & 5 & $1-z^5$\\
+7 & \texttt{1} & \texttt{011100} & \texttt{1} & \texttt{110001} & 6 & $1-z^6$\\
+8 & \texttt{1} & \texttt{10010} & \texttt{1} & \texttt{00000} & 30 & $1+z^3$\\
+9 & \texttt{110} & \texttt{01} & \texttt{100} & \texttt{00} & 12 & $1-z^2+z^4$\\
+10 & \texttt{110} & \texttt{01} & \texttt{100} & \texttt{01} & 2 & $1-z^2$\\
+11 & \texttt{1} & \texttt{10010} & \texttt{1} & \texttt{00101} & 5 & $1-z^5$\\
+12 & \texttt{1} & \texttt{10} & \texttt{1} & \texttt{00} & 2 & $1$\\
+13 & \texttt{1101} & \texttt{10} & \texttt{1001} & \texttt{00} & 2 & $1$\\
+14 & \texttt{1} & \texttt{10} & \texttt{1} & \texttt{01} & 2 & $1-z^2$\\
+15 & \texttt{1101} & \texttt{10} & \texttt{1010} & \texttt{10} & 6 & $1-z^2+z^3-z^5$\\
+16 & \texttt{1} & \texttt{11010010} & \texttt{1} & \texttt{00000000} & 24 & $1+z^2+z^3+z^5$\\
+17 & \texttt{1} & \texttt{110} & \texttt{1} & \texttt{000} & 6 & $1+z$\\
+18 & \texttt{11} & \texttt{100} & \texttt{10} & \texttt{010} & 6 & $1+z-z^3-z^4$\\
+19 & \texttt{1} & \texttt{11010010} & \texttt{1} & \texttt{01101001} & 8 & $1-z^8$\\
+20 & \texttt{11} & \texttt{100} & \texttt{11} & \texttt{000} & 3 & $1$\\
+21 & \texttt{1} & \texttt{110} & \texttt{1} & \texttt{101} & 3 & $1-z^3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{appendices}
+\end{document}

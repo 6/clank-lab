@@ -27,7 +27,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: results/long-right-triangles/lean
+        working-directory: results/long-right-triangles/lean/finite
     outputs:
       reused: ${{ steps.lean_passed.outputs.reused }}
       build: ${{ steps.lean_passed.outputs.build }}
@@ -128,9 +128,14 @@ jobs:
         if: steps.lean_passed.outputs.reused != 'true'
         run: lake exe cache get
 
-      - name: Build the conditional theorem and supporting lemmas
+      - name: Build Theorem 1 and supporting lemmas
+        if: steps.lean_passed.outputs.reused != 'true'
+        run: lake build graham/Graham Finite
+
+      - name: Check the specialization of Lemma 4
         id: lean_build
         if: steps.lean_passed.outputs.reused != 'true'
+        working-directory: results/long-right-triangles/lean/check
         run: lake build
 
       - name: Record the passed Lean build

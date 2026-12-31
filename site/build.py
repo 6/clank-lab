@@ -67,7 +67,8 @@ math[display="block"]{display:block;overflow-x:auto;padding:.25em 0}
 
 PAPER_STYLE = """
 .publication-date,.update-date{margin:0}
-.paper-pdf{font-weight:bold}"""
+.paper-pdf{font-weight:bold}
+.abstract-text{overflow-x:auto;overflow-y:hidden}"""
 
 FIGURE_STYLE = """
 .paper-figure{margin:1.5rem 0}

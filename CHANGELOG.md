@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## newman-zeros v1 (December 31, 2026)
+
+- Proves the exclusion in Hare and Jankauskas's Conjecture 2.5 for Newman polynomials with no zeros on the unit circle. Together with their existence theorems this classifies the possible counts from two to two fewer than the degree for every degree at least 21.
+- Lean checks the reduction. Two programs check the finite certificates. This work has not yet been reviewed by experts.
+
 ## griggs-nesting v1 (December 30, 2026)
 
 - Proves that every rank-3 normalized matching poset with level sizes (r0, r1, r2, r0) and r0 < r1 < r2 admits a nested chain decomposition whenever an integer multiple q*r0 lies in [r1, r2], improving earlier multiplicative peak bounds (r2 > r0*r1 and its gcd refinement) to the additive gap bound r2 >= r1 + r0 - 1.

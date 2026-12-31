@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb N}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb R}}
+\DeclareUnicodeCharacter{2124}{\ensuremath{\mathbb Z}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\hypersetup{pdfauthor={Peter Graham},
+  pdftitle={Density shifts that are not sofic: an answer to a question of Destombes}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\title{Density shifts that are not sofic: an answer to a question of Destombes}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider the ways to mark cells of the $d$-dimensional integer grid so that
+every cube of side $n$, for every $n$, contains at most $n^a$ marked cells.
+We prove that this density shift is not sofic for every $d\ge2$ and every
+real $a$ with $d-1<a<d$, so no finite set of local rules, even with finitely
+many auxiliary colors, enforces the bound. The planar case $a=3/2$ answers a
+question of Destombes, who proved that planar density shifts are sofic for
+$a<1$ computable from above. Callard, Guillon, Paviet Salomon and Vanier
+extended that theorem to $a<d-1$ for every $d\ge2$, so $d-1$ is the threshold
+among the exponents below $d$ that are computable from above. The proof hides
+many independent pairs of bits, one bit of each pair inside a box and the
+other outside, so that the counting rule fails as soon as both bits of a pair
+are $1$. There are more pairs than the boundary of the box can keep track of.
+The theorem is proved in Lean from the definitions.
+
+This work has not yet been reviewed by experts.
+The proofs, Lean formalization and text were produced by AI models from
+OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+
+\section{Introduction}
+
+A set of configurations on $\Z^d$ over a finite alphabet is a \emph{shift
+of finite type} if it is defined by finitely many forbidden finite patterns,
+and it is \emph{sofic} if it is the image of a shift of finite type under a
+block code, a map that computes the symbol at each cell from the symbols in a
+finite window around it, by the same rule at every cell. A sofic shift is
+effective, meaning that an algorithm can list a defining set of forbidden
+finite patterns, but effective shifts need not be sofic
+\cite[Section~2.3]{cgpv}. For real $a>0$ let
+\[
+  S_a^{(d)}=\bigl\{x\in\{0,1\}^{\Z^d}:\ \text{every cube of side $n$ contains
+  at most $n^a$ ones, for all $n\ge1$}\bigr\},
+\]
+where cubes are translates of $\{0,\dots,n-1\}^d$. This is the \emph{density
+shift} of exponent $a$. Destombes \cite[Th\'eor\`eme~4]{destombes} proved that
+$S_a^{(2)}$ is sofic for every $a<1$ that is computable from above, that is,
+the limit of a computable decreasing sequence of rational numbers. The proof
+relies on squares of side $n$ having descriptions shorter than $n$, here the
+list of their ones. Destombes asks whether the shift
+that forbids more than $N^{1.5}$ ones in a square of side $N$ is sofic
+\cite[Question~2]{destombes}, and says that the methods developed there do not
+seem to settle this directly in either direction.
+
+\begin{theorem}\label{thm:main}
+For every integer $d\ge2$ and every real $a$ with $d-1<a<d$, the density
+shift $S_a^{(d)}$ is not sofic.
+\end{theorem}
+
+The case $d=2$, $a=3/2$ answers the question in the negative. Callard,
+Guillon, Paviet Salomon and Vanier \cite[Theorem~4.14]{cgpv} proved that for
+$a<d-1$ every effective shift in $\{0,1\}^{\Z^d}$ with $O(n^a)$ ones in each cube
+of side $n$ is sofic. This covers $S_a^{(d)}$ when $a<d-1$ is computable from above.
+Indeed, let an algorithm compute rational numbers $q_1\ge q_2\ge\cdots$ with
+limit $a$. A cube of side $n$ has more than $n^a$ ones exactly when it has more
+than $n^{q_k}$ ones for some $k$, and an algorithm can list the patterns of the
+second kind, so $S_a^{(d)}$ is effective (for $d=2$ see
+\cite[Remarque~12]{destombes}). Hence $d-1$ is the threshold among the
+exponents below $d$ that are computable from above. For $a\ge d$ the rule is empty
+and $S_a^{(d)}$ is the full shift. We do not treat $a=d-1$.
+
+Comparing the information inside a box with the size of its boundary is the
+usual way to show that a shift is not sofic. Destombes and Romashchenko
+\cite[Section~4.2]{dr} apply it to functions $E$ of the pattern in a box, with
+partially ordered values, such that each pattern $P$ has a surrounding that
+allows only patterns $P'$ with $E(P')\le E(P)$. Gladkov and Mitrofanov
+\cite[Theorem~3.15]{gm} state it as a bound on nondeterministic communication
+complexity. We use the same principle in Lemma~\ref{lem:glue}. What is
+new is Lemma~\ref{lem:tests}, which finds enough information in a shift
+defined by counting alone. The difficulty is that a single configuration has
+to respect the bound for cubes of every size, while exceeding it in one size
+as soon as two hidden bits are both $1$.
+
+\section{Disjointness tests}
+
+Let $S\subset\{0,1\}^{\Z^d}$, let $W=\{o,\dots,o+w-1\}^d$ be a cube of side $w$ on
+the diagonal, with $o\in\Z$ and $w$ a natural number, and let $I$ be a finite set. A
+\emph{family of $|I|$ disjointness tests across $W$} in $S$ consists of
+configurations $Z(x,y)$ for $x,y\in\{0,1\}^I$ such that inside $W$ the
+configuration $Z(x,y)$ does not depend on $y$, outside $W$ it does not depend
+on $x$, and
+\begin{itemize}
+\item[(i)] $Z(x,\bar x)\in S$ for every $x$, where $\bar x_i=1-x_i$;
+\item[(ii)] $Z(x,y)\notin S$ whenever $x_i=y_i=1$ for some $i\in I$.
+\end{itemize}
+
+\begin{lemma}\label{lem:glue}
+Let $S\subset\{0,1\}^{\Z^d}$. Suppose that for every natural number $C$ there
+are $w$ and a family of more than $Cw^{d-1}$ disjointness tests in $S$ across a cube of side
+$w$ on the diagonal. Then $S$ is not sofic.
+\end{lemma}
+
+\begin{proof}
+Suppose $S$ is sofic. After recoding, $S=\pi(X)$ for a letter-to-letter map
+$\pi$ and a shift $X$ over a finite alphabet $B$ that restricts only pairs of
+adjacent cells. Take a family of $|I|>2d\,|B|\,w^{d-1}$ tests across a cube $W$
+of side $w$ on the diagonal, and for each $x$ choose $Y_x\in X$ with $\pi(Y_x)=Z(x,\bar x)$. The cells of
+$W$ adjacent to its complement number at most $2dw^{d-1}$, so they carry at
+most $|B|^{2dw^{d-1}}<2^{|I|}$ patterns, and $Y_x$ and $Y_{x'}$ agree on them
+for some $x\ne x'$. Exchanging the two, we may assume $x_i=1$ and $x'_i=0$
+for some $i$. The configuration equal to $Y_x$ in $W$ and to $Y_{x'}$ outside
+satisfies every adjacency rule, so it lies in $X$. Its image is
+$Z(x,\overline{x'})$, which therefore lies in $S$. As $x_i=\overline{x'}_i=1$,
+this contradicts (ii).
+\end{proof}
+
+\begin{lemma}\label{lem:tests}
+Let $d\ge2$ be an integer and $a$ a real number with $d-1<a<d$. For every
+natural number $C$ there are $w$ and a family of more than $Cw^{d-1}$ disjointness tests in $S_a^{(d)}$ across a cube of side $w$ on the diagonal.
+\end{lemma}
+
+Theorem~\ref{thm:main} follows from the two lemmas. We describe the
+construction for Lemma~\ref{lem:tests}. Its complete proof is the one in Lean
+(Section~\ref{sec:lean}).
+
+\section{The construction}
+
+\paragraph{Outline for $d\ge3$.}
+Fix a large integer $m$ and let $E=m^d+1$. The lattice
+\[
+  \Lambda=\Bigl\{z\in\Z^d:\ E\ \text{divides}\ \textstyle\sum_{i=0}^{d-1}m^iz_i\Bigr\}
+\]
+has one point in any $E$ consecutive cells of a line parallel to an axis,
+and distinct points differ by at least $m$ in some coordinate. Choose a
+multiple $M$ of $E$ with $M^{d-a}$ slightly larger than $E$, so that a cube
+of side $M$ contains slightly more than $M^a$ points of $\Lambda$. Let $w=\rho E$ for a
+large constant $\rho$. Since $d-a<1$, we have $w/M\to0$ as $m\to\infty$.
+
+A \emph{switch} at $X$ is a set of $2^{d-1}$ cells of $X+\{0,1\}^d$. In state
+$1$ it consists of the cells $X+\delta$ with $|\delta|=\sum_i\delta_i$ even, in
+state $0$ of those with $|\delta|$ odd. The indicator function of state $1$
+minus that of state $0$ is
+\[
+  z\ \longmapsto\ \prod_{i=0}^{d-1}\bigl(\mathbf 1[z_i=X_i]-\mathbf 1[z_i=X_i+1]\bigr).
+\]
+Its sum over a cube is a product of $d$ factors, and the factor of coordinate
+$i$ is $0$ if the $i$-th side of the cube contains both or neither of $X_i$ and
+$X_i+1$. Hence a
+change of state alters the number of ones in a cube only if the cube contains
+exactly one cell of $X+\{0,1\}^d$, and then it alters it by one. We say that
+such a cube \emph{splits} the switch. If its side is at least $2$, the cell is
+one of its $2^d$ corners. Place a switch at each point of $\Lambda\cap[0,w-1)^d$.
+There are at least $(\rho-1)(w-1)^{d-1}$ of them, which exceeds $Cw^{d-1}$ once
+$\rho$ is large.
+
+Now let $P$ be an $M$-periodic configuration that has all switches in state $0$
+in the window $[0,w)^d$ and elsewhere has ones only at points of $\Lambda$. In the
+period $[0,M)^d$ it has no ones where at least two but not all coordinates are
+below $w$. Every slice $z_i=c$ of the period holds exactly
+$b=\lfloor\frac adM^{a-1}\rfloor$ ones if $c<w$, and at least $b$ plus a positive
+constant multiple of $M^{a-1}$ if $c\ge w$. The total is $\lfloor M^a\rfloor$ for odd $d$
+and $\lfloor M^a\rfloor-1$ for even $d$. Such a $P$ is obtained by deleting
+points of $\Lambda$ evenly.
+
+Let $Z(x,y)$ equal $P$ on $[0,M+w)^d$ and $0$ elsewhere, with the switches in
+$W=[M,M+w)^d$ reset to the states $x$ and those in $[0,w)^d$ reset to $y$, or to
+$\bar y$ if $d$ is odd (Figure~\ref{fig:support}). Take a cube $Q$ of side $s$
+inside the support. If $s\ge w$, then every coordinate is at most $M$ at the
+lowest cell of $Q$ and at least $w-1$ at the highest. So $Q$ can split a switch in
+$[0,w)^d$ only with its lowest cell and a switch in $W$ only with its highest
+cell.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\fill[gray!10] (0,0) rectangle (7,7);
+\fill[gray!38] (0,0) rectangle (1.4,1.4);
+\fill[gray!38] (5.6,5.6) rectangle (7,7);
+\draw (0,0) rectangle (7,7);
+\draw[gray] (1.4,0)--(1.4,7) (5.6,0)--(5.6,7) (0,1.4)--(7,1.4) (0,5.6)--(7,5.6);
+\draw[very thick] (0.8,0.5) rectangle (6.4,6.1);
+\fill (0.8,0.5) circle (3pt) (6.4,6.1) circle (3pt);
+\node[left] at (0,0.7) {switches $y$};
+\node[right] at (7,6.3) {switches $x$};
+\node at (3.5,3.3) {side $M$};
+\draw[<->] (0,-0.35)--(1.4,-0.35) node[midway,below] {$w$};
+\draw[<->] (0,7.35)--(5.6,7.35) node[midway,above] {period $M$};
+\end{tikzpicture}
+\caption{The support $[0,M+w)^d$ of $Z(x,y)$ for $d=2$. The two windows are
+translates of each other by $(M,M)$. If a square of side $M$ (thick) splits a
+switch at its lower left corner, then it splits the translated switch, which has
+the same index, at its upper right corner.}
+\label{fig:support}
+\end{figure}
+
+\emph{Side $M$.} Here $Q$ holds one full period of $P$, up to the changes of
+state at its lowest and highest cells. If the lowest cell is $X+(1,\dots,1)$, then
+the highest is $X+(M,\dots,M)$, and conversely. So if $Q$ splits a switch at $X$
+in $[0,w)^d$, it also splits the translated switch in $W$, which has the same
+index $i$, and conversely. In this case $Q$ contains
+exactly $\lfloor M^a\rfloor-1+x_i+y_i$ ones, which exceeds $M^a$ precisely when
+$x_i=y_i=1$. This gives (ii). If $Q$ splits no switch, it contains at most
+$\lfloor M^a\rfloor$ ones.
+
+\emph{Side $M+t$ with $1\le t\le w$.} Divide $Q$ into a cube $Q'$ of side $M$ with
+the same lowest cell, $d$ slabs that extend $Q'$ in one direction each, and the
+cells beyond $Q'$ in two or more directions. A slab consists of $t$ slices
+of a period whose positions are below $w$ modulo $M$, so the slabs add $dbt\le aM^{a-1}t$
+ones. The ones in the remaining cells lie in switches, and their number is
+$o(M^{a-2})\,t^2$. Since $a>2$, Taylor's theorem gives
+\[
+  (M+t)^a\ \ge\ M^a+aM^{a-1}t+M^{a-2}t^2 ,
+\]
+and the last term absorbs the ones in the remaining cells and the changes at the
+corners.
+
+\emph{Side $M-t$ with $t\ge1$ small compared with $M$.} The same inequality
+holds with $-t$ in place of $t$. Now $t$ slices are missing in each direction, and
+the surplus in the slices with $c\ge w$ pays for the points of $\Lambda$ that are
+missing in two or more directions and so are subtracted more than once. The last term again absorbs the switches and the rounding in $b$.
+
+\emph{Smaller sides.} If $s<m$, then $Q$ meets at most one switch or one point of
+$\Lambda$, and $2^{d-1}\le s^a$ for $s\ge2$. For larger $s$ the count is governed
+by the density of $\Lambda$, and $s^d/E$ is below $s^a$ by a constant factor when
+$s\le(1-\tau)M$ with $\tau>0$ fixed.
+
+A cube that is not contained in the support can be moved into it without losing
+ones, or has side more than $M+w$ and contains at most as many ones as the whole
+support. Thus $Z(x,y)$ violates the bound only through a common $1$ of $x$ and
+$y$, which gives (i).
+
+\paragraph{The plane.}
+For $d=2$ we have $a<2$, and the quadratic term in the lower bound for
+$(M+t)^a$ is $c_aM^{a-2}t^2$ with a constant $c_a<1$ (the Lean proof uses
+$c_a=(a-1)^2/2$). It is less than $1$ until $t$ reaches the order of
+$M^{1-a/2}$, so squares of side close to $M$ need more room. Each switch now has
+six cells in two adjacent columns, three in low rows of one column and three in
+high rows of the other, with the columns exchanged between the two states. The height of a switch is a
+large multiple of $M^{1-a/2}$ and the period holds $\lfloor M^a\rfloor-5$ ones.
+One switch in state $1$ adds at most $3$ to a square of side $M$, and a common
+$1$ adds $6$ to a suitable one.
+
+\section{Formal verification}\label{sec:lean}
+
+The accompanying Lean~4 development, which uses Mathlib, proves
+Theorem~\ref{thm:main} and Lemmas~\ref{lem:glue} and~\ref{lem:tests} from the
+definitions. It uses no axioms beyond \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. In the file
+\texttt{Challenge.lean} the theorem reads
+\begin{verbatim}
+theorem not_soficGeneral (d : ℕ) (hd : 2 ≤ d) (a : ℝ)
+    (h1 : (d : ℝ) - 1 < a) (h2 : a < d) : ¬ SoficGeneral (S d a)
+\end{verbatim}
+Here \texttt{S d a} is the set of all \texttt{x : (Fin d → ℤ) → Bool} such that
+for every natural number $n\ge1$ and every $u\in\Z^d$ the number of cells of
+$\prod_i[u_i,u_i+n)$ with value \texttt{true}, as a real number, is at most
+$n^a$. This is $S_a^{(d)}$ with real powers and no computability hypothesis.
+\texttt{SoficGeneral T} says that there are a finite alphabet, a finite set of
+forbidden finite patterns and a block code with a finite window whose image is
+$T$, which is the definition of a sofic shift. A separate theorem
+\texttt{not\_sofic} states the result for letter-to-letter images of
+nearest-neighbor shifts, and the two notions are proved equivalent. The lemmas
+are \texttt{gluing} and \texttt{tests} in the same file. The planar
+case $a=3/2$ is stated there as an example.
+
+The results quoted from \cite{cgpv,destombes} for exponents below $d-1$ are not
+formalized and Theorem~\ref{thm:main} does not depend on them. The code, with
+instructions for checking it, is at
+
+\noindent\url{https://github.com/6/clank-lab/tree/density-shifts-v1/results/density-shifts}
+
+\begin{thebibliography}{9}
+\bibitem{cgpv}
+A. Callard, P. Guillon, L. Paviet Salomon and P. Vanier,
+\href{https://arxiv.org/abs/2609.28207}{Pimp my fixpoint: sofic realization of
+multidimensional substitution-based shift spaces}, arXiv:2609.28207 (2026).
+
+\bibitem{destombes}
+J. Destombes,
+\href{https://arxiv.org/abs/2309.12241}{\emph{\'Etude de la complexit\'e
+algorithmique et du caract\`ere sofique des shifts en dimension deux}},
+Ph.D. thesis, Universit\'e de Montpellier, 2021, arXiv:2309.12241.
+
+\bibitem{dr}
+J. Destombes and A. Romashchenko,
+\href{https://doi.org/10.1016/j.jcss.2022.04.002}{Resource-bounded Kolmogorov
+complexity provides an obstacle to soficness of multidimensional shifts},
+J. Comput. System Sci. \textbf{128} (2022), 107--134.
+
+\bibitem{gm}
+N. Gladkov and I. Mitrofanov,
+\href{https://arxiv.org/abs/2611.21008}{The Odd Shift is not sofic in dimensions
+$d\ge3$}, arXiv:2611.21008 (2026).
+\end{thebibliography}
+\end{document}

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## density-shifts v1 (December 31, 2026)
+
+- The paper dated December 31, 2026 proves that density shifts in dimension d ≥ 2 are not sofic for every exponent strictly between d−1 and d.
+- Includes a Lean proof of the theorem and of its two lemmas. The planar case with exponent 3/2 answers a question of Destombes.
+
 ## long-right-triangles v2 (December 31, 2026)
 
 - Lean now proves both inputs to the main theorem.

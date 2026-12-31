@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
@@ -70,7 +71,7 @@ def update(checkout, manifest, slug, category=None):
         raise ValueError(f"results/{slug}/paper/paper.pdf differs from the latest Zenodo PDF")
     if category is None:
         category = old.get("category") or default_category(record, folder / "paper" / "paper.tex")
-    entry.update(slug=slug, category=category)
+    entry.update(slug=slug, category=category, **kept(old))
     write(manifest, [paper for paper in papers if paper["slug"] != slug] + [entry])
     if not entry["category"]:
         print(f"WARNING: {slug} has no category; pass --category", file=sys.stderr)
@@ -84,7 +85,40 @@ def update_all(manifest):
     missing = [paper["slug"] for paper in papers if paper["concept_doi"] not in live]
     if missing:
         raise ValueError("Not found on Zenodo: " + ", ".join(missing))
-    write(manifest, [dict(live[p["concept_doi"]], slug=p["slug"], category=p.get("category", "")) for p in papers])
+    write(manifest, [dict(live[p["concept_doi"]], slug=p["slug"], category=p.get("category", ""), **kept(p)) for p in papers])
+
+
+def kept(paper):
+    """Return the fields Zenodo doesn't supply that a refresh must keep."""
+    return {"hexagon_id": paper["hexagon_id"]} if paper.get("hexagon_id") else {}
+
+
+def title_key(title):
+    return re.sub(r"[^a-z0-9]+", "", re.sub(r"<[^>]+>|\\[A-Za-z]+", "", html.unescape(title)).lower())
+
+
+def update_hexagon(manifest, export):
+    """Record the Hexagon IDs in a JSON Lines export of the author's works, matched by exact title."""
+    papers = json.loads(manifest.read_text(encoding="utf-8"))
+    by_title = {title_key(paper["title"]): paper for paper in papers}
+    recorded = {paper.get("hexagon_id") for paper in papers}
+    if len(by_title) != len(papers):
+        raise ValueError("Two papers have the same title")
+    for line in export.read_text(encoding="utf-8").splitlines():
+        work = json.loads(line)
+        match = re.fullmatch(r"https://hexagonmath\.org/abs/(\d{4}\.\d{5})(?:v\d+)?", work["url"])
+        if not match:
+            raise ValueError("Unexpected Hexagon URL: " + work["url"])
+        paper = by_title.get(title_key(work["title"]))
+        if match[1] in recorded:
+            continue
+        if paper is None:
+            print(f"WARNING: no paper titled {work['title']!r}; if it was renamed, add hexagon_id {match[1]} by hand", file=sys.stderr)
+        elif paper.get("hexagon_id"):
+            raise ValueError(f"{paper['slug']} is already recorded as Hexagon {paper['hexagon_id']}, not {match[1]}")
+        else:
+            paper["hexagon_id"] = match[1]
+    write(manifest, papers)
 
 
 def write(manifest, papers):
@@ -98,13 +132,16 @@ def main():
     parser.add_argument("slug", nargs="?", help="Result folder name")
     parser.add_argument("--category", help="Subject shown on the homepage")
     parser.add_argument("--all", action="store_true", help="Refresh every recorded paper, e.g. after editing several records")
+    parser.add_argument("--hexagon", type=Path, metavar="FILE", help="Record Hexagon IDs from a JSON Lines file of works (title, url); contacts nobody")
     parser.add_argument("--checkout", type=Path, default=site.parent)
     parser.add_argument("--manifest", type=Path, default=site / "papers.json")
     args = parser.parse_args()
-    if args.all == bool(args.slug) or (args.all and args.category is not None):
-        parser.error("Give one slug, or --all without --category")
+    if bool(args.all) + bool(args.slug) + bool(args.hexagon) != 1 or (args.category is not None and not args.slug):
+        parser.error("Give one slug, --all or --hexagon FILE; --category needs a slug")
     try:
-        if args.all:
+        if args.hexagon:
+            update_hexagon(args.manifest, args.hexagon)
+        elif args.all:
             update_all(args.manifest)
         else:
             update(args.checkout, args.manifest, args.slug, args.category)

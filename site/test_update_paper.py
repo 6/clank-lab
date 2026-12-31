@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from build import check_recorded, paper_pdf
-from update_paper import default_category, update
+from update_paper import default_category, update, update_hexagon
 from zenodo import ORCID
 
 OLD, NEW = b"%PDF-1.7 first", b"%PDF-1.7 second version"
@@ -50,6 +50,25 @@ class UpdatePaperTests(unittest.TestCase):
     def git(self, *args):
         subprocess.run(["git", "-C", str(self.root), "-c", "user.name=T", "-c", "user.email=t@example.org",
                         "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args], check=True, capture_output=True)
+
+    def test_hexagon_ids_are_matched_by_title_and_kept(self):
+        with patch("update_paper.fetch", return_value=record(101, 0, True, OLD)):
+            update(self.root, self.manifest, "example", "Geometry")
+        export = self.root / "works.jsonl"
+        works = [{"title": "Example", "url": "https://hexagonmath.org/abs/2612.00001v2"},
+                 {"title": "Another", "url": "https://hexagonmath.org/abs/2612.00002v1"}]
+        export.write_text("\n".join(map(json.dumps, works)))
+        for _ in range(2):
+            with contextlib.redirect_stderr(io.StringIO()) as stderr:
+                update_hexagon(self.manifest, export)
+            self.assertIn("2612.00002", stderr.getvalue())
+            self.assertEqual(self.papers()[0]["hexagon_id"], "2612.00001")
+        with patch("update_paper.fetch", return_value=record(101, 0, True, OLD)):
+            update(self.root, self.manifest, "example")
+        self.assertEqual(self.papers()[0]["hexagon_id"], "2612.00001")
+        export.write_text(json.dumps(dict(works[0], url="https://hexagonmath.org/abs/2612.00003v1")))
+        with self.assertRaisesRegex(ValueError, "already recorded"):
+            update_hexagon(self.manifest, export)
 
     def test_new_paper_then_new_version(self):
         first = record(101, 0, True, OLD)

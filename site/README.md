@@ -46,6 +46,13 @@ build fails if a README's "Archived on Zenodo" DOI is missing from the file.
 While a new version is being released, the site serves the PDF from the last
 recorded release tag.
 
+## Hexagon links
+
+A paper page links to Hexagon when `site/papers.json` has a `hexagon_id` for it.
+`python3 site/update_paper.py --hexagon works.jsonl` adds missing IDs from a list
+of the author's works, one JSON object with `title` and `url` per line, without
+contacting Hexagon. Papers are matched by exact title. Zenodo updates keep the ID.
+
 ## Figures
 
 A paper page shows the first SVG in the result's README, with its alt text as

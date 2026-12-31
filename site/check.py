@@ -386,6 +386,8 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         visible = normal(" ".join(page.body))
         require(all(normal(author) in visible for author in paper["authors"]), "Missing visible author in " + label)
         expected_links = ["../../", slug + ".pdf", doi_url]
+        if paper.get("hexagon_id"):
+            expected_links.append(build.hexagon_url(paper))
         if slug in release_links:
             expected_links.append(release_links[slug])
         if credit:

@@ -156,6 +156,14 @@ menu.addEventListener("change", () => history.replaceState(null, "",
 })()"""
 
 
+def hexagon_url(paper):
+    """Return the paper's Hexagon page, which shows its newest version, or "" if it has none."""
+    identifier = paper.get("hexagon_id", "")
+    if identifier and not re.fullmatch(r"\d{4}\.\d{5}", identifier):
+        raise ValueError(f"Invalid Hexagon ID for {paper['slug']}: {identifier}")
+    return "https://hexagonmath.org/abs/" + identifier if identifier else ""
+
+
 def category_id(category):
     return re.sub(r"[^a-z0-9]+", "-", category.lower()).strip("-")
 
@@ -291,12 +299,14 @@ def build(checkout, output, base_url, manifest):
         published = version_date_line(versions[0], show_number=multiple_versions)
         updated = version_date_line(versions[1], updated=True) if multiple_versions else ""
         doi_link = f'<a class="paper-doi" href="{doi_url}">DOI</a>'
+        hexagon = hexagon_url(paper)
+        hexagon_link = f' | <a href="{hexagon}">Hexagon</a>' if hexagon else ""
         pdf_link = f'<a class="paper-pdf" href="{slug}.pdf">{PDF_LINK_LABEL}</a>'
         abstract, kept_credit = paper_abstract(paper["abstract"])
         credits += kept_credit
         body = ('<nav class="links" aria-label="Site"><a href="../../">All papers</a></nav>'
                 f'<h1>{html.escape(title)}</h1><p class="authors">{html.escape("; ".join(paper["authors"]))}</p>'
-                f'{published}{updated}<p class="links">{pdf_link}</p><p class="links">{doi_link}{code_link}</p><hr>'
+                f'{published}{updated}<p class="links">{pdf_link}</p><p class="links">{doi_link}{hexagon_link}{code_link}</p><hr>'
                 '<section class="paper-summary" aria-labelledby="paper-summary-heading">'
                 '<h2 id="paper-summary-heading">In short</h2>'
                 f'<p class="summary-text">{summary_html(summaries[slug], concurrent.get(slug))}</p></section>'

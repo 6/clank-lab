@@ -34,7 +34,7 @@ class FigureTests(unittest.TestCase):
         self.approved.parent.mkdir(parents=True)
 
     def render(self, entries):
-        with patch("build.FIGURES", entries), contextlib.redirect_stderr(io.StringIO()):
+        with patch("figures.FIGURES", entries), contextlib.redirect_stderr(io.StringIO()):
             return paper_figure(self.root, "example", self.output)
 
     def test_verified_svg_has_exact_bytes_and_accessible_label(self):
@@ -49,6 +49,20 @@ class FigureTests(unittest.TestCase):
         self.approved.write_bytes(SVG)
         self.assertEqual(self.render({}), "")
         self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_readme_svg_is_used_with_its_alt_text_as_caption(self):
+        self.approved.write_bytes(SVG)
+        readme = self.approved.parents[1] / "README.md"
+        for image in ('<img src="data/approved.svg" width="650" alt="A &amp; B">', "![A & B](data/approved.svg)"):
+            readme.write_text(f"[![check](https://example.org/badge.svg)](https://example.org)\n\n{image}\n")
+            with self.subTest(image=image):
+                page = Page("<body>" + self.render({}) + "</body>")
+                self.assertEqual((page.images, page.captions), ([(FIGURE_FILE, "A & B")], ["A & B"]))
+        (self.root / "outside.svg").write_bytes(SVG)
+        for image in ("![A](../../outside.svg)", "![](data/approved.svg)", "![A](data/missing.svg)"):
+            readme.write_text(image)
+            with self.subTest(image=image):
+                self.assertEqual(self.render({}), "")
 
     def test_missing_svg_is_not_replaced_by_another_file(self):
         self.approved.with_name("other.svg").write_bytes(SVG)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a generated paper site against its manifest and Zenodo (Python 3.9+)."""
+"""Check a generated paper site against papers.json, without network access (Python 3.9+)."""
 
 import argparse
 from collections import defaultdict
@@ -17,8 +17,10 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
-from build import AI_CREDIT, DOI_BASE, PDF_LINK_LABEL, displayed_versions, fetch, paper_abstract, public_papers, version_date, versions_of
-from figures import FIGURES, FIGURE_FILE, verify_figure
+import build
+from build import (DOI_BASE, HEXAGONMATH_URL, MASCOT_ALT, MASCOT_FILE, ORCID_URL, PDF_LINK_LABEL, SITE_CREDIT,
+                   check_recorded, displayed_versions, paper_abstract, version_date)
+from figures import FIGURE_FILE, figure_entry, verify_figure
 from maths import has_math, split_math
 from releases import paper_release_links
 from summaries import concurrent_work, paper_summaries, summary_parts
@@ -66,6 +68,7 @@ class Page(HTMLParser):
         self.text = []
         self.attributes = []
         self.styles = 0
+        self.beacons = 0
         self.images = []
         self.captions = []
         self.visible = []
@@ -77,6 +80,7 @@ class Page(HTMLParser):
         self.math_count = 0
         self.annotations = 0
         self.unsafe = False
+        self.inline_scripts = []
         self.feed(source)
         self.close()
 
@@ -139,7 +143,13 @@ class Page(HTMLParser):
             self.images.append((attributes.get("src"), attributes.get("alt")))
         if tag == "figcaption":
             self.captions.append("")
-        if (tag in {"link", "script", "iframe", "object", "embed", "form", "video", "audio", "source"}
+        beacon = (tag == "script" and self.in_body and bool(build.ANALYTICS_TOKEN)
+                  and len(attrs) == len(attributes) and attributes == build.analytics_attributes())
+        self.beacons += beacon
+        inline = tag == "script" and self.in_body and not attrs
+        if inline:
+            self.inline_scripts.append("")
+        if not beacon and not inline and (tag in {"link", "script", "iframe", "object", "embed", "form", "video", "audio", "source"}
                 or "katex-error" in classes
                 or any(name.startswith("on") or (name in {"src", "srcset"} and tag != "img")
                        for name in attributes)):
@@ -163,6 +173,8 @@ class Page(HTMLParser):
 
     def handle_data(self, text):
         self.text.append(text)
+        if self.stack and self.stack[-1][0] == "script" and self.inline_scripts:
+            self.inline_scripts[-1] += text
         if any(item[0] == "figcaption" for item in self.stack):
             self.captions[-1] += text
         # Recover source text from MathML annotations for completeness checks.
@@ -181,8 +193,10 @@ class Page(HTMLParser):
                 self.version_entry["text"] += text
 
 
-def check_page(page, label):
+def check_page(page, label, inline_scripts=()):
+    require(page.inline_scripts == list(inline_scripts), "Unexpected or missing inline script in " + label)
     require(not page.unsafe and page.styles == 1, "Unexpected assets, script, or stylesheet in " + label)
+    require(page.beacons == bool(build.ANALYTICS_TOKEN), "Missing or repeated analytics script in " + label)
     require(page.meta["viewport"] == ["width=device-width,initial-scale=1"], "Missing mobile viewport in " + label)
     require(not has_math("".join(page.visible)), "Unrendered math in visible text in " + label)
     require(page.math_count == page.annotations, "Missing math accessibility/source annotation in " + label)
@@ -225,7 +239,7 @@ def check_paper_content(page, summary, zenodo_abstract, label):
     require(pdf_link == PDF_LINK_LABEL, "Incorrect PDF link label in " + label)
     expected_abstract, kept_credit = paper_abstract(zenodo_abstract)
     require(shown_abstract == " ".join(source_text(Page(expected_abstract).text).split()),
-            "Abstract or AI credit differs from Zenodo in " + label)
+            "Abstract or AI credit differs from papers.json in " + label)
     return kept_credit
 
 
@@ -246,7 +260,8 @@ def read_deny(path):
 
 
 def scan(text, label, deny=(), *, pdf_sha256=None):
-    decoded = unquote(html.unescape(text))
+    # The public profile URL contains an ID that resembles a private run identifier.
+    decoded = unquote(html.unescape(text)).replace(HEXAGONMATH_URL, " ")
     for kind, pattern in FORBIDDEN.items():
         require(not re.search(pattern, decoded, re.IGNORECASE), f"Privacy scan: {kind} in {label}")
     for kind, pattern in deny:
@@ -290,12 +305,13 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     slugs = [paper["slug"] for paper in papers]
     require(len(set(slugs)) == len(slugs), "Duplicate manifest slug")
     require(len({p["concept_doi"] for p in papers}) == len(papers), "Duplicate concept DOI")
+    check_recorded(checkout, papers)
     release_links = paper_release_links(checkout, slugs)
     summaries = paper_summaries(checkout, slugs)
     concurrent = concurrent_work(checkout)
     expected_pages = {"index.html"} | {f"papers/{slug}/index.html" for slug in slugs}
     expected_pdfs = {f"papers/{slug}/{slug}.pdf" for slug in slugs}
-    expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml"}
+    expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml", MASCOT_FILE}
     actual_files = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
     require(expected_files <= actual_files, "Missing generated site files")
     tool = shutil.which("pdftotext")
@@ -305,28 +321,28 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         label = path.relative_to(output).as_posix()
         require(not path.is_symlink(), "Unexpected symlink in output")
         scan(label, "output filename", deny)
-        if not path.is_file() or path.suffix == ".pdf":
+        if not path.is_file() or path.suffix == ".pdf" or label == MASCOT_FILE:
             continue
         source = path.read_text(encoding="utf-8")
         scan(source, label, deny)
         if path.suffix == ".html":
             page = Page(source)
             scan(" ".join(page.text + page.attributes), label, deny)
-            check_page(page, label)
+            check_page(page, label, [build.FILTER_SCRIPT] if label == "index.html" else ())
             require(not re.search(r"@import|url\s*\(", source, re.IGNORECASE), "External stylesheet asset in " + label)
             pages[label] = page
     index = pages["index.html"]
-    require(not index.images and not index.captions, "Unexpected figure on index")
-    require(AI_CREDIT in index.visible, "Missing AI credit on the index")
+    require(index.images == [(MASCOT_FILE, MASCOT_ALT)] and not index.captions, "Unexpected figure on index")
+    require((output / MASCOT_FILE).read_bytes() == Path(__file__).with_name(MASCOT_FILE).read_bytes(),
+            "Homepage image differs from source")
+    require(SITE_CREDIT in index.visible, "Missing AI credit on the index")
     ordered = sorted(papers, key=lambda p: (p["first_version_date"], p["slug"]), reverse=True)
-    links = [link for p in ordered for link in (f"papers/{p['slug']}/", "https://doi.org/" + p["concept_doi"],
-                                                f"papers/{p['slug']}/{p['slug']}.pdf")]
-    require(index.links == links, "Index title, DOI, or PDF links missing or not newest first")
+    links = [f"papers/{p['slug']}/" for p in ordered]
+    require(index.links == [ORCID_URL, HEXAGONMATH_URL] + links, "Index profile or title links missing or not newest first")
     require(index.dates == [p["first_version_date"] for p in ordered], "Incorrect index dates")
+    menu, _ = build.category_filter(papers)
+    require(menu in (output / "index.html").read_text(encoding="utf-8"), "Incorrect category filter on index")
     largest = (0, "")
-    live = {record["conceptdoi"]: record for record in public_papers()}
-    require(live.keys() == {p["concept_doi"] for p in papers}, "Manifest paper inventory differs from Zenodo")
-    concept_targets = []
     credits = 0
     for paper in papers:
         slug, title = paper["slug"], paper["title"]
@@ -335,10 +351,9 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         doi_match = re.fullmatch(r"10\.5281/zenodo\.(\d+)", paper["concept_doi"])
         require(doi_match, "Invalid Zenodo concept DOI")
         day = date.fromisoformat(paper["first_version_date"]).isoformat()
-        record = live[paper["concept_doi"]]
-        versions = displayed_versions(record, versions_of(record))
-        require(record["id"] == paper["latest_record_id"] and versions[0]["date"] == day,
-                "Manifest latest record or first date differs from Zenodo for " + slug)
+        versions = displayed_versions(paper)
+        require(versions[-1]["record_id"] == paper["latest_record_id"] and versions[0]["date"] == day,
+                "Inconsistent version history in papers.json for " + slug)
         page_url = base_url + f"papers/{slug}/"
         pdf_url = page_url + slug + ".pdf"
         page = pages[label]
@@ -354,12 +369,11 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         credit = concurrent.get(slug)
         summary, note = summary_parts(summaries[slug], credit)
         expected_summary = summary + " " + note if note else summary
-        credits += check_paper_content(page, expected_summary, record["metadata"]["description"], label)
+        credits += check_paper_content(page, expected_summary, paper["abstract"], label)
         doi_url = DOI_BASE + paper["concept_doi"]
-        concept_targets.append((doi_url, versions[-1]["record_id"]))
-        if page.images or page.captions:
-            entry = FIGURES.get(slug)
-            require(entry is not None, "Unlisted figure in " + label)
+        entry = figure_entry(checkout, slug)
+        require(entry is not None or not (page.images or page.captions), "Unlisted figure in " + label)
+        if entry is not None:
             require(page.images == [(FIGURE_FILE, entry["alt"])] and entry["alt"].strip(),
                     "Missing or incorrect figure image or alt text in " + label)
             require(page.captions == [entry["caption"]], "Missing or incorrect figure caption in " + label)
@@ -405,9 +419,6 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     robots = (output / "robots.txt").read_text(encoding="utf-8")
     require(robots == f"User-agent: *\nAllow: /\nSitemap: {base_url}sitemap.xml\n",
             "robots.txt must allow all crawling and advertise the sitemap")
-    for doi_url, latest_record_id in concept_targets:
-        fetch(doi_url, landing_record=latest_record_id)
-    print(f"Zenodo PASS: {len(papers)} version histories match; {len(concept_targets)} concept DOIs resolve to the latest record")
     print(f"Content PASS: {len(papers)} summaries match their source; standalone AI credit: {credits} kept, {len(papers) - credits} omitted")
     if screenshots is not None:
         require(output.resolve() != screenshots.resolve() and output.resolve() not in screenshots.resolve().parents,

@@ -8,6 +8,7 @@ Zenodo records.
 
 - The paper dated December 31, 2026 proves that density shifts in dimension d ≥ 2 are not sofic for every exponent strictly between d−1 and d.
 - Includes a Lean proof of the theorem and of its two lemmas. The planar case with exponent 3/2 answers a question of Destombes.
+- Zenodo: [10.5281/zenodo.25851168](https://doi.org/10.5281/zenodo.25851168)
 
 ## long-right-triangles v2 (December 31, 2026)
 

@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25851168](https://doi.org/10.5281/zenodo.25851168)
+
 ## Abstract
 
 Consider the ways to mark cells of the $d$-dimensional integer grid so that every cube of side $n$, for every $n$, contains at most $n^a$ marked cells. We prove that this density shift is not sofic for every $d\ge2$ and every real $a$ with $`d-1<a<d`$, so no finite set of local rules, even with finitely many auxiliary colors, enforces the bound. The planar case $a=3/2$ answers a question of Destombes, who proved that planar density shifts are sofic for $`a<1`$ computable from above. Callard, Guillon, Paviet Salomon and Vanier extended that theorem to $`a<d-1`$ for every $d\ge2$, so $d-1$ is the threshold among the exponents below $d$ that are computable from above. The proof hides many independent pairs of bits, one bit of each pair inside a box and the other outside, so that the counting rule fails as soon as both bits of a pair are $1$. There are more pairs than the boundary of the box can keep track of. The theorem is proved in Lean from the definitions.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Density shifts that are not sofic: an answer to a question of Destombes}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/density-shifts-v1/results/density-shifts}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/density-shifts-v1/results/density-shifts}},
+  doi          = {10.5281/zenodo.25851168}
 }
 ```

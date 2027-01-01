@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## global-n-body-orbits v1 (January 1, 2027)
+
+- Proves almost-everywhere global existence for five bodies with the inverse-distance potential in dimensions four through seven.
+- Gives sufficient bounds on the exponent for four or more bodies in dimension at least two, including powers below 10/17 for six bodies in three dimensions.
+- The proof is written. This work has not yet been reviewed by experts.
+
 ## exotic-k3-symmetry v1 (January 1, 2027)
 
 - Constructs infinitely many exotic K3 surfaces with an effective symplectic action of the elementary abelian group of order 16, and with Seiberg–Witten basic classes of rank three. This answers two questions of Chen and Kwasik.

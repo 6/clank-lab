@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## strong-ramsey-draw v1 (January 1, 2027)
+
+- Proves that the strong Ramsey game with target $K_6\setminus K_4$ on the infinite complete graph is a draw, answering a question of David, Hartarsky and Tiba.
+- On the complete graph with more than $4N$ vertices, the first player cannot force a win within $N$ moves. The second player's strategy and this bound are checked in Lean. The draw uses a strategy-stealing result of Hefetz and coauthors outside Lean.
+- This work has not yet been reviewed by experts.
+
 ## global-n-body-orbits v1 (January 1, 2027)
 
 - Proves almost-everywhere global existence for five bodies with the inverse-distance potential in dimensions four through seven.

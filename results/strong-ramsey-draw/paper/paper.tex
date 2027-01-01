@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Peter Graham},pdftitle={A strong Ramsey draw on one infinite board for four triangles sharing an edge, answering David, Hartarsky and Tiba}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{connectingstep}{Connecting step}
+\newcommand{\Kinf}{K_\omega}
+\newcommand{\Kh}[1]{\widehat K_{2,#1}}
+\title{A strong Ramsey draw on one infinite board\\ for four triangles sharing an edge,\\ answering David, Hartarsky and Tiba}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the strong Ramsey game, two players alternately claim free edges, and the first to own a copy of the target graph wins. We prove a draw on the countably infinite complete graph for $G=K_6\setminus K_4$, four triangles sharing an edge. This answers a question of David, Hartarsky and Tiba, who proved the same for two disjoint infinite boards. Ai and Yan had already shown that draws occur on this board for an infinite family of bipartite graphs. The second player combines a finite table of replies with two ways of making repeated threats, showing that the first player needs at least $n/4$ of her own moves to force a win on $K_n$. Lean verifies the finite bound and the second player's strategy for avoiding defeat, while the strategy-stealing result of Hefetz and coauthors for graphs ($k=2$) with target $H=G$ lets the first player avoid defeat too.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 05C57, 91A46, 05D10. \textit{arXiv subject:} math.CO.
+
+\section{Introduction}
+Let $H$ be a finite graph with at least one edge. In the strong Ramsey game $R(B,H)$, Players 1 and 2 alternately claim unclaimed edges of a graph $B$, Player~1 first, and the first to own a copy of $H$ wins. The game is a draw if neither player has a winning strategy. Player~2 never has one, by strategy stealing, and Ramsey's theorem then gives Player~1 a win on $K_n$ for all large $n$ (see \cite{hknprs}). When Player~1 can force a win on $K_n$, let $L(K_n,H)$ be the least number of her own moves that suffice. Beck \cite[Open Problem~1]{beck} asked whether for each $q\ge3$ there is a finite $f(q)$ such that Player~1 can force a win in $R(\Kinf,K_q)$ in at most $f(q)$ moves, where $\Kinf$ is the countably infinite complete graph. For each fixed $H$, Player~1 can force a win on $\Kinf$ if and only if $L(K_n,H)$ is bounded for all sufficiently large $n$ \cite{dht}.
+
+Hefetz, Kusch, Narins, Pokrovskiy, Requil\'e and Sarid \cite[Theorem~1.1 and Question~5.1]{hknprs} found a $5$-uniform hypergraph whose game on the infinite board is a draw and asked whether some graph has this property, a question repeated by Bowler and Ortm\"uller \cite[Open problem~1.1]{bo}. Ai and Yan \cite[Theorems~1.1 and~1.2]{ay} answered this question. For every $t\ge4$ the game on $\Kinf$ is a draw for the bipartite graph obtained by adding $t-2$ pendant edges at one vertex of the part of size two in $K_{2,t+1}$. For $n\ge6t$ they proved that Player~1 needs at least $n-3$ moves to force a win on $K_n$.
+
+Our target $G=K_6\setminus K_4$ consists of four triangles sharing an edge. Write $\Kh{\ell}$ for $\ell$ triangles sharing an edge with all other vertices distinct, and call the endpoints of the shared edge the \emph{main vertices}. Thus $G=\Kh4$. David, Hartarsky and Tiba \cite[Theorem~1.2 and Question~5.1]{dht} proved that $R(\Kinf\sqcup\Kinf,G)$ is a draw. They asked ``Is the game $R(K_\omega,G)$ a draw?'' Bowler and Ortm\"uller proved a draw for a $3$-uniform version of $G$ \cite[Theorem~3.1]{bo} and a win for Player~1 in $R(\Kinf,\Kh3)$ \cite[Theorem~3.1]{bo23}.
+
+\pagebreak[3]
+\begin{theorem}\label{thm:main}
+Let $G=K_6\setminus K_4$.
+\begin{enumerate}
+\item[\textup{(i)}] In $R(\Kinf,G)$ Player~2 has a strategy under which Player~1 never completes a copy of $G$ before Player~2 does.
+\item[\textup{(ii)}] If Player~1 can force a win in $R(K_n,G)$ within $N$ of her moves, then $N\ge n/4$. That is, $L(K_n,G)\ge n/4$ whenever Player~1 can force a win on $K_n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{connectingstep}[Corollary of Theorem~1]\label{cor:draw}
+The game $R(\Kinf,G)$ is a draw.
+\par\noindent\upshape\textit{Proof.} Theorem~\ref{thm:main}(i) rules out a winning strategy for Player~1. By strategy stealing, Player~1 can prevent Player~2 from winning on the countably infinite complete $k$-uniform hypergraph for any finite $k$-uniform target $H$ with $k\ge 2$ \cite[arXiv version, p.~2]{hknprs}. Taking $k=2$ and $H=G$ rules out a winning strategy for Player~2.~$\square$
+\end{connectingstep}
+
+\section{Idea of the proof}
+Color the edges of Player~1 red and those of Player~2 blue. Call the players Red and Blue. A threat is a copy in which one edge is free and the player owns the other eight. On one board, blocking a threat can help the defender build a copy of $G$. We show when Blue can keep threatening while each forced reply adds only a leaf to Red's graph (Appendix~\ref{app:threats}).
+
+Suppose Blue owns a $\Kh3$ with main vertices $x,y$. He can take $yz$ for an unused vertex $z$ and threaten $xz$ (Figure~\ref{fig:fan}). This adapts the proof of \cite[Lemma~3.2]{bo} to graphs by dropping the common center $c$ from the triples $cyz$ and $cxz$. If Red has no threat and owns no $\Kh3$ with $x$ as a main vertex, her forced answer cannot give her a threat. Indeed, the new red leaf $z$ would have to supply the unfinished fourth common neighbor in just such a figure. Blue can repeat.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.6,every node/.style={font=\small}]
+\coordinate (x) at (0,3.2); \coordinate (y) at (0,0);
+\foreach \i/\p in {1/-4.5,2/-3.0,3/-1.5} {\draw[blue!70!black,thick] (x)--(\p,1.6)--(y); \fill (\p,1.6) circle (1.6pt);}
+\draw[blue!70!black,thick] (x)--(y);
+\foreach \p in {2.2,3.7,5.2} {\draw[blue!70!black,thick] (y)--(\p,1.6); \draw[red!75!black,dashed,thick] (x)--(\p,1.6); \fill (\p,1.6) circle (1.6pt);}
+\fill (x) circle (1.8pt) node[above]{$x$}; \fill (y) circle (1.8pt) node[below]{$y$};
+\node[left=2pt,inner sep=1pt] at (2.2,1.6) {$z$}; \node at (6.1,1.6) {$\cdots$};
+\end{tikzpicture}
+\caption{\label{fig:fan}Blue plays $yz$ (solid), forcing Red to take $xz$ (dashed). The pattern repeats at fresh vertices.}
+\end{figure}
+
+Blue can sometimes start even with a $\Kh2$, adapting \cite[Lemma~2.7]{dht}. Here $yz$ does not yet force a reply. Each answer $xz$ adds only a red leaf. When Red first plays elsewhere, Blue takes $xz$ to form his third triangle. Red gets one more move before Blue can threaten a win. Counting common neighbors separately at $x$ lets us allow these two arbitrary red moves and any number of leaf replies under the conditions in Appendix~\ref{app:threats}.
+
+The table gives replies for $8055$ diagrams on at most $13$ vertices each. Up to relabeling, every first red edge gives the first diagram, where Blue replies at one endpoint. A diagram can represent many positions, leaving some blue edges unrecorded. After a listed reply and a red move, Blue can win immediately, start either sequence of threats, return to the table, or block Red's own repeated threats. When Blue blocks a new red leaf, the same diagram still applies. The tests allow Red's next edge to bring back one or two omitted vertices (Appendices~\ref{app:diagram}--\ref{app:opening}).
+
+In each position covered by the strategy, given a fresh vertex, Blue can win or ensure that every legal red reply falls short of a win and returns to a covered position. Induction gives the strategy on the infinite board (Appendix~\ref{app:end}). Each round of two moves touches at most four vertices. If $n>4N$, Blue can always find the one fresh vertex he may need to keep Red from winning through her $N$th move.
+
+\section{Formal verification}
+The proof of Theorem~\ref{thm:main}, including every entry of the table, is checked in Lean~4 in the \href{https://github.com/6/clank-lab/tree/strong-ramsey-draw-v1/results/strong-ramsey-draw}{accompanying development}. The file \texttt{Challenge.lean} writes out all definitions and states
+\begin{quote}
+\texttt{theorem infinite\_board :}~$\exists\,\sigma$\texttt{, Holds }$\sigma$\\
+\texttt{theorem finite\_board (N n : Nat) }\\
+\hspace*{2em}\texttt{(h : Wins (}$\cdot$\texttt{ < n) N none none) : n }$\le$\texttt{ 4*N}
+\end{quote}
+Vertices are natural numbers, and a position consists of the two players' edge sets. \texttt{Holds}~$\sigma$ concerns every legal sequence of Player~1's moves against $\sigma$. Until Player~2 wins, $\sigma$ always supplies a legal reply and Player~1 never completes $G$. \texttt{Wins V N E}$_1$~\texttt{E}$_2$ says that Player~1, to move on the complete graph with vertex set \texttt{V} and owning \texttt{E}$_1$ against \texttt{E}$_2$, can complete $G$ before Player~2 within \texttt{N} of her moves. It is defined by recursion on $N$, and a full board without a copy of $G$ does not count as a win. Here \texttt{(}$\cdot$\texttt{ < n)} is the vertex set $\{0,\dots,n-1\}$ and \texttt{none} is the empty edge set. The two statements are parts (i) and (ii) of Theorem~\ref{thm:main}. Connecting step~\ref{cor:draw} uses the strategy-stealing result of Hefetz et al.\ outside Lean.
+
+Appendix~\ref{app:calc} gives instructions for repeating the check, reports the case counts and works out one entry, including five alterations that fail the tests.
+
+\begin{thebibliography}{9}
+\bibitem{ay} J.~Ai and X.~Yan, Drawing strong Ramsey games on an infinite complete graph, \href{https://arxiv.org/abs/2612.48438}{arXiv:2612.48438}, 2026.
+\bibitem{beck} J.~Beck, Ramsey games, \emph{Discrete Math.} \textbf{249} (2002), 3--30.
+\bibitem{bo23} N.~Bowler and H.~Ortm\"uller, $\mathcal R(K_{\aleph_0},\hat K_{2,3})$ is a win for Player~1, \href{https://arxiv.org/abs/2512.03664}{arXiv:2512.03664}, 2025.
+\bibitem{bo} N.~Bowler and H.~Ortm\"uller, Drawing strategies in strong Ramsey games for 3-uniform hypergraphs, \href{https://arxiv.org/abs/2512.16722}{arXiv:2512.16722}, 2025.
+\bibitem{dht} S.~David, I.~Hartarsky and M.~Tiba, Strong Ramsey games in unbounded time, \emph{European J. Combin.} \textbf{86} (2020), 103096, \href{https://arxiv.org/abs/1710.09955}{arXiv:1710.09955}.
+\bibitem{hknprs} D.~Hefetz, C.~Kusch, L.~Narins, A.~Pokrovskiy, C.~Requil\'e and A.~Sarid, Strong Ramsey games: drawing on an infinite board, \emph{J. Combin. Theory Ser. A} \textbf{150} (2017), 248--266, \href{https://arxiv.org/abs/1605.05443}{arXiv:1605.05443}.
+\end{thebibliography}
+
+\clearpage
+\begin{appendices}
+\section{Proof of Theorem~\ref{thm:main}. The invariant}\label{app:start}
+
+We prove both parts with the same set of positions. We first give the local arguments, then describe the finite calculation in full and prove that it covers all plays. Finally we obtain a strategy and count vertices. We give names from the development to help locate the corresponding statements.
+
+\paragraph{Positions and copies.}
+Take the vertices to be the natural numbers. On a smaller board we keep all other vertices isolated and restrict moves to the board. Write $p=(A,B)$ for the red and blue graphs. They are symmetric, loopless and disjoint. A move on a free pair $uv$ ($u\ne v$, neither color present) inserts both $uv$ and $vu$ in one graph. Thus either order gives the same legal move, the three properties persist, and all old edges persist with no change off the pair. A vertex is used if incident with an edge of either color. Call a vertex with no red edge \emph{red-isolated}, even if it has blue edges.
+
+Write $xy[P]$ for the figure with base $xy$ and edges $xa,ya$ for each $a\in P$, where $P$ is finite and $x,y$ and the members of $P$ are all distinct. Call the members of $P$ pages. A copy of $G$ has four pages. We do not impose conditions on the pairs within $P$. Call the copy open if none of its nine edges is blue. With $[e]$ denoting the indicator of a red edge $e$, its red count is
+\[
+ c(x,y;P)=[xy]+\sum_{a\in P}([xa]+[ya]).
+\]
+Exchanging the main vertices or reordering the pages preserves distinctness, openness and count. All nine unordered pairs are different, so a red move increases the count by at most one. Indeed each summand increases by at most the indicator that its pair was played. A blue move leaves counts unchanged and can only remove open copies. A red copy would be open by disjointness and have count nine. Thus a bound of eight on open copies excludes a red win, and a bound of seven (\texttt{NoThreat}) excludes one even on the next red move, since it leaves openness unchanged.
+
+\paragraph{What has to be preserved.}
+Our set $\mathcal S$ of positions with Blue to move is the union of seven classes
+\[
+ W,\quad D,\quad T_0,\quad T_1,\quad T_2,\quad
+ \text{\rm Node},\quad \text{\rm Fan}.
+\]
+Here $W$ means an immediate win is available, $D$ and the $T_i$ describe blue threats or preparations for them, and the last two classes describe the opening. Each requires the three graph properties above. We call a position with Red to move \emph{held} if every legal red move fails to win and leaves a member of $\mathcal S$. A \emph{good} blue move is legal and either wins or leaves a held position. Enlarging $\mathcal S$ preserves both properties, since every previously permitted successor still belongs to the set.
+
+We will show that the empty position is held and prove the following closure property. Whenever $p\in\mathcal S$ and Blue has not won, for \emph{any prescribed unused vertex} $z$ he has a good move using only used vertices and possibly $z$. For $W$, defined by the existence of a free edge completing a blue copy, take that edge. The copy must contain the edge since Blue had no copy before. Both endpoints were used already, since every vertex of $G$ has degree at least two.
+
+\section{The two ways to keep making threats}\label{app:threats}
+
+Call a red edge \emph{rich} if its ends have at least three distinct common red neighbors. These neighbors are different from both ends by looplessness.
+
+\subsection{Starting with three blue pages}
+
+In $D$, Blue owns $xy[\{a,b,c\}]$, the bound of seven holds and no rich edge meets $x$. He takes $yz$ with the prescribed unused $z$. This is legal, since $y$ is used, and $xz$ remains free. Red cannot win on her turn by the bound of seven. If she does not play $xz$ in either order, it stays free and completes the blue copy with fourth page $z$, giving $W$. Here and below the fourth page is distinct from the others since those already have a blue edge to $x$, and distinct from $x,y$ by freeness of $xz$ and the blue edge $yz$.
+
+Suppose Red plays $xz$. No rich edge can be created. A new one would use the new edge either as base or to reach a common neighbor, whereas $z$ has red degree one and all vertices in a rich edge and its three pages have red degree at least two. The blue figure persists. We check the bound of seven, using only that $z$ was red-isolated just before $xz$.
+
+If an open copy omits $z$, its count is unchanged. If $z$ is main, at most one of the five edges there is red, and the other main vertex has only four more edges to contribute. If $z$ is a page, it contributes at most one. To reach eight would require that contribution and all seven remaining edges. Then $x$ is main, and the base and the three other pages were entirely red before the move, giving a rich edge at $x$. This contradiction proves the bound. We have returned to $D$ with the prescribed restriction on Blue's move.
+
+\subsection{Starting with two blue pages}
+
+For $i=0,1,2$ impose the following two conditions at $x$.
+\begin{itemize}
+\item $\mathrm{Few}_i$. In every open copy with neither main vertex equal to $x$, the count is at most $5+i$.
+\item $\mathrm{Cod}_i$. For each $w\ne x$ with $xw$ not blue and each set $P$ of four pages outside $\{x,w\}$,
+\[
+ [xw]+\sum_{a\in P}[xa][wa]\le 1+i.
+\]
+There is no restriction on blue edges to the pages in this test.
+\end{itemize}
+Together these conditions bound the count of every open copy by $5+i$. For a base $xw$, use $[xa]+[wa]\le 1+[xa][wa]$ on each page and add the base indicator. This gives at most seven in all three stages.
+
+Both conditions persist under blue moves, since only the sets to be tested can shrink. An arbitrary red move costs at most one unit in each bound. For the second condition, a product can increase only if one of its two factors changes, and the pairs for different products and for the base are disjoint as sets of edges. Thus we can increase $i$ by one after such a move.
+
+A red move $xz$ with $z$ red-isolated costs \emph{nothing}. In the first test a copy using this edge must have $z$ main, since $x$ cannot be main. Its count is at most five by the degree-one argument above. In the second test with $w=z$ the base contributes one and there is no common neighbor. For $w\ne z$ the base does not change, and only the product for page $z$ could change, but $wz$ is still absent from Red's graph.
+
+Now $T_i$ requires these two conditions and a blue $xy[\{a,b\}]$. In $T_1$ we also require a vertex $r$ different from $a,b$ with $yr$ blue and $xr$ free. In $T_2$ we require a third blue page $c$. Here are the moves.
+
+\begin{itemize}
+\item In $T_0$ take $yz$ with the prescribed unused $z$. As before $xz$ is free and Red cannot win. A red answer $xz$ returns to $T_0$ at no cost. Any other answer leaves $xz$ free and gives $T_1$ with $r=z$, since both bounds can increase by at most one.
+\item In $T_1$ take $xr$. Both ends are used, and $r$ becomes a third page. The preexisting bound of six still holds before Red plays. Every red answer fails to win and gives $T_2$.
+\item In $T_2$ take $yz$ with the prescribed unused $z$. The bound of seven again rules out a red win. Answering $xz$ preserves both bounds and gives $T_2$ again. Every other answer gives $W$ as in $D$.
+\end{itemize}
+In fact $T_2$ implies $D$. A rich edge $xw$ would be nonblue and give a score of at least four in $\mathrm{Cod}_2$ by extending three common neighbors to four pages with any further vertex. We may use the ambient natural numbers here even on a finite board. This proves closure for all five classes so far.
+
+\section{How a finite diagram describes a position}\label{app:diagram}
+
+\subsection{Displayed and omitted vertices}
+
+A diagram has $m\le16$ labels $0,\ldots,m-1$ and two zero-one matrices $R,U$. An injection $\phi$ of the labels into the board displays $m$ vertices. When there is no risk of confusion we use the label for its image. The diagram represents a position if the following hold.
+\begin{enumerate}
+\item On displayed vertices $R$ records \emph{exactly} the red edges. Each $U_{ij}=1$ certifies a blue edge $ij$. Other blue edges are allowed.
+\item Each outside vertex $v$ is red-isolated or is \emph{pending} of some type $(l,i)$. This means that its only red neighbor is $i$, that $lv$ is blue and that $li$ is rich.
+\end{enumerate}
+Even if the ends in the definition of pending are initially taken anywhere on the board, they must be displayed. Indeed every vertex of red degree at least two is displayed, since an outside vertex has at most one red neighbor. Both ends of a rich edge and all their common red neighbors have degree at least two. Hence all rich edges are recognized exactly by
+\[
+ \texttt{hb}(l,i)\quad\Longleftrightarrow\quad
+ R_{li}=1\ \text{ and rows }l,i\text{ of }R\text{ have at least three common ones}.
+\]
+In one direction pull each common neighbor back to its label. In the other direction take the images of three common columns. If \texttt{hb}$(l,i)$ fails for every displayed pair, there is no rich edge, so every outside vertex is red-isolated.
+
+More generally, for any list of distinct displayed vertices, replace each by its unique label under the injection. The resulting list has the same length and no repetitions, since equal labels have equal images. Conversely distinct labels have distinct images by injectivity. The set bits of a mask encode a set of labels. Thus if each vertex has a label in a given mask, that mask has at least as many set bits as the length of the list.
+
+\paragraph{Changes of diagram.}
+Any legal blue move preserves representation with the old matrices. If its ends are displayed we may also record both orientations in $U$. For a legal red move between displayed vertices insert the two orientations in $R$. Outside red neighborhoods are unchanged and every rich edge witnessing a pending type persists, since none of its edges has been lost.
+
+To display an outside vertex, give it label $m$, keeping earlier images. This extends the injection, and every vertex still outside was outside before. For a red-isolated vertex append a zero row and column to each matrix. For a pending vertex of type $(l,i)$ also insert the red pair to $i$ and the blue pair to $l$, each in both orders. These instructions give exactly the required red row and column, including a zero diagonal, and certify only true blue edges. They leave the conditions for all other outside vertices intact. We may therefore do this twice for two distinct outside vertices, provided there is room. In particular there is no red edge between two outside vertices, since the unique red neighbor of a pending vertex is displayed.
+
+\subsection{Arithmetic of the tests}
+
+Here and below the following instructions specify the calculation on the supplied integers (\texttt{Bits}, \texttt{Check}). Indices start at zero. A matrix $X$ is encoded by putting $X_{ij}$ at bit $16i+j$ of a nonnegative integer, low bit first. Row $i$ is $\lfloor X/2^{16i}\rfloor\bmod 2^{16}$. Division discards the lower bits and the remainder keeps exactly the next sixteen. For $j<16$, division of $16i+j$ by 16 recovers $i$ and $j$ as quotient and remainder. Thus taking bitwise union with the two single bits for $ij,ji$ inserts exactly that pair (\texttt{addM}).
+
+The support test on $m$ labels requires $X<2^{16m}$ and each of the first $m$ rows less than $2^m$. A set bit at position $j$ contributes at least $2^j$, so later rows vanish and there are no columns beyond the labels. In particular the next row and column are zero when $m<16$. Enlarging by one label, with or without insertion of a pair to an old label, preserves support at the new size. Thus neither an undisplayed bit nor a carry can add a spurious neighbor.
+
+To test whether a mask $X$ has at least $r$ ones, repeat $r$ times, failing if $X=0$ and otherwise replacing it by the bitwise intersection of $X$ and $X-1$. Return true on completing the repetitions. Subtracting one clears the lowest one, turns the lower zeros to ones and leaves higher bits alone. Intersection therefore removes just that one. Induction gives both directions of the test, including $r=0$. In particular three successful deletions exhibit three different columns, and any $r$ distinct set columns guarantee success.
+
+Over $0\le i<m$ the universal and existential tests accumulate conjunctions and disjunctions, starting at true and false respectively. Induction on $m$ gives the stated quantifiers. For unordered pairs, loop over $j<m$ and $i<j$. List tests work by the same induction, comparing each entry with all later entries for distinctness, checking each label against the bound for membership, or looking up each required edge for inclusion.
+
+\subsection{Counting with missing vertices}\label{app:counts}
+
+Fix different displayed labels $i,j$. Let $R_i=\{h:R_{ih}=1\}$ and $U_i=\{h:U_{ih}=1\}$, and similarly for $j$. Put
+\[
+ q=R_{ij},\qquad C=R_i\cap R_j,\qquad
+ F=(R_i\cup R_j)\setminus(C\cup U_i\cup U_j\cup\{i,j\}).
+\]
+The code calls $C$ and $F$ \texttt{two} and \texttt{one}, respectively. The set difference defining $F$ is implemented by exclusive-or of the union with its intersection with the excluded set. This toggles off precisely the excluded bits of the union.
+
+In an open copy on this base, $U_{ij}=0$. Let $t$ count pages with two red edges to the base and $s$ those with just one. Adding pages one by one gives
+\[
+ t+s\le4,\qquad c=q+2t+s.
+\]
+All double pages are displayed, by degree, and have distinct labels in $C$. Each displayed single page has its label in $F$, since neither spoke is blue and the page is different from both main vertices. Consequently $t\le |C|$, and $s\le |F|$ when all outside vertices are red-isolated. These arguments work for any sublist of distinct pages as well. If either main vertex is outside, the count is at most five by the same degree argument as for a red leaf.
+
+\paragraph{The seven-edge bound (\texttt{ntc}).}
+Pass if $U_{ij}=1$ or $|C|<3$. Otherwise require $|C|=3$ and, if $q=1$, require all of
+\[
+ F=\varnothing,\qquad
+ \neg\texttt{hb}(l,i)\ (l\ne j),\qquad
+ \neg\texttt{hb}(l,j)\ (l\ne i)
+\]
+for displayed $l$. To prove sufficiency, an open count of at least eight requires $t\ge3$ since $c\le1+t+4$. Passing then forces $t=3$ and $q=s=1$. The single page cannot be displayed. If it is joined in red to $i$, it is pending with a blue edge to some $l$ such that $li$ is rich. The test forces $l=j$, contradicting openness. For a red edge to $j$ the other exclusion forces $l=i$, the same contradiction. This explains why the test needs information about rich edges even when the displayed single-page set is empty.
+
+\paragraph{The five-edge bound (\texttt{fewc}).}
+Use this test only with all outside vertices red-isolated. Pass for $U_{ij}=1$ or $|C|=0$. Otherwise reject $|C|\ge3$. For $|C|=2$ require $|F|<2-q$. For $|C|=1$ reject just when $q=1$ and $|F|\ge3$. For an open copy with $t=0$, $c\le1+4$. When $|C|=2$ we have $c\le q+4+(1-q)=5$. When $|C|=1$ and $t=1$, we have $s\le3$, reduced to $s\le2$ if $q=1$. This proves the bound in every passing case.
+
+\paragraph{Tests at one vertex.}
+For \texttt{codDc} require $\neg\texttt{hb}(x,w)$ for every displayed $w$. This excludes all rich edges at $x$ by exact recognition. For \texttt{codTc} assume all outside vertices red-isolated. For each displayed $w\ne x$ with $U_{xw}=0$, require either $|R_x\cap R_w|=0$ or that this size is one and $R_{xw}=0$. This gives $\mathrm{Cod}_0$ because every common red neighbor is displayed, a nonblue base must have zero blue bit, and an outside $w$ contributes neither a base edge nor a common neighbor.
+
+\paragraph{Which pairs to test.}
+Testing all $i<j$ suffices for either count bound. We can exchange the main vertices in the actual copy, even if $U$ records only one orientation of a blue edge. Outside main vertices have already been dealt with. After a red move $uv$ with both ends now displayed, a bound previously established on the whole board needs retesting only for bases meeting $u$ or $v$. Every edge of a copy meets its base, so all other counts are unchanged and openness is unchanged. Test $(u,w)$ and $(v,w)$ for every displayed $w$ different from the respective first label. The same exchange and outside arguments apply. This proves the validity of the shorter loops below.
+
+\section{The opening and all its replies}\label{app:opening}
+
+\subsection{The table and Blue's move}
+
+Use the $M=8055$ records $d_0,\ldots,d_{8054}$ in \texttt{SR/Data0.lean} through \texttt{SR/Data3.lean} of the accompanying development. Each record is
+\[
+ (k,R,U,i,j,H,E).
+\]
+The first three fields specify the diagram before Blue plays, $ij$ is the proposed move, $H$ is a list of reasons for entering $W,D,T_0$, and $E$ is a list of possible continuations in the table. A position in \textnormal{Node} is one represented by some record's initial diagram. We give the tests for each record and prove closure assuming they pass. They involve no search for a strategy.
+
+Require support on $k$ labels for both matrices and a nonempty union of the two rows at each label. Require
+\[
+ i<k,\quad j\le k,\quad i\ne j,\quad R_{ij}=0,\qquad
+ m=k+\mathbf1_{\{j=k\}}\le14.
+\]
+Put $U^+=U$ with $ij,ji$ inserted. Call $(m,R,U^+)$ the reply diagram. The two spare labels allow for both ends of Red's next move.
+
+Every initial label is used, by the row test and representation. If $j=k$, display the prescribed unused vertex $z$ there and play $iz$, a free pair. If $j<k$, play $ij$ when free. The only other possibility is that it is blue already. Then take $iz$ instead, legally since $i$ is used and $z$ unused, keeping $z$ outside. In all three cases the reply diagram represents the result, by the rules of Appendix~\ref{app:diagram}. In the last case the extra blue edge need not be recorded.
+
+We shall prove that \emph{every} position $Q$ represented by the reply diagram in which Blue has not already won is held. This will prove that the move just given is good, and will also allow Blue to return to the same diagram without replaying the listed move.
+
+\subsection{What to check before and after Red plays}\label{app:reasons}
+
+First require \texttt{ntc} on all pairs of the reply diagram. By Appendix~\ref{app:counts} no legal red move wins. Check every member of $H$ before examining the moves. For an individual red move $uv$ the calculation below displays its ends, giving $b$ labels, $m\le b\le m+2$, then inserts $uv,vu$ into the red matrix. Write $R',U'$ for the resulting matrices. We use the following tests, with all labels in each reason required to be below $m$.
+
+\paragraph{$W(s,t,x,y,a,b_1,c,d)$.}
+Before the move require $s\ne t$, $R_{st}=0$, and six distinct labels $x,y,a,b_1,c,d$. Require all nine edges of $xy[\{a,b_1,c,d\}]$ in $U^+$ with $st,ts$ inserted. In checking a figure, read the base in the order $xy$ and each spoke from its main vertex to its page. After the move require $\{u,v\}\ne\{s,t\}$. The pair $st$ cannot have been blue in $Q$, for then Blue would already have the copy. It was not red, and Red has missed it. It is therefore free and wins, as required for $W$.
+
+\paragraph{$D(x,y,a,b_1,c)$.}
+Require $x\ne y$, three pairwise distinct pages and the seven edges of $xy[\{a,b_1,c\}]$ in $U^+$. No page can equal a main vertex, as that would certify a blue loop. After the move require \texttt{codDc} at $x$ and retest \texttt{ntc} at $u,v$ as in Appendix~\ref{app:counts}, using all $b$ labels. This gives exactly the needed properties of $D$, since the blue figure persists and the seven-edge bound held before the move.
+
+\paragraph{$T(x,y,a,b_1)$.}
+Require $x\ne y$, $a\ne b_1$ and the five edges of $xy[\{a,b_1\}]$ in $U^+$. Again the blue edges exclude coincidences with main vertices. Require that \texttt{hb} fail on every ordered pair of labels and that \texttt{fewc} pass on all unordered pairs. Thus there is no rich edge, every outside vertex is red-isolated and every open count is at most five. After the move require \texttt{codTc} at $x$ and retest \texttt{fewc} at $u,v$. Every vertex still outside was outside before and neither endpoint remains outside, so these vertices are still red-isolated, even if a rich edge has just arisen. The tests give $\mathrm{Cod}_0$ and the five-edge bound, in particular $\mathrm{Few}_0$. Thus the position belongs to $T_0$.
+
+\paragraph{Continuation $(t,P,I)$ in $E$.}
+Require $t<M$ and $k_t=b$, where subscripts denote fields of record $d_t$. Read the images $P(h),I(h)$ from digit $h$ of the respective integers in base 16, starting at the units digit. Equivalently take $\lfloor P/16^h\rfloor\bmod16$ and likewise for $I$. For every $h<b$ require both images below $b$ and $I(P(h))=P(I(h))=h$. For every ordered pair $h,l<b$ require
+\[
+ (R_t)_{hl}=R'_{P(h)P(l)},\qquad
+ (U_t)_{hl}=1\ \Longrightarrow\ U'_{P(h)P(l)}=1.
+\]
+The inverse identities give a permutation, so composing the current injection with $P$ displays exactly the same vertices. Red is recorded exactly and all required blue edges are certified. The outside condition refers to the actual graphs and is unchanged. Thus we have a position in \textnormal{Node}.
+
+For each move submitted to these tests require success of at least one after-move test from $H$ or one continuation from $E$ (\texttt{ok}). Empty lists supply no witness. The preceding arguments show that success places the actual successor in $\mathcal S$.
+
+\subsection{Enumeration of red moves}\label{app:moves}
+
+Start each case afresh with the reply diagram. Whenever a case calls for outside vertices append them in the stated order as in Appendix~\ref{app:diagram}, using labels $m$ and, if needed, $m+1$. For every pending type below, loop over \emph{all ordered pairs} $(l,i)$ passing \texttt{hb} in the reply diagram. Denote a red-isolated outside vertex by $f$ and a pending one of type $(l,i)$ by $v$. Submit the following moves to \texttt{ok}, with one exception in case 2.
+
+\begin{enumerate}
+\item For $u<w<m$ take $uw$ if $R_{uw}=U^+_{uw}=0$.
+\item For each $u<m$ take $uf$. If some $l<m$ satisfies \texttt{hb}$(l,u)$, use the separate argument below instead.
+\item Append two red-isolated vertices and take the pair between them.
+\item For each pending type append $v$ and take $uv$ for each $u<m$ other than $l,i$.
+\item For each pending type append $v,f$ and take $vf$.
+\item For each pending type and each second pending type append two distinct vertices of those types and take their pair. Include equal types.
+\end{enumerate}
+
+Indeed, classify the two different endpoints of any legal red move by whether they are displayed, red-isolated outside, or pending outside. Their six unordered combinations give exactly this list. With both ends displayed a legal move cannot have either recorded bit. For a pending vertex its two excluded pairs in case 4 are blue and red respectively. If several pending types are possible, choose any of them. The old matrix entries do not change on extension, so the second pending type in case 6 can still be used. Every extension represents the actual position before the move, and inserting the red pair represents it afterwards. Reversing the order makes no difference to the actual move. Extra blue edges may rule out some tests as actual plays, but no legal play is lost.
+
+\paragraph{The exception in case 2 (\textnormal{Fan}).}
+Define \textnormal{Fan} to consist of the results of just these exceptional legal moves from represented reply positions $Q$ with no blue win. That is, $lu$ is rich and Red has joined $u$ to a red-isolated outside vertex $f$. This definition alone finishes the proof that $Q$ is held, since the seven-edge bound excluded a red win also in this case. It remains to prove closure for \textnormal{Fan}.
+
+Blue would like to take $lf$. This is not red, since the only red neighbor of $f$ is $u\ne l$. If free, he takes it, using two used vertices. If already blue, he takes $lz$ with the prescribed unused $z$, which is legal since $l$ is used. In either case $f$ is now pending of type $(l,u)$, the rich edge having persisted. Other outside vertices retain their red neighborhoods and any blue witnesses, and no displayed red edge has changed. Hence the same reply diagram represents the new position. Blue has either won or left a held position by what we just proved. This proves closure without any bound on the number of pending vertices or on the number of returns to a diagram.
+
+\section{The finite calculation}\label{app:calc}
+
+\paragraph{Repeating the check.}
+Run \texttt{lake build} in the accompanying \texttt{lean} directory. A clean build with Lean~4.35.0 took about eight minutes on two cores. The proof uses only Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). To check the table independently, implement the tests in Appendices~\ref{app:diagram}--\ref{app:calc} with sets of ordered pairs in place of bit matrices.
+
+\paragraph{Order of calculation.} Read each record as seven fields in the order in Appendix~\ref{app:opening}, with lists for the last two. In \texttt{Table} the records form a binary tree. At an internal node choose the left child for an even index and the right for an odd one, replacing the index by its quotient on division by two. Return the record at a leaf. Thus successive choices read successive low bits. Equivalently, use the numbered records directly. To verify the indexing, start with residue zero and modulus one at the root. At residue $r$ modulo $h$ assign the two children residues $r,r+h$ modulo $2h$. These partition the parent indices, and comparison at the leaves gives $d_r$ for $r<M$ at depth 13. The other leaves are never requested since $M<2^{13}$ and continuation indices are checked.
+
+For each block number $a=0,\ldots,125$ take $L=64a$ and test records $L+j$ for $0\le j<\min(64,M-L)$. For each record take the conjunction of the initial tests, the tests on the reply diagram and every reason, and the requirements in cases 1--6. The files \texttt{Run0} through \texttt{Run7} group blocks by the remainder of $a$ modulo eight. All 126 conjunctions are true. The following are the case totals from evaluating the tests on the supplied data. The second column counts submissions to \texttt{ok}. The last counts uses of the exception.
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Endpoints & Tested & Exceptions\\
+\hline
+Both displayed & 111542 & 0\\
+Displayed and red-isolated outside & 63720 & 1134\\
+Both red-isolated outside & 8055 & 0\\
+Displayed and pending & 7648 & 0\\
+Pending and red-isolated outside & 1134 & 0\\
+Both pending & 2268 & 0\\
+\hline
+Total & 194367 & 1134\\
+\hline
+\end{tabular}
+\end{center}
+All $194367$ submissions succeed, and no initial test, count test on a reply diagram or preliminary test of a reason fails. The maximum initial $k$ is 13 and the lists $E$ contain 17496 triples in total. These totals are aids to repeating the calculation. The computer-assisted step used in the proof is the Boolean test on every record, including every indicated move, which Lean checks by kernel reduction. For any $t<M$, division by 64 gives its block and the offset $t-L$ in that block, including the final 55 entries. Hence each individual record passes (\texttt{pick} in \texttt{Final} and \texttt{all\_checked}). This completes the verification of closure.
+
+\paragraph{One record in detail.}
+For example $d_{370}$ has six labels, red pairs $01,02,04,13,34$, blue pairs $12,15,24,25$, move $45$ and the single reason $T(2,5,1,4)$. Here $ij$ denotes the pair of digits $i,j$. All labels occur, $45$ is free and the five blue pairs after it are exactly the required figure. Red has just five edges, with no rich edge. To see the static count tests directly, the red graph is a four-cycle $0,1,3,4,0$ with leaf 2 at 0 and isolated vertex 5. Only the opposite pairs $03,14$ have two common neighbors. Their single-page sets have sizes at most one, and no adjacent pair has a common neighbor. Thus both count tests pass.
+
+The free displayed pairs are $03,05,14,23,35$. There are also $u6$ for $0\le u<6$ and $67$, with no pending types. The continuations in list order are
+\[
+\begin{array}{c|rrrrrr}
+\text{move}&03&05&23&35&06&36\\
+t&1525&1524&1527&1526&1495&1528\\
+P&(2\,5)&1&(2\,5)&(2\,5)&(0\,3)&1
+\end{array}
+\]
+where $1$ denotes the identity and parentheses a transposition. Each is its own inverse. Applying these permutations to the indicated records gives the five red pairs above plus the indicated move and exactly the five blue pairs.
+
+For the remaining moves $14,16,26,46,56,67$ the reason $T$ succeeds. Indeed at 2 the only old red neighbor is 0. Adding $26$ gives a second neighbor with no other red edge, so in every case the common-neighbor score is at most one, including the base indicator. For the five-edge test, adding $14$ leaves the two opposite pairs as the only ones with two common neighbors. Now $14$ has no single page and $03$ still has at most one. Each cycle edge has just one common neighbor and at most two possible single pages (the other cycle vertex and 2). For the other five moves no triangle arises and only $03$ and $14$ still have two common neighbors. Of those two pairs, only $14$ can gain a single page, starting from zero. Thus every required five-edge test passes.
+
+This also explains the negative tests in \texttt{Sanity}. Changing the reply to $01$ hits a red edge. Removing the continuations leaves $03$ uncovered, since then the base $03$ has two common neighbors and single page 2 with a red base edge, failing \texttt{fewc}. Removing the reason leaves $14$ uncovered by the six listed permutations. Adding $03$ to the initial red graph fails the same five-edge test before any further red move. Erasing the initial blue matrix destroys the required blue figure, for example its edge $25$.
+
+\section{From closure to the two conclusions}\label{app:end}
+
+\paragraph{First move.}
+Record $d_0$ has $k=2$, $R=65538=2^1+2^{16}$, $U=0$ and reply $12$. Any legal first red edge supplies distinct images for 0 and 1. It gives exactly that red matrix, every outside vertex is red-isolated and one edge cannot complete nine. Thus the empty position is held. Blue too has no copy there.
+
+\paragraph{Available vertices.}
+Keep a finite list $L$ covering all used vertices, allowing repetitions. Initially take the empty list. Appending both ends of a move preserves coverage, since a vertex away from both ends gains no edge. If $|L|<n$, some vertex below $n$ is missing. Indeed for $n=0$ the hypothesis is impossible. For $n>0$ take $n-1$ if missing, and otherwise remove one occurrence and apply induction below $n-1$. The resulting vertex was not the one removed, so was missing originally. In particular an unused vertex always exists on the infinite board, by taking $n=|L|+1$.
+
+\paragraph{The infinite board.}
+For each position choose one good move if one exists, and assign $(0,0)$ otherwise. This defines a single strategy $\sigma$ depending only on the position. In $\mathcal S$ with a covering list and no blue win, the preceding paragraph and closure ensure that the choice is good.
+
+Fix any sequence of red moves and a turn $T$, numbering red turns from zero. Suppose each red move through $T$ is legal in the play generated by $\sigma$, and Blue has no copy before any of those turns. We prove by induction that before each such turn the position is held and has a covering list. This holds initially. At a turn $t<T$ the red move fails to win and gives a member of $\mathcal S$. Append its ends. Blue still has no copy because Red did not change the blue graph. Thus $\sigma$ gives a good move. It cannot win, by the assumption at $t+1$, so it leaves a held position. Append its ends to complete the induction. At $T$ the same argument up to the choice of a good move shows that Red fails to win and Blue's reply is legal, whether or not it wins. This proves~(i).
+
+\paragraph{Finite boards.}
+For a vertex set $V$ write $W_N(p)$ for Red's ability to win on $V$ within $N$ of her moves, starting on her turn. This is distinct from Blue's class $W$. Set $W_0$ false. For $W_{N+1}$ require some legal red edge in $V$ that either wins or leaves at least one legal blue reply in $V$, with \emph{every} such reply failing to win and leaving $W_N$. This recursion expresses forcing a win by induction on the remaining moves. A winning strategy supplies the initial edge and a strategy after each reply, and conversely those strategies can be followed according to the reply observed. If no reply exists after a nonwinning move the board is full and Red has failed. As a positive example, with blue empty and all edges of $01[\{2,3,4,5\}]$ red except $14$, that free edge gives $W_1$ on six vertices.
+
+Suppose every list of length at most $c$ misses some vertex of $V$. In any held position with no blue win, all edges in $V$, and covering list $L$ satisfying
+\[
+ |L|+4N\le c,
+\]
+we claim $W_N$ is false. Induct on $N$. The base case is the definition. For $N+1$, any proposed red move in $V$ fails to win and gives a member of $\mathcal S$ with no blue win. Append its ends. The new length $|L|+2$ is at most $c$, so choose a missing $z\in V$. Closure gives a good blue reply in $V$, since every used vertex belongs to $V$. If it wins, it defeats the required universal condition. Otherwise the result is held, without a blue win, and appending both blue endpoints gives
+\[
+ (|L|+4)+4N\le c.
+\]
+Induction rules out $W_N$ after this reply, again defeating the universal condition. This proves the claim. For $4N<n$ take $V=\{0,\ldots,n-1\}$ and $c=n-1$. The missing-vertex property was proved above, and the empty list meets the bound initially. Thus a forced win implies $n\le4N$, giving~(ii).
+
+\paragraph{Identification with the checked statements.}
+The two graph arguments in \texttt{Challenge} are the components of the position in \texttt{SR}. The free-pair test, insertion of both orientations, pairwise distinctness of the six vertices, and nine required edges agree directly. For fixed red moves, passing the two graphs as a position to $\sigma$ therefore gives identical plays by induction on the turn. Both start empty and, from equal graphs, insert the same red edge followed by the same prescribed blue edge. Substituting these equalities in the hypotheses and conclusion at $T$ gives \texttt{Holds}. Likewise \texttt{Wins} agrees with \texttt{P1Wins} in both directions by induction on $N$ for all initial graphs. Both are false at zero. At the successor step keep the same red edge, immediate win or witness to a blue reply, and for each legal reply keep the same exclusion of a blue win and apply the induction equivalence to the two new graphs. These are precisely the two formulations just proved. \hfill$\square$
+\end{appendices}
+\end{document}

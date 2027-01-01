@@ -13,10 +13,156 @@ on:
 permissions:
   contents: read
 jobs:
+  lean:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: 2
+    defaults:
+      run:
+        shell: bash
+        working-directory: results/six-seven-body-orbits/lean
+    outputs:
+      reused: ${{ steps.lean_passed.outputs.reused }}
+      build: ${{ steps.lean_passed.outputs.build }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Identify the inputs of the Lean build
+        id: lean_inputs
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          # Nothing the hash leaves out stays where the build could read it.
+          git ls-files -z -- ':(exclude)results/six-seven-body-orbits' ':(exclude).github/workflows/six-seven-body-orbits.yml' | xargs -0r rm -f --
+          set -- results/six-seven-body-orbits .github/workflows/six-seven-body-orbits.yml
+          # README.md and paper/ count only if a script or Lean file names them.
+          named=0
+          git grep -qIE 'paper/|["'\'']paper["'\'']|paper\.(tex|pdf|bib|bbl)|README' HEAD -- results/six-seven-body-orbits \
+            ':(exclude)results/six-seven-body-orbits/paper' ':(exclude,glob)results/six-seven-body-orbits/**/*.md' || named=$?
+          if [ "$named" = 1 ]; then
+            set -- "$@" ':(exclude)results/six-seven-body-orbits/README.md' ':(exclude)results/six-seven-body-orbits/paper'
+            rm -rf results/six-seven-body-orbits/README.md results/six-seven-body-orbits/paper
+          fi
+          # Files outside that change what a checkout writes there count too.
+          set -- "$@" .gitattributes ':(glob)*/.gitattributes' .github/workflows/.gitattributes .lfsconfig .gitmodules
+          inputs=$(git ls-files -s -- "$@")
+          grep -q $'\tresults/six-seven-body-orbits/' <<<"$inputs"
+          grep -q $'\t.github/workflows/six-seven-body-orbits.yml$' <<<"$inputs"
+          hash=$(sha256sum <<<"$inputs")
+          echo "hash=${hash%% *}" >> "$GITHUB_OUTPUT"
+          rm -rf "$RUNNER_TEMP/lean-passed"
+
+      # A pull request always builds: its cache holds what its own runs saved.
+      - name: Look for a passed build of the same inputs
+        id: lean_marker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ runner.temp }}/lean-passed
+          key: lean-passed-v2-six-seven-body-orbits-lean-${{ runner.os }}-${{ runner.arch }}-${{ steps.lean_inputs.outputs.hash }}
+
+      - name: Reuse the passed Lean build, or build
+        id: lean_passed
+        shell: bash
+        env:
+          LEAN_INPUTS: ${{ steps.lean_inputs.outputs.hash }}
+          LEAN_HIT: ${{ steps.lean_marker.outputs.cache-hit }}
+        run: |
+          marker=$RUNNER_TEMP/lean-passed/build.txt
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/"
+          reused=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ "$LEAN_HIT" = true ] &&
+             [[ $LEAN_INPUTS =~ ^[0-9a-f]{64}$ ]] && [ -f "$marker" ]; then
+            mapfile -t line < "$marker"
+            url=${line[1]:-}
+            if [ "${#line[@]}" = 3 ] && [ "${line[0]}" = "$LEAN_INPUTS" ] && [ "${url#"$run"}" != "$url" ] &&
+               [[ ${url#"$run"} =~ ^[0-9]+/attempts/[0-9]+$ ]] && [[ ${line[2]} =~ ^[0-9a-f]{40}$ ]]; then
+              reused=true
+              build="$url at commit ${line[2]}"
+              echo "build=$build" >> "$GITHUB_OUTPUT"
+              note="Lean was not built again. The same Lean files, checks, data and workflow passed in $build."
+              echo "::notice title=Passed Lean build reused::$note"
+              echo "$note" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          if [ "$reused" = false ]; then
+            echo 'No passed build of these inputs to reuse: Lean is built now.'
+            rm -rf "$RUNNER_TEMP/lean-passed"
+          fi
+          echo "reused=$reused" >> "$GITHUB_OUTPUT"
+
+      - name: Install Lean through elan (x86-64)
+        if: runner.environment == 'github-hosted' && steps.lean_passed.outputs.reused != 'true'
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install Lean through elan (ARM64)
+        if: runner.environment == 'self-hosted' && steps.lean_passed.outputs.reused != 'true'
+        run: |
+          curl --fail --location --retry 3 "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-aarch64-unknown-linux-gnu.tar.gz" --output "$RUNNER_TEMP/elan.tar.gz"
+          echo "05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        if: steps.lean_passed.outputs.reused != 'true'
+        run: lake exe cache get
+
+      - name: Build the Lean results and check their axioms
+        id: lean_build
+        if: steps.lean_passed.outputs.reused != 'true'
+        run: lake build
+
+      - name: Record the passed Lean build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.lean_build.outcome == 'success' && steps.lean_marker.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          LEAN_INPUTS: ${{ steps.lean_inputs.outputs.hash }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/lean-passed"
+          printf '%s\n' "$LEAN_INPUTS" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            "$GITHUB_SHA" > "$RUNNER_TEMP/lean-passed/build.txt"
+
+      - name: Save the record
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.lean_build.outcome == 'success' && steps.lean_marker.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ runner.temp }}/lean-passed
+          key: lean-passed-v2-six-seven-body-orbits-lean-${{ runner.os }}-${{ runner.arch }}-${{ steps.lean_inputs.outputs.hash }}
+
   check:
     name: Check six-seven-body-orbits
+    needs: [lean]
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Name the passed Lean build that was reused
+        if: needs.lean.outputs.reused == 'true'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          LEAN_BUILD: ${{ needs.lean.outputs.build }}
+        run: |
+          note="Lean was not built again. The same Lean files, checks, data and workflow passed in $LEAN_BUILD."
+          echo "::notice title=Passed Lean build reused::$note"
+          echo "$note" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require a successful Lean build
+        env:
+          LEAN_RESULT: ${{ needs.lean.result }}
+        run: test "$LEAN_RESULT" = success
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false

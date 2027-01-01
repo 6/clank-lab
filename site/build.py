@@ -43,15 +43,15 @@ MASCOT_FILE = "snowman.gif"
 MASCOT_ALT = "Snowman in a snow globe"
 # Cloudflare Web Analytics site token (public, not a secret). Empty disables analytics.
 ANALYTICS_TOKEN = "def81e7808e74f5892703cd1e4f68521"
-# Colors and fonts are left to the browser on purpose: serif text, blue and purple links.
+# Fonts are left to the browser on purpose: serif text. Visited links keep the same blue.
 STYLE = """:root{color-scheme:light dark}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:light-dark(#fdfbf3,#121212);font-size:18px;line-height:1.5}
+body{margin:0;background:light-dark(#f1f6fa,#121212);font-size:18px;line-height:1.5}
 main{max-width:42rem;padding:1rem 1.4rem 3rem}
 h1{font-size:1.8rem;line-height:1.2;margin:.5rem 0}
 h2{font-size:1.3rem;line-height:1.3}
 h1,p,li,code,a{overflow-wrap:anywhere}
-a{text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}
+a{color:light-dark(#00e,#8ab4f8);text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}
 hr{margin:1.25rem 0;border:0}
 hr,.month{border-top:1px solid light-dark(#bbb,#555)}
 .mascot{margin:0}.mascot img{display:block;width:100px;height:100px}

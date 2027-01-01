@@ -344,7 +344,7 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     require(SITE_CREDIT in index.visible, "Missing AI credit on the index")
     ordered = sorted(papers, key=lambda p: (p["first_version_date"], p["slug"]), reverse=True)
     links = [f"papers/{p['slug']}/" for p in ordered]
-    require(index.links == [ORCID_URL, HEXAGONMATH_URL, FEED_FILE] + links, "Index profile or title links missing or not newest first")
+    require(index.links == [ORCID_URL, HEXAGONMATH_URL] + links, "Index profile or title links missing or not newest first")
     require(index.dates == [p["first_version_date"] for p in ordered], "Incorrect index dates")
     menu, _ = build.category_filter(papers)
     require(menu in (output / "index.html").read_text(encoding="utf-8"), "Incorrect category filter on index")

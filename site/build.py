@@ -347,7 +347,7 @@ def build(checkout, output, base_url, manifest):
     shutil.copyfile(Path(__file__).with_name(MASCOT_FILE), output / MASCOT_FILE)
     index = (f'<figure class="mascot"><img src="{MASCOT_FILE}" alt="{MASCOT_ALT}"></figure>'
              f'<h1>Clank Lab</h1><p>{html.escape(SITE_CREDIT)}</p>'
-             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> | <a href="{HEXAGONMATH_URL}">Hexagon</a> | <a href="{FEED_FILE}">Atom feed</a></p><hr><h2>Papers</h2>{menu}'
+             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> | <a href="{HEXAGONMATH_URL}">Hexagon</a></p><hr><h2>Papers</h2>{menu}'
              + "\n".join(listing) + "</ul></section>")
     (output / "index.html").write_text(document("Clank Lab", index, extra_style=filter_style, script=FILTER_SCRIPT, head=FEED_LINK), encoding="utf-8")
     (output / FEED_FILE).write_text(feed_xml(papers, base_url, summaries, concurrent, display_name), encoding="utf-8")

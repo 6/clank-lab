@@ -14,6 +14,7 @@ import shutil
 import sys
 from urllib.parse import urlsplit
 
+from feed import FEED_FILE, FEED_LINK, feed_xml
 from figures import FIGURE_FILE, figure_entry, read_figure
 from maths import render_html
 from releases import paper_release_links, tagged_files
@@ -205,7 +206,7 @@ def analytics_script():
     return f"<script {attributes}></script>"
 
 
-def document(title, body, tags=(), extra_style="", script=""):
+def document(title, body, tags=(), extra_style="", script="", head=""):
     meta = "\n".join(f'<meta name="{name}" content="{html.escape(value, quote=True)}">'
                      for name, value in tags)
     inline = f"<script>{script}</script>" if script else ""
@@ -213,7 +214,7 @@ def document(title, body, tags=(), extra_style="", script=""):
             f'<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<title>{html.escape(title)}</title>\n{meta}\n'
             f'<style>{STYLE}{extra_style}</style>\n'
-            f'</head><body><main>{render_html(body)}</main>{inline}{analytics_script()}</body></html>\n')
+            f'{head}</head><body><main>{render_html(body)}</main>{inline}{analytics_script()}</body></html>\n')
 
 
 def load_papers(manifest):
@@ -346,9 +347,10 @@ def build(checkout, output, base_url, manifest):
     shutil.copyfile(Path(__file__).with_name(MASCOT_FILE), output / MASCOT_FILE)
     index = (f'<figure class="mascot"><img src="{MASCOT_FILE}" alt="{MASCOT_ALT}"></figure>'
              f'<h1>Clank Lab</h1><p>{html.escape(SITE_CREDIT)}</p>'
-             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> | <a href="{HEXAGONMATH_URL}">Hexagon</a></p><hr><h2>Papers</h2>{menu}'
+             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> | <a href="{HEXAGONMATH_URL}">Hexagon</a> | <a href="{FEED_FILE}">Atom feed</a></p><hr><h2>Papers</h2>{menu}'
              + "\n".join(listing) + "</ul></section>")
-    (output / "index.html").write_text(document("Clank Lab", index, extra_style=filter_style, script=FILTER_SCRIPT), encoding="utf-8")
+    (output / "index.html").write_text(document("Clank Lab", index, extra_style=filter_style, script=FILTER_SCRIPT, head=FEED_LINK), encoding="utf-8")
+    (output / FEED_FILE).write_text(feed_xml(papers, base_url, summaries, concurrent, display_name), encoding="utf-8")
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base_url}sitemap.xml\n", encoding="utf-8")
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join("<url><loc>" + html.escape(url) + "</loc></url>\n" for url in locations) + "</urlset>\n"

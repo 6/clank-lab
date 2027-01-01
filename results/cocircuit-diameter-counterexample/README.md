@@ -4,7 +4,9 @@
 
 A hyperplane arrangement has a graph on its oriented intersection rays, called the [cocircuit graph of an oriented matroid](https://en.wikipedia.org/wiki/Oriented_matroid). The conjectured diameter bound is $n-r+2$ for rank $r$ on $n$ elements. [Klee’s report](https://ems.press/content/serial-article-files/46818) attributes its introduction to Fukuda and Terlaky; Babson, Finschi and Fukuda posed an early farthest-pairs question (2001), and [Felsner and collaborators](https://arxiv.org/abs/1001.3534v1) restated the diameter question (2010). [Adler, De Loera, Klee and Zhang](https://doi.org/10.37236/9653) state the general bound and give a nonantipodal lower-bound example from Matschke, Santos and Weibel's non-Hirsch polytope. Using the numerical instance attributed to that polytope, Santos's product construction and the source certification work of Allamigeon, Canu and Strub, we prove a strict violation: a rationally realizable uniform example of rank 41 on 80 elements has two cocircuits with no walk of at most 41 edges between them. All signed intermediate cocircuits are allowed. Its diameter is at least 42; the exact whole-graph diameter is unknown.
 
-![The two-factor path, with 21 steps in each factor](data/product-path.svg)
+<img src="data/figure.svg" width="400" alt="A ball with five great circles. A thick blue path of four steps joins two orange crossing points.">
+
+The question in three dimensions: five planes through a ball’s center cut its surface in circles. Traveling between crossings, two points can be four steps apart (blue), the proposed limit here. The paper breaks the limit in 41 dimensions.
 
 Checked in Lean from the definitions; not yet reviewed by experts.
 
@@ -38,9 +40,9 @@ manifest before the proof build. The quick command performs the required
 control-only regeneration automatically. Generation alone does not check
 the proof.
 
-Lean checks the matrix sign-vector formulation and its full-graph lower bound, including the source matrix, complete vertex and edge cover, integer-potential inequalities and positive-weight chart identities. It uses its own positive functional and perturbations. The printed Vandermonde perturbations have written proofs and are not checked in Lean; the matrices are not identified. The standard oriented-matroid interpretation is outside Lean, as is the figure’s 42-edge upper bound for the pair, proved by following the two source paths.
+Lean checks the matrix sign-vector formulation and its full-graph lower bound, including the source matrix, complete vertex and edge cover, integer-potential inequalities and positive-weight chart identities. It uses its own positive functional and perturbations. The printed Vandermonde perturbations have written proofs and are not checked in Lean; the matrices are not identified. The standard oriented-matroid interpretation is outside Lean, as is the 42-edge upper bound for the pair, proved by following the two source paths.
 
-The optional figure can be regenerated with [its script](checks/draw_path.py) and [dependencies](checks/requirements-figure.txt).
+The optional [figure of the 42-step path](data/product-path.svg) can be regenerated with [its script](checks/draw_path.py) and [dependencies](checks/requirements-figure.txt).
 
 ## Credits
 

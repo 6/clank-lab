@@ -4,9 +4,9 @@
 
 Brian Makonzi's [Conjecture 5.2](https://doi.org/10.1093/qmath/haaf044) asks whether three determinants give every relation among specified cycle polynomials of a three-arm quiver. We prove the kernel equality for every triple of arm lengths at least two over the complex numbers. Makonzi's Lemma 4.1, Proposition 4.2, Lemma 4.3 and Proposition 5.1 supply the generation theorem; together these give Makonzi’s proposed presentation of the invariant ring. The proof reduces polynomials to pure powers and distinguishes them in a rational function field.
 
-![Three doubled paths with common endpoints](data/quiver.svg)
+<img src="data/figure.svg" width="650" alt="Points s and q joined by three chains of two, three and four steps. Every step has a solid blue arrow toward q and a dashed black arrow toward s.">
 
-Each pair of curves abbreviates a path of $p_i$ edges and its reverse, with the intermediate vertices suppressed. The labels are products along entire paths.
+An example with arms of two, three and four steps. Blue arrows lead from s to q, and dashed arrows lead back. Each arrow carries a variable, and multiplying variables around closed loops gives the polynomials whose relations we determine.
 
 Checked in Lean from the definitions; not yet reviewed by experts.
 

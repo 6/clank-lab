@@ -21,7 +21,9 @@ $n \ge 1$,
 
 with equality only at $a(28) = 13$ and $a(7) = 12$. We prove this.
 
-![Left: a(n)/n for n up to 60, between the lines 12/7 and 13/28, touching them at n = 7 and n = 28. Right: the largest and smallest a(n)/n in each block from 2^k to 2^(k+1), for n up to one million, settling near 3/2 and 1/2.](data/ratio.svg)
+<img src="data/figure.svg" width="640" alt="Dots in three bands near 0.5, 1 and 1.5, between blue lines at 13/28 and 12/7. Larger blue dots mark positions 28 and 7 on the lines.">
+
+Each dot is a term divided by its position, for the first 1,000 terms. The blue lines are the proved limits for the whole sequence, reached only at terms 7 and 28.
 
 Lagarias, Rains and Sloane proved $n/260 \le a(n) \le 14n$. Hofman and
 Pilipczuk (2008) proved that $a(n)/n$ tends to $1/2$ when $a(n)$ is prime,

@@ -46,6 +46,11 @@ build fails if a README's "Archived on Zenodo" DOI is missing from the file.
 While a new version is being released, the site serves the PDF from the last
 recorded release tag.
 
+## Feed
+
+`/feed.xml` is an Atom feed of the newest 50 papers, built from the same files as the
+pages. An entry's ID is its page address, so don't rename a published slug.
+
 ## Hexagon links
 
 A paper page links to Hexagon when `site/papers.json` has a `hexagon_id` for it.

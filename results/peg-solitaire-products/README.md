@@ -27,9 +27,9 @@ python3 checks/check.py --macros data/macros.json --bases data/basis.json
 
 The replay checks eight move patterns for clearing two rows and 16 plays on small boards. Lean checks the moves, their assembly and the conditional theorem. Sections 2–3 of the paper prove that the local moves fit every required board and that the boards can be joined. [Move-list format](checks/README.md) · [Lean statement and assumptions](lean/README.md)
 
-<img src="data/rung.svg" width="650" alt="Three positions on a square. A jump from the new row into the old row and a return jump empty the new row and restore the old one.">
+<img src="data/figure.svg" width="650" alt="Five copies of a board with two rows of three points. Blue arrows show four jumps, and the number of pegs falls from five to one.">
 
-The bottom pair of sites is an added leaf row. Between the jumps it has one peg and one hole, as required to attach another part of the graph.
+A complete play on a small board. Filled dots are pegs and open circles are holes. In each jump, a peg follows the arrow into a hole, and the orange peg it passes is removed. One peg is left.
 
 ## Credits
 

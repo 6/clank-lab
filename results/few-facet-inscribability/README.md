@@ -4,7 +4,9 @@
 
 In 1967 Branko Grünbaum conjectured that every shape of polytope with at most three more facets than dimensions could be drawn with all its corners on a sphere. A proof shows that this works for every drawing of such a polytope. A single projective transformation moves all its corners onto the sphere while preserving straight lines and the way the faces meet. Turning the picture inside out by polarity gives the same facet-count rule for corners and a sphere touching every facet. [Grünbaum, §13.5](https://doi.org/10.1007/978-1-4613-0019-9_13) · [Doolittle, Labbé, Lange, Sinn, Spreer and Ziegler](https://doi.org/10.1112/mtk.12051)
 
-<img src="data/equal-mean.svg" width="650" alt="On a line, weights two fifths at minus three and three fifths at two balance at zero, the position of a single unit weight. Such pairs describe the vertices in the proof.">
+<img src="data/figure.svg" width="620" alt="A lopsided box on the left, an arrow, and on the right a similar box with its eight corners on a sphere.">
+
+A six-faced solid whose corners do not all lie on a sphere, and the same solid after one projective transformation. Straight edges and flat faces are kept, and all eight corners now lie on a sphere.
 
 Written proof, with Lean and computer checks; not yet reviewed by experts.
 

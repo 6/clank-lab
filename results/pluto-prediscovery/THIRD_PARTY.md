@@ -1,6 +1,6 @@
 # Third-party material
 
-The figure ([data/stamps.svg](data/stamps.svg), and [data/stamps.pdf](data/stamps.pdf) as printed in the paper) is derived from public plate scans:
+The figures [data/figure.svg](data/figure.svg) and [data/stamps.pdf](data/stamps.pdf) (the paper's) are derived from public plate scans:
 
 - Harvard plate MA 731, from DASCH (Digital Access to a Sky Century @ Harvard), Harvard College Observatory. DASCH states no license for its images; it asks users to acknowledge it and cite its papers, which the paper does. The figure shows a small filtered region of the scan.
 - Heidelberg plates B2247a and B2248b, from the HDAP (Heidelberg Digitized Astronomical Plates) at the GAVO Data Center, released under CC0. This work made use of the HDAP which was produced at Landessternwarte Heidelberg-Königstuhl under grant No. 00.071.2005 of the Klaus-Tschira-Foundation.

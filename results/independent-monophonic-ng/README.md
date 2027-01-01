@@ -12,7 +12,9 @@ The proofs, the code and the text were produced by AI models (from OpenAI and An
 
 Archived on Zenodo: [doi:10.5281/zenodo.23915321](https://doi.org/10.5281/zenodo.23915321)
 
-<img src="data/graph.svg" alt="Six original vertices in black and fifteen subdivision vertices in blue; crossings without dots are not vertices." width="650">
+<img src="data/figure.svg" width="460" alt="Six large black points in a hexagon, every pair joined by a line, with one small blue point on each of the fifteen lines.">
+
+The 21-point counterexample. Start with six black points, link every pair, and put one new blue point on each of the fifteen links. Places where lines cross without a dot are not points.
 
 ## Check it
 

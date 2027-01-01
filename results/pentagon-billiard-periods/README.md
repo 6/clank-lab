@@ -6,7 +6,9 @@ A [billiard](https://en.wikipedia.org/wiki/Dynamical_billiards) ball in a [regul
 
 The proof rests on a theorem of Diana Davis, Dmitry Fuchs and Serge Tabachnikov, in the form stated by Kontorovich and Zhang: each vector $(a + b\varphi, c + d\varphi)$ of the semigroup orbit with $(d-b) + 2(c-a)$ divisible by 5 gives an asymmetric trajectory of period $n = 2\ell$, twice the half-period $\ell = a+b+c+d$, where $\varphi$ is the golden ratio. Families of orbit vectors built on the semigroup's parabolic elements give arithmetic progressions of half-periods, and 379 of them cover every half-period from 2 on except nine. Six of those nine come from the explicit trajectories drawn below; the other three are halves of excluded periods.
 
-<img src="data/paths.svg" width="650" alt="Six periodic billiard trajectories in a regular pentagon, of periods 8, 10, 30, 42, 58 and 102, none of them symmetric under rotation by a fifth of a turn.">
+<img src="data/figure.svg" width="648" alt="Six regular pentagons, each crossed by one blue billiard path, labeled period 8, 10, 30, 42, 58 and 102; the longer the period, the denser the path.">
+
+Six repeating billiard paths in the regular pentagon, with the number of bounces before each repeats. None looks the same after a fifth of a turn. The path of period 8 retraces itself, so it shows fewer bounces.
 
 Written proof, with Lean and computer checks; not yet reviewed by experts.
 

@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 import build
 from build import (DOI_BASE, HEXAGONMATH_URL, MASCOT_ALT, MASCOT_FILE, ORCID_URL, PDF_LINK_LABEL, SITE_CREDIT,
                    check_recorded, displayed_versions, paper_abstract, version_date)
+from feed import FEED_FILE, FEED_LINK, feed_xml
 from figures import FIGURE_FILE, figure_entry, verify_figure
 from maths import has_math, split_math
 from releases import paper_release_links
@@ -69,6 +70,7 @@ class Page(HTMLParser):
         self.attributes = []
         self.styles = 0
         self.beacons = 0
+        self.feeds = 0
         self.images = []
         self.captions = []
         self.visible = []
@@ -149,7 +151,9 @@ class Page(HTMLParser):
         inline = tag == "script" and self.in_body and not attrs
         if inline:
             self.inline_scripts.append("")
-        if not beacon and not inline and (tag in {"link", "script", "iframe", "object", "embed", "form", "video", "audio", "source"}
+        feed = tag == "link" and self.in_head and self.get_starttag_text() == FEED_LINK
+        self.feeds += feed
+        if not beacon and not inline and not feed and (tag in {"link", "script", "iframe", "object", "embed", "form", "video", "audio", "source"}
                 or "katex-error" in classes
                 or any(name.startswith("on") or (name in {"src", "srcset"} and tag != "img")
                        for name in attributes)):
@@ -311,7 +315,7 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     concurrent = concurrent_work(checkout)
     expected_pages = {"index.html"} | {f"papers/{slug}/index.html" for slug in slugs}
     expected_pdfs = {f"papers/{slug}/{slug}.pdf" for slug in slugs}
-    expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml", MASCOT_FILE}
+    expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml", FEED_FILE, MASCOT_FILE}
     actual_files = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
     require(expected_files <= actual_files, "Missing generated site files")
     tool = shutil.which("pdftotext")
@@ -332,13 +336,15 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
             require(not re.search(r"@import|url\s*\(", source, re.IGNORECASE), "External stylesheet asset in " + label)
             pages[label] = page
     index = pages["index.html"]
+    require([label for label, page in pages.items() if page.feeds] == ["index.html"] and index.feeds == 1,
+            "The index alone must advertise the feed")
     require(index.images == [(MASCOT_FILE, MASCOT_ALT)] and not index.captions, "Unexpected figure on index")
     require((output / MASCOT_FILE).read_bytes() == Path(__file__).with_name(MASCOT_FILE).read_bytes(),
             "Homepage image differs from source")
     require(SITE_CREDIT in index.visible, "Missing AI credit on the index")
     ordered = sorted(papers, key=lambda p: (p["first_version_date"], p["slug"]), reverse=True)
     links = [f"papers/{p['slug']}/" for p in ordered]
-    require(index.links == [ORCID_URL, HEXAGONMATH_URL] + links, "Index profile or title links missing or not newest first")
+    require(index.links == [ORCID_URL, HEXAGONMATH_URL, FEED_FILE] + links, "Index profile or title links missing or not newest first")
     require(index.dates == [p["first_version_date"] for p in ordered], "Incorrect index dates")
     menu, _ = build.category_filter(papers)
     require(menu in (output / "index.html").read_text(encoding="utf-8"), "Incorrect category filter on index")
@@ -418,6 +424,8 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     tree = ET.parse(output / "sitemap.xml")
     urls = [node.text for node in tree.findall("{*}url/{*}loc")]
     require(len(urls) == len(expected_urls) and set(urls) == expected_urls, "Sitemap differs from paper inventory")
+    require((output / FEED_FILE).read_text(encoding="utf-8")
+            == feed_xml(ordered, base_url, summaries, concurrent, build.display_name), "Feed differs from the papers")
     robots = (output / "robots.txt").read_text(encoding="utf-8")
     require(robots == f"User-agent: *\nAllow: /\nSitemap: {base_url}sitemap.xml\n",
             "robots.txt must allow all crawling and advertise the sitemap")

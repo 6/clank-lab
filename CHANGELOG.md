@@ -8,6 +8,7 @@ Zenodo records.
 
 - Adds Lean proofs for six bodies in d ≥ 10 and supporting results.
 - The Lean reduction for the full range assumes four unproved estimates. The theorem and written proof are unchanged.
+- Zenodo: [10.5281/zenodo.25882030](https://doi.org/10.5281/zenodo.25882030)
 
 ## global-n-body-orbits v2 (January 1, 2027)
 

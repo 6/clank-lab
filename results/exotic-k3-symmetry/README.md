@@ -10,6 +10,8 @@ Written proof, with three lemmas checked in Lean; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25871653](https://doi.org/10.5281/zenodo.25871653)
+
 ## Abstract
 
 We construct, for every odd $q\ge3$, a closed symplectic four-manifold $X_q$ that is homeomorphic to the K3 surface and carries an effective symplectic action of $(\mathbb{Z}/2)^4$. Its Seiberg–Witten basic classes span a group of rank three, the largest rank possible, and no two of the manifolds $X_q$ are diffeomorphic. Chen and Kwasik found such actions of $(\mathbb{Z}/2)^3$ by equivariant knot surgery on a Kummer surface and explained why their construction does not extend to $(\mathbb{Z}/2)^4$. Our examples answer two of their questions: whether $(\mathbb{Z}/2)^4$ can act symplectically on an exotic K3 surface, and whether a group other than $(\mathbb{Z}/2)^3$ and its subgroups can act symplectically when the rank is three. We replace each torus in their construction by two tori that wind around it, and glue in products of a circle with the exterior of the torus knot $T(2,q)$ in a way that mixes the circle direction with the meridian of the knot. The paper gives a written proof from published theorems. Lean checks three of its lemmas, on the local fundamental group, on distances between tori for integer coordinates, and on the coefficients of a basic class.
@@ -52,6 +54,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Exotic K3 surfaces with elementary abelian symplectic symmetry of order 16: an answer to Chen and Kwasik}},
   year = {2027},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/exotic-k3-symmetry-v1/results/exotic-k3-symmetry}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/exotic-k3-symmetry-v1/results/exotic-k3-symmetry}},
+  doi          = {10.5281/zenodo.25871653}
 }
 ```

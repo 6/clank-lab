@@ -8,6 +8,7 @@ Zenodo records.
 
 - Constructs infinitely many exotic K3 surfaces with an effective symplectic action of the elementary abelian group of order 16, and with Seiberg–Witten basic classes of rank three. This answers two questions of Chen and Kwasik.
 - The main theorem is proved by hand from published theorems. Three of its lemmas are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25871653](https://doi.org/10.5281/zenodo.25871653)
 
 ## automatic-numbers v1 (January 1, 2027)
 

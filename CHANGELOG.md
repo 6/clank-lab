@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## exotic-k3-symmetry v1 (January 1, 2027)
+
+- Constructs infinitely many exotic K3 surfaces with an effective symplectic action of the elementary abelian group of order 16, and with Seiberg–Witten basic classes of rank three. This answers two questions of Chen and Kwasik.
+- The main theorem is proved by hand from published theorems. Three of its lemmas are checked in Lean. This work has not yet been reviewed by experts.
+
 ## automatic-numbers v1 (January 1, 2027)
 
 - Gives, for every base that is not a prime power, an automatic number that group cellular automata do not generate from finite configurations, answering a question of Castronuovo, Dennunzio and Margara (Problem 9.12).

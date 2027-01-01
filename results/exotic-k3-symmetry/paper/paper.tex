@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+% Tall vertical bars come from their own font, so that PDF text tools can tell them from a sum sign next to them.
+\DeclareFontFamily{OMX}{tallbar}{}
+\DeclareFontShape{OMX}{tallbar}{m}{n}{<->lmex10}{}
+\DeclareSymbolFont{tallbars}{OMX}{tallbar}{m}{n}
+\DeclareMathDelimiter{|}{\mathord}{symbols}{"6A}{tallbars}{"0C}
+\usepackage{tikz}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Exotic K3 surfaces with elementary abelian symplectic symmetry of order 16: an answer to Chen and Kwasik},
+  pdfauthor={Peter Graham}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\St}{\widetilde{S}^1}
+
+\title{Exotic K3 surfaces with elementary abelian symplectic symmetry of order 16: an answer to Chen and Kwasik}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{January 1, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct, for every odd $q\ge3$, a closed symplectic four-manifold $X_q$ that is homeomorphic to the K3 surface and carries an effective symplectic action of $(\mathbb Z/2)^4$. Its Seiberg--Witten basic classes span a group of rank three, the largest rank possible, and no two of the manifolds $X_q$ are diffeomorphic. Chen and Kwasik found such actions of $(\mathbb Z/2)^3$ by equivariant knot surgery on a Kummer surface and explained why their construction does not extend to $(\mathbb Z/2)^4$. Our examples answer two of their questions: whether $(\mathbb Z/2)^4$ can act symplectically on an exotic K3 surface, and whether a group other than $(\mathbb Z/2)^3$ and its subgroups can act symplectically when the rank is three. We replace each torus in their construction by two tori that wind around it, and glue in products of a circle with the exterior of the torus knot $T(2,q)$ in a way that mixes the circle direction with the meridian of the knot. The paper gives a written proof from published theorems. Lean checks three of its lemmas, on the local fundamental group, on distances between tori for integer coordinates, and on the coefficients of a basic class.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, checks and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 57K43, 57K41, 57S17. \textit{arXiv subject:} math.GT.
+
+\section{Introduction}
+
+Chen and Kwasik \cite[Theorem~1.0]{CK} showed that for six of the eleven maximal finite groups of automorphisms of K3 surfaces that preserve a holomorphic two-form, an effective symplectic action on a symplectic four-manifold homeomorphic to the K3 surface forces zero to be its only Seiberg--Witten basic class, as it is for the K3 surface itself. We show that an effective symplectic action of the translation group $(\Z/2)^4$ of a Kummer surface does not force this. The group acts effectively and symplectically on infinitely many pairwise non-diffeomorphic manifolds that are homeomorphic to K3 and whose Seiberg--Witten basic classes span a group of the largest possible rank.
+
+Let $X$ be a \emph{symplectic homotopy K3 surface}, that is, a closed symplectic four-manifold homeomorphic to K3. Here and below, a homeomorphism to K3 has to respect the orientations given by the symplectic form and by the complex structure of K3. Let $r_X$ be the rank of the subgroup of $H^2(X;\Z)$ spanned by the Seiberg--Witten basic classes. This number depends only on the smooth manifold $X$. For the K3 surface it is $0$, and $r_X\le3$ always (Theorem~\ref{thm:ck}). Following Chen and Kwasik, we call $X$ \emph{exotic} if $r_X>0$. An action of a finite group is \emph{symplectic} if it is smooth and preserves a symplectic form, and \emph{effective} if only the identity of the group acts trivially. Chen and Kwasik found infinitely many $X$ with $r_X=3$ and an effective symplectic action of $(\Z/2)^3$ \cite[Theorem~1.2 and Section~4]{CK}, and asked the following, which we read as questions about effective actions:
+\begin{quote}
+``(2) Are there any finite groups other than $(\Z_2)^3$ (or a subgroup of it) which can act symplectically on a homotopy K3 surface $X$ with $r_X=3$?
+
+(3) Can $(\Z_2)^4$ act symplectically on an exotic K3 surface (i.e., with $r_X>0$)?''
+\end{quote}
+
+\begin{theorem}\label{thm:main}
+Let $q\ge3$ be odd. There is a closed symplectic four-manifold $X_q$, homeomorphic to the K3 surface, with an effective symplectic action of $G=(\Z/2)^4$ and $r_{X_q}=3$. Its canonical class is $8(q-1)(f_1+f_2+f_3)$, where $f_1,f_2,f_3\in H^2(X_q;\Z)$ are linearly independent and $f_i\cdot f_j=0$ for all $i,j$. If $q\ne q'$, then $X_q$ and $X_{q'}$ are not diffeomorphic.
+\end{theorem}
+
+The canonical class in the theorem is that of the symplectic form that $G$ preserves. So the answer to both questions is yes.
+
+\paragraph{The idea.} Chen and Kwasik start from the quotient of a four-torus by $-1$, resolve its $16$ singular points, and perform the knot surgery of Fintushel and Stern \cite{FS} on twelve tori, in three families of four. The translations by half periods form the group $G$. For the full group $G$ the stabilizer of each torus is $(\Z/2)^2$. It acts by translations of the torus and trivially in the normal direction. The glued-in piece is a product of a circle with the exterior of the knot, and only a cyclic subgroup can act effectively by rotations of the circle. So their construction would need a nontrivial cyclic action on the other factor. In the extension by equivariant surgery that they consider, it would come from a nontrivial cyclic action on the three-sphere that fixes the knot pointwise, which the Smith conjecture forbids for a nontrivial knot (see their Remark~4.3). We replace each of the twelve tori by two disjoint tori that wind around it once (Figure~\ref{fig:wind}). The stabilizer is generated by the half shifts in the two directions $x$ and $y$ of the torus. The half shift in $x$ now exchanges the two new tori. The half shift in $y$ preserves each of them and can be extended over the glued-in piece by a half turn of its circle factor.
+
+The price is that simple connectivity needs a new argument. Chen and Kwasik's manifolds are simply connected because repeated knot surgeries on parallel tori amount to one knot surgery with a connected sum of knots (see their proof of Theorem~1.2). Our gluing is different, so we have to prove simple connectivity directly. The gluing mixes the circle factor with the meridian of the knot. In the form \eqref{up} below, it forces the \emph{square} of the meridian to commute with the knot group once the loops of the old torus fibers are trivial. For the torus knot $T(2,q)$ this kills the longitude of each of the two knots. The longitudes are glued to the meridians of the two new tori, so these meridians die as well. Then the relation for the old fibers kills the meridians of the knots, and with them everything else. This is Lemma~\ref{lem:group}, the main new step.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9cm,y=0.9cm]
+  \draw[gray!60] (0,-1.45) rectangle (1,1.45);
+  \draw[very thick,red!75!black,domain=0:0.5,samples=60,variable=\t] plot ({\t},{-cos(360*\t)});
+  \draw[white,line width=5pt,domain=0.17:0.33,samples=60,variable=\t] plot ({\t},{cos(360*\t)});
+  \draw[very thick,blue!75!black,domain=0:0.5,samples=60,variable=\t] plot ({\t},{cos(360*\t)});
+  \draw[very thick,blue!75!black,domain=0.5:1,samples=60,variable=\t] plot ({\t},{cos(360*\t)});
+  \draw[white,line width=5pt,domain=0.67:0.83,samples=60,variable=\t] plot ({\t},{-cos(360*\t)});
+  \draw[very thick,red!75!black,domain=0.5:1,samples=60,variable=\t] plot ({\t},{-cos(360*\t)});
+  \draw[dashed,thick] (0,0) -- (0.235,0) (0.265,0) -- (0.735,0) (0.765,0) -- (1,0);
+  \node[left] at (0,1) {$C_+$}; \node[left] at (0,-1) {$C_-$}; \node[left] at (0,0) {torus $F$};
+  \node[right] at (1,1) {$C_+$}; \node[right] at (1,-1) {$C_-$};
+  \node[below] at (0.5,-1.5) {$x$};
+\end{tikzpicture}
+\caption{The two tori $C_\pm$ winding around a torus $F$, drawn in the direction $x$; the left and right ends are identified, and the direction $y$ is a further circle factor.}\label{fig:wind}
+\end{figure}
+
+\paragraph{Overview.} Section~\ref{sec:inputs} lists the published theorems we use. We construct $X_q$ with its action in Section~\ref{sec:construction} and prove that it is simply connected in Section~\ref{sec:pi1}. In Section~\ref{sec:canonical} we vary the symplectic form on this one smooth manifold by changing the signs of three parameters. By a theorem of Taubes, the canonical classes of these forms are basic classes. There are eight of them, the vertices of a cube, and they span a group of rank three. A second theorem of Taubes shows that the cube is the convex hull of all basic classes, and the divisibility of its vertices determines $q$ (Section~\ref{sec:proof}). In this way we find the basic classes that we need without using the product formula for knot surgery. Section~\ref{sec:lean} says what is checked in Lean. The appendices contain elementary estimates and the comparison of the manifolds made with different forms.
+
+\section{Published theorems used}\label{sec:inputs}
+
+All manifolds are smooth and oriented, and a symplectic four-manifold has the orientation given by its form. The canonical class of a symplectic form $\omega$ on $X$ is $K=-c_1(TX,J)$, where $J$ is an almost complex structure compatible with $\omega$. It depends on $\omega$, and we write $K_\omega$ if the form is not clear. We use the following theorems.
+
+\begin{theorem}[Symplectic sum; Gompf \cite{Gompf}, McCarthy--Wolfson \cite{MW}, in the form of {Ionel--Parker \cite[Theorem~2.1 and Lemma~2.4]{IP}}]\label{thm:sum}
+Let $M_1$ and $M_2$ be symplectic four-manifolds that contain symplectomorphic copies of a closed symplectic surface $V$, with opposite normal Euler classes, and fix a symplectic isomorphism $\psi$ from the dual of the normal bundle of $V$ in $M_1$ to its normal bundle in $M_2$. There are a symplectic six-manifold $\mathcal Z$ and a fibration $\mathcal Z\to D$ over a disk $D\subset\C$, whose fiber over $0$ is the singular space $M_1\cup_VM_2$ and whose fibers $\mathcal Z_t$ over $t\ne0$ are smooth symplectic submanifolds, the symplectic sums of $M_1$ and $M_2$. If $\Sigma\in H_2(\mathcal Z_t;\Z)$, $t\neq0$, is homologous in $\mathcal Z$ to a union $S_1\cup S_2$ of cycles $S_i$ in $M_i$, then
+\[
+  K_{\mathcal Z_t}\cdot\Sigma=K_{M_1}\cdot S_1+K_{M_2}\cdot S_2+2\,V\cdot S_1,\qquad V\cdot S_1=V\cdot S_2 .
+\]
+\end{theorem}
+
+\begin{theorem}[{Taubes \cite[Main Theorem]{T1}, \cite[Theorems~1 and~2]{T2}}]\label{thm:taubes}
+Let $X$ be a closed oriented four-manifold with $b^+(X)\ge2$ and $\omega$ a symplectic form on $X$ with $\omega\wedge\omega$ giving the orientation. Let $K$ be its canonical class.
+\begin{enumerate}
+\item[(i)] $K$ is a basic class.
+\item[(ii)] $|\beta\cdot[\omega]|\le K\cdot[\omega]$ for every basic class $\beta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[{Freedman \cite[Theorem~1.5]{Fr}; see \cite[Theorem~12.2]{FNOP}}]\label{thm:freedman}
+Two closed simply connected smooth four-manifolds with isomorphic even intersection forms are homeomorphic.
+\end{theorem}
+
+\begin{theorem}[{Chen and Kwasik \cite[Proposition~4.1]{CK}}]\label{thm:ck}
+If $X$ is a closed symplectic four-manifold homeomorphic to the K3 surface, then $x\cdot y=0$ for all $x,y$ in the span of the basic classes, and $r_X\le3$.
+\end{theorem}
+
+We also use standard facts: Moser's theorem for area forms \cite{Moser}, the symplectic neighborhood theorem \cite{We}, the additivity of the signature, and the classification of indefinite even unimodular forms.
+
+For trivial normal bundles the symplectic sum is explicit. By the symplectic neighborhood theorem, $V$ has neighborhoods symplectomorphic to $V\times D_\eta$ with a product form in both manifolds, where $D_\eta$ is a round disk of small radius $\eta$ and the trivialization of the normal bundle can be prescribed up to isotopy. The sum identifies the two punctured neighborhoods by $(v,\varrho,\vartheta)\mapsto(v,\sqrt{\eta^2-\varrho^2},-\vartheta)$ in polar coordinates, which is a symplectomorphism. Hence the two copies of $V$ must have equal area. The smooth sum glues the exteriors of $V$ by any chosen bundle isomorphism that covers an orientation-preserving diffeomorphism of $V$ and reverses the orientation of the normal planes. \emph{The symplectic forms are unchanged outside arbitrarily small neighborhoods of} $V$.
+
+\section{The construction}\label{sec:construction}
+
+Fix $q=2g+1$ with $g\ge1$.
+
+\subsection{The Kummer surface}\label{sec:kummer}
+Let $T^4=(\R/2\pi\Z)^4$ with coordinates $\theta_0,\dots,\theta_3$, and let $\rho=-1$. Throughout, $(j,k,m)$ is a cyclic permutation of $(1,2,3)$. For $c=(c_1,c_2,c_3)\in\R^3$ with all $c_j\neq0$ put
+\begin{equation}\label{form}
+  \Omega_c=\sum_{(j,k,m)}c_j\,(d\theta_0\wedge d\theta_j+d\theta_k\wedge d\theta_m).
+\end{equation}
+Then $\Omega_c^2=2(c_1^2+c_2^2+c_3^2)\,d\theta_0\wedge d\theta_1\wedge d\theta_2\wedge d\theta_3$, so all $\Omega_c$ are symplectic with the same orientation. Write $\Omega=\Omega_{(1,1,1)}$, the form used by Chen and Kwasik, and $\eps_j=\pm1$ for the sign of $c_j$. The form $\Omega$ will be the invariant one; the others are used in Section~\ref{sec:canonical}. If we read $\theta$ as a quaternion $\theta_0+\theta_1i+\theta_2j+\theta_3k$, then $\Omega_c(v,w)=|c|\,\langle I_cv,w\rangle$, where $I_c$ is left multiplication by the unit quaternion $(c_1i+c_2j+c_3k)/|c|$.
+
+The quotient $T^4/\rho$ has $16$ singular points, the images of the points with all $\theta_i\in\{0,\pi\}$. Let $r_0>0$ be small; it is fixed in Section~\ref{sec:tori}. We remove the open ball of radius $r_0/2$ around each singular point and collapse the orbits of the free circle action $v\mapsto e^{tI_c}v$, $t\in\R/\pi\Z$, on its boundary $S^3/\{\pm1\}$. This is a symplectic cut \cite{Lerman}, which Chen and Kwasik also use. It replaces each singular point by a symplectic sphere of square $-2$ and does not change the form outside the balls. For $c=(1,1,1)$ the result is the Kummer surface $X_0$, a simply connected manifold diffeomorphic to the K3 surface, with a symplectic form that we again call $\Omega$.
+
+\emph{The canonical class of $X_0$ is zero}, for each $c$. Outside the balls a constant complex $2$-form of type $(2,0)$ for $I_c$, which is $\rho$-invariant, trivializes the canonical bundle. So the canonical class is dual to $\sum_xn_x[E_x]$, where $E_x$ are the $16$ exceptional spheres and $n_x\in\Z$. The adjunction formula for the symplectic sphere $E_x$ of square $-2$ gives $0=K\cdot E_x=-2n_x$.
+
+The group $G=(\Z/2)^4$ acts on $T^4$ by translations by $\pi$ in the four coordinates. It commutes with $\rho$, preserves $\Omega$ and permutes the $16$ singular points simply transitively. The cuts at the singular points are carried to each other, so $G$ acts symplectically on $X_0$. A translation by $h\ne0$ fixes the image of $\theta\in T^4$ if and only if $2\theta=h$. This gives $16$ points of $T^4$, hence $8$ points of $X_0$, whose coordinates are multiples of $\pi/2$ but not all multiples of $\pi$. So every nontrivial element of $G$ has exactly eight fixed points, and the action is effective.
+
+\subsection{Twelve tori}\label{sec:tori}
+Choose numbers $\delta_{jk},\delta_{jm}\in(0,\pi/2)$ for each $(j,k,m)$ with
+\begin{equation}\label{order}
+  \delta_{12}<\delta_{32},\qquad \delta_{13}<\delta_{23},\qquad \delta_{21}<\delta_{31},
+\end{equation}
+for example $\frac12$ on the left and $1$ on the right. Let $T_j$ be the image in $X_0$ of the orbit under $G$ of the torus $\{\theta_k=\delta_{jk},\ \theta_m=\delta_{jm}\}$. It consists of four tori. In $T^4$ they are given by
+\begin{equation}\label{positions}
+   (\theta_k,\theta_m)\in\bigl(\sigma\delta_{jk}+\pi\Z,\ \sigma\delta_{jm}+\pi\Z\bigr),\qquad \sigma=\pm1,
+\end{equation}
+with the same sign $\sigma$ in both coordinates, and $\rho$ exchanges the two signs. We orient all these tori and all parallel tori by $d\theta_0\wedge d\theta_j$; this is invariant under $\rho$.
+
+Let $r$ be less than a quarter of every $\delta$, of every $\frac\pi2-\delta$ and of every difference in \eqref{order}, and choose $r_0<r$. Let $D$ be the disk of radius $r$ and $N=F\times D$ the neighborhood of a component $F$ of $T_j$ given by $|(\theta_k,\theta_m)-(\text{position of }F)|\leq r$. Two families have exactly one fixed coordinate in common, and by \eqref{order} its values differ by more than $2r$. Two components of one family differ by more than $2r$ in one of the two coordinates. Both statements are cases of Lemma~\ref{lem:clear} below. So the twelve neighborhoods $N$ are disjoint. They also avoid the fixed points of the nonidentity elements of $G$ and the balls of radius $r_0$, since each $\delta$ has distance more than $4r$ from $\frac\pi2\Z$.
+
+The stabilizer in $G$ of a component $F$ is generated by the translations by $\pi$ in $\theta_0$ and in $\theta_j$. It acts on $N=F\times D$ by translations of $F$ and trivially on $D$.
+
+\subsection{Two tori for one}\label{sec:two}
+Let $x=\theta_0/2\pi$ and $y=\theta_j/2\pi$ on $F$, and let $w=(\theta_k-\theta_k(F))+i(\theta_m-\theta_m(F))$ be the coordinate on $D$. For small $\kappa\in(0,r)$ put
+\[
+   C_\pm=\{(x,y,w)\in N: w=\pm\kappa e^{2\pi ix}\}.
+\]
+These are two disjoint tori. On them $\Omega_c$ restricts to
+\[
+   4\pi^2\bigl(c_j\pm c_k\,\kappa\cos2\pi x\pm c_m\,\kappa\sin2\pi x\bigr)\,dx\wedge dy .
+\]
+For small $\kappa$, depending on $c$, this is an area form of sign $\eps_j$ with integral $4\pi^2c_j$. So $C_\pm$ are symplectic tori. Their normal bundles are trivial. The shift $x\mapsto x+\frac12$ exchanges $C_+$ and $C_-$, and the shift $\tau_j\colon y\mapsto y+\frac12$ preserves each of them. Carrying this over by $G$ we get eight tori for each $j$ and $24$ in all. The group $G$ permutes the eight tori of family $j$ transitively, and the stabilizer of each is $\{1,\tau_j\}$, which acts freely on it.
+
+The diffeomorphism $(x,y,w)\mapsto(x,y,we^{-2\pi ix})$ of $N$ takes $C_\pm$ to $F\times\{\pm\kappa\}$. Hence
+\begin{equation}\label{piN}
+  \pi_1\bigl(N\setminus(C_+\cup C_-)\bigr)=\langle p,p'\rangle\times\langle A\rangle\times\langle L\rangle,
+\end{equation}
+where $\langle p,p'\rangle$ is free on meridians of $C_+$ and $C_-$, chosen so that $z=pp'$ is the class of $\partial D$, and $A$ and $L$ are the loops in the directions $x$ and $y$ in the \emph{new} coordinates, which are parallels of both $C_+$ and $C_-$. In the old coordinates, the loops of the torus fibers $F\times\{w\}$ in $\partial N$ are
+\begin{equation}\label{old}
+   a'=Az^{\pm1}\quad\text{and}\quad L .
+\end{equation}
+In the quotient of the boundary of a tubular neighborhood $\nu C_+$ by $\tau_j$, the fundamental group $\Z^3$ has a basis $p,A,l$ with $l^2=L$.
+
+\subsection{The gluing}
+Let $E$ be the exterior of the torus knot $T(2,q)$ in $S^3$, with meridian $\mu$ and longitude $\lambda$. It fibers over the circle with fiber a surface of genus $g$ bounded by $\lambda$. To see this, let $S^3$ be the unit sphere in $\C^2$ and $T(2,q)$ the zero set of $f=z_1^q+z_2^2$ in it. The circle action
+\begin{equation}\label{seifert}
+   (z_1,z_2)\mapsto(e^{2i\theta}z_1,e^{qi\theta}z_2)
+\end{equation}
+multiplies $f$ by $e^{2qi\theta}$. So $f/|f|$ is a fibration of the complement of the knot, and it restricts to one of $E$ because $f$ is a submersion along the knot. Scaling by $(t^2z_1,t^qz_2)$ with $t>0$ identifies the fiber $\{f>0\}$ with the curve $z_2^2=1-z_1^q$ in $\C^2$. This is a double covering of $\C$ branched at $q$ points, so its Euler characteristic is $2-q=1-2g$, and it has one end, as $q$ is odd. So its genus is $g$. The zero surgery $S^3_0$ is the mapping torus of a diffeomorphism $\varphi$ of the closed surface $\widehat E$ of genus $g$ that is the identity on the capping disk. We may isotope $\varphi$ so that it preserves an area form $\beta$ and is still the identity on a smaller disk. This is Moser's argument \cite{Moser}. As $\varphi$ preserves the orientation, $\varphi^*\beta-\beta=d\alpha$ for a $1$-form $\alpha$, which is closed on the capping disk and equal to $dh$ there. Subtract $d(\chi h)$ from $\alpha$, where the cutoff function $\chi$ is $1$ on the smaller disk. Then $\alpha$ vanishes on the smaller disk, and so does the vector field in Moser's flow. Following Thurston \cite{Th}, $M=S^1\times S^3_0$ has the symplectic form $\omega_M=ds\wedge dt+\beta$, where $s$ and $t$ are the coordinates of $S^1$ and of the base circle. The capped fiber $\widehat E$ is symplectic of square zero. So is the torus $T_m=S^1\times m$, where $m$ is the core of the surgery, the orbit of the center of the disk. Its normal bundle is trivial, its exterior is $S^1\times E$, its meridian is $\lambda$, and it has the parallels $\mu$ and $s$, where $s$ now also denotes the loop $S^1$. Moreover $T_m\cdot\widehat E=1$.
+
+Let $C_1,C_2,C_3$ be the images in $X_0/G$ of the $24$ tori. These are disjoint symplectic tori with trivial normal bundles, in the smooth part of $X_0/G$. Form the symplectic sum of $X_0/G$ with three copies of $M$ along $C_j$ and $T_m$, so that in the fundamental group of the common boundary $T^3$
+\begin{equation}\label{glue}
+   \lambda=p^{\pm1},\qquad \mu=A^{\pm1},\qquad s=lA .
+\end{equation}
+Here we first multiply $\omega_M$ by a positive constant so that the areas of $C_j$ and $T_m$ agree. Since $(A,lA)$ is a basis of $\pi_1(C_j)$, the last two relations are satisfied by a diffeomorphism $C_j\to T_m$, which preserves the orientation for one choice of the sign of $\mu$ and by Moser's theorem is isotopic to one that preserves area. The sign of $\lambda$ is then determined by the requirement that the normal planes are identified with reversed orientation. The framings are prescribed by \eqref{glue}, as Section~\ref{sec:inputs} allows. The arguments below work for all signs.
+
+\begin{proposition}\label{prop:action}
+Let $U$ be the complement in $X_0$ of open tubular neighborhoods of the $24$ tori. There is a closed connected symplectic four-manifold $X$ with an effective symplectic action of $G$ whose quotient by $G$ is the sum above. The manifold $X$ is obtained from $U$ by gluing in $24$ copies of $\St\times E$ by
+\begin{equation}\label{up}
+  \lambda=p^{\pm1},\qquad \mu=A^{\pm1},\qquad S=LA^2,
+\end{equation}
+where $\St\to S^1$ is the double covering and $S=s^2$ is the class of $\St$. The symplectic form of $X$ agrees with that of $X_0$ outside small neighborhoods of the $24$ tori.
+\end{proposition}
+
+\begin{proof}
+(Written proof, not machine-checked.) The group $G$ acts freely near the boundary of $U$, and over the boundary of $\nu C_j$ the covering $\partial U\to\partial U/G$ is a union of eight copies of the double covering with $p,A\mapsto1$ and $l\mapsto\tau_j$. The double covering $\St\times E\to S^1\times E$ belongs to the homomorphism that sends $s\mapsto\tau_j$ and $\pi_1(E)\mapsto1$. By \eqref{glue} it restricts to the same covering of $T^3$, since $\mu\mapsto1$, $\lambda\mapsto1$ and $s=lA\mapsto\tau_j$. So the free action of $G$ near $\partial U$ extends over eight copies of $\St\times E$ for each $j$, where $\tau_j$ turns the circle $\St$ by half a turn and is the identity on $E$. In $\pi_1(T^3)$ upstairs, $s^2=l^2A^2=LA^2$. The symplectic form is pulled back from the sum near the glued-in pieces, and is $\Omega$ elsewhere, also near the exceptional spheres and the fixed points. So it is $G$-invariant. The manifold $X$ is connected because $U$ is, and the action is effective because it is so on $U$.
+\end{proof}
+
+We write $X=X_q$. The same description shows that $X$ is the result of $24$ successive symplectic sums of $X_0$ with the double covering $\widetilde M=\St\times S^3_0$ of $M$, along the tori $C_\pm$ and $\St\times m$.
+
+\section{Simple connectivity}\label{sec:pi1}
+
+For elements $u,v$ of a group and $n\ge0$ let $[u,v]_n=uvu\cdots$ be the alternating word with $n$ letters that begins with $u$. With $W=[u,v]_q$, the exterior of $T(2,q)$ has the group
+\begin{equation}\label{knot}
+   \pi_1(E)=\langle u,v\mid [u,v]_q=[v,u]_q\rangle,\qquad \mu=u,\qquad \lambda=W^2u^{-2q}.
+\end{equation}
+The presentation is the one read off from the closure of the two-strand braid $\sigma^q$, and $u,v$ are meridians. For the longitude, put $y=uv$. Then $y^q$ is the alternating word with $2q$ letters, so $y^q=[u,v]_q[v,u]_q=W^2$, and $\pi_1(E)=\langle W,y\mid W^2=y^q\rangle$. The element $W^2$ is central, and the quotient by it is the free product $\Z/2*\Z/q$, whose center is trivial. So the center of $\pi_1(E)$ is generated by $W^2$. Now take a point of $\partial E$ and the loop that it describes under the circle action \eqref{seifert} for $0\le\theta\le2\pi$. This loop is central in $\pi_1(E)$, because the action map $S^1\times E\to E$ takes the two commuting factors of $\pi_1(S^1\times E)$ to the loop and to $\pi_1(E)$. It goes once around its orbit, which is a parallel of the knot whose linking number with the knot is $2q$. So it is $\lambda\mu^{2q}$. Both $W^2$ and $\lambda\mu^{2q}$ have exponent sum $2q\ne0$, and $\lambda\mu^{2q}$ is a power of $W^2$, so they agree.
+
+The next lemma treats the two tori that replace one old torus. The relations of the two gluings use the same elements $A$ and $L$, and the subscript $1$ marks the second copy of the knot group.
+
+\begin{lemma}\label{lem:group}
+Let $g\ge0$ and $q=2g+1$. Let $p,p',A,L,a',z$ and $u,v,\lambda,B,S$ and $u_1,v_1,\lambda_1,B_1,S_1$ be elements of a group such that $z=pp'$ and $a'=Az^{\pm1}$, and such that
+\begin{gather*}
+   [u,v]_q=[v,u]_q,\qquad \lambda\,(u^2)^q=[u,v]_q[u,v]_q,\qquad \lambda=p^{\pm1},\qquad u=A^{\pm1},\\
+   B=A^{\pm1},\qquad S=LB^2,\qquad Sv=vS,
+\end{gather*}
+and the same relations hold with $u_1,v_1,\lambda_1,B_1,S_1,p'$ in place of $u,v,\lambda,B,S,p$. All signs are independent. If $a'=1$ and $L=1$, then
+\[
+   p=p'=A=u=v=S=u_1=v_1=S_1=1 .
+\]
+\end{lemma}
+
+\begin{proof}
+Since $L=1$, we have $S=B^2=A^{\pm2}=u^{\pm2}$. So $u^2$ commutes with $v$, and of course with $u$. Let $W=[u,v]_q$. Then $uW=u[v,u]_q$ and $Wv=[u,v]_qv$ are both the alternating word with $q+1$ letters that begins with $u$, since $q$ is odd. So $uW=Wv$. Hence $v=W^{-1}uW$ and $v^2=W^{-1}u^2W=u^2$, because $u^2$ commutes with $W$. Write $e=u^2=v^2$. The word $W=uvu\cdots u$ is a palindrome, so in $W^2=(uvu\cdots u)(uvu\cdots u)$ the two letters in the middle are equal and their product $e$ commutes with $u$ and $v$. Removing it, the next two letters in the middle are equal, and so on. After $q$ steps $W^2=e^q=(u^2)^q$. So $\lambda=1$, and $p=1$. In the same way $p'=1$. Hence $z=1$ and $A=a'z^{\mp1}=1$. Then $u=B=1$ and $S=LB^2=1$. With $u=1$ the relation $uW=Wv$ gives $v=1$. The same holds for $u_1,v_1,S_1$.
+\end{proof}
+
+In the proof of Proposition~\ref{prop:sc} we move a torus fiber along a segment. Part (i) of the next lemma keeps it away from the families that are still in place, and part (ii) from the other tori of its own family. Here $H=\pi$, and $x=s\sigma\delta$ with $0\le s\le1$ is a coordinate of the moving fiber, up to a multiple of $\pi$. The coordinates are real, so we use the lemma in the form (iii). Parts (i) and (ii) are stated separately because they are the ones checked in Lean.
+
+\begin{lemma}\label{lem:clear}
+\begin{enumerate}
+\item[(i)] Let $H,d,d',r,x,\sigma,n$ be integers with $-d\le x\le d$, $\sigma=\pm1$, $4r<d'-d$, $2d'<H$, $d>0$ and $r>0$. Then $|x-(\sigma d'+nH)|>2r$.
+\item[(ii)] Let $H,d,f,r,x,y,\sigma,\sigma',n,n'$ be integers with $\sigma,\sigma'=\pm1$, $0\le\sigma x\le d$, $0\le\sigma y\le f$, $4r<d$, $4r<f$, $8r<H-2d$, $8r<H-2f$ and $r>0$. If not all of $\sigma'=\sigma$, $n=0$ and $n'=0$ hold, then $|x-(\sigma'd+nH)|>2r$ or $|y-(\sigma'f+n'H)|>2r$.
+\item[(iii)] Statements \textup{(i)} and \textup{(ii)} also hold when $H,d,d',f,r,x,y$ are real numbers.
+\end{enumerate}
+\end{lemma}
+
+The proof is elementary. It is given in Appendix~\ref{app:clear}, together with the values of the other parameters.
+
+\begin{proposition}\label{prop:sc}
+The manifold $X$ is simply connected.
+\end{proposition}
+
+\begin{proof}
+(Written proof, not machine-checked except for Lemma~\ref{lem:group}.) \emph{Step 1: the pieces.} Let $R$ be obtained from $N\setminus(\nu C_+\cup\nu C_-)$ by gluing in the two copies of $\St\times E$. We claim that $\pi_1(R)$ becomes trivial when $a'$ and $L$ are killed. By van Kampen's theorem, $\pi_1(R)$ is generated by the group \eqref{piN} and two copies of $\langle S\rangle\times\pi_1(E)$, with the relations \eqref{up} at $C_+$ and the same relations with $p'$ in place of $p$ at $C_-$. As $A$ and $L$ are central in \eqref{piN}, the choice of paths to the two boundary tori does not matter for them, and for $p$ and $p'$ we use the paths that define these elements. By \eqref{old} and \eqref{knot} the hypotheses of Lemma~\ref{lem:group} hold in the quotient, with $B=B_1=A$. So all generators die.
+
+\emph{Step 2: where the loops of the fibers die.} Let $\pr_j$ be the projection of $T^4/\rho$ to the coordinates $(\theta_k,\theta_m)$ modulo $\pm1$. Let $\alpha,\alpha'\in\pi\Z$, and let $P\subset T^4/\rho$ be the part over the disk of radius $r$ about $(\alpha,\alpha')$. Then $P=(T^2\times D^2)/\{\pm1\}$. Contracting $D^2$ radially commutes with $-1$, so $P$ retracts onto $T^2/\{\pm1\}=S^2$ and $\pi_1(P)=1$. Let $\widetilde P\subset X_0$ be the corresponding region after the resolution. As $r_0<r$, the balls about the four singular points of $P$ lie in its interior. The resolution replaces four cones on $\mathbb{RP}^3$ by disk bundles over $S^2$. Both are simply connected and have the connected boundary $\mathbb{RP}^3$. So if $P^\circ$ is $P$ without the cones, then $\pi_1(P)$ and $\pi_1(\widetilde P)$ are the same quotient of $\pi_1(P^\circ)$, by the normal closure of the images of the four groups $\pi_1(\mathbb{RP}^3)$. Hence $\pi_1(\widetilde P)=1$.
+
+\emph{Step 3: removing family $1$.} Let $X_{(23)}$ be constructed in the same way as $X$ from families $2$ and $3$ only, and let $Z\subset X_{(23)}$ be the complement of the interiors of the four neighborhoods $N$ of family $1$. Then $X=Z\cup\bigsqcup R$ and $X_{(23)}=Z\cup\bigsqcup N$, with four copies each. A component of family $1$ lies over $(\theta_2,\theta_3)=(\alpha+\sigma\delta_{12},\alpha'+\sigma\delta_{13})$ with $\alpha,\alpha'\in\pi\Z$. Consider the fibers of $\pr_1$ over the straight segment $(\alpha+s\sigma\delta_{12},\alpha'+s\sigma\delta_{13})$ from the boundary of $N$ towards $(\alpha,\alpha')$, ending at distance $r$ from $(\alpha,\alpha')$. Such a fiber meets a neighborhood $N$ of family $2$ only if its $\theta_3$ is within $r$ of $\pm\delta_{23}+\pi\Z$, and one of family $3$ only if its $\theta_2$ is within $r$ of $\pm\delta_{32}+\pi\Z$. Since $\delta_{13}<\delta_{23}$ and $\delta_{12}<\delta_{32}$, neither happens, by Lemma~\ref{lem:clear}. By the same lemma it does not meet the other components of family $1$, and its distance from its own component increases along the segment. The fibers also avoid the balls of radius $r_0<r$. Finally, the region $\widetilde P$ over the disk of radius $r$ about $(\alpha,\alpha')$ meets no $N$ of any family, as all $\delta>4r$ and $\frac\pi2-\delta>4r$. So the loops $a'$ and $L$ in $\partial N$ are homotopic in $Z$ to loops in $\widetilde P\subset Z$, and they are trivial in $\pi_1(Z)$.
+
+By Step 1 the map $\pi_1(R)\to\pi_1(X)$ is therefore trivial for each of the four pieces $R$. By van Kampen's theorem $\pi_1(Z)\to\pi_1(X)$ is onto and kills the four loops $z\in\pi_1(\partial N)$. The group $\pi_1(X_{(23)})$ is the quotient of $\pi_1(Z)$ by the normal closure of these four loops. So it maps onto $\pi_1(X)$.
+
+\emph{Step 4: families $2$ and $3$.} Let $X_{(3)}$ be constructed from family $3$ only. The argument of Step 3 applies to family $2$ in $X_{(23)}$. Now only family $3$ has to be avoided. A fiber of $\pr_2$ comes within $r$ of it only if $\theta_1$ is within $r$ of $\pm\delta_{31}+\pi\Z$, and $\delta_{21}<\delta_{31}$. So $\pi_1(X_{(3)})$ maps onto $\pi_1(X_{(23)})$. For family $3$ in $X_{(3)}$ there is nothing to avoid, and $\pi_1(X_0)=1$ maps onto $\pi_1(X_{(3)})$. Hence $\pi_1(X)=1$.
+\end{proof}
+
+\section{The canonical classes}\label{sec:canonical}
+
+\subsection{Numbers}
+The pieces $\St\times E$ and $T^2\times D^2$ have Euler characteristic zero, and signature zero because reflecting a circle factor reverses the orientation. Both invariants are additive along the boundary pieces $T^3$, so $\chi(X)=\chi(X_0)=24$ and $\sigma(X)=\sigma(X_0)=-16$. As $\pi_1(X)=1$, we get $b_1=b_3=0$, $b_2(X)=22$ and
+\begin{equation}\label{bpm}
+   (b^+(X),b^-(X))=(3,19).
+\end{equation}
+
+\subsection{Three classes of tori}
+An \emph{exterior fiber} of family $j$ is a fiber of $\pr_j$ in $X_0$ that lies over a point at distance at least $r_0$ from the four points with $\theta_k,\theta_m\in\pi\Z$, and that is disjoint from the $24$ tubular neighborhoods. It lies in $U$, and so in $X$. By the choice of positions there are exterior fibers of family $j$ that avoid all sets $N$: for instance, those with $(\theta_k,\theta_m)$ close to $(\frac\pi2,\frac\pi2)$.
+
+\begin{lemma}\label{lem:fibers}
+All exterior fibers of family $j$ have the same class $F_j$ in $H_2(X;\Z)$. The parallels $A\times L$ of each torus $C_\pm$ of family $j$ also have the class $F_j$.
+\end{lemma}
+
+\begin{proof}
+(Written proof, not machine-checked.) \emph{Rim tori.} At each of the $24$ tori the boundary tori $p\times S$ and $p\times A$ are zero in $H_2(X;\Z)$. By \eqref{up} the first is $\pm\lambda\times S$, which bounds $\St$ times a Seifert surface, and the second is $\pm\lambda\times\mu=\pm\partial E$. As $L=S-2A$ in $H_1(T^3)$, also $p\times L=0$.
+
+\emph{Exterior fibers.} The image of $\pr_j$ is a sphere with four branch points, those with $\theta_k,\theta_m\in\pi\Z$. The points at distance at least $r_0$ from them form a connected set, and the fibers over this set avoid the balls. So two exterior fibers are joined in $X_0$ by a path of fibers, whose orientation $d\theta_0\wedge d\theta_j$ is $\rho$-invariant, and they are homologous in $X_0$. Their difference in $H_2(U;\Z)$ lies in the image of $H_3(X_0,U;\Z)$. By excision and the Thom isomorphism this group is $\bigoplus_CH_1(C;\Z)$ over the $24$ tori $C$, and its image in $H_2(U;\Z)$ is generated by the rim tori $p\times A$ and $p\times L$ at each $C$. These vanish in $X$.
+
+\emph{Parallels.} By \eqref{old}, in $N\setminus(C_+\cup C_-)$ the torus $A\times L$ differs from the fiber $a'\times L$ in $\partial N$ by $\pm z\times L=\pm(p\times L+p'\times L)$, which is zero in $H_2(X;\Z)$. The fiber in $\partial N$ is an exterior fiber.
+\end{proof}
+
+\begin{lemma}\label{lem:sections}
+There are closed oriented surfaces $\Sigma_1,\Sigma_2,\Sigma_3$ in $X$, of genus $8g$, with $F_i\cdot\Sigma_j=1$ for $i=j$ and $0$ for $i\ne j$. Moreover $F_i\cdot F_j=0$ for all $i,j$.
+\end{lemma}
+
+\begin{proof}
+(Written proof, not machine-checked.) The image of $\{\theta_0=\theta_j=0\}$ in $T^4/\rho$ is a sphere through four singular points. Near each of them it is the cone over a great circle modulo $\pm1$ in $S^3/\{\pm1\}$. As $SO(4)$ is connected, this circle is isotopic, in the region between the radii $r_0/2$ and $r_0$, to an orbit of the circle action that is collapsed in the resolution. So the part outside the balls closes up to a smooth sphere $S_j\subset X_0$, which need not be symplectic. It meets each of the eight tori $C_\pm$ of family $j$ once, at $x=y=0$, $w=\pm\kappa$, transversally and always with the same sign with respect to $d\theta_0\wedge d\theta_j$; orient $S_j$ so that this sign is $+$. It does not meet the sets $N$ of the other families, where $\theta_j$ is within $r$ of some $\pm\delta+\pi\Z$.
+
+We make $S_j$ standard near these points. Let $v_0\in C$ be one of them, where $C$ is one of the tori, and let $C\times D_\eta$ be the product neighborhood that is used in the symplectic sum. Since $S_j$ is transverse to $C$, near $v_0$ it is the graph of a smooth map from a small normal disk to $C$ that takes the center to $v_0$. In a chart of $C$ around $v_0$ we multiply this map by a function that is $0$ near the center and $1$ near the boundary of the small disk. The result is isotopic to $S_j$, by an isotopy supported near $v_0$ in the set $N$, and meets $C$ near $v_0$ only in $v_0$, with the same sign. For $\eta$ small enough, $S_j$ now meets $C\times D_\eta$ in the normal disk $\{v_0\}\times D_\eta$. On the other side, $\varphi$ is the identity near the center of the capping disk, so near $\St\times m$ the form is a product and the capped fibers $\widehat E$ are normal disks. A change of the framing rotates each normal disk in itself. So the sum identifies the punctured normal disk at $v_0$ with the punctured normal disk at the corresponding point of $\St\times m$, which lies in one capped fiber.
+
+Remove from $S_j$ the eight normal disks. Their boundaries are the meridians $p^{\pm1}=\lambda^{\pm1}$, and we glue in the fibers of $E$, in $\{\mathrm{pt}\}\times E$, that lie in the corresponding capped fibers. This gives $\Sigma_j$.
+
+A fiber of $\pr_j$ meets $\{\theta_0=\theta_j=0\}$ once, and a fiber of $\pr_i$ with $i\neq j$ and $\theta_j\notin\pi\Z$ does not meet it. Taking exterior fibers that avoid all sets $N$, we get $F_i\cdot\Sigma_j$ as stated. Two such fibers of the same family are disjoint. For $i\ne j$ the fibers of $\pr_i$ and of $\pr_j$ have one fixed coordinate in common, and we choose different values for it, up to sign. So $F_i\cdot F_j=0$.
+\end{proof}
+
+Let $f_j\in H^2(X;\Z)$ be the Poincar\'e dual of $F_j$. By Lemma~\ref{lem:sections}, $f_1,f_2,f_3$ are linearly independent and $f_i\cdot f_j=0$.
+
+\subsection{Symplectic forms with all signs}
+Let $c=(c_1,c_2,c_3)$ with all $c_j\ne0$. Carry out the construction with $\Omega_c$ in place of $\Omega$ and, on the pieces of family $j$, a positive multiple of $\eps_j\omega_M$ in place of $\omega_M$. We do this upstairs, on $X_0$ with its $24$ tori, and forget the action of $G$.
+
+\begin{lemma}\label{lem:same}
+The resulting manifold is diffeomorphic to $X$ by an orientation-preserving diffeomorphism that is the identity outside the balls of radius $r_0$ and the sets $N$. So $X$ carries a symplectic form $\omega_c$, compatible with its orientation, that agrees with $\Omega_c$ outside these sets.
+\end{lemma}
+
+This is proved in Appendix~\ref{app:same}. In particular the classes $F_j$ correspond, since by Lemma~\ref{lem:fibers} they are represented by exterior fibers that avoid all sets $N$.
+
+\begin{proposition}\label{prop:canonical}
+The canonical class $K_c$ of $\omega_c$ satisfies
+\begin{equation}\label{Kc}
+   K_c=16g\,(\eps_1f_1+\eps_2f_2+\eps_3f_3),\qquad f_j\cdot[\omega_c]=4\pi^2c_j .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+(Written proof, not machine-checked.) The second formula is $\int_{F_j}\Omega_c=4\pi^2c_j$. For the first, we work with the manifold constructed from $\Omega_c$, with surfaces $\Sigma_j$ made as in the proof of Lemma~\ref{lem:sections}.
+
+\emph{$K_c$ is a combination of the $f_j$.} The canonical class of $X_0$ is zero, so $K_c$ restricts to zero on $U$. It also restricts to zero on each piece $\St\times E$. Indeed $H_2(\St\times E;\Z)$ is generated by $S\times\mu$, which is represented by a parallel of $\St\times m$, a symplectic torus of square zero, on which $K_c$ vanishes by adjunction, and $H^2(\St\times E;\Z)$ has no torsion. By the Mayer--Vietoris sequence, $K_c$ is the image of a class in $\bigoplus H^1(T^3;\Z)$. So its Poincar\'e dual is a sum of tori in the $24$ boundary pieces $T^3$. The group $H_2(T^3)$ is generated by $p\times A$, $p\times L$ and $A\times L$. The first two vanish in $X$, and the third is $F_j$ in family $j$. So $K_c=\sum_ja_jf_j$ with $a_j=K_c\cdot\Sigma_j$.
+
+\emph{The coefficients.} The manifold is built from $X_0$ by $24$ successive symplectic sums with $\widetilde M$ along tori $C$ and $\widetilde T=\St\times m$. Consider the sum at one torus $C$ of family $j$. Let $\Sigma$ be the surface before the sum, which meets $C$ once, and $\Sigma'$ the surface after it, in which a disk of $\Sigma$ is replaced by a fiber of $E$. In the family $\mathcal Z$ of Theorem~\ref{thm:sum} the neck is $C\times\{(a,b)\in\C^2:ab=t\}$ with $|a|$ and $|b|$ small. By the proof of Lemma~\ref{lem:sections}, $\Sigma$ and $\widehat E$ are normal disks over the same point of $C$ near the tori, so $\Sigma'$ meets the neck in the annulus $\{\mathrm{pt}\}\times\{ab=t\}$. For $t\to0$ the annulus converges to the two disks $\{ab=0\}$. So the surfaces $\Sigma'$ over a path from $t$ to $0$ sweep out a $3$-chain in $\mathcal Z$, and $\Sigma'$ is homologous in $\mathcal Z$ to $\Sigma\cup\widehat E$.
+
+Suppose first that $\eps_j=1$. Then $C\cdot\Sigma=\widetilde T\cdot\widehat E=1$. As $\widehat E$ is symplectic of square zero and genus $g$, adjunction gives $K_{\widetilde M}\cdot\widehat E=2g-2$. By Theorem~\ref{thm:sum},
+\[
+    K\cdot\Sigma'=K\cdot\Sigma+(2g-2)+2=K\cdot\Sigma+2g .
+\]
+Suppose now that $\eps_j=-1$. The symplectic orientations of $C$ and $\widetilde T$ are reversed, and the canonical class of $-\omega_M$ is the negative of that of $\omega_M$. On the same oriented surfaces we get
+\[
+    K\cdot\Sigma'=K\cdot\Sigma-(2g-2)-2=K\cdot\Sigma-2g .
+\]
+The sums at tori of the other families are made away from $\Sigma$ and do not change $K\cdot\Sigma$. We start with $K_{X_0}\cdot S_j=0$, and there are eight tori in family $j$. So $a_j=8\cdot2g\,\eps_j=16g\,\eps_j$. There is no torsion in $H^2(X;\Z)$, since $X$ is simply connected.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+We need one elementary lemma.
+
+\begin{lemma}\label{lem:coef}
+Let $b_1,b_2,b_3,k$ be integers with $b_1c_1+b_2c_2+b_3c_3\le k(|c_1|+|c_2|+|c_3|)$ for all nonzero integers $c_1,c_2,c_3$. Then $|b_1|\le k$.
+\end{lemma}
+
+\begin{proof}
+Let $s=\pm1$, and choose signs $c_2,c_3=\pm1$ with $b_2c_2\ge0$ and $b_3c_3\geq0$. For every integer $n\ge1$ the hypothesis with $c_1=sn$ gives $sb_1n\le k(n+2)$. Divide by $n$ and let $n\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(Written proof, not machine-checked.) The symplectic form of $X=X_q$ with the action of $G$ is given by Proposition~\ref{prop:action}. It is $\omega_{(1,1,1)}$, so its canonical class is $16g(f_1+f_2+f_3)=8(q-1)(f_1+f_2+f_3)$ by Proposition~\ref{prop:canonical}.
+
+\emph{Homeomorphism type.} This class is even and reduces to $w_2(X)$ modulo $2$. So $w_2(X)=0$, and the intersection form of the simply connected manifold $X$ is even. It is unimodular and indefinite with $(b^+,b^-)=(3,19)$ by \eqref{bpm}, so it is $3H\oplus2(-E_8)$, the form of the K3 surface. By Theorem~\ref{thm:freedman}, $X$ is homeomorphic to K3.
+
+\emph{The rank.} As $b^+(X)=3$, Theorem~\ref{thm:taubes} applies to each form $\omega_c$, and all eight classes $16g(\pm f_1\pm f_2\pm f_3)$ are basic classes of the one manifold $X$. They span a group of rank three. So $r_X\ge3$, and $r_X=3$ by Theorem~\ref{thm:ck}.
+
+\emph{The manifolds differ.} Let $\beta$ be a basic class. As $r_X=3$, we have $\beta=\sum b_jf_j$ with $b_j\in\mathbb Q$, and in fact $b_j=\beta\cdot\Sigma_j\in\Z$. By Theorem~\ref{thm:taubes} and \eqref{Kc},
+\begin{equation}\label{bound}
+   \Bigl|\sum_jb_jc_j\Bigr|\le16g\sum_j|c_j|\qquad\text{for all }c\text{ with all }c_j\neq0 .
+\end{equation}
+
+By Lemma~\ref{lem:coef}, applied to each coordinate, $|b_j|\le16g$ for all $j$. So the convex hull of the basic classes of $X$ in $H^2(X;\R)$ is the cube with the eight vertices $16g(\pm f_1\pm f_2\pm f_3)$. Each vertex is $16g$ times a class whose product with $\Sigma_1$ is $\pm1$. So each vertex has divisibility exactly $16g=8(q-1)$ in $H^2(X;\Z)$. A diffeomorphism $X_q\to X_{q'}$ preserves the orientation, since both signatures are $-16$. So it maps basic classes to basic classes and vertices to vertices. Hence $8(q-1)=8(q'-1)$ and $q=q'$.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Three statements are proved in Lean~4 \cite{Code}, from the definitions and with no axioms beyond Lean's three standard ones, which are propositional extensionality, soundness of quotients and the axiom of choice. They are Lemma~\ref{lem:group} (\texttt{ExoticK3.localLemma}), for every $g$ and all signs; parts (i) and (ii) of Lemma~\ref{lem:clear} (\texttt{ExoticK3.awayOther} and \texttt{ExoticK3.awayOwn}); and Lemma~\ref{lem:coef} (\texttt{ExoticK3.coefficient}). The formalization uses groups given by an associative product, a left identity and left inverses. The words are defined by $[u,v]_0=1$ and $[u,v]_{n+1}=u\,[v,u]_n$, and the powers by $c^0=1$ and $c^{n+1}=c\,c^n$. The hypotheses are those printed above, and $|t|>2r$ is written as $2r<t$ or $t<-2r$.
+
+Everything else is proved by hand, that is, by written proofs in this paper that are not machine-checked. These are the proofs of Theorem~\ref{thm:main}, of Propositions~\ref{prop:action}, \ref{prop:sc} and~\ref{prop:canonical}, of Lemmas~\ref{lem:fibers}, \ref{lem:sections} and~\ref{lem:same}, and of Lemma~\ref{lem:clear}(iii) on real coordinates, as well as the facts about the torus knot and the canonical class of $X_0$ in Sections~\ref{sec:construction} and~\ref{sec:pi1}. The theorems of Section~\ref{sec:inputs} are quoted from the literature.
+
+\begin{appendices}
+\section{Distances between the tori}\label{app:clear}
+
+\begin{proof}[Proof of Lemma~\ref{lem:clear}]
+The following argument works for integers and for real numbers; only $n$, $n'$, $\sigma$ and $\sigma'$ have to be integers. So it also proves (iii). (Written proof, not machine-checked for (iii).)
+
+(i) If $n=0$, then $|x-\sigma d'|\ge d'-|x|\ge d'-d>4r$. If $n\ne0$, then $|nH|\ge H$ and
+\[
+  |x-(\sigma d'+nH)|\ge H-d'-d>H-2d'+4r>4r,
+\]
+because $d<d'-4r$.
+
+(ii) Suppose that $n\ne0$. As $|x|\le d$,
+\[
+  |x-(\sigma'd+nH)|\ge H-2d>8r .
+\]
+If $n'\ne0$, the same holds for $y$ and $f$. Suppose finally that $n=n'=0$ and $\sigma'=-\sigma$. Then $|x-\sigma'd|=|\sigma x+d|\ge d>4r$.
+\end{proof}
+
+With $H=\pi$ the hypotheses are the choice of $r$ in Section~\ref{sec:construction}. In (i), $(d,d')$ is one of the pairs $(\delta_{12},\delta_{32})$, $(\delta_{13},\delta_{23})$, $(\delta_{21},\delta_{31})$ of \eqref{order}, and $x=s\sigma\delta$ is the common coordinate of the moving fiber, up to a multiple of $\pi$. In (ii), $(d,f)=(\delta_{jk},\delta_{jm})$ and $(x,y)=(s\sigma\delta_{jk},s\sigma\delta_{jm})$, with one sign $\sigma$ as in \eqref{positions}. A fiber that is at distance more than $2r$ from the center of a set $N$ in one coordinate is disjoint from $N$, whose radius is $r$.
+
+\section{The same manifold for all forms}\label{app:same}
+
+\begin{proof}[Proof of Lemma~\ref{lem:same}]
+(Written proof, not machine-checked.) \emph{The balls.} The group of left multiplications by unit quaternions is connected, commutes with $-1$, and acts on the complex structures $I_c$ by conjugation, through all rotations of the sphere of unit imaginary quaternions. So there is such a multiplication $B$ with $BI_cB^{-1}=I_{(1,1,1)}$. Choose a smooth path $\gamma$ of left multiplications with $\gamma(t)=B$ for $t$ in a neighborhood of $[0,r_0/2]$ and $\gamma(t)=1$ for $t$ in a neighborhood of $[r_0,\infty)$. The map $v\mapsto\gamma(|v|)v$ around each singular point takes the orbits of $e^{tI_c}$ on the sphere of radius $r_0/2$ to those of $e^{tI_{(1,1,1)}}$. So it induces a diffeomorphism from the resolution made with $\Omega_c$ to $X_0$ that is the identity outside the balls of radius $r_0$.
+
+\emph{The tori.} The number $\kappa$ in Section~\ref{sec:two} may have to be smaller for $\Omega_c$ than for $\Omega$. Changing $\kappa$ moves $C_\pm$ by an isotopy, which extends to an isotopy of $N$ that is the identity near $\partial N$. So we may use one $\kappa$ for both.
+
+\emph{The gluing maps.} The symplectic normal planes of $C_\pm$ for $\Omega_c$ are complements of the tangent planes of $C_\pm$. The disks $\{(x,y)\}\times D$ are also transverse to $C_\pm$. The complements of a plane form an affine space. So the normal planes for $\Omega_c$ and for $\Omega$, and with them the tubular neighborhoods, are isotopic. If $\eps_j=1$, the orientations of $C_\pm$ and of the normal planes are the same for both forms. If $\eps_j=-1$, both are reversed, as $\Omega_c$ and $\Omega$ give the same orientation of $X_0$. On the other side both the orientation of $\widetilde T$ and that of its normal planes are also reversed, since $-\omega_M$ and $\omega_M$ give the same orientation of $M$. So in both cases the diffeomorphism $C_\pm\to\widetilde T$ and the identification of the normal planes used for $\Omega$ have the orientation properties that the symplectic sum for $\Omega_c$ and $\eps_j\omega_M$ requires. The form $\Omega_c$ on $C_\pm$ has constant sign $\eps_j$, and its area is matched by the choice of the multiple of $\eps_j\omega_M$. By Moser's theorem the diffeomorphism is isotopic to one that preserves the area forms. So the gluing maps for the two sums are isotopic, and the sums are diffeomorphic by a diffeomorphism that is the identity outside the sets $N$, on the side of $X_0$.
+\end{proof}
+\end{appendices}
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{CK} W. Chen and S. Kwasik, Symmetric symplectic homotopy $K3$ surfaces, \emph{J. Topol.} \textbf{4} (2011), 406--430. \href{https://doi.org/10.1112/jtopol/jtr006}{doi:10.1112/jtopol/jtr006}, \href{https://arxiv.org/abs/0709.2448v2}{arXiv:0709.2448v2}. (We cite its theorems and sections by their numbers in this arXiv version.)
+\bibitem{FS} R. Fintushel and R. J. Stern, Knots, links, and $4$-manifolds, \emph{Invent. Math.} \textbf{134} (1998), 363--400. \href{https://doi.org/10.1007/s002220050268}{doi:10.1007/s002220050268}.
+\bibitem{Fr} M. H. Freedman, The topology of four-dimensional manifolds, \emph{J. Differential Geom.} \textbf{17} (1982), 357--453. \href{https://doi.org/10.4310/jdg/1214437136}{doi:10.4310/jdg/1214437136}.
+\bibitem{FNOP} S. Friedl, M. Nagel, P. Orson, and M. Powell, \emph{The foundations of four-manifold theory in the topological category}, NYJM Monographs \textbf{6}, 2025. \href{https://nyjm.albany.edu/m/2025/6.htm}{nyjm.albany.edu/m/2025/6.htm}, \href{https://arxiv.org/abs/1910.07372}{arXiv:1910.07372}.
+\bibitem{Gompf} R. E. Gompf, A new construction of symplectic manifolds, \emph{Ann. of Math. (2)} \textbf{142} (1995), 527--595. \href{https://doi.org/10.2307/2118554}{doi:10.2307/2118554}.
+\bibitem{Code} P. Graham, \href{https://github.com/6/clank-lab/tree/exotic-k3-symmetry-v1/results/exotic-k3-symmetry}{Lean project for this paper}, version 1, 2027.
+\bibitem{IP} E.-N. Ionel and T. H. Parker, The symplectic sum formula for Gromov--Witten invariants, \emph{Ann. of Math. (2)} \textbf{159} (2004), 935--1025. \href{https://doi.org/10.4007/annals.2004.159.935}{doi:10.4007/annals.2004.159.935}, \href{https://arxiv.org/abs/math/0010217}{arXiv:math/0010217}. (Lemma~2.4 is Lemma~2.2 in the arXiv version.)
+\bibitem{Lerman} E. Lerman, Symplectic cuts, \emph{Math. Res. Lett.} \textbf{2} (1995), 247--258. \href{https://doi.org/10.4310/MRL.1995.v2.n3.a2}{doi:10.4310/MRL.1995.v2.n3.a2}.
+\bibitem{MW} J. D. McCarthy and J. G. Wolfson, Symplectic normal connect sum, \emph{Topology} \textbf{33} (1994), 729--764. \href{https://doi.org/10.1016/0040-9383(94)90006-X}{doi:10.1016/0040-9383(94)90006-X}.
+\bibitem{Moser} J. Moser, On the volume elements on a manifold, \emph{Trans. Amer. Math. Soc.} \textbf{120} (1965), 286--294. \href{https://doi.org/10.2307/1994022}{doi:10.2307/1994022}.
+\bibitem{T1} C. H. Taubes, The Seiberg--Witten invariants and symplectic forms, \emph{Math. Res. Lett.} \textbf{1} (1994), 809--822. \href{https://doi.org/10.4310/MRL.1994.v1.n6.a15}{doi:10.4310/MRL.1994.v1.n6.a15}.
+\bibitem{T2} C. H. Taubes, More constraints on symplectic forms from Seiberg--Witten invariants, \emph{Math. Res. Lett.} \textbf{2} (1995), 9--13. \href{https://doi.org/10.4310/MRL.1995.v2.n1.a2}{doi:10.4310/MRL.1995.v2.n1.a2}.
+\bibitem{Th} W. P. Thurston, Some simple examples of symplectic manifolds, \emph{Proc. Amer. Math. Soc.} \textbf{55} (1976), 467--468. \href{https://doi.org/10.2307/2041749}{doi:10.2307/2041749}.
+\bibitem{We} A. Weinstein, Symplectic manifolds and their Lagrangian submanifolds, \emph{Adv. Math.} \textbf{6} (1971), 329--346. \href{https://doi.org/10.1016/0001-8708(71)90020-X}{doi:10.1016/0001-8708(71)90020-X}.
+\end{thebibliography}
+\end{document}

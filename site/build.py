@@ -59,12 +59,13 @@ h1{font-size:1.8rem;line-height:1.2;margin:.5rem 0}
 h2{font-size:1.3rem;line-height:1.3}
 h1,p,li,code,a{overflow-wrap:anywhere}
 a{color:light-dark(#00e,#8ab4f8);text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}
-hr{margin:1.25rem 0;border:0}
-hr,.month{border-top:1px solid light-dark(#bbb,#555)}
-.mascot{margin:0}.mascot img{display:block;width:100px;height:100px}
-.papers{list-style:none;padding:0}.papers li{margin:0 0 1.1rem}.papers li div{font-size:17px}
-h3{font-size:1.1rem;margin:1.5rem 0 1rem}
-.month{margin-top:1.75rem}
+hr{margin:1.25rem 0;border:0;border-top:1px solid light-dark(#bbb,#555)}
+.intro{display:flex;align-items:center;gap:1rem;margin:.25rem 0 1.75rem}.intro h1{margin:0;font-size:1.5rem}.intro p{margin:.2rem 0 0}
+.mascot{margin:0;flex:none}.mascot img{display:block;width:80px;height:80px}
+.papers-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;padding-bottom:.5rem;border-bottom:1px solid light-dark(#bbb,#555)}.papers-bar>*{margin:0}
+@media(max-width:33rem){.intro{gap:.8rem}.intro p{line-height:1.35}.mascot img{width:72px;height:72px}}
+.papers{list-style:none;padding:0}.papers li{margin:0 0 1.1rem}.papers li div{font-size:16px;color:light-dark(#555,#aaa)}
+h3{font-size:1.1rem;margin:1.5rem 0 .75rem}
 .category{font-style:italic}
 .filter select{font:inherit;max-width:100%}
 math[display="block"]{display:block;overflow-x:auto;padding:.25em 0}
@@ -79,7 +80,8 @@ PAPER_STYLE = """
 .site{margin-bottom:1.1rem}.byline{margin:.5rem 0 1rem}
 .paper-pdf{font-weight:bold;gap:.2rem}.paper-pdf img{width:33px;height:23px}
 @media(max-width:33rem){.records{flex-basis:100%}.before-records{display:none}}
-.abstract-text{overflow-x:auto;overflow-y:hidden}"""
+.records a{min-width:0}
+.abstract-text{overflow-x:auto;overflow-y:hidden}.abstract-text>:first-child{margin-top:0}"""
 
 FIGURE_STYLE = """
 .paper-figure{margin:1.5rem 0}
@@ -348,7 +350,7 @@ def build(checkout, output, base_url, manifest):
             warnings.append("No category in papers.json: " + slug)
         label = f'<span class="category">{html.escape(category)}</span> · ' if category else ""
         listing.append(f'<li class="{category_id(category)}"><a class="paper-title" href="papers/{slug}/"><span>{html.escape(title)}</span></a>'
-                       f'<div>{label}<time datetime="{day.isoformat()}">{day:%B} {day.day}</time></div></li>')
+                       f'<div>{label}<time datetime="{day.isoformat()}">{day:%b} {day.day}</time></div></li>')
         locations.append(page_url)
         words = len(summary_parts(summaries[slug], concurrent.get(slug))[0].split())
         if words > MAX_SUMMARY_WORDS:
@@ -358,9 +360,10 @@ def build(checkout, output, base_url, manifest):
     menu, filter_style = category_filter(papers)
     for name in IMAGE_FILES:
         shutil.copyfile(Path(__file__).with_name(name), output / name)
-    index = (f'<figure class="mascot"><img src="{MASCOT_FILE}" alt="{MASCOT_ALT}"></figure>'
-             f'<h1>Clank Lab</h1><p>{html.escape(SITE_CREDIT)}</p>'
-             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> · <a href="{HEXAGONMATH_URL}">Hexagon</a></p><hr><h2 id="papers">Papers</h2>{menu}'
+    index = (f'<header class="intro"><figure class="mascot"><img src="{MASCOT_FILE}" alt="{MASCOT_ALT}"></figure>'
+             f'<div><h1>Clank Lab</h1><p>{html.escape(SITE_CREDIT)}</p>'
+             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> · <a href="{HEXAGONMATH_URL}">Hexagon</a></p></div></header>'
+             f'<div class="papers-bar"><h2 id="papers">Papers</h2>{menu}</div>'
              + "\n".join(listing) + "</ul></section>")
     (output / "index.html").write_text(document("Clank Lab", index, extra_style=filter_style, script=FILTER_SCRIPT, head=FEED_LINK), encoding="utf-8")
     (output / FEED_FILE).write_text(feed_xml(papers, base_url, summaries, concurrent, display_name), encoding="utf-8")

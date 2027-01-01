@@ -1,6 +1,7 @@
 """Regression checks for delimiters, static rendering and citation metadata."""
 
 import html
+import re
 import unittest
 
 from build import abstract_html, document
@@ -47,7 +48,8 @@ class RenderingTests(unittest.TestCase):
         self.assertNotIn("katex-html", rendered)
         self.assertNotIn("katex-mathml", rendered)
         self.assertNotIn("<script", rendered)
-        self.assertNotIn("<link", document("Example", "<p>" + source + "</p>"))
+        page = document("Example", "<p>" + source + "</p>")
+        self.assertEqual(re.findall("<link[^>]*>", page), ['<link rel="icon" href="favicon.ico">'])
 
     def test_math_in_titles_and_index_links_keeps_citation_text(self):
         title = r"Graphs $G_1$, $\mu\le5$ and \(\Delta Y\)"

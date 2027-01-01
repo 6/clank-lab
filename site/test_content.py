@@ -61,7 +61,7 @@ class PaperContentTests(unittest.TestCase):
         source_abstract = f"<p>We settle the question. {AI_CREDIT_HTML}</p>"
         line = f'<p class="summary-text">{summary}</p>'
         doi = '<a class="paper-doi" href="https://doi.org/10.5281/zenodo.100">DOI</a>'
-        pdf = '<a class="paper-pdf" href="sample.pdf">Read the paper (PDF) →</a>'
+        pdf = '<a class="paper-pdf" href="sample.pdf">Read the paper (PDF)</a>'
         source = (f'<body><p class="links">{pdf}</p><p class="links">{doi}</p>'
                   '<section class="paper-summary" aria-labelledby="paper-summary-heading">'
                   f'<h2 id="paper-summary-heading">In short</h2>{line}</section>'

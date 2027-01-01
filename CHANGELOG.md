@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## six-seven-body-orbits v2 (January 1, 2027)
+
+- Adds Lean proofs for six bodies in d ≥ 10 and supporting results.
+- The Lean reduction for the full range assumes four unproved estimates. The theorem and written proof are unchanged.
+
 ## global-n-body-orbits v2 (January 1, 2027)
 
 - Correction: credit two preprints sponsored by Ashish Bora and Alagappan’s earlier announcement.

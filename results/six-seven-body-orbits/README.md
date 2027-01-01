@@ -8,7 +8,7 @@ Keep the same inverse-square attraction and give the bodies more directions to m
 
 ![The theorem covers six bodies in four or more dimensions and seven bodies in seven dimensions.](dimensions.svg)
 
-Written proof; not yet reviewed by experts.
+Written proof, with supporting lemmas checked in Lean; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
@@ -17,20 +17,32 @@ Archived on Zenodo: [doi:10.5281/zenodo.25879600](https://doi.org/10.5281/zenodo
 ## Abstract
 
 In 1984 Barry Simon asked whether almost every initial state of gravitating bodies in three dimensions gives a global solution.
-For the inverse-distance potential and any fixed positive masses, we prove that almost every choice of positions and velocities gives collision-free motion for all time for six bodies in dimensions four and above and for seven bodies in dimension seven.
-Combined with the positive-volume finite-time escapes reported by OpenAI for six bodies in dimensions two and three, our result places the six-body threshold at four.
+Consider bodies with the Newtonian $1/r$ potential in $\mathbb{R}^d$ and arbitrary fixed positive masses. For six bodies in dimensions four and above and seven in dimension seven, we prove that almost all initial positions and velocities give collision-free motion for all time.
+OpenAI reports that in dimensions two and three a positive volume of six-body initial states leads to escape in finite time. Together these results place the six-body threshold at four.
 Extending the argument in the five-body preprint submitted by Toru Tanaka, we track the energy of a bound pair between close triple encounters.
 For six bodies in dimensions four and five and for seven in dimension seven, we use the departing body’s kinetic energy relative to the pair to bound the increase in binding, giving less weight to slow departures.
 
-This work has not yet been reviewed by experts. The proofs and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 
 ## Check it
 
 What was checked?
 
-Steps thm:main, lem:binding, lem:flight, lem:visits are proved by hand in the paper and are not machine-checked.
+Steps thm:main, lem:binding, lem:flight, lem:visits are proved by hand in the paper and are not machine-checked. Apart from those steps, every lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. Some supporting lemmas' wording was not separately compared.
 
-Theorem 1 and Lemmas 2–4 have written proofs. Section 3 gives the proof, including the rank argument from dimension ten. It combines the three lemmas for six bodies in four and five dimensions and for seven in seven dimensions. Appendix A gives the volume estimates, B treats the binding of a pair, C follows the departing body and D controls repeated visits. Appendix E counts arrivals for six bodies in dimensions six through nine. No part of this proof is claimed as verified in Lean or by a certificate.
+Theorem 1 and Lemmas 2–4 have written proofs. Section 3 gives the proof, including the rank argument from dimension ten. It combines the three lemmas for six bodies in four and five dimensions and for seven in seven dimensions. Appendix A gives the volume estimates, B treats the binding of a pair, C follows the departing body and D controls repeated visits. Appendix E counts arrivals for six bodies in dimensions six through nine.
+
+Appendix F states ten [Lean results](lean/Challenge.lean). Lean proves global existence for six bodies in dimensions ten and above. For the full range, Lean proves a conditional reduction. It assumes that visits can be scheduled, that the binding count admits continuous replacements with small variation, that the crossing charges have a small sum, and that the exceptional set for six bodies in dimensions six through nine has measure zero. All four premises remain unproved in Lean.
+
+The other eight results cover a Jacobi kinetic energy identity, the gain bound for one visit, two tidal bounds and four inequalities for exponents. Lean checks the two power inequalities from Appendix E under their stated hypotheses. The proof of nullity for six bodies in dimensions six through nine, the averaging argument in Appendix B.1, the construction of visits and the flight and volume estimates remain hand proofs.
+
+To build the [Lean project](lean/) from this folder with elan, run the following commands. Allow several minutes for the first download and build. The package pins Lean and Mathlib and includes the modules it uses from the five-body project. The build checks the ten axiom reports against propositional extensionality, classical choice and quotient soundness.
+
+```sh
+cd lean
+lake exe cache get
+lake build
+```
 
 To rebuild the paper and check the cross-references, run the following from this folder with TeX Live and latexmk. It takes a few seconds. This checks typesetting only.
 
@@ -41,11 +53,11 @@ latexmk -norc -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 ## Credits
 
-[Barry Simon](https://math.caltech.edu/SimonPapers/R27.pdf) posed Problem 1A in three dimensions. [Donald Saari](https://doi.org/10.1016/0022-0396(77)90100-0) proved global motion almost everywhere for four bodies. A [preprint submitted by Toru Tanaka](https://hexagonmath.org/abs/2612.03496v1) proves it for five. We adapt its stopping rule and the volume estimates of the unpublished manuscript *Singularities are improbable for five Newtonian bodies in dimensions four to seven*. In high dimensions we use the rank argument of [Albouy and Dullin](https://doi.org/10.3934/jgm.2020012).
+[Barry Simon](https://math.caltech.edu/SimonPapers/R27.pdf) posed Problem 1A in three dimensions. [Donald Saari](https://doi.org/10.1016/0022-0396(77)90100-0) proved global motion almost everywhere for four bodies. A [preprint submitted by Toru Tanaka](https://hexagonmath.org/abs/2612.03496v1) proves it for five. We adapt its stopping rule and the volume estimates of [Graham’s five-body paper](https://hexagonmath.org/abs/2701.00924v1) (Lemma 2 and the proof of Theorem 1). Its Theorem 1 already gives the six-body conclusion in dimensions ten and above. [V. R. Alagappan, item 13](https://doi.org/10.5281/zenodo.25656476) announced a rank bound covering this range without giving a proof. In high dimensions we use the rank argument of [Albouy and Dullin](https://doi.org/10.3934/jgm.2020012).
 
 For six bodies in three dimensions, [Bo Cowgill](https://github.com/bocowgill/newtonian-six-body-encounters/tree/1da199e966e170256bd6ae3da49761a2ddc4b14f) proves nullity for controlled two-sided encounters at unbounded speeds and for [two successive arrivals](https://github.com/bocowgill/newtonian-six-body-same-side-arrivals/tree/6291bea11e28c91d33e4f544adc678b08027d329) with speed and normalized length jointly unbounded. An [OpenAI preprint](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Sharp-phase-volume-thresholds-for-Newtonian-explosion-and-superhyperbolic-escape-December-29-2026) reports positive-volume finite-time escapes for six or more bodies in two and three dimensions. [Jingzhi Chen](https://doi.org/10.5281/zenodo.25856883) proves that, for each direction of time separately, finite-time escapes and superhyperbolic motions together have empty interior. An [AI-generated preprint sponsored by Ashish Bora](https://hexagonmath.org/pdf/2701.00513v1) models traveling-binary flux under a scaling assumption that includes six bodies in four dimensions.
 
-Apache-2.0 (see the repository's LICENSE).
+Apache-2.0 (see the repository's LICENSE), except the third-party material listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Cite
 
@@ -54,7 +66,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Singularities are improbable for six Newtonian bodies in dimensions four and above and for seven in dimension seven}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/six-seven-body-orbits-v1/results/six-seven-body-orbits}},
+  howpublished = {\url{https://github.com/6/clank-lab/tree/six-seven-body-orbits-v2/results/six-seven-body-orbits}},
   doi          = {10.5281/zenodo.25879600}
 }
 ```

@@ -15,7 +15,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25876099](https://doi.org/10.5281/zenodo.25876099)
+Archived on Zenodo: [doi:10.5281/zenodo.25881975](https://doi.org/10.5281/zenodo.25881975)
 
 ## Abstract
 
@@ -82,6 +82,6 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   title        = {{Singularities are improbable for five Newtonian bodies in dimensions four to seven}},
   year         = {2027},
   howpublished = {\url{https://github.com/6/clank-lab/tree/global-n-body-orbits-v2/results/global-n-body-orbits}},
-  doi          = {10.5281/zenodo.25876099}
+  doi          = {10.5281/zenodo.25881975}
 }
 ```

@@ -2,10 +2,10 @@
 
 Lean 4.35.0 with Mathlib at `56a005855ea17e0b0958f73ec801ae140b0a1679`. The package has no `sorry`
 and no axiom of its own. `#print axioms` gives `propext`, `Classical.choice` and `Quot.sound` for
-both theorems below.
+all three statements below.
 
-Run `lake exe cache get` and then `lake build`. The build prints the axioms at the end of
-[Main.lean](NBody/Main.lean).
+Run `lake exe cache get` and then `lake build`. The build prints the axioms in
+[Main.lean](NBody/Main.lean) and [Corollary.lean](NBody/Corollary.lean).
 
 ## What is proved
 
@@ -13,6 +13,7 @@ Run `lake exe cache get` and then `lake build`. The build prints the axioms at t
 | --- | --- | --- |
 | `thm:main` | `NBody.almost_every_motion_global` | [Main.lean](NBody/Main.lean) |
 | `lem:volume` | `NBody.volume_bound` | [Lemma.lean](NBody/Lemma.lean) |
+| `cor:five` | `NBody.corollary_one` | [Corollary.lean](NBody/Corollary.lean) |
 
 **`almost_every_motion_global`.** Let N ≥ 4, d ≥ 2, 0 < α < 2, and take any positive masses. If
 max(e₁, e₂, e₃) < 0, then for Lebesgue almost every (q, p) in (ℝᵈ)ᴺ × (ℝᵈ)ᴺ there are q(t), p(t)
@@ -31,10 +32,13 @@ satisfying Hamilton's equations for H = Σ |pᵢ|²/(2mᵢ) − Σ_{i<j} mᵢm�
 and every real d×d matrix a, the set |Xᵢ| ≤ Rᵢ, |Pᵢ| ≤ V, ‖Σ XᵢPᵢᵀ − PᵢXᵢᵀ − a‖ ≤ H₀ has volume at
 most C ∏ (RᵢV)^min(i,d). The norm is the Frobenius norm. Any other norm on matrices changes only C.
 
+**`corollary_one`.** For any positive masses the same almost-everywhere conclusion holds
+in four cases, in the order printed in Corollary 1. They are five Newtonian bodies in any
+dimension d ≥ 4, four Newtonian bodies in any dimension d ≥ 2, and in dimension three
+five bodies with 0 < α < 10/11 and six bodies with 0 < α < 10/17.
+
 ## What is not proved here
 
-- Corollary 1, including the title result. The paper substitutes the body counts, dimensions
-  and powers in Theorem 1 and checks the dependence of the three exponents on the power by hand.
 - Uniqueness of the solution, which the statement does not claim.
 - A separate estimate for every real speed scale. `total_integral`
   in [Forward.lean](NBody/Forward.lean) proves the version the argument uses, for the costs at the
@@ -65,6 +69,6 @@ are new.
 
 The remaining files are new: the volume lemma (Polar, Split, Volume, Lemma), the volumes of the regions
 (Window, Outer, Frame, Chart, Region, Count, Cells, Exponents), the covering by regions (Tight, Shares,
-Select, Cover), the sum over distances (Forward, Costs) and the final statement (Hamilton, Main).
+Select, Cover), the sum over distances (Forward, Costs) and the final statements (Hamilton, Main, Corollary).
 
 The adaptation and the new files were produced by AI models, working under the author's direction.

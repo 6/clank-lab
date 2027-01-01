@@ -15,6 +15,8 @@ Written proof, with Theorem 1 and Lemma 2 checked in Lean; not yet reviewed by e
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25876099](https://doi.org/10.5281/zenodo.25876099)
+
 ## Abstract
 
 In 1984, Barry Simon asked for a proof that almost every Newtonian orbit in three dimensions lasts for all time.
@@ -79,6 +81,7 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   author       = {Graham, Peter},
   title        = {{Singularities are improbable for five Newtonian bodies in dimensions four to seven}},
   year         = {2027},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/global-n-body-orbits-v1/results/global-n-body-orbits}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/global-n-body-orbits-v1/results/global-n-body-orbits}},
+  doi          = {10.5281/zenodo.25876099}
 }
 ```

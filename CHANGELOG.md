@@ -9,6 +9,7 @@ Zenodo records.
 - Proves almost-everywhere global existence for five bodies with the inverse-distance potential in dimensions four through seven.
 - Gives sufficient bounds on the exponent for four or more bodies in dimension at least two, including powers below 10/17 for six bodies in three dimensions.
 - The proof is written. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25876099](https://doi.org/10.5281/zenodo.25876099)
 
 ## exotic-k3-symmetry v1 (January 1, 2027)
 

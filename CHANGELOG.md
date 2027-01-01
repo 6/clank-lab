@@ -4,6 +4,18 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## automatic-numbers v1 (January 1, 2027)
+
+- Gives, for every base that is not a prime power, an automatic number that group cellular automata do not generate from finite configurations, answering a question of Castronuovo, Dennunzio and Margara (Problem 9.12).
+- Checks in Lean, from the definitions, that the number is not a coding of automatic sequences in prime bases. The step to cellular automata cites their characterization.
+- This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25867570](https://doi.org/10.5281/zenodo.25867570)
+
+## rational-recursive-sequences v1 (January 1, 2027)
+
+- Proves that every rational recursive sequence over the rationals is simple rational recursive, settling Conjecture 1 of Clemente, Donten-Bury, Mazowiecki and Pilipczuk over the rationals.
+- Includes the paper and a Lean proof of the main theorem from the definitions.
+
 ## quarter-distance-groups v1 (December 31, 2026)
 
 - Shows that Drápal's conjecture on chains of 2-groups at quarter distance fails at order 64: no quarter-distance step leads out of a set of six groups.

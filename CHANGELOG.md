@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## kurokawa-gyros v1 (December 31, 2026)
+
+- The December 31, 2026 paper proves Kurokawa's 2007 conjecture that gyros with independent axes cannot move continuously through singular settings at constant total momentum.
+- Includes Lean proofs of the conjecture and of the finiteness theorem behind it, for all arrays of equal wheels with no two axes parallel.
+
 ## density-shifts v1 (December 31, 2026)
 
 - The paper dated December 31, 2026 proves that density shifts in dimension d ≥ 2 are not sofic for every exponent strictly between d−1 and d.

@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## global-n-body-orbits v2 (January 1, 2027)
+
+- Correction: credit two preprints sponsored by Ashish Bora and Alagappan’s earlier announcement.
+- Clarify the inverse-distance convention, the known four-body case, Cowgill’s assumptions and the limits of our test.
+- Lean now checks all four cases of Corollary 1, including the title result.
+
 ## six-seven-body-orbits v1 (January 1, 2027)
 
 - Proves global motion without collisions for almost all starting positions and velocities of six Newtonian bodies in dimensions four and above and seven in dimension seven.

@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## quarter-distance-groups v1 (December 31, 2026)
+
+- Shows that Drápal's conjecture on chains of 2-groups at quarter distance fails at order 64: no quarter-distance step leads out of a set of six groups.
+- Shows that two non-isomorphic 2-groups at quarter distance always differ by Drápal's cyclic or dihedral construction.
+- Both results are checked in Lean. This work has not yet been reviewed by experts.
+
 ## top-down-tree-closure v1 (December 31, 2026)
 
 - Gives an algorithm that decides whether a regular tree language is a Boolean combination of languages of deterministic top-down tree automata, as Bojańczyk asked in 2004.

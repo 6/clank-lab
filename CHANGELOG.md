@@ -9,6 +9,7 @@ Zenodo records.
 - Gives, for every base that is not a prime power, an automatic number that group cellular automata do not generate from finite configurations, answering a question of Castronuovo, Dennunzio and Margara (Problem 9.12).
 - Checks in Lean, from the definitions, that the number is not a coding of automatic sequences in prime bases. The step to cellular automata cites their characterization.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25867570](https://doi.org/10.5281/zenodo.25867570)
 
 ## rational-recursive-sequences v1 (January 1, 2027)
 

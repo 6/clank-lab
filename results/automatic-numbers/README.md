@@ -10,6 +10,8 @@ Checked in Lean from the definitions, for codings of automatic sequences; not ye
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25867570](https://doi.org/10.5281/zenodo.25867570)
+
 Lean proves that the number's digits are automatic in base $k$ and that they are not a coding of any tuple of automatic sequences in distinct prime bases. The theorem of Castronuovo, Dennunzio and Margara that such codings are exactly what group cellular automata generate from finite configurations is cited and not formalized. The passage headed "Connecting step" in the paper applies it, and is outside the Lean proof.
 
 ## Abstract
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Automatic numbers that group cellular automata cannot generate}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/automatic-numbers-v1/results/automatic-numbers}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/automatic-numbers-v1/results/automatic-numbers}},
+  doi          = {10.5281/zenodo.25867570}
 }
 ```

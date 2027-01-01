@@ -12,6 +12,8 @@ Checked in Lean from the definitions, except the standard strategy-stealing step
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25878027](https://doi.org/10.5281/zenodo.25878027)
+
 Lean checks that the second player has a strategy under which the first player never finishes the figure first, and that a first player who can force a win on $n$ dots within $N$ moves has $N\ge n/4$. In the corollary to Theorem 1, the paper applies the strategy-stealing result of Hefetz and coauthors to rule out a winning strategy for the second player too, giving the draw.
 
 The passage headed "Connecting step" in the paper is a short linking argument. It was read in review, before the last fixes, by an AI model from a different company than the one whose model wrote it, or by a separate AI session that had no part in writing it, not by machine proof. Every theorem of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements.
@@ -48,6 +50,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A strong Ramsey draw on one infinite board for four triangles sharing an edge, answering David, Hartarsky and Tiba}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/strong-ramsey-draw-v1/results/strong-ramsey-draw}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/strong-ramsey-draw-v1/results/strong-ramsey-draw}},
+  doi          = {10.5281/zenodo.25878027}
 }
 ```

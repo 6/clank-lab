@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that the strong Ramsey game with target $K_6\setminus K_4$ on the infinite complete graph is a draw, answering a question of David, Hartarsky and Tiba.
 - On the complete graph with more than $4N$ vertices, the first player cannot force a win within $N$ moves. The second player's strategy and this bound are checked in Lean. The draw uses a strategy-stealing result of Hefetz and coauthors outside Lean.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25878027](https://doi.org/10.5281/zenodo.25878027)
 
 ## global-n-body-orbits v1 (January 1, 2027)
 

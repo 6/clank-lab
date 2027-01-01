@@ -10,6 +10,8 @@ Every theorem and corollary of our own is proved in Lean and replayed by the Lea
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25854351](https://doi.org/10.5281/zenodo.25854351)
+
 ## Abstract
 
 Single-gimbal control moment gyros steer a satellite by tilting spinning wheels, here all of the same constant angular momentum, about fixed axes perpendicular to their spin. An array of such gyros is singular when the torques it can produce do not span space. We prove Kurokawa's conjecture that an array of more than three gyros, any three with linearly independent axes, cannot move continuously through singular settings while its total angular momentum stays constant. More generally, each total momentum has only finitely many singular settings as soon as no two axes are parallel, which Wu, Wu and Chou proved for arrays mounted symmetrically in a pyramid. The proof passes to complex momenta and shows that the equations for singular settings have no solutions at infinity, and both statements are checked in Lean.
@@ -43,6 +45,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Proof of Kurokawa's conjecture on singular motions of control moment gyros}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/kurokawa-gyros-v1/results/kurokawa-gyros}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/kurokawa-gyros-v1/results/kurokawa-gyros}},
+  doi          = {10.5281/zenodo.25854351}
 }
 ```

@@ -8,6 +8,7 @@ Zenodo records.
 
 - The December 31, 2026 paper proves Kurokawa's 2007 conjecture that gyros with independent axes cannot move continuously through singular settings at constant total momentum.
 - Includes Lean proofs of the conjecture and of the finiteness theorem behind it, for all arrays of equal wheels with no two axes parallel.
+- Zenodo: [10.5281/zenodo.25854351](https://doi.org/10.5281/zenodo.25854351)
 
 ## density-shifts v1 (December 31, 2026)
 

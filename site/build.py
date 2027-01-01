@@ -27,7 +27,7 @@ BASE_URL = "https://clanklab.org/"
 MAX_PDF = 5_000_000  # Decimal MB, conservatively below 5 MiB.
 MAX_SUMMARY_WORDS = 100
 ARCHIVED = re.compile(r"^Archived on Zenodo: \[doi:(10\.5281/zenodo\.\d+)\]", re.MULTILINE)
-PDF_LINK_LABEL = "Read the paper (PDF) →"
+PDF_LINK_LABEL = "Read the paper (PDF)"
 AI_CREDIT = "Produced by AI models under the author's direction."
 AI_CREDIT_HTML = html.escape(AI_CREDIT)
 SITE_CREDIT = "Research produced by AI models under the author's direction."
@@ -41,6 +41,13 @@ AUTHOR_AI_ATTRIBUTION = re.compile(
     r"|(?:produced|generated|written|developed) (?:by AI|with AI assistance)))\b", re.IGNORECASE)
 MASCOT_FILE = "snowman.gif"
 MASCOT_ALT = "Snowman in a snow globe"
+BOOK_FILE = "book.gif"
+ICON_FILE = "favicon.ico"
+IMAGE_FILES = (MASCOT_FILE, BOOK_FILE, ICON_FILE)
+# Decorative, so their alt text is empty: the links around them already say where they go.
+MASCOT_IMAGE = f'<img src="../../{MASCOT_FILE}" alt="">'
+SITE_LINKS = f'<a href="../../">{MASCOT_IMAGE}Clank Lab</a> › <a href="../../#papers">All papers</a>'
+BOOK_IMAGE = f'<img src="../../{BOOK_FILE}" alt="">'
 # Cloudflare Web Analytics site token (public, not a secret). Empty disables analytics.
 ANALYTICS_TOKEN = "def81e7808e74f5892703cd1e4f68521"
 # Fonts are left to the browser on purpose: serif text. Visited links keep the same blue.
@@ -67,8 +74,11 @@ math[display="block"]{display:block;overflow-x:auto;padding:.25em 0}
 
 
 PAPER_STYLE = """
-.publication-date,.update-date{margin:0}
-.paper-pdf{font-weight:bold}
+.site,.paper-links,.records{display:flex;flex-wrap:wrap;align-items:center;gap:0 .4rem}
+.site a,.paper-pdf{display:inline-flex;align-items:center;gap:.4rem}.site img{width:26px;height:26px}
+.site{margin-bottom:1.1rem}.byline{margin:.5rem 0 1rem}
+.paper-pdf{font-weight:bold;gap:.2rem}.paper-pdf img{width:33px;height:23px}
+@media(max-width:33rem){.records{flex-basis:100%}.before-records{display:none}}
 .abstract-text{overflow-x:auto;overflow-y:hidden}"""
 
 FIGURE_STYLE = """
@@ -96,9 +106,9 @@ def version_date_line(version, *, updated=False, show_number=False):
     day = version["date"]
     published = f'<time datetime="{day}">{version_date(day)}</time>'
     if updated:
-        return f'<p class="update-date">Updated {published} (version {version["number"]})</p>'
-    number = f' (version {version["number"]})' if show_number else ""
-    return f'<p class="publication-date">Published {published}{number}</p>'
+        return f'<span class="update-date">updated {published} (v{version["number"]})</span>'
+    number = f' (v{version["number"]})' if show_number else ""
+    return f'<span class="publication-date">{published}{number}</span>'
 
 
 class AbstractHTML(HTMLParser):
@@ -206,13 +216,14 @@ def analytics_script():
     return f"<script {attributes}></script>"
 
 
-def document(title, body, tags=(), extra_style="", script="", head=""):
+def document(title, body, tags=(), extra_style="", script="", head="", root=""):
     meta = "\n".join(f'<meta name="{name}" content="{html.escape(value, quote=True)}">'
                      for name, value in tags)
     inline = f"<script>{script}</script>" if script else ""
     return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<title>{html.escape(title)}</title>\n{meta}\n'
+            f'<link rel="icon" href="{root}{ICON_FILE}">\n'
             f'<style>{STYLE}{extra_style}</style>\n'
             f'{head}</head><body><main>{render_html(body)}</main>{inline}{analytics_script()}</body></html>\n')
 
@@ -304,20 +315,21 @@ def build(checkout, output, base_url, manifest):
         doi_url = DOI_BASE + paper["concept_doi"]
         figure = paper_figure(checkout, slug, folder)
         release_url = release_links.get(slug)
-        code_link = f' | <a href="{release_url}">Code and proofs</a>' if release_url else ""
+        code_link = f' · <a href="{release_url}">Code and proofs</a>' if release_url else ""
         versions = displayed_versions(paper)
         multiple_versions = len(versions) > 1
         published = version_date_line(versions[0], show_number=multiple_versions)
-        updated = version_date_line(versions[1], updated=True) if multiple_versions else ""
+        updated = ", " + version_date_line(versions[1], updated=True) if multiple_versions else ""
         doi_link = f'<a class="paper-doi" href="{doi_url}">DOI</a>'
         hexagon = hexagon_url(paper)
-        hexagon_link = f' | <a href="{hexagon}">Hexagon</a>' if hexagon else ""
-        pdf_link = f'<a class="paper-pdf" href="{slug}.pdf">{PDF_LINK_LABEL}</a>'
+        hexagon_link = f' · <a href="{hexagon}">Hexagon</a>' if hexagon else ""
+        pdf_link = f'<a class="paper-pdf" href="{slug}.pdf">{PDF_LINK_LABEL}{BOOK_IMAGE}</a>'
         abstract, kept_credit = paper_abstract(paper["abstract"])
         credits += kept_credit
-        body = ('<nav class="links" aria-label="Site"><a href="../../">All papers</a></nav>'
-                f'<h1>{html.escape(title)}</h1><p class="authors">{html.escape(", ".join(map(display_name, paper["authors"])))}</p>'
-                f'{published}{updated}<p class="links">{pdf_link}</p><p class="links">{doi_link}{hexagon_link}{code_link}</p><hr>'
+        body = ('<nav class="links site" aria-label="Site">' + SITE_LINKS + '</nav>'
+                f'<h1>{html.escape(title)}</h1><p class="byline"><span class="authors">{html.escape(", ".join(map(display_name, paper["authors"])))}</span> · '
+                f'{published}{updated}</p><p class="links paper-links">{pdf_link} <span class="before-records">·</span> '
+                f'<span class="records">{doi_link}{hexagon_link}{code_link}</span></p><hr>'
                 '<section class="paper-summary" aria-labelledby="paper-summary-heading">'
                 '<h2 id="paper-summary-heading">In short</h2>'
                 f'<p class="summary-text">{summary_html(summaries[slug], concurrent.get(slug))}</p></section>'
@@ -325,7 +337,7 @@ def build(checkout, output, base_url, manifest):
                 '<h2 id="paper-abstract-heading">Abstract</h2>'
                 f'<div class="abstract-text">{abstract}</div></section>{figure}')
         extra_style = PAPER_STYLE + (FIGURE_STYLE if figure else "")
-        (folder / "index.html").write_text(document(title, body, tags, extra_style), encoding="utf-8")
+        (folder / "index.html").write_text(document(title, body, tags, extra_style, root="../../"), encoding="utf-8")
         day = date.fromisoformat(paper["first_version_date"])
         if month != (day.year, day.month):
             listing.append(("</ul></section>" if month else "")
@@ -344,10 +356,11 @@ def build(checkout, output, base_url, manifest):
         if paper["pdf_size"] > MAX_PDF:
             warnings.append(f"PDF exceeds 5 MB: {slug} ({paper['pdf_size']} bytes)")
     menu, filter_style = category_filter(papers)
-    shutil.copyfile(Path(__file__).with_name(MASCOT_FILE), output / MASCOT_FILE)
+    for name in IMAGE_FILES:
+        shutil.copyfile(Path(__file__).with_name(name), output / name)
     index = (f'<figure class="mascot"><img src="{MASCOT_FILE}" alt="{MASCOT_ALT}"></figure>'
              f'<h1>Clank Lab</h1><p>{html.escape(SITE_CREDIT)}</p>'
-             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> | <a href="{HEXAGONMATH_URL}">Hexagon</a></p><hr><h2>Papers</h2>{menu}'
+             f'<p class="links"><a href="{ORCID_URL}">ORCID</a> · <a href="{HEXAGONMATH_URL}">Hexagon</a></p><hr><h2 id="papers">Papers</h2>{menu}'
              + "\n".join(listing) + "</ul></section>")
     (output / "index.html").write_text(document("Clank Lab", index, extra_style=filter_style, script=FILTER_SCRIPT, head=FEED_LINK), encoding="utf-8")
     (output / FEED_FILE).write_text(feed_xml(papers, base_url, summaries, concurrent, display_name), encoding="utf-8")

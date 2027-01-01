@@ -18,7 +18,8 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 import build
-from build import (DOI_BASE, HEXAGONMATH_URL, MASCOT_ALT, MASCOT_FILE, ORCID_URL, PDF_LINK_LABEL, SITE_CREDIT,
+from build import (BOOK_IMAGE, DOI_BASE, HEXAGONMATH_URL, ICON_FILE, IMAGE_FILES, MASCOT_ALT, MASCOT_FILE,
+                   MASCOT_IMAGE, ORCID_URL, PDF_LINK_LABEL, SITE_CREDIT,
                    check_recorded, displayed_versions, paper_abstract, version_date)
 from feed import FEED_FILE, FEED_LINK, feed_xml
 from figures import FIGURE_FILE, figure_entry, verify_figure
@@ -71,6 +72,8 @@ class Page(HTMLParser):
         self.styles = 0
         self.beacons = 0
         self.feeds = 0
+        self.icons = []
+        self.decorations = []
         self.images = []
         self.captions = []
         self.visible = []
@@ -114,7 +117,7 @@ class Page(HTMLParser):
             self.meta[attributes.get("name", "")].append(attributes.get("content", ""))
         if tag == "a" and self.in_body:
             self.links.append(attributes.get("href", ""))
-        if tag == "p" and self.in_body and not self.hidden and {"publication-date", "update-date"}.intersection(classes):
+        if tag == "span" and self.in_body and not self.hidden and {"publication-date", "update-date"}.intersection(classes):
             self.version_entry = dict(classes=classes, dates=[], text="")
             self.version_dates.append(self.version_entry)
         if self.in_body and not self.hidden:
@@ -139,7 +142,10 @@ class Page(HTMLParser):
             if self.version_entry is not None and not self.hidden:
                 self.version_entry["dates"].append(value)
         self.styles += tag == "style"
-        if tag == "img":
+        decoration = self.in_body and self.get_starttag_text() in {MASCOT_IMAGE, BOOK_IMAGE}
+        if decoration:
+            self.decorations.append(self.get_starttag_text())
+        if tag == "img" and not decoration:
             self.unsafe |= (not self.in_body or self.hidden or not any(item[0] == "figure" for item in self.stack)
                             or len(attrs) != 2 or attributes.keys() != {"src", "alt"})
             self.images.append((attributes.get("src"), attributes.get("alt")))
@@ -153,7 +159,10 @@ class Page(HTMLParser):
             self.inline_scripts.append("")
         feed = tag == "link" and self.in_head and self.get_starttag_text() == FEED_LINK
         self.feeds += feed
-        if not beacon and not inline and not feed and (tag in {"link", "script", "iframe", "object", "embed", "form", "video", "audio", "source"}
+        icon = tag == "link" and self.in_head and attrs[:1] == [("rel", "icon")] and len(attrs) == 2
+        if icon:
+            self.icons.append(attributes.get("href"))
+        if not beacon and not inline and not feed and not icon and (tag in {"link", "script", "iframe", "object", "embed", "form", "video", "audio", "source"}
                 or "katex-error" in classes
                 or any(name.startswith("on") or (name in {"src", "srcset"} and tag != "img")
                        for name in attributes)):
@@ -214,10 +223,9 @@ def check_versions(page, versions, label):
     require(len(page.version_dates) == len(versions), "Incorrect number of version date lines in " + label)
     for role, version, line in zip(("publication", "update"), versions, page.version_dates):
         day = version["date"]
-        action = "Published" if role == "publication" else "Updated"
-        expected_text = f"{action} {version_date(day)}"
+        expected_text = ("" if role == "publication" else "updated ") + version_date(day)
         if len(versions) > 1:
-            expected_text += f' (version {version["number"]})'
+            expected_text += f' (v{version["number"]})'
         require(f"{role}-date" in line["classes"] and line["dates"] == [day]
                 and " ".join(line["text"].split()) == expected_text, f"Incorrect {role} date line in {label}")
     require(page.dates == [version["date"] for version in versions], "Incorrect dates in " + label)
@@ -315,7 +323,7 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     concurrent = concurrent_work(checkout)
     expected_pages = {"index.html"} | {f"papers/{slug}/index.html" for slug in slugs}
     expected_pdfs = {f"papers/{slug}/{slug}.pdf" for slug in slugs}
-    expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml", FEED_FILE, MASCOT_FILE}
+    expected_files = expected_pages | expected_pdfs | {"robots.txt", "sitemap.xml", FEED_FILE, *IMAGE_FILES}
     actual_files = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
     require(expected_files <= actual_files, "Missing generated site files")
     tool = shutil.which("pdftotext")
@@ -325,7 +333,7 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
         label = path.relative_to(output).as_posix()
         require(not path.is_symlink(), "Unexpected symlink in output")
         scan(label, "output filename", deny)
-        if not path.is_file() or path.suffix == ".pdf" or label == MASCOT_FILE:
+        if not path.is_file() or path.suffix == ".pdf" or label in IMAGE_FILES:
             continue
         source = path.read_text(encoding="utf-8")
         scan(source, label, deny)
@@ -339,11 +347,13 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
     require([label for label, page in pages.items() if page.feeds] == ["index.html"] and index.feeds == 1,
             "The index alone must advertise the feed")
     require(index.images == [(MASCOT_FILE, MASCOT_ALT)] and not index.captions, "Unexpected figure on index")
-    require((output / MASCOT_FILE).read_bytes() == Path(__file__).with_name(MASCOT_FILE).read_bytes(),
-            "Homepage image differs from source")
+    for name in IMAGE_FILES:
+        require((output / name).read_bytes() == Path(__file__).with_name(name).read_bytes(), name + " differs from source")
+    require(index.icons == [ICON_FILE] and not index.decorations, "Incorrect icon or images on the index")
     require(SITE_CREDIT in index.visible, "Missing AI credit on the index")
     ordered = sorted(papers, key=lambda p: (p["first_version_date"], p["slug"]), reverse=True)
     links = [f"papers/{p['slug']}/" for p in ordered]
+    require('<h2 id="papers">' in (output / "index.html").read_text(encoding="utf-8"), "Missing papers anchor on index")
     require(index.links == [ORCID_URL, HEXAGONMATH_URL] + links, "Index profile or title links missing or not newest first")
     require(index.dates == [p["first_version_date"] for p in ordered], "Incorrect index dates")
     menu, _ = build.category_filter(papers)
@@ -391,7 +401,9 @@ def check(output, base_url, manifest, screenshots=None, deny=(), checkout=None):
             expected_files.add(relative_figure)
         visible = normal(" ".join(page.body))
         require(all(normal(build.display_name(author)) in visible for author in paper["authors"]), "Missing visible author in " + label)
-        expected_links = ["../../", slug + ".pdf", doi_url]
+        require(page.icons == ["../../" + ICON_FILE] and page.decorations == [MASCOT_IMAGE, BOOK_IMAGE],
+                "Incorrect icon or images in " + label)
+        expected_links = ["../../", "../../#papers", slug + ".pdf", doi_url]
         if paper.get("hexagon_id"):
             expected_links.append(build.hexagon_url(paper))
         if slug in release_links:

@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## rational-recursive-sequences v1 (January 1, 2027)
+
+- Proves that every rational recursive sequence over the rationals is simple rational recursive, settling Conjecture 1 of Clemente, Donten-Bury, Mazowiecki and Pilipczuk over the rationals.
+- Includes the paper and a Lean proof of the main theorem from the definitions.
+
 ## quarter-distance-groups v1 (December 31, 2026)
 
 - Shows that Drápal's conjecture on chains of 2-groups at quarter distance fails at order 64: no quarter-distance step leads out of a set of six groups.

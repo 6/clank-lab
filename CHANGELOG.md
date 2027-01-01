@@ -14,6 +14,7 @@ Zenodo records.
 - Correction: credit two preprints sponsored by Ashish Bora and Alagappan’s earlier announcement.
 - Clarify the inverse-distance convention, the known four-body case, Cowgill’s assumptions and the limits of our test.
 - Lean now checks all four cases of Corollary 1, including the title result.
+- Zenodo: [10.5281/zenodo.25881975](https://doi.org/10.5281/zenodo.25881975)
 
 ## six-seven-body-orbits v1 (January 1, 2027)
 

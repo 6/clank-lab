@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25856246](https://doi.org/10.5281/zenodo.25856246)
+
 ## Abstract
 
 In 2000 Aleš Drápal asked whether joining two isomorphism types of groups of order $n$ whenever their multiplication tables can be labeled to differ in exactly $n^2/4$ entries gives a connected graph for every $n = 2^k$, a conjecture stated in 2001 by Drápal and separately by Natalia Zhukavets. We disprove this at $n = 64$. Drápal proved that tables of non-isomorphic $2$-groups never differ in fewer entries, and classified the pairs at this distance under a restriction on where the differences occur. We show that every such pair comes from Drápal's cyclic or dihedral construction, with no further condition. In agreement with Drápal's 2003 report, a finite check shows that six types of order $64$ form a set closed under both constructions, so no path leaves it. The proof, formalized in Lean 4 and replayed in an independent kernel, encodes the agreement of two tables by signs on a central double cover of the first group, and shows that in a cyclic or dihedral quotient the positive rotations form one consecutive run of half the rotations.
@@ -45,6 +47,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Disproof of Drápal's conjecture on quarter-distance chains of 2-groups at order 64}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/quarter-distance-groups-v1/results/quarter-distance-groups}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/quarter-distance-groups-v1/results/quarter-distance-groups}},
+  doi          = {10.5281/zenodo.25856246}
 }
 ```

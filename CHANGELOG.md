@@ -9,6 +9,7 @@ Zenodo records.
 - Shows that Drápal's conjecture on chains of 2-groups at quarter distance fails at order 64: no quarter-distance step leads out of a set of six groups.
 - Shows that two non-isomorphic 2-groups at quarter distance always differ by Drápal's cyclic or dihedral construction.
 - Both results are checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25856246](https://doi.org/10.5281/zenodo.25856246)
 
 ## top-down-tree-closure v1 (December 31, 2026)
 

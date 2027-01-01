@@ -9,6 +9,7 @@ Zenodo records.
 - Proves global motion without collisions for almost all starting positions and velocities of six Newtonian bodies in dimensions four and above and seven in dimension seven.
 - Allows arbitrary positive masses and keeps the inverse-distance potential in each dimension.
 - The proof is written. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25879600](https://doi.org/10.5281/zenodo.25879600)
 
 ## strong-ramsey-draw v1 (January 1, 2027)
 

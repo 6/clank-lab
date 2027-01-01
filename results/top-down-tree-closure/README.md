@@ -8,6 +8,8 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25856178](https://doi.org/10.5281/zenodo.25856178)
+
 ## Abstract
 
 In 2004, Bojańczyk asked whether it is decidable if a regular tree language is a Boolean combination of languages of deterministic top-down tree automata. Bojańczyk and Michalewski later conjectured that it is, and Löding and Thomas described the question as a major problem open for several decades. Building on Löding and Thomas's description of these languages by the set of states reached after the leaves, we give a decision procedure for all finite ranked alphabets. It tests two conditions on a finite algebra built from the minimal bottom-up automaton: identities for the maps along idempotent paths, and closure of certain sets of values under forming trees whose leaves, with their paths, occur in trees with values in the set. The proof combines a theorem of Le Saëc, Pin and Weil on stabilizers in finite semigroups with Simon's theorem on path congruences. All results, including these two theorems, are proved in Lean.
@@ -42,6 +44,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Deciding Boolean combinations of deterministic top-down tree automata: an answer to a question of Bojańczyk}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/top-down-tree-closure-v1/results/top-down-tree-closure}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/top-down-tree-closure-v1/results/top-down-tree-closure}},
+  doi          = {10.5281/zenodo.25856178}
 }
 ```

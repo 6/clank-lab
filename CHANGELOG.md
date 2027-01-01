@@ -15,6 +15,7 @@ Zenodo records.
 - Gives an algorithm that decides whether a regular tree language is a Boolean combination of languages of deterministic top-down tree automata, as Bojańczyk asked in 2004.
 - Characterizes these languages by two conditions on a finite algebra. All results are checked in Lean from the definitions.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25856178](https://doi.org/10.5281/zenodo.25856178)
 
 ## kurokawa-gyros v1 (December 31, 2026)
 

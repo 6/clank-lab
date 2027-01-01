@@ -12,6 +12,8 @@ Written proof; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25879600](https://doi.org/10.5281/zenodo.25879600)
+
 ## Abstract
 
 In 1984 Barry Simon asked whether almost every initial state of gravitating bodies in three dimensions gives a global solution.
@@ -52,6 +54,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{Singularities are improbable for six Newtonian bodies in dimensions four and above and for seven in dimension seven}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/six-seven-body-orbits-v1/results/six-seven-body-orbits}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/six-seven-body-orbits-v1/results/six-seven-body-orbits}},
+  doi          = {10.5281/zenodo.25879600}
 }
 ```

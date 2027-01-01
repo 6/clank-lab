@@ -1,0 +1,285 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={Proof of a conjecture of Clemente, Donten-Bury, Mazowiecki and Pilipczuk on rational recursive sequences over the rationals}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\vanish}{\operatorname{vanish}}
+\newcommand{\Bad}{\operatorname{Bad}}
+\newcommand{\Good}{\operatorname{Good}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\pf}{\mathrm{pf}}
+\newcommand{\pl}{\mathrm{pl}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+
+\title{Proof of a conjecture of Clemente, Donten-Bury, Mazowiecki and Pilipczuk on rational recursive sequences over the rationals}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that over $\Q$ auxiliary sequences can always be eliminated from a rational recurrence. If points $x_n\in\Q^k$ satisfy $x_{n+1,i}=P_i(x_n)/Q_i(x_n)$ for polynomials $P_i,Q_i$ over $\Q$, with $Q_i(x_n)\ne 0$ for all $n$ and $i$, then each coordinate $u_n=x_{n,i_0}$ satisfies $u_{n+M}=\tilde N(u_n,\dots,u_{n+M-1})/\tilde D(u_n,\dots,u_{n+M-1})$ for all $n\ge 0$, for some depth $M$ and one pair of polynomials $\tilde N,\tilde D$ with $\tilde D$ nonzero at every window. This proves over $\Q$ Conjecture~1 of Clemente, Donten-Bury, Mazowiecki, and Pilipczuk, that rational recursive and simple rational recursive sequences are the same. The proof works with vanishing ideals of sets of orbit points: Noetherianity gives a tail of the orbit and a polynomial $G$ such that, wherever $G$ is nonzero on the tail, there are recursions of every large depth with nonzero denominator at that window whose cleared form holds at every window. The gaps between such points are bounded, and a sum of squares over $\Q$ combines the denominators into one. Lean~4 checks this proof of the main theorem.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+
+\noindent\textit{MSC 2020:} 11B37, 14A10, 12H10, 68Q45. \textit{arXiv subject:} math.AG.
+
+\section{Introduction}
+
+Over $\Q$, auxiliary sequences add nothing to autonomous rational recurrences: each coordinate of a well-defined system of rational update maps is also given by one fixed rational function of its own $M$ preceding terms, with nonzero denominator at every step.
+
+Following Clemente, Donten-Bury, Mazowiecki, and Pilipczuk~\cite[Section~1, Definition~4, Conjecture~1, Theorem~6, Section~4.3 and Section~6]{cdmp}, a sequence $(u_n)_{n\ge 0}$ over $\Q$ is \emph{rational recursive} (\emph{ratrec}) of dimension $k\ge 1$ if it is one coordinate of an orbit of a rational map. That is, there are points $x_n=(x_{n,1},\dots,x_{n,k})\in\Q^k$, an index $i_0\in\{1,\dots,k\}$ with $u_n=x_{n,i_0}$, and rational functions $R_1,\dots,R_k\in\Q(x_1,\dots,x_k)$ such that every $R_i$ is regular at $x_n$ and $x_{n+1,i}=R_i(x_n)$ for all $n\ge 0$ and $1\le i\le k$. Writing each $R_i=P_i/Q_i$ in lowest terms in the unique factorization domain $\Q[x_1,\dots,x_k]$, regularity at $x_n$ is equivalent to $Q_i(x_n)\ne 0$. A sequence $(u_n)_{n\ge 0}$ over $\Q$ is \emph{simple rational recursive} (\emph{simple ratrec}) if there exist a depth $M\ge 0$ and polynomials $\tilde N,\tilde D\in\Q[y_0,\dots,y_{M-1}]$ such that $\tilde D(u_n,\dots,u_{n+M-1})\ne 0$ and $u_{n+M}=\tilde N(u_n,\dots,u_{n+M-1})/\tilde D(u_n,\dots,u_{n+M-1})$ for all $n\ge 0$. Depth $M=0$ gives exactly the constant sequences. For instance, $u_n=n!$ is simple ratrec of depth~$2$ via $u_{n+2}=u_{n+1}^2/u_n+u_{n+1}$, as Clemente, Donten-Bury, Mazowiecki, and Pilipczuk note. Clemente, Donten-Bury, Mazowiecki, and Pilipczuk stated the following conjecture:
+\begin{quote}
+The class of rational recursive sequences coincides with the class of simple rational recursive sequences.
+\end{quote}
+
+\begin{theorem}\label{thm:main}
+Let $k\ge 1$ be an integer, let $P_1,\dots,P_k,Q_1,\dots,Q_k\in\Q[x_1,\dots,x_k]$, and let $x\colon \N\to\Q^k$ satisfy
+\[
+ Q_i(x_n)\ne 0\qquad\text{and}\qquad x_{n+1,i}=\frac{P_i(x_n)}{Q_i(x_n)}
+\]
+for all $n\ge 0$ and all $i\in\{1,\dots,k\}$. Then for every $i_0\in\{1,\dots,k\}$, the sequence $u_n=x_{n,i_0}$ is simple ratrec over $\Q$: there exist an integer $M\ge 0$ and polynomials $\tilde N,\tilde D\in\Q[y_0,\dots,y_{M-1}]$ such that for every $n\ge 0$,
+\[
+ \tilde D(u_n,\dots,u_{n+M-1})\ne 0
+ \qquad\text{and}\qquad
+ u_{n+M}=\frac{\tilde N(u_n,\dots,u_{n+M-1})}{\tilde D(u_n,\dots,u_{n+M-1})}.
+\]
+\end{theorem}
+
+The depth can always be taken positive: replacing $(y_0,\dots,y_{M-1})$ with $(y_1,\dots,y_M)$ shifts a simple recursion of depth $M$ to depth $M+1\ge 1$. Conversely, every simple ratrec sequence of depth $M$ is ratrec of dimension $M+1$: store the sliding window $x_n=(u_n,\dots,u_{n+M})$, set $x_{n+1,i}=x_{n,i+1}$ for $1\le i\le M$, and update the last coordinate by $\tilde N(x_{n,2},\dots,x_{n,M+1})/\tilde D(x_{n,2},\dots,x_{n,M+1})$. Theorem~\ref{thm:main}, the reduction to fractions in lowest terms and these two steps together prove Conjecture~1 of Clemente, Donten-Bury, Mazowiecki, and Pilipczuk over $\Q$.
+
+\paragraph{Prior work and the obstruction.}
+Clemente, Donten-Bury, Mazowiecki, and Pilipczuk proved the symbolic version of Conjecture~1, over $\Q(x_1,\dots,x_k)$ with indeterminate initial values. Substituting rational values can make a symbolic recursion's denominator vanish: for $u_n=n(n-1)\cdots(n-d+1)$ with $d\ge 2$, their depth-$2$ recursion has denominator $u_{n+1}+(d-1)u_n$, which vanishes at $(u_0,u_1)=(0,0)$. They named overcoming this obstacle the most natural problem for future work. Holonomic sequences satisfy linear recurrences with coefficients polynomial in $n$. Teguia Tabuguia and Worrell~\cite[Theorem~2]{ttw} state that every holonomic sequence of order $\ell$ and degree $d$ is simple rational recursive of order at most $\ell+d$. Their proof eliminates shifts formally and reaches an equation linear in the highest shift, which gives a recursion only where that shift's coefficient is nonzero. Teguia Tabuguia corrected an error in the proof and showed, with the coefficients of $\arctan(z)$, that this coefficient can vanish infinitely often along a sequence. Teguia Tabuguia then proved the bounds $\ell+d$ for almost every holonomic sequence and $\ell+\sum_j r_j$ for almost every $C^2$-finite sequence, whose recurrence has coefficients satisfying linear recurrences with constant coefficients of orders $r_j$, in the sense of D-algebraic zeros of rationalizing difference equations~\cite[Example~4.1 and Theorems~4.5 and~4.10]{tt}. Theorem~\ref{thm:main} gives no bound on the depth $M$, and we do not apply it to these classes.
+
+\paragraph{Proof overview.}
+The difficulty is to find one depth that works at every index. For each block of $m$ consecutive terms we look for polynomials $N,D$ in $m$ variables such that the cleared identity $D(w)\,u_{j+m}=N(w)$ holds at every block $w=(u_j,\dots,u_{j+m-1})$ of the sequence, while $D$ need only be nonzero at the chosen block. Ignoring the first entries of a longer block lets us use such a pair found at a later block ending at the same place. So it suffices to find blocks with bounded gaps at which such pairs exist at every depth above a common threshold. A sum of squares of generators of the ideal of admissible $D$ then gives one denominator nonzero at every block.
+
+Section~\ref{sec:setup} explains the idea geometrically and then gives the route of the proof. The complete proof, in Appendix~\ref{app:orbit}, works with vanishing ideals of sets of orbit points instead of varieties, and uses neither generic flatness nor dimension theory. Section~\ref{sec:verification} describes its formalization in Lean~4 as \texttt{Ratrec.cdmp\_conjecture1}.
+
+\section{Geometric outline}\label{sec:setup}
+
+Write $f=(P_i/Q_i)_i$ and $u(y)=y_{i_0}$, so $u_n=u(x_n)$. The Zariski closures of the orbit tails form a decreasing chain. By Noetherianity we may discard $N_0$ terms and renumber so that every tail is dense in the same variety $Z$. For each $m\ge 1$, the window variety $V_m$ is the Zariski closure of the windows
+\[
+ w_n^{(m)}=(u_n,\dots,u_{n+m-1})=\Phi_m(x_n),\qquad
+ \Phi_m=(u,u\circ f,\dots,u\circ f^{m-1}).
+\]
+The map $f$ permutes the irreducible components of $Z$ cyclically, mapping each dominantly to the next (Lemma~\ref{lem:app-orbit}(c) proves the ideal form of this). On each component the fields generated by the entries of $\Phi_m$ stabilize, and cyclicity makes their limiting transcendence degrees equal. Once the pattern of equalities among the closures of the component images also stabilizes, say at depth $t$, the next term at each depth $m\ge t$ is given generically by a rational function $g_m$ on $V_m$ pulled back from $V_t$.
+
+The point of using the single map $\Phi_t$ is that the exceptional set can be chosen independently of $m$. By generic flatness~\cite[Tag~052A]{stacks} (see also~\cite[Th\'eor\`eme~6.9.1]{ega4}), applied component by component away from component intersections, the induced maps of local rings are faithfully flat off one closed subset $W\subset Z$ containing no component. Since $u\circ f^m$ is regular at every orbit point, contraction of principal ideals~\cite[Theorem~7.5]{matsumura} gives regularity of $g_m$ at $w_n^{(m)}$ whenever $x_n\notin W$, simultaneously for all $m\ge t$.
+
+Call $n$ bad at depth $m$ if $g_m$ is not regular at $w_n^{(m)}$. Forgetting the first entry pulls a local presentation at $n+1$ back to one at $n$. Thus a bad time $n$ at depth $M>t$ forces a bad time $n+1$ at depth $M-1$, and hence $M-t+1$ consecutive visits to $W$ starting at $n$. Such runs have bounded length. Indeed, the closures of their starting points for runs of length at least $L$ stabilize as $L$ increases. The stable closure is forward invariant wherever $f$ is defined, so an orbit point in it would put a dense tail in $W$.
+
+If $L_0$ bounds the run length, every orbit window at depth $M=t+L_0$ therefore admits a local denominator. The outline stops here: a local presentation need not clear to an identity at every window. (For $f(x)=1-x$, $x_0=0$ and $M=1$, the presentation $1/1$ of $g_1=1-y$ at $(0)$ clears to $0=1$ at $j=1$.) The proof below takes the depth and the witnesses from Lemmas~\ref{lem:app-lemmaA}, \ref{lem:app-orbit}(b) and~\ref{lem:app-seq}(c), through $\Good$ (Appendix~\ref{app:orbit}), which asks for $D(w_j^{(M)})u_{j+M}=N(w_j^{(M)})$ at every window $j$. These $D$ form an ideal with finitely many generators. At each orbit window some generator is nonzero, so the sum of their squares gives one denominator nonzero on every orbit window over $\Q$ (Lemma~\ref{lem:app-seq}(a)). Ignoring the first $N_0$ entries of a longer window restores the discarded prefix.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We give the route; Appendix~\ref{app:orbit} has the details. After discarding a prefix, every tail of the orbit has the same vanishing ideal (Lemma~\ref{lem:app-orbit}(a)), and a final shift restores the prefix. The minimal primes of this ideal split the orbit into components. The window ideal of a component consists of the polynomials vanishing on its windows. The pattern of inclusions among these ideals stabilizes as the depth grows, and we choose a component whose window ideal is minimal. Field stabilization and a generic freeness argument (Lemmas~\ref{lem:app-fieldstab} and~\ref{lem:app-core}) give, on that component and away from one polynomial, recursions of every large depth with denominator nonzero at the given window. Such a recursion holds on every component with the same window ideal, and multiplying it by a polynomial vanishing on the windows of the other components makes it hold at every window. This gives $t$ and a polynomial $G$, nonzero somewhere on the orbit, such that wherever $G(x_n)\ne 0$ there is such a recursion at every depth $m\ge t$ with denominator nonzero at the window starting at $n$ (Lemma~\ref{lem:app-lemmaA}). The zeros of $G$ along the orbit come in runs of bounded length $L_0$ (Lemma~\ref{lem:app-orbit}(b)). Dropping leading entries gives such a recursion at every $n$ at depth $t+L_0$ (Lemma~\ref{lem:app-seq}(c)), and a sum of squares combines the denominators (Lemma~\ref{lem:app-seq}(a)).
+\end{proof}
+
+\paragraph{The specialization obstruction.}
+A fixed symbolic recursion can have a denominator vanishing infinitely often after specialization even when the sequence is simple ratrec. In Teguia Tabuguia's example of the power-series coefficients of $\arctan(z)$, namely $u_{2k}=0$ and $u_{2k+1}=(-1)^k/(2k+1)$, the depth-$3$ formula $u_{n+3}=-u_{n+1}(u_n-u_{n+2})/(u_{n+2}+3u_n)$ is undefined at every even $n$. At depth~$3$, the even-start windows lie on the line $y_0=y_2=0$ where $y_2+3y_0$ vanishes identically. Teguia Tabuguia treats the odd terms separately, by the relation $(2u_n+u_{n+2})u_{n+4}+u_nu_{n+2}=0$ for odd $n$, and obtains a fourth-order polynomial relation. The depth-$4$ recursion
+\[
+ u_{n+4}=\frac{-u_n u_{n+2}(2u_n+u_{n+2})}{(2u_n+u_{n+2})^2+u_{n+1}^2}
+\]
+combines that relation with the zero terms in one formula. Its denominator is strictly positive on every orbit window: at odd $n$ it is $(2u_n+u_{n+2})^2$, and at even $n$ it is $u_{n+1}^2$.
+
+\paragraph{Scope.}
+The outline uses the ground field $\Q$ only in the sum of squares. Theorem~\ref{thm:main} also applies to other observations of the orbit. Let $v_n=a(x_n)/b(x_n)$ with $a,b\in\Q[x_1,\dots,x_k]$ and $b(x_n)\ne 0$ for all $n$. For $Q=\prod_i Q_i$ and $e=\max(\deg a,\deg b)$, the polynomials $A=Q^e\,a\circ f$ and $B=Q^e\,b\circ f$ give $v_{n+1}=A(x_n)/B(x_n)$, and $B(x_n)=Q(x_n)^e\,b(x_{n+1})\ne 0$. Adjoining $v_n$ as a coordinate gives a system in $\Q^{k+1}$ to which Theorem~\ref{thm:main} applies, so $(v_n)$ is simple ratrec.
+\section{Formal verification}\label{sec:verification}
+
+Theorem~\ref{thm:main} is formalized and verified unconditionally in Lean~4 (with Mathlib). Its formal statement \texttt{Ratrec.cdmp\_conjecture1} in \texttt{Main.lean} reads
+\begin{quote}\small\ttfamily\raggedright
+theorem Ratrec.cdmp\_conjecture1 (k : $\N$)\\
+\quad(P Q : Fin k $\to$ MvPolynomial (Fin k) $\Q$) (x : $\N$ $\to$ Fin k $\to$ $\Q$)\\
+\quad(hQ : $\forall$ n i, MvPolynomial.eval (x n) (Q i) $\ne$ 0)\\
+\quad(hx : $\forall$ n i, x (n + 1) i =\\
+\qquad MvPolynomial.eval (x n) (P i) / MvPolynomial.eval (x n) (Q i))\\
+\quad(i0 : Fin k) : SimpleRatrec (fun n => x n i0)
+\end{quote}
+where \texttt{SimpleRatrec u} (in \texttt{Ratrec.lean}) is defined as
+\begin{quote}\small\ttfamily\raggedright
+$\exists$ M : $\N$, $\exists$ N D : MvPolynomial (Fin M) $\Q$, $\forall$ n : $\N$,\\
+\quad MvPolynomial.eval (fun i : Fin M => u (n + i)) D $\ne$ 0 $\land$\\
+\quad u (n + M) * MvPolynomial.eval (fun i : Fin M => u (n + i)) D =\\
+\qquad MvPolynomial.eval (fun i : Fin M => u (n + i)) N.
+\end{quote}
+Since the denominator evaluation is nonzero at every window, the cross-multiplied identity in \texttt{SimpleRatrec} is equivalent to $u_{n+M}=\tilde N(u_n,\dots,u_{n+M-1})/\tilde D(u_n,\dots,u_{n+M-1})$. The type \texttt{Fin k} is nonempty whenever \texttt{i0 : Fin k} is given, so \texttt{Ratrec.cdmp\_conjecture1} matches Theorem~\ref{thm:main} literally with no additional hypotheses. Section~1 supplies three steps outside Lean, linking Theorem~\ref{thm:main} to the wording of Conjecture~1: the reduction to coprime fractions, the shift to positive depth and the sliding-window converse. The geometric outline and the depth-$4$ example in Section~\ref{sec:setup} lie outside the Lean proof, and so does the short reduction there of other observations to Theorem~\ref{thm:main}. Appendix~\ref{app:orbit} names the Lean declaration beside each lemma.
+
+The formal statement of Theorem~\ref{thm:main} depends only on Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}. The theorem was exported with all its dependencies by \texttt{lean4export}, and the independent kernel checker \texttt{nanoda} checked the exported declarations with no errors and only those three axioms. The accompanying README gives the commands for the Lean build, the axiom check and this replay.
+\newpage
+\begin{appendices}
+\section{The orbit-ideal proof formalized in Lean}\label{app:orbit}
+
+This appendix presents the ideal-theoretic proof of Theorem~\ref{thm:main} that the Lean~4 development formalizes, replacing every Zariski closure of an orbit set by its vanishing ideal. Fix $k\ge 0$, $P_i,Q_i\in R:=\Q[x_1,\dots,x_k]$, and an orbit $x\colon \N\to\Q^k$ with $Q_i(x_n)\ne 0$ and $x_{n+1,i}=P_i(x_n)/Q_i(x_n)$ (\texttt{RatrecData} in \texttt{Defs.lean}). Write $f=(P_i/Q_i)_i$ and $R_m=\Q[y_0,\dots,y_{m-1}]$. Where a coordinate is used, namely in Lemma~\ref{lem:app-seq}(d),(e), Lemma~\ref{lem:app-lemmaA} and the completion of the proof, also fix $i_0\in\{1,\dots,k\}$, so that $k\ge 1$, and put $u_n=x_{n,i_0}$. For a sequence $u\colon\N\to\Q$ write $w_n^{(m)}=(u_n,\dots,u_{n+m-1})$ (\texttt{window}). For $S\subset\N$, let
+\[
+ \vanish(S)=\{p\in R : p(x_n)=0\text{ for all }n\in S\}
+\]
+(\texttt{vanish}). Say that $\Good_m(n)$ holds for $u$ (\texttt{Good}) if there exist $N,D\in R_m$ with $D(w_n^{(m)})\ne 0$ and $D(w_j^{(m)})\,u_{j+m}=N(w_j^{(m)})$ for \emph{all} $j\ge 0$.
+
+\subsection{Gluing, shifting, and denominator clearing}
+
+\begin{lemma}[\texttt{Seq.lean} and \texttt{Orbit.lean}]\label{lem:app-seq}
+The first three parts hold for every sequence $u\colon\N\to\Q$. The last part uses no coordinate $i_0$ and holds for every $k\ge 0$.
+\begin{enumerate}
+\item[(a)] (\texttt{simpleRatrec\_of\_good}) If $\Good_M(n)$ holds for all $n\ge 0$, then $u$ is simple ratrec.
+\item[(b)] (\texttt{good\_of\_succ}) For all $m,n\ge 0$, $\Good_m(n+1)$ implies $\Good_{m+1}(n)$.
+\item[(c)] (\texttt{good\_all}) Let $\Pi(n)$ be a predicate on $\N$. Fix $t,L_0\ge 0$. If $\Pi(n)\implies\Good_m(n)$ for all $m\ge t$ and all $n$, and every $n$ admits $j\le L_0$ with $\Pi(n+j)$, then $\Good_{t+L_0}(n)$ holds for all $n\ge 0$.
+\item[(d)] (\texttt{iterate\_rational}) For each $m\ge 0$ there exist $b_m,c_m\in R$ such that for every $j\ge 0$,
+\[
+ c_m(x_j)\ne 0\qquad\text{and}\qquad c_m(x_j)u_{j+m}=b_m(x_j).
+\]
+\item[(e)] (\texttt{window\_compose}) For each $m\ge 0$ and $P\in R_m$ there exist $P',c\in R$ such that for every $j\ge 0$,
+\[
+ c(x_j)\ne 0\qquad\text{and}\qquad P'(x_j)=c(x_j)P(w_j^{(m)}).
+\]
+\item[(f)] (\texttt{pullback\_poly}) For each $p\in R$ there exist $p'\in R$ and $e\in\N$ such that for every $y\in\Q^k$ with $Q_i(y)\ne 0$ for all $i$,
+\[
+ p'(y)=\Bigl(\prod_i Q_i(y)\Bigr)^e p(f(y)).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), the polynomials $D\in R_M$ admitting $N\in R_M$ with $D(w_j^{(M)})u_{j+M}=N(w_j^{(M)})$ for all $j$ form an ideal $J\subset R_M$. Take generators $d_1,\dots,d_s$ of $J$ and put $D_*=\sum_i d_i^2\in J$; for each $n$, some element of $J$, hence some $d_i$, is nonzero at $w_n^{(M)}$, so $D_*(w_n^{(M)})>0$ (\texttt{sumsq\_ne\_zero}). This gives a recursion of depth $M$. For~(b), substitute $y_i\mapsto y_{i+1}$ in a witness $(N,D)$ for $\Good_m(n+1)$. For~(c), given $n$, choose $j\le L_0$ with $\Pi(n+j)$; then $\Good_{t+L_0-j}(n+j)$ holds since $t+L_0-j\ge t$, and applying~(b) $j$ times yields $\Good_{t+L_0}(n)$.
+
+For~(d), induct on $m$ for all coordinates at once, starting with the coordinate polynomials. Substitution into the $P_i/Q_i$ and clearing denominators give the next iterate, since $Q_i(x_{j+m})\ne 0$. For~(e), substitute the fractions from~(d) into $P$ and clear denominators. For~(f), clear denominators inductively, multiplying by another $\prod_i Q_i$ for each multiplication by a variable and taking a common power for sums.
+\end{proof}
+
+\subsection{Tail ideals, bounded runs, and minimal primes}
+
+\begin{lemma}[\texttt{Orbit.lean}]\label{lem:app-orbit}
+This lemma uses no coordinate $i_0$ and holds for every $k\ge 0$.
+\begin{enumerate}
+\item[(a)] (\texttt{exists\_tailDense}) There exists $N_0\ge 0$ such that the shifted orbit $x'_n=x_{n+N_0}$ satisfies $\vanish(\N_{\ge N})=\vanish(\N)$ for all $N\ge 0$ (\texttt{TailDense}).
+\item[(b)] (\texttt{runs\_bounded\_alg}) Assume $I:=\vanish(\N)=\vanish(\N_{\ge N})$ for all $N$. If $G\in R$ satisfies $G(x_n)\ne 0$ for some $n$, then there exists $L_0\ge 0$ such that every $n\ge 0$ admits $j\le L_0$ with $G(x_{n+j})\ne 0$.
+\item[(c)] (\texttt{components}) Under the same assumption, there exist distinct prime ideals $\fp_1,\dots,\fp_r$ ($r\ge 1$) of $R$ with the following properties. Put $O_a=\{n\in\N : \fp_a\subseteq\ker\ev_{x_n}\}$. Then $\bigcup_{a=1}^r O_a=\N$, $\vanish(O_a)=\fp_a$, and for each $a$ there exists $h_a\in R\setminus\fp_a$ such that $h_a(x_n)\ne 0$ implies $n\in O_a$. Moreover, writing $O_a+1=\{n+1 : n\in O_a\}$, there is a permutation $\tau$ of $\{1,\dots,r\}$ such that $n\in O_a$ implies $n+1\in O_{\tau(a)}$ and $\vanish(O_a+1)=\fp_{\tau(a)}$ for every $a$, and for all $a,b$ there is $e\ge 0$ with $\tau^e(a)=b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), the ideals $\vanish(\N_{\ge N})$ ascend in the Noetherian ring $R$ and stabilize at some $N_0$.
+
+For~(b), put $S_L=\{n : G(x_n)=\dots=G(x_{n+L})=0\}$ and $K_L=\vanish(S_L)$. Then $(K_L)_{L\ge 0}$ ascends and stabilizes at $K:=K_{L_0}$ for $L\ge L_0$, with $G\in K$. If $p\in K_L$, then $p'\in K_{L+1}$ by Lemma~\ref{lem:app-seq}(f), because for $n\in S_{L+1}$ we have $n+1\in S_L$ and $p'(x_n)=(\prod_i Q_i(x_n))^e p(x_{n+1})=0$. Thus $p\in K$ implies $p'\in K$, so whenever $x_n$ is a common zero of $K$, so is $x_{n+1}$ (since $\prod_i Q_i(x_n)\ne 0$). If some $n\in S_{L_0}$ existed, induction would show that every $x_{n+j}$ is a zero of $K\ni G$, putting $G\in\vanish(\N_{\ge n})=I$, contradicting $G(x_m)\ne 0$ for some $m$. Thus $S_{L_0}=\emptyset$.
+
+For~(c), take the minimal primes $\fp_1,\dots,\fp_r$ of $I$. Each prime $\ker\ev_{x_n}\supseteq I$ contains a minimal prime $\fp_a$, so the $O_a$ cover $\N$, and $r\ge 1$. For each $a$, minimality gives $h_a\in\bigcap_{b\ne a}\fp_b\setminus\fp_a$; if $h_a(x_n)\ne 0$, then $n$ cannot lie in any $O_b$ with $b\ne a$, so $n\in O_a$. If $p\in\vanish(O_a)$, then $h_a p\in\vanish(\N)=I\subseteq\fp_a$, whence $p\in\fp_a$; thus $\vanish(O_a)=\fp_a$. Each $O_a$ is nonempty, since $\vanish(\emptyset)=R\ne\fp_a$.
+
+For the permutation, put $\fq_a=\vanish(O_a+1)$. This ideal is proper because $O_a\ne\emptyset$. It is prime: if $q_1q_2\in\fq_a$, take $q_1',q_2'$ and exponents from Lemma~\ref{lem:app-seq}(f). For $n\in O_a$ we have $q_1'(x_n)q_2'(x_n)=(\prod_iQ_i(x_n))^{e_1+e_2}(q_1q_2)(x_{n+1})=0$, so $q_1'q_2'\in\vanish(O_a)=\fp_a$. Hence some $q_j'\in\fp_a$, and since $\prod_iQ_i(x_n)\ne 0$ this gives $q_j\in\fq_a$. The sets $O_a+1$ cover $\N_{\ge 1}$, so $\bigcap_a\fq_a=\vanish(\N_{\ge 1})=I$, and each $\fq_a$ contains $I$. Each $\fp_b$ contains the finite intersection $\bigcap_a\fq_a$, hence some $\fq_a$, which in turn contains a minimal prime $\fp_c$ of $I$. Minimality of $\fp_b$ gives $\fp_b=\fq_a$. So every $\fp_b$ is among the $r$ ideals $\fq_1,\dots,\fq_r$, and these are exactly the $\fp_b$, each once. Define $\tau$ by $\fq_a=\fp_{\tau(a)}$. If $n\in O_a$, then $\fp_{\tau(a)}=\vanish(O_a+1)\subseteq\ker\ev_{x_{n+1}}$, so $n+1\in O_{\tau(a)}$. Finally, fix $a$ and $n_0\in O_a$, and let $C=\{\tau^e(a):e\ge 0\}$. Then $n_0+e\in O_{\tau^e(a)}$ for all $e$, so $\N_{\ge n_0}\subseteq\bigcup_{c\in C}O_c$ and $\bigcap_{c\in C}\fp_c\subseteq\vanish(\N_{\ge n_0})=I$. For any $b$, the prime $\fp_b\supseteq I$ therefore contains some $\fp_c$ with $c\in C$, and minimality gives $b=c\in C$.
+\end{proof}
+
+\subsection{Field stabilization and denominator-cleared generic freeness}
+
+\begin{lemma}[\texttt{FieldStab.lean}, \texttt{adjoin\_stabilizes}]\label{lem:app-fieldstab}
+Let $K/F$ be a finitely generated field extension and let $(\varphi_m)_{m\ge 0}$ be a sequence in $K$. Then there exists $s_0\ge 0$ such that $\varphi_m\in F(\varphi_0,\dots,\varphi_{s_0-1})$ for all $m\ge 0$.
+\end{lemma}
+
+\begin{proof}
+Since $K$ is essentially of finite type over $F$, the ring $K\otimes_F K$ is Noetherian. The ascending chain of ideals $I_n=\langle \varphi_j\otimes 1-1\otimes\varphi_j : j<n\rangle\subset K\otimes_F K$ therefore stabilizes at some $s_0$, so $\varphi_m\otimes 1-1\otimes\varphi_m\in I_{s_0}$ for all $m\ge 0$. Set $E=F(\varphi_0,\dots,\varphi_{s_0-1})\subset K$. Under the quotient map $K\otimes_F K\to K\otimes_E K$, the ideal $I_{s_0}$ maps to $0$, so $\varphi_m\otimes_E 1=1\otimes_E\varphi_m$ in $K\otimes_E K$. By faithfully flat descent for the field extension $E\hookrightarrow K$, this forces $\varphi_m\in E$.
+\end{proof}
+
+\begin{lemma}[\texttt{LemmaACore.lean}, \texttt{lemmaA\_core}]\label{lem:app-core}
+Let $F$ be a field, and let $A\hookrightarrow B$ be an injective homomorphism of finitely generated $F$-domains. There exists $0\ne\sigma\in A$ such that for every prime ideal $\fq\subset B$ with $\sigma\notin\fq$, and for all $a,s\in A$ with $s\ne 0$ and all $b,c\in B$ with $c\notin\fq$ satisfying $ac=sb$ in $B$, there exist $a',s'\in A$ such that $s'\notin\fq\cap A$ and $as'=sa'$.
+\end{lemma}
+
+\begin{proof}
+Choose a finite generating set for $B$ over $A$, giving a surjection $A[z_1,\dots,z_r]\twoheadrightarrow B$ that sends each monomial $z^\alpha$ to $v_\alpha\in B$, and fix a monomial order on $\N^r$. Call $\alpha\in\N^r$ \emph{dependent} if there is $0\ne a\in A$ such that $av_\alpha$ lies in the $A$-span of $\{v_\beta : \beta<\alpha\}$. The retained family $\{v_\alpha : \alpha\text{ not dependent}\}$ is $A$-linearly independent (\texttt{retained\_independent}), since any nontrivial linear relation would exhibit its largest monomial as dependent.
+
+By Dickson's lemma, the set of minimal dependent exponent vectors under the coordinatewise order is finite. For each minimal dependent $\gamma$, choose $0\ne a_\gamma\in A$ reducing $a_\gamma v_\gamma$ to smaller monomials, and let $\sigma=\prod_\gamma a_\gamma\ne 0$. Multiplying a reduction by $v_\delta$ translates it to $v_{\gamma+\delta}$, so $\sigma v_\alpha$ reduces to smaller monomials for every dependent $\alpha$ (\texttt{uniform\_reduction}). Well-founded induction on the monomial order shows that every element $x\in B$ admits $n\ge 0$ with $\sigma^n x$ in the $A$-span of the retained family (\texttt{exists\_independent\_clear}).
+
+Now let $\fq\subset B$ be prime with $\sigma\notin\fq$, and suppose $ac=sb$ with $c\notin\fq$. Pick a common power $N$ such that $\sigma^N c=\sum_i C_i u_i$ and $\sigma^N b=\sum_i D_i u_i$ for finitely many retained elements $u_i$ and coefficients $C_i,D_i\in A$. Since $a(\sigma^N c)=s(\sigma^N b)$, $A$-linear independence gives $aC_i=sD_i$ for every $i$. Because $\fq$ is prime and $\sigma,c\notin\fq$, we have $\sigma^N c\notin\fq$, so some coefficient $C_i$ lies outside $\fq\cap A$. Setting $a'=D_i$ and $s'=C_i$ yields $s'\notin\fq\cap A$ and $as'=sa'$ (\texttt{contract}).
+\end{proof}
+
+\subsection{Window ideals and the proof of Theorem~\ref{thm:main}}
+
+Assume $I=\vanish(\N)=\vanish(\N_{\ge N})$ for all $N$, and take $\fp_1,\dots,\fp_r$, $O_a$, and $h_a$ from Lemma~\ref{lem:app-orbit}(c). For each $a\in\{1,\dots,r\}$ and $m\ge 0$, define the window ideal
+\[
+ \fq_m^{(a)}=\{P\in R_m : P(w_j^{(m)})=0\text{ for all }j\in O_a\}.
+\]
+For any $P\in R_m$, choosing $P',c\in R$ from Lemma~\ref{lem:app-seq}(e) gives $P\in\fq_m^{(a)}\iff P'\in\fp_a$. Applying this to each factor separately shows that $\fq_m^{(a)}$ is prime (\texttt{prime\_window}). Equivalently, using $b_j,c_j$ from Lemma~\ref{lem:app-seq}(d), this ideal is the kernel of substitution $y_j\mapsto \bar b_j/\bar c_j$ in $(R/\fp_a)[1/c_*]$, where $c_*=\prod_{j<m}\bar c_j\ne 0$.
+
+\begin{lemma}[\texttt{LemmaA.lean}, \texttt{lemmaA\_orbit}]\label{lem:app-lemmaA}
+There exist $t\ge 0$ and $G\in R$ with $G(x_n)\ne 0$ for some $n\ge 0$, such that $G(x_n)\ne 0$ implies $\Good_m(n)$ for every $m\ge t$.
+\end{lemma}
+
+\begin{proof}
+Viewing $R_m\subset R_{m+1}$ via the first $m$ variables, $P\in\fq_{m+1}^{(a)}\iff P\in\fq_m^{(a)}$ for $P\in R_m$. Hence the relation $\{(a,b) : \fq_m^{(a)}\subseteq\fq_m^{(b)}\}$ on $\{1,\dots,r\}^2$ is decreasing in $m$, so it stabilizes at some $t_0\ge 0$. Choose an index $i\in\{1,\dots,r\}$ for which $\fq_{t_0}^{(i)}$ is minimal under inclusion among $\fq_{t_0}^{(1)},\dots,\fq_{t_0}^{(r)}$ (\texttt{stable\_component}). Then for every $a\in\{1,\dots,r\}$:
+\begin{itemize}
+\item if $\fq_{t_0}^{(a)}\subseteq\fq_{t_0}^{(i)}$, minimality gives $\fq_{t_0}^{(i)}=\fq_{t_0}^{(a)}$, and stabilization gives $\fq_m^{(i)}\subseteq\fq_m^{(a)}$ for all $m\ge t_0$;
+\item otherwise $\fq_{t_0}^{(a)}\not\subseteq\fq_{t_0}^{(i)}$, and we choose $E_a\in\fq_{t_0}^{(a)}\setminus\fq_{t_0}^{(i)}$.
+\end{itemize}
+Let $E\in R_{t_0}$ be the product of these $E_a$ (or $1$ if none occur); since $\fq_{t_0}^{(i)}$ is prime, $E\notin\fq_{t_0}^{(i)}$ (\texttt{multiplier}).
+
+For the single component $i$, let $K_i=\Frac(R/\fp_i)$ and let $\varphi_m=\bar b_m/\bar c_m\in K_i$ be the images of $b_m,c_m$ from Lemma~\ref{lem:app-seq}(d). Since $R/\fp_i$ is a finitely generated $\Q$-domain, $K_i$ is a finitely generated field extension of $\Q$ (\texttt{fractionRing\_fg}). By Lemma~\ref{lem:app-fieldstab}, there exists $s_0\ge 0$ such that $\varphi_m\in\Q(\varphi_0,\dots,\varphi_{s_0-1})$ for all $m\ge 0$. Put $c=\prod_{j<s_0}\bar c_j\in R/\fp_i$; since each $c_j(x_n)\ne 0$, we have $c\ne 0$. Let $B=(R/\fp_i)[1/c]\subset K_i$, a finitely generated $\Q$-domain, let $\Psi\colon R_{s_0}\to B$ send $y_j\mapsto\varphi_j$, and set $A=\Psi(R_{s_0})$. For each $n\in O_i$, evaluation at $x_n$ induces a ring homomorphism $\ev_n\colon B\to\Q$ with $\ev_n(\Psi(P))=P(w_n^{(s_0)})$; these maps separate elements of $R/\fp_i$ (as $\vanish(O_i)=\fp_i$) and hence of $B$ by clearing powers of $c$ (\texttt{detect\_zero}).
+
+Apply Lemma~\ref{lem:app-core} to $A\hookrightarrow B$ to obtain $0\ne\sigma\in A$, and lift $\sigma$ to $\Sigma\in R_{s_0}$; by separation, $\Sigma\notin\fq_{s_0}^{(i)}$. Using Lemma~\ref{lem:app-seq}(e), choose $E',\Sigma'\in R$ with the same zero sets on the orbit as $E(w_n^{(t_0)})$ and $\Sigma(w_n^{(s_0)})$, and set $G=h_i E'\Sigma'\in R$ and $t=\max(t_0,s_0)$. Each factor lies outside the prime $\fp_i$, so $G\notin\fp_i=\vanish(O_i)$ and hence $G(x_n)\ne 0$ for some $n$.
+
+Suppose $G(x_n)\ne 0$ and $m\ge t$. Then $n\in O_i$, $E(w_n^{(t_0)})\ne 0$, and $\Sigma(w_n^{(s_0)})\ne 0$. Since $\varphi_m\in\Frac(A)$, write $\varphi_m=a/s$ with $a,s\in A$ and $s\ne 0$, giving $a\bar c_m=s\bar b_m$ in $B$. Applying Lemma~\ref{lem:app-core} to the prime $\fq=\ker\ev_n$ (which avoids $\sigma$ and $\bar c_m$) gives $a',s'\in A$ with $\ev_n(s')\ne 0$ and $as'=sa'$. Canceling $s\ne 0$ in the domain $B$ gives $s'\bar b_m=a'\bar c_m$. Lift $a',s'$ to $A',S'\in R_{s_0}$ and view them in $R_m$ through the first $s_0$ variables. Applying $\ev_j$ for $j\in O_i$ and canceling $c_m(x_j)\ne 0$ gives $S'(w_j^{(m)})u_{j+m}=A'(w_j^{(m)})$ for all $j\in O_i$, with $S'(w_n^{(m)})\ne 0$ (\texttt{component\_relation}); thus $S' y_m - A'\in\fq_{m+1}^{(i)}$.
+
+Finally, view $E$ in $R_m$ through the first $t_0$ variables and set $D=ES'$, $N=EA'\in R_m$. Then $D(w_n^{(m)})=E(w_n^{(t_0)})S'(w_n^{(m)})\ne 0$. For any $j\in\N$, pick $a$ with $j\in O_a$: if $\fq_{t_0}^{(a)}\subseteq\fq_{t_0}^{(i)}$, then $\fq_{m+1}^{(i)}\subseteq\fq_{m+1}^{(a)}$ (as $m+1\ge t_0$), so $S'(w_j^{(m)})u_{j+m}=A'(w_j^{(m)})$ and multiplying by $E(w_j^{(t_0)})$ preserves equality; otherwise $E\in\fq_{t_0}^{(a)}$, so $E(w_j^{(t_0)})=0$ and both sides of $D(w_j^{(m)})u_{j+m}=N(w_j^{(m)})$ vanish (\texttt{extend\_relation}). Hence $\Good_m(n)$ holds.
+\end{proof}
+
+\begin{proof}[Completion of the orbit-ideal proof (\texttt{Main.lean})]
+Lemma~\ref{lem:app-orbit}(a) gives $N_0$ such that the shifted orbit satisfies \texttt{TailDense}. On the shifted orbit, Lemma~\ref{lem:app-lemmaA} gives $t$ and $G$ with $\Good_m(n)$ at all depths $m\ge t$ wherever $G(x'_n)\ne 0$. Every block of $L_0+1$ consecutive times contains such an $n$, by Lemma~\ref{lem:app-orbit}(b). Lemma~\ref{lem:app-seq}(c), with $\Pi(n)$ the condition $G(x'_n)\ne 0$, now gives $\Good_{t+L_0}(n)$ for all $n$, and Lemma~\ref{lem:app-seq}(a) combines the denominators. Finally, \texttt{simpleRatrec\_of\_shift} restores the prefix of length $N_0$.
+\end{proof}
+\end{appendices}
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}
+\bibitem{cdmp}
+L.~Clemente, M.~Donten-Bury, F.~Mazowiecki and M.~Pilipczuk,
+On rational recursive sequences,
+in \emph{40th International Symposium on Theoretical Aspects of Computer Science (STACS 2023)},
+LIPIcs \textbf{254}, Schloss Dagstuhl, 2023, pp.~24:1--24:21.
+\url{https://doi.org/10.4230/LIPIcs.STACS.2023.24};
+preprint arXiv:2210.01635, 2022.
+
+\bibitem{ega4}
+A.~Grothendieck,
+\emph{\'El\'ements de g\'eom\'etrie alg\'ebrique. IV. \'Etude locale des sch\'emas et des morphismes de sch\'emas (Seconde partie)},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{24} (1965), 5--231.
+
+\bibitem{matsumura}
+H.~Matsumura,
+\emph{Commutative Ring Theory},
+Cambridge Studies in Advanced Mathematics \textbf{8},
+Cambridge University Press, 1986.
+
+\bibitem{stacks}
+The Stacks Project Authors,
+\emph{Stacks Project}, Tag~052A (Proposition~29.28.1: Generic flatness),
+\url{https://stacks.math.columbia.edu/tag/052A}.
+
+\bibitem{tt}
+B.~Teguia Tabuguia,
+Computing with D-algebraic sequences,
+arXiv:2412.20630v2, October 2025.
+\url{https://arxiv.org/abs/2412.20630v2}
+
+\bibitem{ttw}
+B.~Teguia Tabuguia and J.~Worrell,
+On rational recursion for holonomic sequences,
+in \emph{Computer Algebra in Scientific Computing (CASC 2024)},
+Lecture Notes in Computer Science \textbf{14938}, Springer, 2024, pp.~314--327.
+\url{https://doi.org/10.1007/978-3-031-69070-9_18};
+preprint arXiv:2404.19136v2, 2024.
+\end{thebibliography}
+
+\end{document}

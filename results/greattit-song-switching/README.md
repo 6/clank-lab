@@ -4,7 +4,9 @@
 
 Wild [great tits](https://en.wikipedia.org/wiki/Great_tit) often repeat a song type before switching to another. Marcel Lambrechts and André Dhondt reported that the birds sang more densely when they resumed after a switch. A held-out analysis of Wytham Woods recordings found the same pattern. In an exploratory comparison with repeated song types, a 20-second window after the pause had 4.13 percentage points more song after a switch. Starting the window before the pause gave an estimate of −0.77 percentage points. The estimate including the pause was +0.75 percentage points over 40 seconds and +3.01 percentage points over 20 seconds when the matched pauses differed by half a second or less.
 
-<img src="data/switch-timing.svg" width="760" alt="Class-adjusted duty-cycle trajectory across matched switch and continuation boundaries beside fixed 20-second and 40-second occupancy differences excluding versus including the transition pause">
+<img src="data/figure.svg" width="640" alt="Four estimates with interval bars. Not counting the pause: about 4.1 points at 20 seconds and 2.4 at 40. Counting it: about minus 0.8 and plus 0.7.">
+
+How much more great tits sang after switching songs than after repeating one. The increase is clear when timing starts after the pause, and much smaller or reversed when the pause counts. Bars show 95% confidence intervals.
 
 Computer-assisted; not yet reviewed by experts.
 

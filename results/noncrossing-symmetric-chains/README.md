@@ -4,7 +4,9 @@
 
 A [noncrossing partition lattice](https://en.wikipedia.org/wiki/Noncrossing_partition) organizes factorizations of a Coxeter element in a [complex reflection group](https://en.wikipedia.org/wiki/Complex_reflection_group). A symmetric chain decomposition partitions it into chains that move one rank at a time and start and end equally far from the bottom and top. Henri Mühle asked in [2015](https://arxiv.org/abs/1509.06942v1) whether these lattices always have such a decomposition. Simion and Ullman, Reiner, Bessis and Corran, and Mühle established the infinite families and most exceptional cases. This work supplies the remaining exceptional cases and proves the chain assertion for every finite well-generated complex reflection group and every Coxeter element, including products. It does not settle Mühle's stronger Boolean-decomposition question.
 
-<img src="data/scd-example.svg" width="830" alt="A rectangle of two chains partitioned into symmetric saturated chains, with equal endpoint-rank sums.">
+<img src="data/figure.svg" width="650" alt="Fourteen circles in rows of 1, 6, 6 and 1, each showing a grouping of four points. Thick blue vertical lines link them into one chain of four and five chains of two.">
+
+The 14 ways to group four points without crossing, from all separate (bottom) to all together (top). Blue lines split them into chains centered between bottom and top. The paper completes the proof that such splits exist for a broad class of reflection groups.
 
 Computer-assisted; not yet reviewed by experts.
 

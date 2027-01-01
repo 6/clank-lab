@@ -4,9 +4,9 @@
 
 An [independent set](https://en.wikipedia.org/wiki/Independent_set_%28graph_theory%29) of a graph is a set of vertices with no edge between any two of them. An antichain is a family of sets none of which contains another. The independent sets of one fixed size always form an antichain, and [Sperner's theorem](https://en.wikipedia.org/wiki/Sperner_family) says that when the graph has no edges, no antichain is larger than the largest such layer. [Victor Falgas-Ravry](https://arxiv.org/abs/1302.6039v2) conjectured in 2013 that the same holds for every [vertex-transitive graph](https://mathworld.wolfram.com/Vertex-TransitiveGraph.html), a graph in which every vertex looks like every other. [Adam Zsolt Wagner](https://arxiv.org/abs/1903.05495v1) recalled the conjecture in 2019. We show that it is false. Replace each corner of the [cube](https://mathworld.wolfram.com/HypercubeGraph.html) by two adjacent vertices, the twins, and for each cube edge join both twins at one end to both at the other. The resulting 16-vertex graph is vertex-transitive and has 1, 16, 64, 64 and 32 independent sets of sizes 0 to 4. It also has an antichain of 80 independent sets: all 64 triples and the 16 pairs that lie over opposite corners. Falgas-Ravry's companion conjecture for paths, and the case of cycles, remain open.
 
-<img src="data/graph.svg" width="500" alt="A cube drawn in perspective. Each corner is a box holding two dots, the twins; each cube edge stands for the edges joining every twin at one end to every twin at the other." />
+<img src="data/figure.svg" width="442" alt="A cube with a box of two dots at each corner. One dot is blue and larger in each of two opposite corners.">
 
-Each box holds two adjacent twins; each line stands for the edges joining every twin at one end to every twin at the other.
+The 16-point network: points in the same box are joined, and a line joins all points of two boxes. The blue pair, from opposite corners, cannot take a third non-neighbor. The 16 such pairs, added to the 64 triples, give 80 sets.
 
 Computer-assisted; not yet reviewed by experts.
 

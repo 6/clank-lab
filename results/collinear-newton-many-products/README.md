@@ -10,7 +10,9 @@ Written proof, with Lean and computer checks; not yet reviewed by experts.
 
 Archived on Zenodo: [doi:10.5281/zenodo.24671548](https://doi.org/10.5281/zenodo.24671548)
 
-<img src="data/bracket-example.svg" width="650" alt="The Newton polygon of H is a parallelogram. In the shifted bracket, the three terms at x exponent 0 cancel, leaving a vertical segment from (1, 1) to (1, 3) with one term between its endpoints.">
+<img src="data/figure.svg" width="520" alt="The expansion 1 + y − xy + xy² above a parallelogram whose corners are labeled with its four terms. A hollow dot marks the x term, which cancels.">
+
+A small sum of two products from the paper. Each remaining term is placed by its powers of x and y, and the outline of these points has four corners. The paper bounds the number of corners for many products.
 
 ## Abstract
 

@@ -26,9 +26,11 @@ are written arguments in the paper; there is no Lean proof.
 In the small type $A_2$ example, the plane, three reflection lines and
 origin give five noncrossing flats. Each has a fiber of parking points,
 namely a coset space: six over the plane, three over each line, and one
-over the origin. The drawing shows the flats and their cyclic rotation.
+over the origin.
 
-![Type A2: Coxeter rotation of three reflection lines, with coset fibers over the plane, lines and origin](data/a2.svg)
+<img src="data/figure.svg" width="650" alt="Sixteen small circles with three labeled points each: six with no links, nine with one blue link and one with a blue triangle.">
+
+The 16 objects in one of the two parking spaces, in the smallest triangle case. Linked points share a set of labels, so their order does not matter. Turning the circles and swapping labels are the two symmetries that the conjecture compares.
 
 Computer-assisted; not yet reviewed by experts.
 

@@ -26,9 +26,11 @@ python3 -m pip install -r checks/requirements.txt
 python3 checks/check.py
 ```
 
-<img src="data/wedge.svg" width="460" alt="A triangular wedge over a segment. The fiber at the left endpoint collapses to one point and the right endpoint lifts to two vertices.">
+<img src="data/figure.svg" width="560" alt="A solid with five faces above its hexagonal shadow, with dashed lines joining corners to the shadow.">
 
-Each omitted facet gives one new interval coordinate. The picture shows a single interval opening from zero width to full width. [Finite checks](checks/README.md) · [Lean statements and inputs](lean/README.md)
+A solid with five faces casts a shadow with six sides, so five inequalities describe the hexagon instead of six. The paper’s much larger example needs irrational numbers for its shortest description of this kind.
+
+[Finite checks](checks/README.md) · [Lean statements and inputs](lean/README.md)
 
 ## Credits
 

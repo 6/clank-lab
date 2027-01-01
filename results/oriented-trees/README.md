@@ -4,9 +4,9 @@
 
 Give each edge of a [tree](https://en.wikipedia.org/wiki/Tree_(graph_theory)) a direction. Can we label the vertices of another graph with vertices of this tree so that each arrow maps to an arrow? This is a [graph homomorphism](https://en.wikipedia.org/wiki/Graph_homomorphism) problem. According to Bodirsky and coauthors, Hell, Nešetřil and Zhu asked in 1996 if some tree makes this problem easy to solve but beyond the reach of [local consistency](https://en.wikipedia.org/wiki/Local_consistency) checks. Does one symmetry of a tree force a whole family of symmetries? This question came up at the 2011 Toronto workshop. Jakub Bulín proved this for special trees. We prove Bulín's conjecture for all finite oriented trees. On a core tree, the symmetry suffices for local checks. By the bounded-width theorem of Barto and Kozik and the hardness theorem for trees failing the condition on their core, the answer to the 1996 question is no if P differs from NP.
 
-![Two low vertices on the left belong to one class. The low vertex on the right is separated from them by the peak.](band.svg)
+<img src="data/figure.svg" width="650" alt="Left, seven circles joined by arrows, labeled 1, 2, 3, 3, 4, 5 and 6. Right, a tree with vertices 1 to 6, with arrows from 1 and 2 to 3, from 3 to 4 and 5, and from 6 to 5.">
 
-The arrows go up one level. In the proof we group low vertices that can reach one another without touching the top level, walking either way along edges. The first two low vertices stay together. The peak separates them from the last one.
+A small example of the labeling question. Each point of the diagram on the left carries the number of a tree vertex. Every arrow between two points matches an arrow between the same numbers in the tree.
 
 Written proof, with the idempotent case checked in Lean under two algebraic hypotheses; not yet reviewed by experts.
 

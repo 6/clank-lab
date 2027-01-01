@@ -8,7 +8,9 @@ We find faint, star-like images at Pluto's predicted position on three public pl
 
 The images are near the plates' limits. The February pair is one night's exposure and cannot confirm the December image, which rests on MA 731 alone. No other qualifying image was found on the earlier plates screened in the three public archives searched, but earlier images are not excluded, and many plates and other collections are not covered. If the identification is correct, the Heidelberg pair predates the Yerkes plates of August 1909, and MA 731 predates both. We offer it as a hypothesis for experts. Examining the original glass, above all MA 731, is the key next check.
 
-<img src="data/stamps.svg" width="650" alt="Three square panels, 2 arcminutes across, from MA 731 (December 21, 1908) and the Heidelberg plates B2247a and B2248b (February 20, 1909). Each shows a faint round image inside a small circle at Pluto's predicted position, with brighter stars nearby.">
+<img src="data/figure.svg" width="650" alt="Three grayscale panels dated December 21, 1908 and February 20, 1909 (two), each with a dark smudge at the center marked by a small blue circle and red cross.">
+
+The center of each filtered plate image, one arcminute square, north up. Blue circles mark Pluto's predicted position and red crosses the measured center of the candidate image. The large black areas are brighter stars.
 
 Computer-assisted; not yet reviewed by experts.
 

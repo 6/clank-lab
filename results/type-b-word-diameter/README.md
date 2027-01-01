@@ -26,9 +26,9 @@ From this directory, run the following command with Python 3.10 or later. It tak
 python3 checks/check_galleries.py
 ```
 
-<img src="data/commuting-paths.svg" width="630" alt="After the same two steps, flipping the first sign and swapping the last two entries may be taken in either order. Both paths then reach the same list.">
+<img src="data/figure.svg" width="650" alt="A network of 42 dots joined by gray lines, with a thick blue path of 13 steps from a large dot at the left to a large dot at the right.">
 
-In Reiner and Roichman's sharp example, both sequences start with 01 and end with 10. The diagram shows the moves between them. Interchanging the middle steps is the single braid move between the two shortest sequences.
+Each dot is a shortest way to flip the signs of three numbers, and each line is one braid move. The two large dots are farthest apart, at 13 moves (blue). The paper proves a lower bound for this largest distance.
 
 ## Credits
 

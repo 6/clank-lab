@@ -4,7 +4,9 @@
 
 A fox and geese move diagonally on one color of a checkerboard. Aaron Siegel drew four formations in 2009 and asked how a fox's position affects the value of the game when played alongside other games. On four columns and at least five rows, put geese on b and d of the top row, or on b of the top row and c of the next. Every playable fox square below the top row has value over when free. The top-right corner in the second setup is worth the height minus one. On six columns and at least eight rows, place geese on b, d and f of the top row. Below it, free playable fox squares alternate by row between star and zero, starting with star. Moving the f-goose down-left to e on the second row swaps star and zero. By itself, zero is a win for the second player and star for the first. [Siegel’s Figures 16 and 17](https://library.slmath.org/books/Book56/files/12siegel.pdf#page=18) and [Nowakowski’s questions B9(6) and (7)](https://library.slmath.org/books/Book71/files/GONC6-04.pdf#page=19).
 
-<img src="data/hard-edge.svg" width="650" alt="Four-file boards at the top edge. The geese occupy b0 and c1, or b0 and d0. In the first formation the corner fox has value D minus one. All other free playable squares have value E, short for over.">
+<img src="data/figure.svg" width="620" alt="Two boards of six columns and eight rows with three geese near the top. Zeros and stars fill alternate rows, in opposite order on the two boards.">
+
+Who wins on a six-column board, for each square the fox might stand on. Rows alternate between 0 and star, and one goose move (orange) swaps the two. G marks a goose.
 
 Computer-assisted; not yet reviewed by experts.
 

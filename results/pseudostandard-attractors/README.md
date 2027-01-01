@@ -14,7 +14,9 @@ which has no attractor of four positions; $\lbrace 3, 7, 15, 21, 25\rbrace$ (cou
 
 The lower bound has a short written proof: seven factors, each occurring once or twice, force two positions in $[3, 14]$, one in $[15, 20]$ and two in $[21, 32]$. The upper bound is checked against a table of the 48 factors that fit between or beside the chosen positions. Two programs, written separately, check both bounds from the definitions.
 
-![The 36-letter prefix with the attractor positions 3, 7, 15, 21 and 25 shaded, and the three regions of the lower-bound proof below it.](data/word.svg)
+<img src="data/figure.svg" width="640" alt="Thirty-six boxed binary digits in three rows of twelve, with five boxes filled blue.">
+
+The 36-letter word, read row by row. Every stretch of letters in it also appears somewhere touching one of the five blue positions. No choice of four positions does this, which disproves the conjecture.
 
 Computer-assisted; not yet reviewed by experts.
 

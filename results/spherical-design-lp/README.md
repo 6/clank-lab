@@ -30,9 +30,9 @@ lake exe cache get RadauLP.lean MiddleDegree.lean TailCore.lean TailIntegral.lea
 lake build
 ```
 
-<img src="data/radau.svg" width="510" alt="A quadrature rule places weights 10/27, 16/27 and 1/27 at minus one half, one quarter and one, respectively.">
+<img src="data/figure.svg" width="320" alt="A regular tetrahedron drawn inside a sphere, with its four corners marked on the sphere.">
 
-For degree four in ambient dimension six, these three weighted samples give the exact spherical average of every polynomial of degree at most four in one coordinate. The endpoint weight is one twenty-seventh, and the optimal two-point lower bound is 27.
+The corners of a regular tetrahedron form a spherical design: averaging any polynomial of degree at most two over these four points gives its average over the whole sphere. Four points is exactly the classical lower bound here.
 
 ## Credits
 

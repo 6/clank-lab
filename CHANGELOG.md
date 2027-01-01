@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## six-seven-body-orbits v1 (January 1, 2027)
+
+- Proves global motion without collisions for almost all starting positions and velocities of six Newtonian bodies in dimensions four and above and seven in dimension seven.
+- Allows arbitrary positive masses and keeps the inverse-distance potential in each dimension.
+- The proof is written. This work has not yet been reviewed by experts.
+
 ## strong-ramsey-draw v1 (January 1, 2027)
 
 - Proves that the strong Ramsey game with target $K_6\setminus K_4$ on the infinite complete graph is a draw, answering a question of David, Hartarsky and Tiba.

@@ -1,0 +1,523 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,enumitem,booktabs}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdfencoding=auto,
+  pdfauthor={Peter Graham},
+  pdftitle={Disproof of Drápal's conjecture on quarter-distance chains of 2-groups at order 64}
+}
+
+\newtheorem{mthm}{Theorem}
+\renewcommand{\themthm}{\Alph{mthm}}
+\newtheorem*{corB}{Corollary B}
+\newtheorem*{thmC}{Theorem C}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\SmallGroup}{\mathrm{SmallGroup}}
+
+\title{Disproof of Dr\'apal's conjecture on quarter-distance chains of $2$-groups at order~$64$}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 2000 Ale\v{s} Dr\'apal asked whether joining two isomorphism types of groups of order $n$ whenever their multiplication tables can be labeled to differ in exactly $n^2/4$ entries gives a connected graph for every $n = 2^k$, a conjecture stated in 2001 by Dr\'apal and separately by Natalia Zhukavets. We disprove this at $n = 64$. Dr\'apal proved that tables of non-isomorphic $2$-groups never differ in fewer entries, and classified the pairs at this distance under a restriction on where the differences occur. We show that every such pair comes from Dr\'apal's cyclic or dihedral construction, with no further condition. In agreement with Dr\'apal's 2003 report, a finite check shows that six types of order $64$ form a set closed under both constructions, so no path leaves it. The proof, formalized in Lean~4 and replayed in an independent kernel, encodes the agreement of two tables by signs on a central double cover of the first group, and shows that in a cyclic or dihedral quotient the positive rotations form one consecutive run of half the rotations.
+
+This work has not yet been reviewed by experts. The proof, computations, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 20D15, 20D60, 05B15. \textit{arXiv subject:} math.GR.\\
+\noindent\textit{Keywords:} quarter distance, multiplication table distance, Cayley table, finite $2$-groups, cyclic and dihedral constructions, Latin squares, Lean~4.
+
+\section{Introduction}\label{sec:intro}
+
+We prove that Dr\'apal's cyclic and dihedral constructions yield every pair of non-isomorphic $2$-groups whose multiplication tables differ in a quarter of their entries. At order $64$, neither construction leads out of a certain set of six isomorphism types. So Dr\'apal's conjecture fails: no chain of such steps joins one of the six to the cyclic group.
+
+The \emph{distance} $d(\circ, *)$ of two group operations on the same finite set $G$ is the number of pairs $(x,y) \in G^2$ with $x \circ y \ne x * y$. For a bijection $\sigma : G \to T$ between groups of order $n$, let $\delta(\sigma)$ be the probability that $\sigma(x)\sigma(y) \ne \sigma(xy)$ for independent uniform $x, y \in G$. The formula $x * y = \sigma^{-1}(\sigma(x)\sigma(y))$ carries the product of $T$ over to $G$, and its table is at distance $\delta(\sigma)n^2$ from that of $G$. The \emph{quarter-distance graph} of order $n$ has the isomorphism types of groups of order $n$ as its vertices. Two distinct types are joined by an edge if they have tables on one set at distance $n^2/4$, as $\Z/4\Z$ and $C_2 \times C_2$ do for $n = 4$.
+
+Dr\'apal~\cite[Corollary~7.6]{Drapal2000} proved that $2$-groups of order $n = 2^k$ with $d(\circ, *) < n^2/4$ are isomorphic, and Section~8 of the same paper asks whether this graph is connected. Dr\'apal's survey~\cite{Drapal2003StAndrews}, first circulated in 2001, says that ``it is conjectured that it is connected for all powers of two,'' and Zhukavets~\cite{Zhukavets2001} also stated the conjecture in 2001. The survey credits the computations that show this for $n \le 32$ to Zhukavets and Martin B\'alek. Zhukavets's thesis~\cite{Zhukavets2002} covers these orders and several classes, including finite abelian $2$-groups and $2$-groups with an elementary abelian subgroup of index~$2$.
+
+Dr\'apal and Zhukavets~\cite{DrapalZhukavets2003} found the constructions whose quotient is elementary abelian of order $2$ or $4$ (see also Zhukavets's paper above). Dr\'apal~\cite[Theorems~6.5--8.1, Proposition~8.2]{Drapal2002} gave the \emph{cyclic} and \emph{dihedral constructions} in general. Let $G'(n)$ be the subgraph of the quarter-distance graph whose edges come from these two constructions. The same paper reports B\'alek's computation that $G'(64)$ is not connected. The survey states that one of its two components ``has only 8 vertices,'' whereas Dr\'apal~\cite{Drapal2003} later wrote that the two constructions ``yield two blocks. One contains six groups, and the other all remaining ones.'' Vojt\v{e}chovsk\'y and Wanless~\cite{VojtechovskyWanless2012} credit Zhukavets with finding $G'(32)$ connected and $G'(64)$ split in two, and verified that $G'(n)$ is the whole graph for $n \in \{8, 16\}$. As the survey points out, the conjecture could therefore hold only if edges of another kind joined the components of $G'(64)$. Dr\'apal and Vojt\v{e}chovsk\'y~\cite{DrapalVojtechovsky2006}, who presented both constructions with modular arithmetic and extended them to Moufang loops, left open whether the whole quarter-distance graph is connected at order $64$.
+
+By Theorem~\ref{thm:A} there are no other edges: $G'(n)$ is the whole graph for every $n = 2^k$.
+
+Two earlier results restrict where the differences can lie. Let $U < V$ be subgroups of the first group with $[V:U] = 2$, and split each block $xV \times Vy$ of its table into four rectangles (left $U$-coset) $\times$ (right $U$-coset). Suppose that the differences in every block fill exactly one rectangle. By Theorems~6.5, 7.6, and~8.1 of Dr\'apal's 2002 paper, the two groups then share a normal subgroup $S \ge U$ with the same cyclic or dihedral quotient, and their products differ as in~(C) or~(D) below. Conversely, such data define a group (Theorems~6.8 and~7.8). Theorem~1.4 of the survey announces a weaker condition for all non-isomorphic $2$-groups with $d(\circ, *) \le n^2/4$: for some such $U < V$, the products agree whenever either factor belongs to $U$, and every block contains $|U|^2$ differences, which may lie anywhere in it. By Proposition~8.2 of the 2002 paper, these differences fill single rectangles inside the normalizer of $U$. Theorem~\ref{thm:A} assumes only the distance bound, with no restriction on where the differences occur.
+
+\subsection*{Main results}
+
+For $m \ge 1$, define $s_m : \Z \to \{-1,0,1\}$ by $s_m(k) = 1$ if $k > m$, $s_m(k) = -1$ if $k \le -m$, and $s_m(k) = 0$ if $-m < k \le m$. Both constructions multiply the old product by $h^{s_m(k)}$ for a fixed group element $h$. Here $k$ is the exponent sum $i+j$, or $j-i$ if the right factor lies over a reflection.
+
+\begin{mthm}\label{thm:A}
+Let $G$ and $T$ be non-isomorphic groups of order $2^k$, and let $\sigma : G \to T$ be a bijection with $\delta(\sigma) \le 1/4$. Put $x * y = \sigma^{-1}(\sigma(x)\sigma(y))$ for $x, y \in G$. Then $\delta(\sigma) = 1/4$, and one of the following holds for some integer $m \ge 1$.
+\par\smallskip\noindent\textup{(C)} There are a normal subgroup $S$ of $G$, an element $a \in G$ and an element $h \ne 1$ of $S \cap Z(G)$ such that $G/S$ is cyclic of order $2m$, generated by $aS$, and
+\[
+(a^i s) * (a^j s') = (a^i s)(a^j s')\, h^{s_m(i+j)}
+\]
+for all $s, s' \in S$ and all integers $i, j$ with $-m < i, j \le m$.
+\par\smallskip\noindent\textup{(D)} There are a normal subgroup $S$ of $G$ and elements $a, b \in G$ such that $G/S$ is dihedral of order $4m$ (the Klein four-group if $m = 1$), $aS$ has order $2m$, and $bS$ is a reflection, that is, $b \notin G_0 := \langle a, S \rangle$, $b^2 \in S$ and $bab^{-1} \in a^{-1}S$. There is also an element $h \ne 1$ of $S \cap Z(G_0)$ with $b^{-1}hb = h^{-1}$ such that
+\[
+(b^\varepsilon a^i s) * (b^\eta a^j s') = \begin{cases}
+(b^\varepsilon a^i s)(b^\eta a^j s')\, h^{s_m(i+j)} & \text{if } \eta = 0, \\
+(b^\varepsilon a^i s)(b^\eta a^j s')\, h^{s_m(j-i)} & \text{if } \eta = 1
+\end{cases}
+\]
+for all $\varepsilon, \eta \in \{0,1\}$, all $s, s' \in S$ and all integers $i, j$ with $-m < i, j \le m$.
+\end{mthm}
+
+\begin{corB}\label{cor:B}
+Let $\mathcal{S}$ be a set of isomorphism types of groups of order $2^k$. Suppose that every group obtained from a group in $\mathcal{S}$ by \textup{(C)} or \textup{(D)} again belongs to $\mathcal{S}$. Then no group in $\mathcal{S}$ has a table at distance at most $(2^k)^2/4$ from a table of a group outside $\mathcal{S}$, and no chain of quarter-distance steps leaves $\mathcal{S}$.
+\end{corB}
+
+\begin{thmC}\label{thm:C}
+There are six explicit non-abelian groups $K_0, \dots, K_5$ of order $64$ with the following property. If a group of order $64$ has a multiplication table at distance at most $1024$ (a quarter of the entries) from a table of some $K_j$, then it is isomorphic to one of $K_0, \dots, K_5$. In particular, no chain of quarter-distance steps joins $K_0$ to $\Z/64\Z$, so Dr\'apal's conjecture fails at order $64$.
+\end{thmC}
+
+All results are formalized in Lean~4. Only the names of the six groups come from outside Lean: GAP identifies $K_0, \dots, K_5$ as $\SmallGroup(64,32), \dots, \SmallGroup(64,37)$, in this order (Section~\ref{sec:verification}). Case~(D) is Dr\'apal's dihedral construction in other coordinates (Appendix~\ref{app:dihedral}).
+
+\subsection*{Proof overview}
+
+Let $\sigma$ be as in Theorem~\ref{thm:A}. A central series of $T$ leads to a central extension $\Gamma$ of $G$ by a group $\{1,z\}$ of order $2$ and to a function $F : \Gamma \to \{\pm 1\}$ with $F(z\gamma) = -F(\gamma)$. If $\tilde{x}, \tilde{y} \in \Gamma$ lie over $x, y \in G$, then $F(\tilde{x})F(\tilde{y})F(\tilde{x}\tilde{y})$ is $1$ if $\sigma(x)\sigma(y)$ and $\sigma(xy)$ have the same image in a certain quotient of $T$, and $-1$ otherwise. Its mean $t(F)$ is $1$ minus twice the rate of disagreement in this quotient, so $t(F) \ge 1 - 2\cdot\frac{1}{4} = \frac{1}{2}$ (Section~\ref{sec:tables}). The quotient is chosen so that $F$ is not close to a homomorphism (Section~\ref{sec:single}). Then Theorem~\ref{thm:three} with $f = g = h = F$ gives $t(F) \le 1/2$. So $t(F) = 1/2$, and the quotient still records a quarter of all pairs as disagreements. Passing to a quotient can only erase disagreements, so it has erased none.
+
+Now $F$ is positive on half of the rotations in a cyclic or dihedral quotient of $\Gamma$, in one consecutive interval (Section~\ref{sec:single}). For lifts with $F = 1$, the two tables therefore differ exactly when the exponent of the product leaves this interval. Section~\ref{sec:tables} recovers the factors $h$ and $h^{-1}$.
+
+\section{Three odd functions}\label{sec:three}
+
+Let $\Gamma$ be a finite group. We write $\E$ for the average over independent uniform elements of $\Gamma$. For $f, g, h : \Gamma \to \{\pm 1\}$, set $t(f,g,h) = \E_{x,y}[f(x)g(y)h(xy)]$, and call $\E[f\psi]$ the \emph{correlation} of $f$ with a homomorphism $\psi : \Gamma \to \{\pm 1\}$. If $z$ is a central involution of $\Gamma$, then $f$ is \emph{odd} if $f(z\gamma) = -f(\gamma)$ for all $\gamma$, and an \emph{odd homomorphism} is a homomorphism $\psi : \Gamma \to \{\pm 1\}$ with $\psi(z) = -1$. The next two lemmas are proved in Appendix~\ref{app:pair}.
+
+\begin{lemma}\label{lem:one}
+Let $f, g, h : \Gamma \to \{\pm 1\}$ be any functions on a finite group $\Gamma$, and let $\psi : \Gamma \to \{\pm 1\}$ be a homomorphism. Let $u, v, w$ be $\E[f\psi], \E[g\psi], \E[h\psi]$ in any order. Put $s = 2t(f,g,h) - 1$ and $r = \sgn(u)\,vw$, where $\sgn(0)$ may be taken to be $1$ or $-1$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $s \le (2|u| - 1)(2r - 1)$;
+\item if $r \le 0$, then $s \le 1 - 2|u| - 2|r|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}\label{lem:two}
+Let $f, g, h : \Gamma \to \{\pm 1\}$ be any functions on a finite group $\Gamma$, let $\psi : \Gamma \to \{\pm 1\}$ be a homomorphism, and let $u, v, w$ be $\E[f\psi], \E[g\psi], \E[h\psi]$. If $t(f,g,h) > 1/2$ and one of $|u|, |v|, |w|$ exceeds $1/2$, then $|uv|, |uw|, |vw| > 1/2$ and $uvw > 0$. If $\psi' : \Gamma \to \{\pm 1\}$ is a homomorphism with $\psi' \ne \psi$, then $|\E[k\psi]| + |\E[k\psi']| \le 1$ for each of the functions $k = f, g, h$.
+\end{lemma}
+
+\begin{theorem}\label{thm:three}
+Let $\Gamma$ be a finite $2$-group with central involution $z$, and let $f, g, h : \Gamma \to \{\pm 1\}$ be odd. If $t(f,g,h) > 1/2$, then there is an odd homomorphism $\psi : \Gamma \to \{\pm 1\}$ whose correlations $u = \E[f\psi]$, $v = \E[g\psi]$, $w = \E[h\psi]$ satisfy $|uv|, |uw|, |vw| > 1/2$ and $uvw > 0$.
+\end{theorem}
+
+The proof (Appendix~\ref{app:three}) is by induction on $|\Gamma|$. For a subgroup $M \ni z$ of index $2$, splitting $x$ and $y$ over the cosets of $M$ writes $t(f,g,h)$ as the average of four such means on $M$. One of them exceeds $1/2$, so by induction $M$ has an odd homomorphism $\psi$ with large correlations. Either $\psi$ extends to $\Gamma$ as required, or Lemma~\ref{lem:one} shows that the average is at most $1/2$. The same appendix proves the next lemma, on the case of equality.
+
+\begin{lemma}\label{lem:eq}
+Let $\Gamma$ be a finite group, let $M$ be a subgroup of index $2$, and let $z \in M$. Let $f, g, h : \Gamma \to \{\pm 1\}$ be any functions with $t(f,g,h) = 1/2$. Let $\psi : M \to \{\pm 1\}$ be a homomorphism with $\psi(z) = -1$ whose correlations $a, b, c$ with the restrictions of $f, g, h$ to $M$ satisfy $|ab|, |ac|, |bc| > 1/2$ and $abc > 0$. Suppose that no homomorphism $\varphi : \Gamma \to \{\pm 1\}$ with $\varphi(z) = -1$ has correlation exceeding $1/2$ in absolute value with $f$, $g$, or $h$. Then at least one of the three restrictions is $\psi$ or $-\psi$.
+\end{lemma}
+
+We use Lemma~\ref{lem:eq} only in the setting of Theorem~\ref{thm:three}.
+
+\section{One odd function at the threshold \texorpdfstring{$1/2$}{1/2}}\label{sec:single}
+
+For $F : \Gamma \to \{\pm 1\}$, put $t(F) = t(F,F,F)$ and $\nu(\gamma) = \E_y[F(y)F(\gamma y)]$. Then $\nu(1) = 1$, $\nu(\gamma^{-1}) = \nu(\gamma)$, and $t(F) = \E[F\nu] \le \E|\nu|$. If $F$ is odd, then so is $\nu$. Call an odd function $F$ \emph{near} if $|\E[F\psi]| \ge 1/\sqrt{2}$ for some odd homomorphism $\psi$.
+
+\begin{theorem}\label{thm:five}
+Let $\Gamma$ be a finite $2$-group with central involution $z$, and let $F : \Gamma \to \{\pm 1\}$ be odd and not near. Then $t(F) \le 1/2$. If $t(F) = 1/2$, then $\E|\nu| = 1/2$, $\nu$ has a zero, and $F = \sgn\nu$ wherever $\nu \ne 0$.
+\end{theorem}
+
+The bound follows from Theorem~\ref{thm:three}, because $t(F) > 1/2$ gives $\E[F\psi]^2 > 1/2$ for some odd homomorphism $\psi$. In the case of equality, that $\nu$ has a zero follows by induction on $|\Gamma|$ from Lemma~\ref{lem:eq} (Appendix~\ref{app:five}).
+
+\begin{theorem}\label{thm:six}
+Let $\Gamma$ be a finite group with central involution $z$, and let $F : \Gamma \to \{\pm 1\}$ be odd. If $\nu$ has a zero, then $t(F) \le 1/2$. If also $t(F) = 1/2$, then there exist a normal subgroup $N$ of $\Gamma$ not containing $z$, with $F$ constant on cosets of $N$, an element $r \in \Gamma$, and an integer $M \ge 1$ (a power of $2$ if $\Gamma$ is a $2$-group), such that $rN$ has order $4M$, $zN = r^{2M}N$, and, for all integers $k$ with $-2M < k \le 2M$, $F(r^k) = 1$ if and only if $-M < k \le M$. Moreover, one of the following holds:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Gamma/N$ is cyclic, generated by $rN$; or
+\item $\Gamma/N$ is dihedral of order $8M$ with rotation $rN$ and a reflection $\rho N$, and $F(\rho r^k) = F(r^k)$ for every integer $k$.
+\end{enumerate}
+\end{theorem}
+
+Among the powers $r^k$ with $-2M < k \le 2M$, the positive ones are given by
+\[
+F(r^k) = 1 \iff -M < k \le M,
+\]
+so they form a half-circle. These $k$ represent every residue modulo $4M$ once, so the conditions determine $F$.
+
+\subsection*{Proof of Theorem~\ref{thm:six}}
+
+Until the last paragraph we use only that $z$ is central and $F(z\gamma) = -F(\gamma)$ for all $\gamma$, not that $z^2 = 1$.
+
+Let $d(\gamma) = (1 - \nu(\gamma))/2$, the proportion of $y \in \Gamma$ with $F(y) \ne F(\gamma y)$, and let $e = \min(d, 1-d)$. Then $d(\gamma\gamma') \le d(\gamma) + d(\gamma')$ and $d(\gamma^{-1}) = d(\gamma)$. Since $d(z\gamma) = 1 - d(\gamma)$, $e$ has the same properties. Also $|\nu| = 1 - 2e$, so $t(F) \le \E|\nu| = 1 - 2\E[e]$.
+
+Let $\nu(g) = 0$. Then $e(\gamma) + e(\gamma^{-1}g) \ge e(g) = 1/2$ for every $\gamma$. Averaging gives $\E[e] \ge 1/4$ and hence $t(F) \le 1/2$. From now on let $t(F) = 1/2$, so that equality holds throughout. First, $\E[F\nu] = \E|\nu|$, so $F = \sgn\nu$ wherever $\nu \ne 0$. In particular, $F(1) = 1$, and $F(x^{-1}) = F(x)$ if $\nu(x) \ne 0$. Second, $|\nu(\gamma)| + |\nu(\gamma^{-1}g)| = 1$ for every $\gamma$ and every zero $g$. Since $g^{-1}$ is a zero, this gives
+\begin{equation}\label{eq:comp}
+|\nu(xg)| = |\nu(gx)| = 1 - |\nu(x)| \qquad (\nu(g) = 0,\; x \in \Gamma).
+\end{equation}
+
+Let $H = \{\nu = 1\}$, $S = \{|\nu| = 1\} = H \cup zH$, and $Z = \{\nu = 0\}$. Then $H$ is the subgroup of all $h$ with $F(hy) = F(y)$ for every $y$. For $s \in S$ and all $x, y$ we have $F(sy) = \nu(s)F(y)$ and $\nu(sx) = \nu(xs) = \nu(s)\nu(x)$, so $F(xs) = \nu(s)F(x)$ if $\nu(x) \ne 0$. By~\eqref{eq:comp}, $g'g^{-1}$ and $g^{-1}g'$ lie in $S$ for all $g, g' \in Z$, and so does $g^2$. Hence $Z = Sg = gS$, and $g$ normalizes $S$. Fix $g \in Z$.
+
+Let $\mu$ be the largest value of $|\nu|$ below $1$. It exists because $\nu(g) = 0$. Call $r$ \emph{least} if $\nu(r) = \mu$, since $d(r)$ is then as small as possible outside $S$. If $r$ is least and $h \in H$, then $r^{-1}$, $hr$, and $rh$ are least. If $\nu(x) \ne 0$, then $|\nu(xg)| = 1 - |\nu(x)| < 1$ by~\eqref{eq:comp}, so $|\nu(xg)| \le \mu$ and $|\nu(x)| \ge 1 - \mu$.
+
+\emph{Jump argument.} If $r$ is least and neither $y$ nor $ry$ lies in $Z$, then $F(ry) = F(y)$. Otherwise $\nu(y)$ and $\nu(ry)$ have opposite signs and absolute values at least $1 - \mu$, so $2(1-\mu) \le |\nu(ry) - \nu(y)| = 2|d(ry) - d(y)| \le 2d(r) = 1 - \mu$, which is false.
+
+So multiplication by $r$ can change the sign of $F$ only next to $Z$. The next lemma (Appendix~\ref{app:crossing}) provides an $r$ for which it does.
+
+\begin{lemma}\label{lem:crossing}
+Let $\Gamma$ be a finite group, let $z \in \Gamma$ be central, and let $F : \Gamma \to \{\pm 1\}$ satisfy $F(z\gamma) = -F(\gamma)$ for all $\gamma \in \Gamma$. Suppose that $\nu(g) = 0$ and $t(F) = 1/2$. Then there is an element $r \in \Gamma$ such that $\nu(r)$ is the largest value of $|\nu|$ below $1$ and $F(rg) = -F(r^{-1}g)$.
+\end{lemma}
+
+Take the $r$ that Lemma~\ref{lem:crossing} provides. Every $w \in Z$ has the form $gs$ with $s \in S$, and $\nu(rg), \nu(r^{-1}g) \ne 0$ by~\eqref{eq:comp}. Hence $F(rw) = -F(r^{-1}w)$ for every $w \in Z$. Let $L \ge 2$ be the least positive integer with $r^L \in S$. If $w \in Z$ and $0 < j < L$, then $r^j w \notin Z$ by~\eqref{eq:comp}, so the jump argument gives
+\begin{equation}\label{eq:after}
+F(r^j w) = F(rw) = -F(r^{-1}w) \qquad (w \in Z,\; 0 < j < L).
+\end{equation}
+This determines $F$ on the powers of $r$.
+\begin{itemize}[leftmargin=1.8em]
+\item We have $\nu(r^L) = -1$. Otherwise $r^L \in H$, and $F(rg) = F(r^{L-1}g) = F(r^L r^{-1}g) = F(r^{-1}g)$.
+\item For every $y$, exactly one of $y, ry, \dots, r^{L-1}y$ lies in $Z$. We have just seen that there is at most one. If there were none, then $r^L y \notin Z$, and the jump argument would give $F(r^L y) = F(y)$, whereas $F(r^L y) = -F(y)$.
+\item In particular, $r^M \in Z$ for exactly one $M$ with $0 < M < L$. Since $\nu(r^{L-M}) = -\nu(r^{-M}) = 0$, we get $L = 2M$.
+\item By the jump argument, $F(r^j) = F(1) = 1$ for $0 \le j < M$. By~\eqref{eq:after} with $w = r^M$, $F(r^j) = -F(r^{M-1}) = -1$ for $M < j < 3M$. For all these $j$ we have $F(r^{-j}) = F(r^j)$, while $F(r^{-M}) = F(r^{-2M}r^M) = -F(r^M)$.
+\end{itemize}
+After replacing $r$ by $r^{-1}$ if necessary, $F(r^M) = 1$. Then, for $|k| < 3M$, $F(r^k) = 1$ if and only if $-M < k \le M$. Moreover, $r^k \in H$ if and only if $4M \mid k$, so $M$ is a power of $2$ if $\Gamma$ is a $2$-group. Finally, $\Gamma = \langle r \rangle H$: for $x \in \Gamma$ some $r^k x r^M$ lies in $Z = Sr^M$, so $r^k x \in S = H \cup r^{2M}H$.
+
+It remains to find $N$. Appendix~\ref{app:crossing} shows that for every $h \in H$ at least one of $rhr^{-1}$ and $rhr$ lies in $H$, and it deduces that $N = \{h \in H : rhr^{-1} \in H\}$ is a normal subgroup of $\Gamma$ with all the required properties. The quotient $\Gamma/N$ is cyclic if $H = N$. Otherwise it is dihedral, and any $\rho \in H \setminus N$ gives a reflection. \qed
+
+\section{From multiplication tables to constructions (C) and (D)}\label{sec:tables}
+
+\subsection*{Step 1: From tables to a sign function}
+
+Let $G$, $T$, and $\sigma$ be as in Theorem~\ref{thm:A}. Since $T$ is a $2$-group, there are surjections $T = T_0 \to T_1 \to \dots \to T_k = 1$ in which each kernel, of $T_{i-1} \to T_i$, is central of order $2$. Let $\sigma_i : G \to T_i$ be the composite of $\sigma$ with $T \to T_i$, and put $\delta_i = \Pr[\sigma_i(x)\sigma_i(y) \ne \sigma_i(xy)]$. Then $1/4 \ge \delta_0 \ge \delta_1 \ge \dots \ge \delta_k = 0$. Call $i$ \emph{good} if some homomorphism $\varphi : G \to T_i$ satisfies $\Pr[\sigma_i \ne \varphi] < 0.39$.
+
+The index $k$ is good. The index $0$ is not: a homomorphism $\varphi : G \to T$ that agrees with the bijection $\sigma$ on more than half of $G$ is injective, and $G$ and $T$ are not isomorphic. Let $i \ge 1$ be the least good index, with $\varphi$ as above, and put $V = \{\sigma_i \ne \varphi\}$.
+
+Let $\Gamma$ be the group of all $(g,t) \in G \times T_{i-1}$ such that $\varphi(g)$ is the image of $t$ in $T_i$. Let $z = (1, z_i)$, where $z_i$ generates the kernel of $T_{i-1} \to T_i$. Then $z$ is a central involution of $\Gamma$, and $p(g,t) = g$ defines a surjection $p : \Gamma \to G$ with kernel $\langle z \rangle$. We write $\tilde{x} \in \Gamma$ for a lift of $x \in G$, that is, $p(\tilde{x}) = x$. For an odd function $F$ on $\Gamma$, the sign $F(\tilde{x})F(\tilde{y})F(\tilde{x}\tilde{y})$ depends only on $x$ and $y$.
+
+In fact $V = \emptyset$. Otherwise a random choice of signs over $V$ gives an odd function $F$ with $t(F) > 1/2$ (Appendix~\ref{app:empty}). By Theorem~\ref{thm:three}, $F$ is then so close to an odd homomorphism that $i-1$ is good, a contradiction.
+
+Define $F(g,t) = 1$ if $t = \sigma_{i-1}(g)$ and $F(g,t) = -1$ otherwise. Then $t(F) = 1 - 2\delta_{i-1} \ge 1/2$. Suppose that $|\E[F\psi]| \ge 1/\sqrt{2}$ for an odd homomorphism $\psi$. Since $t(F) \ge 1/2$, Lemma~\ref{lem:one}(1) rules out a negative correlation, so $\E[F\psi] \ge 1/\sqrt{2}$. As in Appendix~\ref{app:empty}, the kernel of $\psi$ is then the graph of a homomorphism that makes $i-1$ good, a contradiction. So $F$ is not near. By Theorem~\ref{thm:five}, $t(F) = 1/2$ and $\nu$ has a zero, so Theorem~\ref{thm:six} describes $F$. Moreover, $\delta_{i-1} = 1/4$, and hence $\delta(\sigma) = \delta_0 = 1/4$. Every agreement in $T$ is also one in $T_{i-1}$, so $\delta_0 = \delta_{i-1}$ gives
+\begin{equation}\label{eq:pass}
+\sigma(x)\sigma(y) = \sigma(xy) \iff F(\tilde{x})F(\tilde{y})F(\tilde{x}\tilde{y}) = 1 \qquad (x, y \in G).
+\end{equation}
+
+\subsection*{Step 2: Proof of Theorem~\ref{thm:A} and Corollary~B}
+
+Take $N$, $r$, $M$, and in case~(ii) $\rho$ from Theorem~\ref{thm:six}. Put $S = p(N)$, $m = M$, $a = p(r)$, and $b = p(\rho)$. Then $G/S \cong \Gamma/N\langle z \rangle$ is cyclic of order $2m$, generated by $aS$, or dihedral of order $4m$ with $aS$ of order $2m$ and reflection $bS$. Say that $(x,y)$ \emph{passes} if $x * y = xy$, that is, if the sign in~\eqref{eq:pass} is $1$.
+
+Every element of $G$ has the form $b^\varepsilon a^i s$ with $s \in S$, $-m < i \le m$, and $\varepsilon \in \{0,1\}$ ($\varepsilon = 0$ in the cyclic case). It has a lift in $\rho^\varepsilon r^i N$, where $F = 1$. For $x = b^\varepsilon a^i s$ and $y = b^\eta a^j s'$, the product of these lifts lies in $\rho^\varepsilon r^{i+j}N$ if $\eta = 0$ and in $\rho^{\varepsilon+1} r^{j-i}N$ if $\eta = 1$. By Theorem~\ref{thm:six}, $(x,y)$ passes if and only if $s_m(i+j) = 0$ in the first case and $s_m(j-i) = 0$ in the second.
+
+In particular, $s * x = sx$ and $x * s = xs$ for $s \in S$ and $x \in G$. So $S$ is a normal subgroup of $(G,*)$, with the same product, cosets, and identity element, and each $x \in G$ acts on $S$ by conjugation in the same way in both groups. Write $x^{*k}$ for powers in $(G,*)$. Then
+\begin{equation}\label{eq:powers}
+a^{*i} = a^i \qquad (-m < i \le m),
+\end{equation}
+because $(a, a^i)$ and $(a^i, a^{-i})$ pass for $1 \le i < m$.
+
+In both cases $a^{*2m} \in S$, and $h = a^{-2m}a^{*2m}$ is an element of $S \cap Z(G_0)$, where $G_0 = \langle a, S \rangle$. It follows that
+\begin{equation}\label{eq:allpowers}
+a^{*k} = a^k h^{s_m(k)} \qquad (-2m < k \le 2m).
+\end{equation}
+This gives~(C) in the cyclic case and~(D) for $\eta = 0$ in the dihedral case. There, moving $b$ to the left past powers of $a$ gives $b^{-1}hb = h^{-1}$ and~(D) for $\eta = 1$. Appendix~\ref{app:dihedral} has the details. This proves Theorem~\ref{thm:A}.
+
+For Corollary~B, suppose that a group in $\mathcal{S}$ and a group outside $\mathcal{S}$ have tables at distance at most $(2^k)^2/4$. They are not isomorphic, so by Theorem~\ref{thm:A} the second arises from the first by~(C) or~(D) and belongs to $\mathcal{S}$, a contradiction. The statement on chains follows step by step. \qed
+
+\subsection*{Proof of Theorem~C}
+
+The tables of $K_0, \dots, K_5$ on $\{0,\dots,63\}$ are given in \texttt{DQ/Data.lean}. They define non-abelian groups, each generated by two elements and satisfying $x^8 = 1$. In~(C) and~(D), $a^8 = 1$ forces $2m \mid 8$, so $m \in \{1,2,4\}$.
+
+Each construction on $K_j$ is given by an \emph{admissible} pair $(\theta, h)$, defined in Appendix~\ref{app:finite}. Here $\theta$ is a homomorphism from $K_j$ to the dihedral group of order $4m$, determined by the images of the two generators, and $h$ lies in its kernel. The image of $\theta$ is the rotation subgroup in~(C) and the whole dihedral group in~(D). For each $m$, the check in Section~\ref{sec:verification} runs through all admissible pairs and shows that every group they give is isomorphic to one of $K_0, \dots, K_5$.
+
+Corollary~B now gives the first statement, and shows that no chain leads out of the set of these six types. The abelian group $\Z/64\Z$ is not in this set. \qed
+
+\section{Formal verification}\label{sec:verification}
+
+The proof is formalized in Lean~4.34.0 with Mathlib~v4.34.0. The file \texttt{Challenge.lean} states Theorem~\ref{thm:A} (\texttt{structure\_theorem}), Corollary~B (\texttt{closed\_set}), and Theorem~C (\texttt{six\_groups}) with Mathlib's definitions, and proves that $K_0, \dots, K_5$ are pairwise non-isomorphic (\texttt{six\_distinct}).
+
+In the formal statement of the conjecture, a chain is a finite sequence of groups in which neighbors are isomorphic or at quarter distance. Allowing isomorphic neighbors only makes chains easier to find, so the disproof covers the formulation in Section~\ref{sec:intro}.
+
+The closure of the six types is \texttt{DQ.closed}. It is deduced from finite Boolean checks, which the Lean kernel evaluates. For each $K_j$ and each $m \in \{1,2,4\}$, they run through all admissible pairs $(\theta, h)$, find for each a bijection in a stored list, and check that it respects multiplication by the two generators. A separate lemma shows that it is then an isomorphism onto the new group.
+
+The theorems depend only on the axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The independent kernel \texttt{nanoda} accepted the proofs of all ten statements. The notes in the folder \texttt{lean} match every statement with its Lean theorem and give the commands and the places where the Lean proof takes a different route.
+
+GAP~4.16.1 with \texttt{smallgrp}~1.7.0 identifies the six groups by the script in the folder \texttt{checks}.
+
+\begin{appendices}
+
+\section{Proofs of Lemmas~\ref{lem:one} and~\ref{lem:two}}\label{app:pair}
+
+\begin{proof}[Proof of Lemma~\ref{lem:one}]
+First let $u, v, w$ belong to $f, g, h$ in this order. Write $g = v\psi + g^\circ$ and $h = w\psi + h^\circ$, so that $g^\circ$ and $h^\circ$ are orthogonal to $\psi$ and have mean squares $1 - v^2$ and $1 - w^2$. In $\E_y[g(y)h(xy)]$ the mixed terms vanish, which leaves
+\[
+\E_y[g(y)h(xy)] = vw\,\psi(x) + R(x), \qquad R(x) = \E_y[g^\circ(y)h^\circ(xy)].
+\]
+By the Cauchy--Schwarz inequality, $|R| \le \omega := \sqrt{1-v^2}\sqrt{1-w^2} \le 1 - |vw|$. Moreover, $\E[\psi R] = \E[g^\circ\psi]\,\E[h^\circ\psi] = 0$.
+
+Choose a sign $\kappa$ with $\kappa u = |u|$. Since $|R| \le \omega$, the function $|\kappa\omega\psi + R|$ equals $\omega + \kappa\psi R$ and has average $\omega$. Hence $|u|\omega + \E[fR] = \E[f(\kappa\omega\psi + R)] \le \omega$, so $\E[fR] \le (1 - |u|)\omega$ and
+\[
+t(f,g,h) = uvw + \E[fR] \le |u|r + (1-|u|)(1-|r|).
+\]
+For $r \ge 0$ this is the bound in Lemma~\ref{lem:one}(1). For $r \le 0$ it is the bound in Lemma~\ref{lem:one}(2), and Lemma~\ref{lem:one}(1) follows because its right-hand side is larger by $-4r(1-|u|) \ge 0$. The same argument applies when $u$ belongs to $g$ or $h$, because
+\[
+t(f,g,h) = \E_y\bigl[g(y)\,\E_x[f(x)h(xy)]\bigr] = \E_y\bigl[h(y)\,\E_x[f(x)g(x^{-1}y)]\bigr]
+\]
+and $\psi(x^{-1}) = \psi(x)$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:two}]
+By symmetry, let $|u| > 1/2$. Then $0 < 2t(f,g,h) - 1 \le (2|u|-1)(2r-1)$ by Lemma~\ref{lem:one}(1), so $r = \sgn(u)\,vw > 1/2$. Hence $uvw = |u|r > 0$ and $|vw| > 1/2$, and in particular $|v|, |w| > 1/2$. The same argument, started from $v$ and from $w$, gives $|uw| > 1/2$ and $|uv| > 1/2$. Two different homomorphisms $\psi, \psi'$ agree on exactly half of $\Gamma$, so $\E|\psi + \psi'| = \E|\psi - \psi'| = 1$. Therefore $|\E[k\psi] \pm \E[k\psi']| \le 1$ for both signs.
+\end{proof}
+
+\section{Proofs of Theorem~\ref{thm:three} and Lemma~\ref{lem:eq}}\label{app:three}
+
+\emph{Proof of Theorem~\ref{thm:three}.} We use induction on $|\Gamma|$. If $\Gamma = \langle z \rangle$, then each of $f, g, h$ is $\psi$ or $-\psi$ for the odd homomorphism $\psi$, and the claim is clear. Otherwise choose a subgroup $M$ of index $2$ containing $z$ and an element $\tau \notin M$.
+
+\emph{Four means on $M$.} For $i, j \in \{0,1\}$ and $m \in M$, let $f_i(m) = f(\tau^i m)$, $g_j(m) = g(m\tau^j)$, and $h_{ij}(m) = h(\tau^i m \tau^j)$. Then $t(f,g,h) = \frac{1}{4}(t_{00} + t_{01} + t_{10} + t_{11})$, where $t_{ij} = t(f_i, g_j, h_{ij})$ is a mean on $M$. Put $s_{ij} = 2t_{ij} - 1$. By assumption $\sum s_{ij} > 0$, so some $s_{ij}$ is positive. We may assume that $s_{00} > 0$. Otherwise we replace $f(x), g(x), h(x)$ by $f(\tau^i x), g(x\tau^j), h(\tau^i x \tau^j)$. This does not change $t(f,g,h)$, and it multiplies the three correlations with a homomorphism on $\Gamma$ by signs whose product is $1$.
+
+By induction there is an odd homomorphism $\psi$ on $M$ whose correlations $a, b, c$ with $f_0, g_0, h_{00}$ satisfy $|ab|, |ac|, |bc| > 1/2$ and $abc > 0$. After changing the signs of two of the functions $f, g, h$ if necessary, $a, b, c > 1/2$. Put $A = 2a-1$, $B = 2b-1$, and $C = 2c-1$, all in $(0,1]$. Lemma~\ref{lem:one}(1) gives $s_{00} \le A(2bc-1)$ and the two analogous bounds with $B$ and $C$ in front. Since $bc \le \min(b,c)$, and likewise for the other products,
+\begin{equation}\label{eq:s00}
+s_{00} \le \min(AB, AC, BC).
+\end{equation}
+
+Let $\psi'(m) = \psi(\tau^{-1}m\tau)$ and $\kappa = \psi(\tau^2)$. Let $\alpha, \beta, \gamma$ be the correlations of $f_1, g_1, h_{01}$ with $\psi$, and let $\gamma'$ be that of $h_{01}$ with $\psi'$. We have $h_{10}(m) = h_{01}(\tau m \tau^{-1})$ and $h_{11}(m) = h_{00}(\tau m \tau^{-1}\cdot\tau^2)$, and $\psi(\tau^{-2}m\tau^2) = \psi(m)$. Hence $h_{10}$ has correlation $\gamma'$ with $\psi$ and $\gamma$ with $\psi'$, and $h_{11}$ has correlation $\kappa c$ with $\psi'$. We derive a contradiction in each of three cases, unless $\psi$ extends to $\Gamma$ as required.
+
+\emph{Case 1: $\psi' = \psi$ and $\kappa = 1$.} Then $\psi$ extends to two homomorphisms on $\Gamma$, with the values $1$ and $-1$ at $\tau$. Their correlations with $f, g, h$ are $(a \pm \alpha)/2$, $(b \pm \beta)/2$, and $(c \pm \gamma)/2$. If one of these exceeds $1/2$ in absolute value, then Lemma~\ref{lem:two} shows that the corresponding extension has the required correlations. Otherwise $|\alpha| \le 1-a$, $|\beta| \le 1-b$, and $|\gamma| \le 1-c$, and all three are less than $1/2$. The correlations with $\psi$ for the indices $01, 10, 11$ are $(a,\beta,\gamma)$, $(\alpha,b,\gamma)$, and $(\alpha,\beta,c)$. Lemma~\ref{lem:one}(1) gives $s_{01} < -A/2$, $s_{10} < -B/2$, and $s_{11} < -C/2$. By~\eqref{eq:s00}, $\sum s_{ij} < AB - (A+B)/2 \le 0$, a contradiction.
+
+\emph{Case 2: $\psi' = \psi$ and $\kappa = -1$.} Now the correlations with $\psi$ for the indices $01, 10, 11$ are $(a,\beta,\gamma)$, $(\alpha,b,\gamma)$, and $(\alpha,\beta,-c)$. The product of $\beta\gamma$, $\alpha\gamma$, and $-\alpha\beta$ is at most $0$, so one of these numbers is at most $0$. We may assume that it is $-\alpha\beta$. Indeed, if $\beta\gamma \le 0$, exchange the indices $01$ and $11$, and replace $(a,b,c)$ by $(c,b,a)$ and $(\alpha,\beta,\gamma)$ by $(\gamma,-\beta,\alpha)$. Each triple of correlations then changes only by its order and by an even number of signs. This affects neither the bounds of Lemma~\ref{lem:one} nor~\eqref{eq:s00}, and we use nothing else below. If $\alpha\gamma \le 0$, first exchange $01$ with $10$, $a$ with $b$, and $\alpha$ with $\beta$; this leads to the case just treated. So $\alpha\beta \ge 0$, and after changing the signs of $\alpha, \beta, \gamma$ together we have $\alpha, \beta \ge 0$. Put $p = 2\alpha - 1$ and $q = 2\beta - 1$, both in $[-1,1]$.
+
+Since $|\gamma| \le 1$, Lemma~\ref{lem:one}(1) gives $s_{01} \le Aq$, $s_{10} \le Bp$, and $s_{00} \le C(2ab-1)$. Lemma~\ref{lem:one}(2), applied to the third triple with $u = -c$ and with $u = \beta$, gives
+\begin{align*}
+s_{11} &\le 1 - 2c - 2\alpha\beta = -C - \tfrac{1}{2}(1+p)(1+q), \\
+s_{11} &\le 1 - 2\beta - 2\alpha c = -q - \tfrac{1}{2}(1+p)(1+C).
+\end{align*}
+\begin{itemize}[leftmargin=1.8em]
+\item If $p, q \ge 0$, the first bound on $s_{11}$ gives $\sum s_{ij} \le -2C(1-ab) + Aq + Bp - \frac{1}{2}(1+p)(1+q)$. This is at most $p + q - \frac{1}{2}(1+p)(1+q) = -\frac{1}{2}(1-p)(1-q) \le 0$.
+\item If $p < 0 \le q$, the second bound on $s_{11}$ and~\eqref{eq:s00} give $\sum s_{ij} \le BC + (A-1)q + Bp - \frac{1}{2}(1+p)(1+C) \le BC + Bp - \frac{1}{2}(1+p)(1+C)$. The last expression is affine in $p$. Its values are $BC - B \le 0$ at $p = -1$ and $BC - \frac{1}{2}(1+C) \le 0$ at $p = 0$. The case $q < 0 \le p$ is symmetric, with $u = \alpha$ in the second bound.
+\item If $p, q < 0$, the first bound on $s_{11}$ gives $\sum s_{ij} \le C(2ab-1) - C \le 0$.
+\end{itemize}
+In each case this contradicts $\sum s_{ij} > 0$.
+
+\emph{Case 3: $\psi' \ne \psi$.} Let $\alpha', \beta'$ be the correlations of $f_1, g_1$ with $\psi'$, and put $x = |\alpha|$, $y = |\beta|$, and $w = |\gamma|$. By Lemma~\ref{lem:two}, $|\alpha'| \le 1-x$, $|\beta'| \le 1-y$, and $|\gamma'| \le 1-w$. Likewise, $f_0$ and $g_0$ have correlations at most $1-a$ and $1-b$ in absolute value with $\psi'$, and $h_{11}$ has correlation at most $1-c$ with $\psi$. Lemma~\ref{lem:one}(1), applied with $\psi$, $\psi$, and $\psi'$ in turn, gives
+\begin{equation}\label{eq:case3}
+s_{01} \le -AP, \qquad s_{10} \le -BQ, \qquad s_{11} \le -CR,
+\end{equation}
+where $P = 1 - 2yw$, $Q = 1 - 2x|\gamma'|$, and $R = 1 - 2|\alpha'||\beta'|$. Now $yw + x(1-w) + (1-x)(1-y) \le 1$ on $[0,1]^3$, because the left-hand side is affine in each variable and at most $1$ at the vertices. Hence $P + Q + R \ge 1$. If $P, Q, R \ge 0$, then $\sum s_{ij} \le s_{00} - \min(A,B,C) \le 0$ by~\eqref{eq:s00}, a contradiction.
+
+Otherwise exactly one of $P, Q, R$ is negative, because any two of the products $yw$, $x|\gamma'|$, $|\alpha'||\beta'|$ contain factors whose sum is at most $1$. We may assume that $P < 0$. To see this, arrange the six correlations in an array:
+\[
+\begin{array}{c|ccc}
+ & 01 & 10 & 11 \\\hline
+01 & & w & y \\
+10 & |\gamma'| & & x \\
+11 & |\beta'| & |\alpha'| &
+\end{array}
+\]
+The product in the bound~\eqref{eq:case3} for an index is the product of its row, and entries in symmetric positions have sum at most $1$. The columns give a second bound for each index, by means of the other homomorphism ($\psi'$ for $01$ and $10$, and $\psi$ for $11$). Let $D$ be the one of $A, B, C$ that belongs to the index in~\eqref{eq:case3}. The third function then has correlation at most $(1-D)/2$ in absolute value. So if one entry of the column is $v > 1/2$ and the other is $v_1$, Lemma~\ref{lem:one}(1) bounds $s_{ij}$ for this index by $(2v-1)(v_1(1-D) - 1)$. All these relations are preserved when the three indices are permuted together with $A, B, C$. So are~\eqref{eq:s00} and the sharper bounds, such as $s_{00} \le A(2bc-1)$, from which it was derived. We use nothing else below. So let $P < 0$.
+
+Then $y, w > 1/2$. Put $Y = 2y-1$ and $W = 2w-1$, both in $(0,1]$. The row and column bounds for $s_{10}$ and $s_{11}$ give
+\begin{align*}
+s_{10} &\le -(1-x)B - xBW, & s_{10} &\le W\bigl((1-x)(1-B) - 1\bigr) = -xW - (1-x)BW, \\
+s_{11} &\le -xC - (1-x)CY, & s_{11} &\le Y\bigl(x(1-C) - 1\bigr) = -(1-x)Y - xCY.
+\end{align*}
+Also, $s_{00} \le A(2bc-1)$ and $s_{01} \le A(2yw-1)$, so $s_{00} + s_{01} \le AL$ with
+\[
+L = (2bc-1) + (2yw-1) = \tfrac{1}{2}(B + C + BC + Y + W + YW) - 1.
+\]
+If $L \le 0$, then $\sum s_{ij} \le s_{10} + s_{11} \le 0$. If $L > 0$, then $s_{00} + s_{01} \le L$. Averaging the two bounds for $s_{10}$ and the two for $s_{11}$, we get
+\[
+2\sum s_{ij} \le x(B+Y) + (1-x)(C+W) + (B-Y)(C-W) - 2.
+\]
+The right-hand side is affine in $x$. It is at most $B + Y + |B-Y| - 2 \le 0$ at $x = 1$ and at most $C + W + |C-W| - 2 \le 0$ at $x = 0$. This contradiction completes the proof. \qed
+
+\begin{proof}[Proof of Lemma~\ref{lem:eq}]
+Choose $\tau \notin M$, and define $s_{ij}$ and the correlations as in the preceding proof, without translating $f, g, h$. Then $f_0, g_0, h_{00}$ are the restrictions of $f, g, h$ to $M$, and $\sum s_{ij} = 0$. As before, we may assume that $a, b, c > 1/2$, and then~\eqref{eq:s00} holds. Suppose that none of the restrictions is $\psi$ or $-\psi$. Then $a, b, c < 1$, so $A, B, C < 1$. We show that $\sum s_{ij} < 0$ in each of the three cases, which is a contradiction.
+
+In Case~1, both extensions of $\psi$ to $\Gamma$ have the value $\psi(z) = -1$ at $z$. By hypothesis, none of their correlations with $f, g, h$ exceeds $1/2$ in absolute value, and the argument given there yields $\sum s_{ij} < 0$. In Case~2, the bounds become strict: $-2C(1-ab) < 0$ if $p, q \ge 0$; the values $BC - B$ and $BC - \frac{1}{2}(1+C)$ are negative if $p < 0 \le q$; and $C(2ab-1) < C$ if $p, q < 0$. In Case~3, if $P, Q, R \ge 0$, then $s_{00} \le \min(AB,AC,BC) < \min(A,B,C)$. If $P < 0$ and $L > 0$, then $s_{00} + s_{01} \le AL < L$. If $P < 0$ and $L \le 0$, then $s_{10} \le -(1-x)B - xBW < 0$ and $s_{11} \le 0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:five}}\label{app:five}
+
+Let $F$ be odd and not near. If $t(F) > 1/2$, then Theorem~\ref{thm:three} with $f = g = h = F$ gives an odd homomorphism $\psi$ with $\E[F\psi]^2 > 1/2$, so $F$ is near. Hence $t(F) \le 1/2$. Now let $t(F) = 1/2$. Put $\chi = \sgn\nu$ where $\nu \ne 0$ and $\chi = F$ where $\nu = 0$. Then $\chi$ is odd and $t(\chi,F,F) = \E[\chi\nu] = \E|\nu| \ge \E[F\nu] = 1/2$. If $\E|\nu| > 1/2$, then Theorem~\ref{thm:three} for $(\chi,F,F)$ again gives $\E[F\psi]^2 > 1/2$ for some $\psi$, which is impossible. Hence $\E|\nu| = 1/2 = \E[F\nu]$, and $F = \sgn\nu$ wherever $\nu \ne 0$.
+
+It remains to show that $\nu$ has a zero. We use induction on $|\Gamma|$ and suppose that $\nu$ has no zero. Then $F = \sgn\nu$ everywhere, so $F(1) = 1$ and $F(\gamma^{-1}) = F(\gamma)$ for all $\gamma$. If $|\Gamma| = 2$, then $F$ is a homomorphism and hence near. Otherwise choose $M \ni z$ of index $2$ and $\tau \notin M$. Let $f_0$ be the restriction of $F$ to $M$.
+
+\emph{Case 1: $f_0$ is a homomorphism $\psi$.} Let $\psi'(m) = \psi(\tau^{-1}m\tau)$ and $\kappa = \psi(\tau^2)$, and let $\beta, \beta'$ be the correlations of $m \mapsto F(m\tau)$ with $\psi, \psi'$. Then $m \mapsto F(\tau m)$ has correlations $\beta'$ with $\psi$ and $\beta$ with $\psi'$, and $F(\tau m \tau) = \kappa\psi'(m)$. The four means $t_{ij}$ from Appendix~\ref{app:three} are therefore $1$, $\beta^2$, $\beta'^2$, and $\kappa\beta\beta'$, and $t(F) = 1/2$ says that
+\[
+1 + \beta^2 + \beta'^2 + \kappa\beta\beta' = 2.
+\]
+First, $|\beta| \ne 1$. Otherwise $F(m\tau) = \beta\psi(m)$ for all $m \in M$. Since $(m\tau)^{-1} = (\tau^{-1}m^{-1}\tau)\tau^{-2}\cdot\tau$, we get $F((m\tau)^{-1}) = \beta\kappa\psi'(m)$, and $F(\gamma^{-1}) = F(\gamma)$ gives $\psi = \kappa\psi'$. Taking $m = 1$ gives $\kappa = 1$, so $\psi' = \psi$ and $\beta' = \beta$, and the equation reads $4 = 2$.
+
+If $\psi' = \psi$, then $\beta' = \beta$ and $(2+\kappa)\beta^2 = 1$. For $\kappa = 1$ this contradicts $\beta \in \mathbb{Q}$, and for $\kappa = -1$ it gives $|\beta| = 1$, which we have excluded. If $\psi' \ne \psi$, then $|\beta| + |\beta'| \le 1$ by Lemma~\ref{lem:two}, so $1 = \beta^2 + \beta'^2 + \kappa\beta\beta' \le (|\beta| + |\beta'|)^2 - |\beta\beta'| \le 1 - |\beta\beta'|$. Hence $\beta\beta' = 0$, and since $|\beta| \ne 1$, we have $|\beta'| = 1$. Then $F(m\tau) = \beta'\psi'(m)$ and $\nu(m) = \frac{1}{2}(\psi(m) + \psi'(m))$ for $m \in M$. This is zero for some $m$, a contradiction.
+
+\emph{Case 2: $f_0$ is not a homomorphism.} We first show that for $p, q \in \Gamma$ the function $m \mapsto F(pmq)$ on $M$ is never $\chi$ or $-\chi$ for a homomorphism $\chi$. Suppose that $F(pmq) = \pm\chi(m)$ with a fixed sign, and put $\chi'(m) = \chi(p^{-1}mp)$. Then $F(m\cdot pq) = \pm\chi'(m)$. If $pq \in M$, then $f_0$ is $\chi'$ or $-\chi'$, and $F(1) = 1$ gives $f_0 = \chi'$. If $pq \notin M$, let $\nu_0$ be the function $\nu$ of $f_0$. Then $\nu(m) = \frac{1}{2}(\nu_0(m) + \chi'(m))$ for $m \in M$. Since $|\nu_0| \le 1$ and $\nu(m) \ne 0$, the sign of $\nu(m)$ is $\chi'(m)$, so $f_0 = \chi'$. In both cases $f_0$ is a homomorphism, a contradiction.
+
+Now consider the means $t_{ij}$ for $f = g = h = F$, for which $\sum s_{ij} = 0$. Suppose that some $s_{ij}$ is positive. As in Appendix~\ref{app:three}, we translate the three functions so that $s_{00} > 0$. Theorem~\ref{thm:three}, applied to their restrictions to $M$, gives an odd homomorphism $\psi$ as in Lemma~\ref{lem:eq}. An odd homomorphism $\varphi$ on $\Gamma$ whose correlation with one of the three functions exceeds $1/2$ in absolute value has $|u| > 1/2$ for $u = \E[F\varphi]$. By Lemma~\ref{lem:one}(1) with $t(F) = 1/2$, this implies $\sgn(u)u^2 \ge 1/2$, and $F$ would be near. So Lemma~\ref{lem:eq} applies, and one of the restrictions is $\psi$ or $-\psi$. This contradicts the preceding paragraph.
+
+Hence no $s_{ij}$ is positive, and all four means $t_{ij}$ equal $1/2$. In particular, $t(f_0) = 1/2$.
+\begin{itemize}[leftmargin=1.8em]
+\item Suppose that $f_0$ is not near. By induction $\nu_0$ has a zero, so Theorem~\ref{thm:six} describes $f_0$. The power $\gamma$ of $r$ at the positive end of the interval has $f_0(\gamma) = 1$ and $f_0(\gamma^{-1}) = -1$. This contradicts $F(\gamma^{-1}) = F(\gamma)$.
+\item Suppose that $f_0$ is near, and let $a$ be its correlation with an odd homomorphism $\psi$ on $M$ such that $|a| \ge 1/\sqrt{2}$. If $a < 0$, then Lemma~\ref{lem:one}(1) gives $t(f_0) < 1/2$, so $a > 0$. Let $\psi'$ and $\kappa$ be as in Case~1, and let $\beta$ and $\alpha$ be the correlations of $m \mapsto F(m\tau)$ and $m \mapsto F(\tau m)$ with $\psi$. Lemma~\ref{lem:one}(1) with $u = a$, applied to $t_{01} = 1/2$ and $t_{10} = 1/2$, gives $\beta^2 \ge 1/2$ and $\alpha^2 \ge 1/2$. Now $\alpha$ is also the correlation of $m \mapsto F(m\tau)$ with $\psi'$, so Lemma~\ref{lem:two} gives $\psi' = \psi$, and hence $\alpha = \beta$. If $\kappa = 1$, then $\psi$ extends to a homomorphism on $\Gamma$ whose correlation with $F$ is $(a + |\beta|)/2 \ge 1/\sqrt{2}$. So $F$ is near, a contradiction. If $\kappa = -1$, then the correlations with $\psi$ that belong to $t_{11}$ are $\beta, \beta, -a$. Lemma~\ref{lem:one}(1) with $u = \beta$ and $r = -a|\beta| < 0$ gives $t_{11} < 1/2$, a contradiction. \qed
+\end{itemize}
+
+\section{Two steps in the proof of Theorem~\ref{thm:six}}\label{app:crossing}
+
+We keep the notation of the proof of Theorem~\ref{thm:six} in Section~\ref{sec:single}.
+
+\subsection*{Proof of Lemma~\ref{lem:crossing}}
+
+Suppose that the lemma is false. Then
+\begin{equation}\label{eq:nocross}
+F(rg) = F(r^{-1}g) \quad \text{for every least } r.
+\end{equation}
+Let $r$ be a least element.
+
+\textup{(a)} \emph{For $s \in S$ we have $\nu(g^{-1}sg) = \nu(s)$.} It suffices to take $s = h \in H$. Suppose that $\nu(g^{-1}hg) = -1$. Since $\nu(rg) \ne 0$ by~\eqref{eq:comp}, $F(rhg) = F(rg\cdot g^{-1}hg) = -F(rg)$. On the other hand, $F((rh)^{-1}g) = F(h^{-1}r^{-1}g) = F(r^{-1}g) = F(rg)$. This contradicts~\eqref{eq:nocross} for the least element $rh$. Consequently,
+\begin{equation}\label{eq:shift}
+F(xsg) = \nu(s)F(xg) \qquad (s \in S,\; \nu(xg) \ne 0).
+\end{equation}
+
+\textup{(b)} \emph{The sets $Z$ and $r^{-1}Z$ are disjoint, $F(ry) = -F(y)$ for $y \in Z \cup r^{-1}Z$, and $F(ry) = F(y)$ for all other $y$.} If $y \in Z$, then $|\nu(ry)| = 1 - \mu \ne 0$ by~\eqref{eq:comp}, so $ry \notin Z$. This proves disjointness, and the last statement is the jump argument. Let $c = F(rg)F(g)$. By~\eqref{eq:shift}, $F(ry) = cF(y)$ for every $y = sg \in Z$. By~\eqref{eq:nocross}, the same holds with $r^{-1}$ in place of $r$ and the same $c$, so $F(ry) = cF(y)$ also if $ry \in Z$. If $c$ were $1$, then $F(ry) = F(y)$ for all $y$, and $\nu(r) = 1$. So $c = -1$.
+
+Let $p = |Z|/|\Gamma|$. Then $\mu = \nu(r) = 1 - 4p$. If $r$ and $q$ are least, then by~(b) $F(ry) \ne F(qy)$ only if $ry \in Z$ or $qy \in Z$. Hence
+\begin{equation}\label{eq:pair}
+\nu(rq^{-1}) = \E_y[F(ry)F(qy)] \ge 1 - 4p = \mu.
+\end{equation}
+
+\textup{(c)} \emph{We have $\mu > 0$.} If $\mu = 0$, then $\Gamma = S \cup Z$, and $ry \in Z$ for every $y \in S$. So for every $y$ one of $y$ and $ry$ lies in $Z$. By~(b), $F(ry) = -F(y)$ for all $y$, so $\nu(r) = -1$, a contradiction.
+
+\textup{(d)} \emph{We have $\nu(grg^{-1}) = -\mu$, and $zw^{-1}rw$ is least for every $w \in Z$.} By~\eqref{eq:comp}, used twice, $|\nu(grg^{-1})| = \mu$. Suppose that $q = grg^{-1}$ has $\nu(q) = \mu$. Then $q$ is least, and $F(gr) = F(qg) = -F(g)$ by~(b). Since $\nu(gr) \ne 0$, \eqref{eq:shift} and~(b) for $r^{-1}$ also give
+\[
+F(gr) = F(r^{-1}g^{-1}) = F(r^{-1}g^{-2}g) = \nu(g^2)F(r^{-1}g) = -\nu(g^2)F(g),
+\]
+so $\nu(g^2) = 1$. We compare $F(ry)F(gy)$ with $F(y)F(gy)$. By~(b), they are equal unless $y$ or $ry$ lies in $Z$, and then they are opposite.
+\begin{itemize}[leftmargin=1.8em]
+\item If $y = sg \in Z$, then $gy = g^2\cdot g^{-1}sg$, so $F(gy) = \nu(s)$ by~(a), and $F(y)F(gy) = F(g)$.
+\item If $ry = sg \in Z$, then $gy = gr^{-1}sg = q^{-1}\cdot g^2\cdot g^{-1}sg$. As $\nu(q^{-1}) = \mu > 0$, this gives $F(gy) = \nu(s)F(q^{-1}) = \nu(s)$. Since $F(y) = -F(ry) = -\nu(s)F(g)$, we get $F(y)F(gy) = -F(g)$.
+\end{itemize}
+The sets $Z$ and $r^{-1}Z$ have the same size, so the changes cancel in the average. Hence $\nu(gr^{-1}) = \E_y[F(ry)F(gy)] = \E_y[F(y)F(gy)] = \nu(g) = 0$. But $|\nu(gr^{-1})| = 1 - \mu \ne 0$ by~\eqref{eq:comp}. This contradiction shows that $\nu(grg^{-1}) = -\mu$. If $w \in Z$, then $w^{-1} \in Z = Sg$, so $\nu(w^{-1}rw) = \nu(grg^{-1}) = -\mu$, and $zw^{-1}rw$ is least.
+
+\textup{(e)} \emph{The least elements form the coset $rH = Hr$, and $r^2 \in H$.} Let $q$ be least. By~\eqref{eq:pair} and~(c), $\nu(rq^{-1}) \ge \mu > 0$. If $\nu(rq^{-1}) \ne 1$, then $rq^{-1}$ is least, so $\nu(grq^{-1}g^{-1}) = -\mu$ by~(d). But $zgrg^{-1}$ and $zgqg^{-1}$ are least by~(d), and~\eqref{eq:pair} for them gives $\nu(grq^{-1}g^{-1}) \ge \mu$. So $rq^{-1} \in H$ for every least $q$. With $q = r^{-1}$ this gives $r^2 \in H$, and with $q = rh$ it gives $rhr^{-1} \in H$ for all $h \in H$.
+
+\textup{(f)} \emph{A second level.} By~(e), $K = S \cup rS$ is a subgroup. By~(d) and~(e), $grg^{-1} \in rS$, so $g$ normalizes $K$. Let $B = Kg$. Since $g^2 \in S$ and $r^2 \in H$, we have $B = Z \cup r^{-1}Z$, $gK = B$, $gB = K$, and $rB = B$. By~(b), $F(ry) = -F(y)$ if $y \in B$, and $F(ry) = F(y)$ otherwise.
+
+The sets $K$ and $B$ each have $2|Z|$ elements, and $4p = 1 - \mu < 1$, so $K \cup B \ne \Gamma$. Choose $q \notin K \cup B$ such that $\nu(q)$ is the largest value of $|\nu|$ outside $K \cup B$. This is possible because multiplication by $z$ preserves $K$ and $B$. Then $\nu(q) < 1$. As $gq \notin K \cup B$ and $|\nu(gq)| = 1 - \nu(q)$, we have $\nu(q) \ge 1/2$. Likewise $\mu \ge 1/2$, because $|\nu(rg)| = 1 - \mu < 1$.
+
+If $y \notin B$, then $|\nu(y)| \ge 1 - \nu(q)$. For $y \in K$ this holds because $|\nu(y)| \in \{1, \mu\}$. For $y \notin K$ we have $gy \notin K \cup B$ and $|\nu(y)| = 1 - |\nu(gy)|$. So the jump argument, with $q$ in place of $r$, gives $F(qy) = F(y)$ whenever $y \notin B$ and $qy \notin B$.
+
+\textup{(g)} \emph{For every $x \notin K$ there is a sign $\varepsilon_x$ with $F(xy) = \varepsilon_x F(y)$ for all $y \in B$.} Since $B = Kg$, the sets $xB$ and $B$ are disjoint. In particular, $\nu(xy) \ne 0$ for $y \in B$. Put $\varepsilon_x = F(xg)F(g)$. For $y \in Z$ the claim follows from~\eqref{eq:shift}. Let $y \in B \setminus Z$, so $ry \in Z$. Then $F(xry) = \varepsilon_x F(ry) = -\varepsilon_x F(y)$, and we must show that $F(xry) = -F(xy)$.
+
+Put $v = xy$ and $t = zy^{-1}ry = z(ry)^{-1}r(ry)$. Then $v \notin B$, $t$ is least by~(d), and $xry = z^{-1}vt$, so $F(xry) = -F(vt)$. Suppose that $w = vt$ lies in $Z$. By~(d) and~(e), $w^{-1}rw \in tS$, and $t$ normalizes $S$, so $rv = w(w^{-1}rw)t^{-1} \in wS = Z$. Then $v \in r^{-1}Z \subseteq B$, which is false. So $\nu(vt) \ne 0$ and $\nu(v) \ne 0$, and the jump argument for $t^{-1}$ gives $F(vt) = F(t^{-1}v^{-1}) = F(v^{-1}) = F(v)$. Hence $F(xry) = -F(xy)$.
+
+\textup{(h)} \emph{Conclusion.} Neither $q$ nor $q^{-1}$ lies in $K$. Let $\varepsilon = \varepsilon_q$ and $\varepsilon' = \varepsilon_{q^{-1}}$. By~(g) and~(f), $F(qy)$ is $\varepsilon F(y)$ if $y \in B$, $\varepsilon' F(y)$ if $qy \in B$, and $F(y)$ otherwise. Multiplication by $r$ changes the sign of $F$ exactly on $B$. So $q$, $rq$, $qr$, or $rqr$ leaves $F$ unchanged, according as $(\varepsilon,\varepsilon')$ is $(1,1)$, $(1,-1)$, $(-1,1)$, or $(-1,-1)$. This element lies in $H \subseteq K$, so $q \in K$, a contradiction. \qed
+
+\subsection*{The quotient \texorpdfstring{$\Gamma/N$}{Gamma/N}}
+
+Let $r$ and $M$ be as at the end of the proof of Theorem~\ref{thm:six}. Thus $L = 2M$, $\Gamma = \langle r \rangle H$, and $r^k \in H$ if and only if $4M \mid k$.
+
+\emph{If $2 \le j \le 2M$, then $\nu(r^j) \ne \mu$.} We first show that $F(ry) \ne F(y)$ implies $F(r^j y) = F(ry)$. By the jump argument, $y \in Z$ or $ry \in Z$. If $y \in Z$ and $j < 2M$, this is~\eqref{eq:after}. If $y \in Z$ and $j = 2M$, then $F(r^{2M}y) = -F(y) = F(ry)$. If $ry \in Z$, then~\eqref{eq:after} gives $F(r^{j-1}\cdot ry) = -F(r^{-1}\cdot ry) = -F(y) = F(ry)$. Hence $F(y)F(r^j y) \le F(y)F(ry)$ for all $y$. If $\nu(r^j) = \mu = \nu(r)$, then equality holds for all $y$, so $r^{j-1} \in H$. This is impossible, because $0 < j-1 < 2M$.
+
+\emph{If $h \in H$, then $rhr^{-1} \in H$ or $rhr \in H$.} Since $\Gamma = H\langle r \rangle$, we have $rh \in Hr^k$ for some $k$ with $-2M < k \le 2M$. Then $\nu(r^{|k|}) = \nu(rh) = \mu$, so $|k| = 1$.
+
+\emph{The subgroup $N = \{h \in H : rhr^{-1} \in H\}$ is normal in $\Gamma$.} Let $n \in N$ and $n' = rnr^{-1} \in H$. If $rn'r^{-1} \notin H$, then $rn'r = r^2n$ lies in $H$, so $r^2 \in H$, which is false. Hence $rNr^{-1} = N$. For $h \in H$ and $n \in N$, the element $r(hnh^{-1})r^{-1}$ equals $(rhr^{-1})(rnr^{-1})(rhr^{-1})^{-1}$ and also $(rhr)(r^{-1}nr)(rhr)^{-1}$. One of these is a product of elements of $H$, so $hnh^{-1} \in N$. Since $\Gamma = \langle r \rangle H$, $N$ is normal.
+
+\emph{The function $F$ and the element $z$.} Since $N$ is normal and contained in $H$, $F$ is constant on cosets of $N$. We have $z \notin N$, because $\nu(z) = -1$. The element $zr^{2M}$ commutes with $r$, and $\nu(zr^{2M}) = 1$, so $zr^{2M} \in N$. As $z^2 = 1$, this gives $zN = r^{2M}N$. If $H = N$, then $\Gamma/N$ is cyclic of order $4M$, generated by $rN$.
+
+\emph{The dihedral case.} Let $H \ne N$. For $\rho, \rho' \in H \setminus N$ we have $r\rho r \in H$ and $r\rho'^{-1}r \in H$, so $r\rho\rho' r^{-1} = (r\rho r)(r\rho'^{-1}r)^{-1} \in H$. Hence $\rho\rho' \in N$. This shows that $|H:N| = 2$ and $\rho^2 \in N$. Moreover, $\rho r \rho^{-1}r = \rho(r\rho^{-1}r)$ lies in $H$, and so does its conjugate $r(\rho r \rho^{-1}r)r^{-1} = (r\rho r)\rho^{-1}$. Hence $\rho r \rho^{-1}r \in N$, that is, $\rho r \rho^{-1} \in r^{-1}N$. Finally, $r^k \in N$ if and only if $4M \mid k$, and no $\rho r^k$ lies in $N$, since otherwise $r^k \in H$, hence $r^k \in N$ and $\rho \in N$. So $\Gamma/N$ is dihedral of order $8M$ with rotation $rN$ and reflection $\rho N$, and $F(\rho r^k) = F(r^k)$ because $\rho \in H$.
+
+\section{The set \texorpdfstring{$V$}{V} in Step 1 is empty}\label{app:empty}
+
+We use the notation of Step~1 in Section~\ref{sec:tables}, and put $\eta = |V|/|G| < 0.39$. If exactly one of $x, y, xy$ lies in $V$, then $\sigma_i(x)\sigma_i(y) \ne \sigma_i(xy)$. This happens with probability at least $3(\eta - 2\eta^2)$, because any two of $x, y, xy$ are independent. Hence $3\eta - 6\eta^2 \le 1/4$, and $\eta < 0.39$ forces $\eta \le (3-\sqrt{3})/12 < 0.106$.
+
+Suppose that $\eta > 0$. Define a random odd function $F$ on $\Gamma$ by $F(g, \sigma_{i-1}(g)) = 1$ for $g \notin V$, and by independent fair choices of the lift with value $1$ for $g \in V$. If none of $x, y, xy$ lies in $V$, then $F(\tilde{x})F(\tilde{y})F(\tilde{x}\tilde{y}) = 1$ if and only if $\sigma_{i-1}(x)\sigma_{i-1}(y) = \sigma_{i-1}(xy)$. If exactly one of them lies in $V$, then $\sigma_{i-1}(x)\sigma_{i-1}(y) \ne \sigma_{i-1}(xy)$, but $F(\tilde{x})F(\tilde{y})F(\tilde{x}\tilde{y}) = -1$ only with probability $1/2$. At least two of them lie in $V$ with probability at most $3\eta^2$. The expected proportion of pairs with $F(\tilde{x})F(\tilde{y})F(\tilde{x}\tilde{y}) = -1$ is therefore at most
+\[
+\delta_{i-1} - \tfrac{1}{2}\cdot 3(\eta - 2\eta^2) + 3\eta^2 = \delta_{i-1} - \tfrac{3}{2}\eta(1 - 4\eta) < \tfrac{1}{4}.
+\]
+So some choice of $F$ has $t(F) > 1/2$. Theorem~\ref{thm:three} gives an odd homomorphism $\psi$ with $\E[F\psi]^2 > 1/2$ and $\E[F\psi]^3 > 0$, that is, $\E[F\psi] > 1/\sqrt{2}$. The kernel of $\psi$ contains exactly one lift of each $g \in G$, so it is the graph of a homomorphism $\varphi' : G \to T_{i-1}$. Since $F \ne \psi$ on less than $0.147$ of $\Gamma$, we get $\Pr[\sigma_{i-1} \ne \varphi'] < 0.147 + \eta < 0.26$. So $i-1$ is good, which contradicts the choice of $i$. \qed
+
+\section{The end of the proof of Theorem~\ref{thm:A}}\label{app:dihedral}
+
+We keep the notation of Step~2 in Section~\ref{sec:tables}.
+
+\subsection*{The cyclic case}
+
+By~\eqref{eq:powers}, the $2m$ cosets of $S$ are the sets $a^{*i}S$ with $-m < i \le m$. Hence $(G,*)/S$ is cyclic of order $2m$, and $a^{*2m} \in S$. Put $h = a^{-2m}a^{*2m} \in S$. The elements $a^{2m}$ and $a^{*2m}$ of $S$ act on $S$ in the same way, namely as the $2m$-th power of conjugation by $a$, so $h$ centralizes $S$. Also, $a$ commutes with $a^{2m}$ in $G$, hence also in $(G,*)$, and with $a^{*2m}$ in $(G,*)$. So $a$ commutes with $h$, and $h \in S \cap Z(G)$. Multiplying~\eqref{eq:powers} by $a^{*(\pm 2m)} = a^{\pm 2m}h^{\pm 1}$ gives~\eqref{eq:allpowers}. Therefore $(a^i s) * (a^j s') = a^{*(i+j)}(a^{-j}sa^j s') = (a^i s)(a^j s')\,h^{s_m(i+j)}$. Since the two tables differ, $h \ne 1$. This is~(C). \qed
+
+\subsection*{The dihedral case}
+
+By the criterion of Step~2, every pair $(b,y)$ passes, and so does $(a,ba)$. Hence $b * y = by$ for all $y \in G$, $b * b = b^2 \in S$, and $a * b * a = a * (ba) = aba = bs_0$ for some $s_0 \in S$.
+
+\emph{The element $h$.} By~\eqref{eq:powers}, the cosets $a^{*i}S$ with $-m < i \le m$ are distinct. So $aS$ has order $2m$ or $4m$ in the group $(G,*)/S$ of order $4m$. If the order were $4m$, this group would be cyclic, and $(aS)*(bS)*(aS) = bS$ would give $a^{*2} \in S$, which is impossible. Hence $a^{*2m} \in S$. The argument of the cyclic case, applied to $G_0$, shows that $h = a^{-2m}a^{*2m}$ lies in $S \cap Z(G_0)$ and that~\eqref{eq:allpowers} holds.
+
+\emph{Conjugation by $b$.} From $a * b * a = aba = bs_0$ we get $b^{-1}ab = s_0a^{-1}$ in $G$ and $b^{*(-1)} * a * b = s_0 * a^{*(-1)}$ in $(G,*)$. Define $U_i \in S$ for $i \in \Z$ by $U_0 = 1$ and $U_{i+1} = U_i(a^{-i}s_0a^i)$. Conjugation by $a$ on $S$ is the same in both groups, so by induction $(s_0a^{-1})^i = U_ia^{-i}$ in $G$ and $(s_0 * a^{*(-1)})^{*i} = U_i * a^{*(-i)}$ in $(G,*)$. For $i = 2m$ this gives
+\[
+b^{-1}a^{2m}b = U_{2m}a^{-2m} \qquad\text{and}\qquad b^{-1}(a^{2m}h)b = U_{2m}a^{-2m}h^{-1}.
+\]
+In the second equation we used that $a^{*2m} = a^{2m}h$ lies in $S$, where conjugation by $b$ is the same in both groups. Comparing the two gives $b^{-1}hb = h^{-1}$.
+
+\emph{The products.} Let $x = b^\varepsilon a^i s$ and $y = b^\eta a^j s'$ with $-m < i, j \le m$. Since $b * w = bw$ for all $w$, we have $x * y = b^\varepsilon((a^i s) * y)$. If $\eta = 0$, then $(a^i s) * y = (a^i s)y\,h^{s_m(i+j)}$ as in the cyclic case. If $\eta = 1$, let $s_2 = (ba^j)^{-1}s(ba^j) \in S$. In $(G,*)$ we have $a^{*i} * b = b * U_i * a^{*(-i)}$, so
+\[
+x * y = b^\varepsilon * b * U_i * a^{*(j-i)} * (s_2s') = b^\varepsilon b\,U_i\,a^{j-i}h^{s_m(j-i)}s_2s' = xy\,h^{s_m(j-i)}.
+\]
+Here we used~\eqref{eq:allpowers} with $-2m < j-i < 2m$, and the same computation in $G$ for the last step. This proves~(D). Since the two tables differ, $h \ne 1$. \qed
+
+\emph{Comparison with Dr\'apal's coordinates.} Put $\alpha = aS$, $\beta = bS$, and $\gamma = \beta\alpha$. In Theorem~4.1 of \emph{Cyclic and dihedral constructions of even order}, Dr\'apal writes the right factor in a coset $\alpha^j\gamma$, where the exponent of $h$ is $-s_m(i+j)$. After Lemma~4.2 of that paper, Dr\'apal passes to the cosets $\beta\alpha^j = \alpha^{1-j}\gamma$; the exponent $1-j$ again lies in $(-m, m]$. The exponent of $h$ becomes $-s_m(i+1-j) = s_m(j-i)$, as in~(D).
+
+\section{The constructions on $K_j$ as pairs \texorpdfstring{$(\theta,h)$}{(theta,h)}}\label{app:finite}
+
+Let $D_{4m}$ be the dihedral group of order $4m$ (the Klein four-group if $m = 1$) with a rotation $R$ of order $2m$ and a reflection $B$. We call a pair $(\theta, h)$ \emph{admissible} if $\theta : K_j \to D_{4m}$ is a homomorphism whose image contains $R$ and $h \ne 1$ is an element of $\ker\theta$ that commutes with every element that $\theta$ maps to a rotation and is inverted by every element that $\theta$ maps to a reflection.
+
+A construction on $K_j$ gives an admissible pair: $\theta$ has kernel $S$ and sends $a$ to $R$ and, in case~(D), $b$ to $B$. Conversely, $S = \ker\theta$, the coset $aS = \theta^{-1}(R)$, and, in case~(D), $bS = \theta^{-1}(B)$ are determined by $\theta$. The formulas in Theorem~\ref{thm:A} depend only on these cosets and on $h$, so the pair $(\theta, h)$ determines the new table.
+
+\end{appendices}
+
+\begin{thebibliography}{9}
+
+\bibitem{Drapal2000}
+A. Dr\'apal,
+\emph{Non-isomorphic $2$-groups coincide at most in three quarters of their multiplication tables},
+European J. Combin. \textbf{21} (2000), no.~3, 301--321.
+
+\bibitem{Drapal2002}
+A. Dr\'apal,
+\emph{On groups that differ in one of four squares},
+European J. Combin. \textbf{23} (2002), no.~8, 899--918.
+
+\bibitem{Drapal2003}
+A. Dr\'apal,
+\emph{Cyclic and dihedral constructions of even order},
+Comment. Math. Univ. Carolin. \textbf{44} (2003), no.~4, 593--614.
+
+\bibitem{Drapal2003StAndrews}
+A. Dr\'apal,
+\emph{On distances of $2$-groups and $3$-groups},
+in: \emph{Groups St Andrews 2001 in Oxford}, Vol.~I,
+London Math. Soc. Lecture Note Ser., vol.~304,
+Cambridge Univ. Press, Cambridge, 2003, pp.~143--149
+(preprint, Charles University, 2001).
+
+\bibitem{DrapalVojtechovsky2006}
+A. Dr\'apal and P. Vojt\v{e}chovsk\'y,
+\emph{Moufang loops that share associator and three quarters of their multiplication tables},
+Rocky Mountain J. Math. \textbf{36} (2006), no.~2, 425--455.
+
+\bibitem{DrapalZhukavets2003}
+A. Dr\'apal and N. Zhukavets,
+\emph{On multiplication tables of groups that agree on half of the columns and half of the rows},
+Glasgow Math. J. \textbf{45} (2003), no.~2, 293--308.
+\url{https://doi.org/10.1017/S0017089503001253}
+
+\bibitem{VojtechovskyWanless2012}
+P. Vojt\v{e}chovsk\'y and I. M. Wanless,
+\emph{Closest multiplication tables of groups},
+J. Algebra \textbf{353} (2012), no.~1, 261--285.
+
+\bibitem{Zhukavets2001}
+N. Zhukavets,
+\emph{On small distances of small $2$-groups},
+Comment. Math. Univ. Carolin. \textbf{42} (2001), no.~2, 247--257.
+
+\bibitem{Zhukavets2002}
+N. Zhukavets,
+\emph{Close $2$-groups},
+Ph.D.\ thesis, Charles University, Prague, 2002;
+abstract in Comment. Math. Univ. Carolin. \textbf{44} (2003), no.~4, 751.
+
+\end{thebibliography}
+
+\end{document}

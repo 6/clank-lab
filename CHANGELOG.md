@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## top-down-tree-closure v1 (December 31, 2026)
+
+- Gives an algorithm that decides whether a regular tree language is a Boolean combination of languages of deterministic top-down tree automata, as Bojańczyk asked in 2004.
+- Characterizes these languages by two conditions on a finite algebra. All results are checked in Lean from the definitions.
+- This work has not yet been reviewed by experts.
+
 ## kurokawa-gyros v1 (December 31, 2026)
 
 - The December 31, 2026 paper proves Kurokawa's 2007 conjecture that gyros with independent axes cannot move continuously through singular settings at constant total momentum.

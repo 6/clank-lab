@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdfauthor={Peter Graham},
+  pdftitle={Deciding Boolean combinations of deterministic top-down tree automata: an answer to a question of Bojańczyk}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Deciding Boolean combinations of deterministic top-down tree automata: an answer to a question of Bojańczyk}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In 2004, Bojańczyk asked whether it is decidable if a regular tree language is a Boolean combination of languages of deterministic top-down tree automata.
+Bojańczyk and Michalewski later conjectured that it is, and Löding and Thomas described the question as a major problem open for several decades.
+Building on Löding and Thomas's description of these languages by the set of states reached after the leaves, we give a decision procedure for all finite ranked alphabets.
+It tests two conditions on a finite algebra built from the minimal bottom-up automaton: identities for the maps along idempotent paths, and closure of certain sets of values under forming trees whose leaves, with their paths, occur in trees with values in the set.
+The proof combines a theorem of Le Saëc, Pin and Weil on stabilizers in finite semigroups with Simon's theorem on path congruences.
+All results, including these two theorems, are proved in Lean.
+
+This work has not yet been reviewed by experts.
+The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 68Q45, 68Q70, 20M35. \textit{arXiv subject:} cs.FL.
+
+\section{Introduction}
+Fix a finite ranked alphabet: finitely many symbols, each with a rank $k\ge0$. In a tree, a node with a symbol of rank $k$ has $k$ ordered children, so the leaves carry the symbols of rank $0$, the constants.
+A deterministic bottom-up tree automaton has a finite set $Q$ of states and a map $Q^k\to Q$ for each symbol of rank $k$. This gives every tree a value in $Q$, and the trees whose value is a final state form a regular tree language.
+
+A deterministic top-down tree automaton (DTDA) sends states from the root to the leaves, starting with a fixed state. The state and symbol at a node determine the state sent to each child, so the state arriving at a leaf depends only on the path leading there. A last transition reads the constant at the leaf, and the tree is accepted when all states reached after the leaves are final.
+Virágh~\cite{V} showed how to decide whether a regular tree language is recognized by a DTDA.
+These languages are not closed under union or complement, and Jurvanen~\cite{J} began the study of their Boolean closure.
+Bojańczyk~\cite[Section~2.7]{B} asked, for binary trees, whether membership in the closure is decidable.
+
+\begin{theorem}\label{thm:main}
+There is an algorithm that decides, for every finite ranked alphabet and every deterministic bottom-up tree automaton over it, whether the language of the automaton is a Boolean combination of languages of deterministic top-down tree automata.
+\end{theorem}
+
+Bojańczyk and Michalewski~\cite[Section~4.3]{BM} conjectured that membership is decidable, calling the languages in the closure path languages.
+Löding and Thomas~\cite{LT} called this ``a major problem, open now for several decades'' and solved it for Boolean combinations of $k$ languages when $k$ is given.
+For unranked forests, Bojańczyk, Straubing and Walukiewicz characterized the Boolean combinations of the conditions ``some path lies in $K$''~\cite[Theorem~5.3]{BSW} and ``at least $m$ paths lie in $K$''~\cite[Theorem~5.4]{BSW}, for regular word languages~$K$.
+The related questions in~\cite{B} and~\cite{BM} on aperiodic automata and on chain logic are not treated here.
+
+The algorithm rests on a criterion for finite algebras.
+Let $A$ be a finite set with finitely many binary operations, and consider binary trees whose inner nodes carry operations and whose leaves carry elements of $A$.
+Such a tree has a value in $A$.
+A \emph{path word} is a word over the letters $(f,L)$ and $(f,R)$, where $f$ is an operation. The path word of a leaf records the operation and the direction, left or right, at each step from the root to the leaf.
+Call $A$ \emph{path-definable} if there is a finite deterministic automaton on path words such that the value of a tree is determined by the set of pairs (state reached on the path word of a leaf, label of the leaf).
+For a letter $\gamma$ and $b\in A$ let $\theta_{\gamma,b}\colon A\to A$ be $x\mapsto f(x,b)$ if $\gamma=(f,L)$, and $x\mapsto f(b,x)$ if $\gamma=(f,R)$.
+We write composition of maps as a product, with the right factor applied first.
+For a path word $v=\gamma_1\cdots\gamma_n$ let $\Phi(v)$ be the set of all maps $\theta_{\gamma_1,b_1}\cdots\theta_{\gamma_n,b_n}$ with $b_1,\dots,b_n\in A$, and $\Phi(v)=\{\mathrm{id}\}$ for the empty word.
+Finally, let $B\subseteq A$. Say that a leaf of a tree is \emph{allowed} by $B$ if some tree with value in $B$ has a leaf with the same path word and the same label.
+Call $B$ \emph{path-closed} if every tree whose leaves are all allowed by $B$, possibly through different trees, has its value in $B$.
+
+\begin{theorem}\label{thm:criterion}
+A finite set $A$ with finitely many binary operations is path-definable if and only if
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[\textup{(S)}] for every nonempty path word $v$ with $\Phi(vv)=\Phi(v)$ and all $e,k,k'\in\Phi(v)$ we have $ekk=ek$ and $ekk'=ek'k$, and
+\item[\textup{(N)}] for every letter $\gamma$, all path words $v,w$ and all $M\in\Phi(v)$, $R\in\Phi(w)$, the set $\{b\in A: M\theta_{\gamma,b}R=M\}$ is empty or path-closed.
+\end{itemize}
+\end{theorem}
+
+Both conditions can be tested by finite searches.
+The sets $\Phi(v)$ are subsets of the finite set of maps $A\to A$, and $\Phi(vw)=\Phi(v)\Phi(w)$, so all of them are found by multiplying those of the letters.
+Whether $B$ allows a leaf with path word $u$ and label $a$ depends only on $\Phi(u)$ and $a$. The values of the trees whose leaves are all allowed are therefore found by a fixed-point search over the finitely many sets $\Phi(u)$.
+
+A deterministic bottom-up tree automaton is \emph{minimal} if every state is the value of a tree and any two states are separated by a context, a tree with one hole: with one of them in the hole the value of the context is final, with the other it is not.
+
+\begin{proposition}\label{prop:reduction}
+For an integer $r\ge0$, let $Q$ be the state set of a minimal deterministic bottom-up tree automaton whose symbols have rank at most $r+2$.
+Its language is a Boolean combination of languages of deterministic top-down tree automata if and only if $Q^{r+1}$ is path-definable with the following operations on $x=(x_0,\dots,x_r)$ and $y=(y_0,\dots,y_r)$: the operation $(x,y)\mapsto(x_0,y_0,\dots,y_{r-1})$ and, for each symbol $f$ of rank $k$, the operation sending $(x,y)$ to the vector whose entries are all equal to $f(x_0,\dots,x_{k-2},y_0)$ if $k\ge2$, to $f(y_0)$ if $k=1$, and to the state of $f$ if $k=0$.
+For $r=0$ the first operation is $(x,y)\mapsto x$.
+\end{proposition}
+
+Theorem~\ref{thm:main} follows by minimizing the given automaton.
+
+Now take one binary symbol and three constants $\mathtt c,\mathtt d,\mathtt e$.
+Löding and Thomas~\cite[Proposition~6]{LT} showed that the closure contains neither the trees with exactly one leaf~$\mathtt d$ nor those with some $\mathtt d$ to the left of some $\mathtt e$, and asked whether anything other than such counting and ordering excludes a language.
+On the states of the minimal automaton, the operation of the binary symbol violates $ekk=ek$ for the first language and $ekk'=ek'k$ for the second.
+Condition (N) is a further obstruction.
+
+\begin{proposition}\label{prop:example}
+On $\{0,1,2\}$ let $1\cdot1=1$, $2\cdot0=2\cdot2=2$, and let all other products be $0$.
+This operation satisfies \textup{(S)} but not \textup{(N)}. With one binary symbol for the product and three constants $0,1,2$, the set of trees with value $2$ is not a Boolean combination of languages of deterministic top-down tree automata.
+\end{proposition}
+
+These are the trees whose leftmost leaf is $2$ and in which no subtree branching off to the right of the leftmost path has only leaves~$1$.
+For $\gamma=(\,\cdot\,,L)$, $M=\theta_{\gamma,0}$ and $R=\mathrm{id}$ the set in (N) is $\{0,2\}$.
+It is not path-closed, because the two leaves of $1\cdot1=1$ occur in $1\cdot0=0$ and $0\cdot1=0$.
+
+\section{Idea of the proof}
+The subtree that branches off a path at one of its steps is the \emph{side tree} of that step, and its value is the \emph{side value}. The map $\theta_{\gamma,b}$ describes a step with letter $\gamma$ and side value~$b$.
+
+\textit{Necessity.}
+Suppose an automaton on path words shows that $A$ is path-definable.
+In (S) replace $v$ by a power that acts idempotently on its states. This does not change $\Phi(v)$.
+Trees realizing $ekk$ and $ek$ along this power, with the same label at the end, then have the same pairs of states and labels, as do trees realizing $ekk'$ and $ek'k$.
+
+For (N) let $B=\{b:M\theta_{\gamma,b}R=M\}$ contain an element $b_0$, and let $t$ be a tree whose leaves are all allowed by~$B$.
+Start with a path that realizes $M$ and continue it by copies of $\gamma w$ that realize $\theta_{\gamma,b}R$ with $b\in B$. The map along the path stays equal to~$M$.
+With $b=b_0$ in every copy, the states of the automaton after the copies become periodic.
+From then on add blocks of copies, each block one full period long, so that all blocks start and end in the same state. In a block every copy has side value $b_0$ at~$\gamma$, except the last, whose side tree there can be any tree with value in~$B$.
+For each leaf of $t$ add a block whose last side tree has value in $B$ and contains that leaf, with the same path word and label.
+One more block, now with last side tree $t$, creates no new pair of state and label.
+So it does not change the value either, whatever label ends the path. Hence $M\theta_{\gamma,b}R=M$ for the value $b$ of $t$, that is, $b\in B$.
+
+\textit{Sufficiency.}
+By a theorem of Le Saëc, Pin and Weil~\cite[Theorem~1.1]{LPW}, the finite semigroup of the sets $\Phi(v)$ is a quotient of a finite semigroup in which the right stabilizer $\{x:sx=s\}$ of every element $s$ satisfies $xx=x$ and $xyx=xy$.
+Its right Cayley graph, with an adjoined start state, is an automaton on path words.
+By (S), loops at each of its states act as commuting idempotents after any map leading there.
+Take as edges the transitions $(q,\gamma)$ together with a side value.
+By Simon's theorem on path congruences~\cite[Theorem~2.2]{P}, walks with the same endpoints and the same set of edges act alike after any map leading to their start.
+
+The main difficulty is that two trees with the same leaf data need not share any path along which their side values can be compared.
+We refine the automaton so that its state at a leaf also records the set of triples $(q,\gamma,\Phi(u))$ for which the path word of the leaf passes the state $q$, reads $\gamma$ and continues with~$u$. This set can be updated letter by letter, since $\Phi(u\delta)=\Phi(u)\Phi(\delta)$.
+Let $t$ and $t'$ have the same pairs of refined state and label, where the automaton may start in any state $q$. By induction on the size of $t$ we show that $t$ and $t'$ have the same value after every map leading to~$q$.
+
+Let $C$ be the strong component of~$q$.
+Some closed walk at $q$ contains all edges in $C$ that come from nodes of $t$ and the values of their side trees, and can be put before $t$ without changing the value obtained.
+By the recorded triples, each leaf of a side tree of $t'$ at a transition $(p,\gamma)$ in $C$ corresponds to a leaf with the same label in a side tree of $t$ at the same transition, and their path words have the same set $\Phi(u)$.
+By (N) the same walk can therefore take up the edges of $t'$ as well, without changing the value obtained from $t$ or from $t'$.
+If a node of $t$ or $t'$ has both children in $C$, then Simon's theorem now gives the claim.
+Otherwise the nodes of $t$ in $C$ form a single path. If it ends at a leaf, the claim follows in the same way.
+If not, the children of its last node are smaller trees outside $C$, and by induction they can be replaced one at a time by the children of a node of $t'$ with the same state and symbol.
+
+\textit{Reduction.}
+By~\cite[Proposition~5]{LT}, a language is in the closure exactly when membership of a tree is determined by the set of states that some DTDA reaches after the leaves.
+In Proposition~\ref{prop:reduction} the first operation collects the values of the children of a node and the others apply its symbol.
+By minimality, arbitrary elements of $Q$ may be used as leaf labels.
+
+\section{Formal verification}
+Theorem~\ref{thm:main} is the following statement in Lean~4, where \texttt{rk} gives the ranks of $s$ symbols.
+\begin{center}\small
+\begin{tabular}{@{}l@{}}
+\texttt{theorem Challenge.closure\_decidable (s : Nat) (rk : Fin s $\to$ Nat) (A : BottomUp rk) :}\\
+\texttt{\ \ decideClosure s rk A = true $\leftrightarrow$ BoolClosure A.lang}
+\end{tabular}
+\end{center}
+Here \texttt{BottomUp rk} consists of a number of states, a transition table and a set of final states.
+\texttt{BoolClosure} is the least class of tree languages that contains the languages of all DTDAs and is closed under complement, union and intersection.
+DTDAs are as in Section~1 and~\cite{LT}.
+Bojańczyk's binary trees are the case of two symbols, of ranks $0$ and $2$, for each label.
+The function \texttt{decideClosure} is defined by explicit finite searches and, unlike the proofs, does not depend on the axiom of choice.
+
+Theorem~\ref{thm:criterion} and Propositions~\ref{prop:reduction} and~\ref{prop:example} are \texttt{Challenge.criterion}, \texttt{Challenge.reduction} and \texttt{Challenge.example\_not\_closure}.
+In the reduction, \texttt{Minimal A} is minimality as defined in Section~1, and the elements of $Q^{r+1}$ are numbered by an arbitrary injective code.
+The remarks around Proposition~\ref{prop:example} are proved too: \texttt{Challenge.counting} and \texttt{Challenge.ordering} for the languages of Löding and Thomas, \texttt{Challenge.example\_lang} for the trees with value~$2$, and \texttt{Challenge.example\_set} for the set $\{0,2\}$.
+The theorems of Le Saëc, Pin and Weil and of Simon are proved as well, so nothing is assumed beyond the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The \href{https://github.com/6/clank-lab/tree/top-down-tree-closure-v1/results/top-down-tree-closure}{accompanying files} contain the definitions and proofs.
+The results of~\cite{LT} themselves were formalized independently in~\cite{F}.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{B} M.~Bojańczyk, \href{https://web.archive.org/web/2012/http://www.mimuw.edu.pl/~bojan/papers/phd.pdf}{\emph{Decidable Properties of Tree Languages}}, PhD thesis, Warsaw University, 2004.
+\bibitem{BM} M.~Bojańczyk and H.~Michalewski, Some connections between universal algebra and logics for trees, \href{https://arxiv.org/abs/1703.04736}{arXiv:1703.04736}, 2017.
+\bibitem{BSW} M.~Bojańczyk, H.~Straubing and I.~Walukiewicz, Wreath products of forest algebras, with applications to tree logics, \href{https://doi.org/10.2168/LMCS-8(3:19)2012}{\emph{Log.\ Methods Comput.\ Sci.} \textbf{8}(3:19) (2012), 1--39}.
+\bibitem{F} Google DeepMind, \href{https://github.com/google-deepmind/formal-papers-2024/tree/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2401.06596}{Lean formalization of arXiv:2401.06596}, formal-papers-2024, 2026.
+\bibitem{J} E.~Jurvanen, The Boolean closure of DR-recognizable tree languages, \href{https://cyber.bibl.u-szeged.hu/index.php/actcybern/article/view/3411}{\emph{Acta Cybernet.} \textbf{10} (1992), no.~4, 255--272}.
+\bibitem{LPW} B.~Le Saëc, J.-É. Pin and P.~Weil, Semigroups with idempotent stabilizers and applications to automata theory, \href{https://doi.org/10.1142/S0218196791000195}{\emph{Internat.\ J.\ Algebra Comput.} \textbf{1} (1991), no.~3, 291--314}.
+\bibitem{LT} C.~Löding and W.~Thomas, On the Boolean closure of deterministic top-down tree automata, \href{https://doi.org/10.1142/S0129054123480015}{\emph{Internat.\ J.\ Found.\ Comput.\ Sci.} \textbf{35} (2024), no.~1--2, 11--22}.
+\bibitem{P} J.-É. Pin, The influence of Imre Simon's work in the theory of automata, languages and semigroups, \href{https://doi.org/10.1007/s00233-019-09999-8}{\emph{Semigroup Forum} \textbf{98} (2019), 1--8}.
+\bibitem{V} J.~Virágh, Deterministic ascending tree automata~I, \href{https://cyber.bibl.u-szeged.hu/index.php/actcybern/article/view/3203}{\emph{Acta Cybernet.} \textbf{5} (1980), 33--42}.
+\end{thebibliography}
+\end{document}

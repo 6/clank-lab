@@ -13,6 +13,8 @@ The two inputs are public octal (base-eight) word listings, each taken from one 
 | `clobor.txt` | [CLOBOR.MSG, version 2](https://www.saildart.org/CLOBOR.MSG%5BCOM,LSP%5D2_blob) · [Internet Archive](https://web.archive.org/web/20240114235519id_/https://saildart.org/CLOBOR.MSG%5BCOM,LSP%5D2_blob) · [text rendering](https://r.jina.ai/https://www.saildart.org/CLOBOR.MSG%5BCOM,LSP%5D2_blob) | 34,783 | `30ca5ac522696cb462fc4c2109bd2d54684017b1eefef94aba72d4282b891cce` |
 | `clvali.txt` | [CLVALI.MSG, version 1](https://www.saildart.org/CLVALI.MSG%5BCOM,LSP%5D1_blob) · [Internet Archive](https://web.archive.org/web/20240115001232id_/https://saildart.org/CLVALI.MSG%5BCOM,LSP%5D1_blob) · [text rendering](https://r.jina.ai/https://www.saildart.org/CLVALI.MSG%5BCOM,LSP%5D1_blob) | 12,136 | `03b470fcace78ba1732871da6553a608984ef6433072d1981223585354f782da` |
 
+`offline.py` downloads nothing. It checks that the word counts, hashes, capture dates and offsets in `verify.py` match these notes. GitHub runs it when this folder changes, and runs `verify.py` only on request.
+
 ## Independent reading
 
 Find the listing heading and read the 12-digit octal words after it. Pack pairs as nine big-endian bytes. For a final unpaired word, append four zero bits. Hash these bytes, including the low bit of each source word. Then extract five characters per word by shifting right by 29, 22, 15, 8 and 1 bits and taking the low seven bits. Count from zero, including control characters and padding slots.

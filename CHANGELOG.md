@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## uppad-oracle v1 (January 1, 2027)
+
+- Bounds the sum of success probabilities over a collection of three-solution tables for every shared advice string, even with queries across tables. For 2mQ ≤ n the sum over m inputs is at most 2(h+1) for h bits of advice. Success requires a valid unique target and correct decoding on the same tape. Other tapes may violate the promise. Credits Beame et al., Section 5 and Lemma 18, for the deterministic background.
+- Proves in Lean the finite success bounds and both diagonalizations for reductions given as decision trees over oracle rows. Both oracle constructions take a prescribed sequence of row-query reductions.
+- This work has not yet been reviewed by experts.
+
 ## nbody-rank-threshold v1 (January 1, 2027)
 
 - Gives a sufficient dimension for almost sure global motion under inverse-square gravity for every number of bodies from three on.

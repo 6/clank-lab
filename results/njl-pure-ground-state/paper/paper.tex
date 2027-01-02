@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[title]{appendix}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={Peter Graham},pdftitle={An answer to Goto and Koma's question on pure ground states of a lattice Nambu–Jona-Lasinio model}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{An answer to Goto and Koma's question on pure ground states of a lattice Nambu--Jona-Lasinio model}
+\author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We answer a question of Goto and Koma by proving that their three-dimensional two-flavor lattice Nambu--Jona-Lasinio model has a pure infinite-volume ground state that breaks both flavor symmetry and parity. The result holds throughout their strong-coupling range $g>0$, $|\kappa|/g\le\alpha_0$. Every infinite-volume limit of their trial states is mixed, and every pure decomposition of such a limit gives positive weight to pure ground states with both order parameters positive. For existence we choose a pure component in which four spatial means exist and one is positive, then apply chiral and flavor rotations. To study a trial limit, we compare its images under products of these rotations with the limit itself and two small flavor rotations of it. Lean checks every numbered result from the fermion algebra and Hamiltonian, assuming only Goto and Koma's long-range order bound.
+
+This work has not yet been reviewed by experts. The proofs, Lean formalization, code and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
+\end{abstract}
+\medskip
+\noindent\textit{MSC 2020:} 82B10, 81T25, 81R40, 46L30. \textit{arXiv subject:} math.MP.
+
+\section{Introduction}
+Goto and Koma \cite[pp.~2, 8--10]{GK} constructed a ground state with two positive order parameters in a lattice Nambu--Jona-Lasinio model with two flavors and no Wilson term. One order parameter changes sign under a flavor rotation, the other under parity. As they point out, a mixture leaves open whether the two positive means occur in the same pure state. They write that ``we have not been able to prove that there exists an infinite-volume ground state that is pure and breaks both flavor symmetry and parity''. We prove that such pure ground states exist and occur with positive weight in every pure decomposition of their state.
+
+\subsection{The model}
+Let $\Lambda=\Lambda_L=(-L,L]^3\cap\Z^3$, and let $\Psi(x)$ be the eight-component fermion operator at $x$, with a flavor index in $\{u,d\}$ and four Dirac components. In $2\times2$ blocks, with $\sigma_r$ the Pauli matrices and $1$ the identity, the Dirac matrices $\alpha_r=\bigl(\begin{smallmatrix}0&\sigma_r\\\sigma_r&0\end{smallmatrix}\bigr)$ for $r=1,2,3$, $\gamma_0=\bigl(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\bigr)$ and $\gamma_5=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ act on the Dirac components. The Pauli matrices $\tau_1,\tau_2,\tau_3$ and $\tau_0=1$ act on flavor. For $j=0,1,2,3$ put
+\[
+S_j(x)=\Psi^\dagger(x)\gamma_0\tau_j\Psi(x),\qquad P_j(x)=\Psi^\dagger(x)\,i\gamma_0\gamma_5\tau_j\Psi(x).
+\]
+Goto and Koma denote these fields by $S^{(j)}, S_5^{(j)}$ for $j\ge1$ and $\Gamma^{(1)},\Gamma^{(2)}$ for $j=0$. They are even and self-adjoint. For $j=1,2$ we use $\norm{S_j(x)},\norm{P_j(x)}\le M=4$ (\texttt{order\_norm} in \texttt{Norms.lean}). Goto and Koma's Hamiltonian (2.2)--(2.4) is
+\begin{equation}\label{ham}
+H_L=\sum_{x\in\Lambda}\sum_{r=1}^{3}\Bigl(i\kappa\bigl[\Psi^\dagger(x)\alpha_r\Psi(y)-\Psi^\dagger(y)\alpha_r\Psi(x)\bigr]-g\sum_{j=0}^{3}\bigl[S_j(x)S_j(y)+P_j(x)P_j(y)\bigr]\Bigr),\quad y=x+e_r,
+\end{equation}
+with $\kappa$ real and $g>0$. The lattice is periodic, with an antiperiodic sign in the hopping term.
+
+The components of $\Psi(x)$, $x\in\Z^3$, satisfy the canonical anticommutation relations (CAR) and generate the $C^*$-algebra $\A$. A state $\omega$ on $\A$ is a positive linear functional with $\omega(1)=1$. The Hamiltonians $H_L$ define a strongly continuous dynamics $\beta_t$ on $\A$ (Lemma~\ref{dyn}). An element of $\A$ is \emph{local} if it is a polynomial in the components of $\Psi(x)$ and their adjoints at finitely many sites. For local $A$ let $[H,A]$ be the finite sum of the commutators with $A$ of the bond terms of \eqref{ham} on $\Z^3$ that meet these sites. A \emph{ground state} is a state $\omega$ on $\A$ with
+\begin{equation}\label{gs}
+\omega(A^*[H,A])\ge0\qquad\text{for every local }A .
+\end{equation}
+Lemma~\ref{lem:crit} deduces \eqref{gs} from a nonnegative generator of time translations in the Gelfand--Naimark--Segal (GNS) representation, as in \cite[Proposition~5.3.19]{BR2}. A state is \emph{pure} if it is an extreme point of the set of all states of $\A$. For a state $\phi$ and a field $F$ write
+\[
+m_F(\phi)=\lim_{n\to\infty}\frac1{|D_n|}\sum_{x\in D_n}\phi(F(x)),\qquad D_n=[-n,n]^3\cap\Z^3,
+\]
+when the limit exists. Our two order parameters are $m_{S_1}$ and $m_{P_2}$.
+
+Let $\rho_L$ be the normalized trace on the lowest eigenspace of $H_L$. Write $B_L$ and $C_L$ for the averages of $S_1$ and $P_2$ over $\Lambda_L$, respectively. Adapting an idea they credit to Horsch and von der Linden, Goto and Koma use the trial states
+\begin{equation}\label{trial}
+\eta_L(A)=\frac{\rho_L(X_LAX_L)}{\rho_L(X_L^2)},\qquad X_L=1+B_L+C_L .
+\end{equation}
+Their long-range order bound is
+\begin{equation}\label{gk}
+\rho_L(B_L^2)=\rho_L(C_L^2)>c_0
+\end{equation}
+with $c_0>0$ independent of $L$. For $|\kappa|/g\le\alpha_0$ they use \eqref{gk} to bound $\eta_L(B_L)$ and $\eta_L(C_L)$ away from zero uniformly in $L$. We extend both states $\rho_L,\eta_L$ to $\A$ with all modes outside $\Lambda_L$ empty.
+
+\subsection{Main result}
+
+A \emph{pure decomposition} of a state $\eta$ is a Borel probability measure $\mu$ on the state space of $\A$ for which $\mu$-almost every state is pure and $\int\phi(A)\,d\mu(\phi)=\eta(A)$ for all $A\in\A$.
+
+\begin{theorem}\label{thm:main}
+Let $\alpha_0>0$ be the constant of Goto and Koma's Theorem 4.1, let $g>0$ and $\kappa\in\mathbb R$ satisfy $|\kappa|/g\le\alpha_0$, and take as an input their bound \eqref{gk}, which is \cite[(4.1)]{GK}, for these $g$ and $\kappa$.
+\begin{enumerate}
+\item[(a)] There is a ground state $\psi$, pure on $\A$, for which $m_{S_1}(\psi)$ and $m_{P_2}(\psi)$ exist and are both strictly positive.
+\item[(b)] Let $\eta$ be any weak-$*$ limit of the trial states $\eta_L$ along a subsequence. Then $\eta$ is a ground state and is not pure. If $\mu$ is a pure decomposition of $\eta$, then the set of pure ground states $\phi$ for which $m_{S_1}(\phi)$ and $m_{P_2}(\phi)$ exist and are both strictly positive contains a Borel set of positive $\mu$-measure.
+\end{enumerate}
+\end{theorem}
+
+We use Goto and Koma's symmetry tests (Section~4 and Remark~4.2). The flavor rotation $\Psi\mapsto i\tau_2\Psi$ reverses $S_1$ since $\tau_2\tau_1\tau_2=-\tau_1$, and preserves each bond of \eqref{ham} (Section~\ref{sec:trial}). Under the fixed parity $\Psi(x)\mapsto\gamma_0\Psi(-x)$, $S_j(x)$ goes to $S_j(-x)$ and $P_j(x)$ to $-P_j(-x)$ since $\gamma_0(i\gamma_0\gamma_5)\gamma_0=-i\gamma_0\gamma_5$. The two minus signs cancel in each interaction, while $\gamma_0\alpha_r\gamma_0=-\alpha_r$ compensates for reversal of the hopping direction. Since $D_n=-D_n$, the rotation reverses $m_{S_1}$ and parity reverses $m_{P_2}$. Thus $\psi$ breaks both symmetries. This leaves open invariance under a chiral conjugate of parity or under translations.
+
+In their acknowledgments Goto and Koma credit Aoki with asking whether their methods could prove parity violation. Aoki, Boettcher and Gocksch \cite{ABG} found a phase breaking both symmetries in the large-$N$ limit of a related model with Wilson fermions. For a Heisenberg antiferromagnet, Koma \cite[Theorem~2.2 and Section~5.3]{Koma} assumed nonzero spontaneous magnetization in some infinite-volume ground state and used a pure decomposition to obtain a pure ground state with maximal staggered magnetization and a gapless excitation. Maximality there passes to almost every component. Here we know only positivity.
+
+\subsection{Idea of the proof}
+For part (a), Proposition~\ref{prop:means} gives a pure component of $\eta$ with $m_{S_1}>0$ in which the means of $S_1,S_2,P_1,P_2$ all exist. For each field separately we apply the pointwise ergodic theorem to the translation-invariant limit $\eta$. The exceptional set has measure zero in almost every component as well. Lemma~\ref{lem:orbit} uses three operations to make both desired means positive. A chiral rotation mixes $S_j$ with $P_j$, a flavor rotation mixes indices $1$ and $2$, and the flavor half turn $-i\tau_1$ reverses $P_2$ while fixing $S_1$.
+
+Part (b) says that every such decomposition gives positive measure to a Borel set of pure ground states with both means positive. Suppose almost no component has both means positive. For each $r>0$ we test whether both averages exceed $r$. By \eqref{tests} the expected test value tends to zero as the box grows, even after flavor rotations by $\pm t$ for $t>0$ sufficiently small for this $r$. Fix such a $t$. The multiplier $X_L$ and its two rotations combine to a nonzero multiple of the identity. This gives \eqref{three}, so the same limit holds for every fixed product of our rotations. Letting $r$ decrease to zero contradicts Lemma~\ref{lem:orbit}.
+
+\section{The trial states and their limits}\label{sec:trial}
+
+Throughout Sections \ref{sec:trial}--\ref{sec:decomp}, $g$ and $\kappa$ are as in Theorem~\ref{thm:main}.
+
+\paragraph{Symmetries.} For a unitary $8\times8$ matrix $U$ let $\sigma_U$ be the automorphism $\Psi(x)\mapsto U\Psi(x)$ for all $x$. It replaces the matrix $B$ of a bilinear $\Psi^\dagger B\Psi$ by $U^*BU$. Since $\gamma_0\gamma_5=-\gamma_5\gamma_0$, the choice $U=e^{i\theta\gamma_5}$ gives
+\begin{equation}\label{chiral}
+S_j\mapsto\cos(2\theta)\,S_j+\sin(2\theta)\,P_j,\qquad P_j\mapsto\cos(2\theta)\,P_j-\sin(2\theta)\,S_j .
+\end{equation}
+The choice $U=e^{it\tau_3/2}$, whose automorphism we write $\sigma_t$, gives
+\begin{equation}\label{flavor}
+S_1\mapsto\cos(t)\,S_1+\sin(t)\,S_2,\qquad S_2\mapsto\cos(t)\,S_2-\sin(t)\,S_1,
+\end{equation}
+the same formulas for $P_1,P_2$, and fixes $S_0,S_3,P_0,P_3$. The choice $U=e^{-i\pi\tau_j/2}=-i\tau_j$ with $j\in\{1,2,3\}$ fixes the fields with index $0$ or $j$ and changes the sign of the others. These matrices commute with every $\alpha_r$, and they act orthogonally on the fields in \eqref{ham}. Hence they fix every bond term, preserve $H_L$ and $\rho_L$, commute with $\beta_t$, and take ground states to ground states. In Lemmas~\ref{lem:dom} and~\ref{lem:three} and in \eqref{tests}, we use the group of symmetries generated by \eqref{chiral}, \eqref{flavor} and the three half turns $-i\tau_j$. This group preserves the span of $S_1,S_2,P_1,P_2$.
+
+\paragraph{The input in the form we use.} Put $K=1+2M=9$, so that $\norm{X_L}\le K$. The symmetry $-i\tau_3$ changes the signs of both $B_L$ and $C_L$, so $\rho_L(X_L^2)=1+\rho_L((B_L+C_L)^2)\ge1$, and only the terms of $X_LB_LX_L$ quadratic in the averages contribute to $\rho_L(X_LB_LX_L)$. The symmetry $-i\tau_1$ fixes $B_L$ and changes the sign of $C_L$, which removes the mixed terms. Therefore \eqref{gk} gives
+\begin{equation}\label{moment}
+\eta_L(B_L)=\frac{2\rho_L(B_L^2)}{\rho_L(X_L^2)}\ \ge\ \frac{2c_0}{K^2}.
+\end{equation}
+Translations of the torus, with a sign for a spinor that crosses the seam, preserve $H_L$, $X_L$ and $\rho_L$. Thus $\eta_L$ is invariant under these torus translations, so $\eta_L(S_1(0))=\eta_L(B_L)$.
+
+\paragraph{Infinite volume.} Fix a weak-$*$ limit $\eta$ of $\eta_L$ along a subsequence. After passing to a further subsequence, $\rho_L$ converges to a state $\rho$ as well. Both limits are translation invariant, $\rho$ is invariant under the symmetries above, and
+\begin{equation}\label{p}
+p:=\eta(S_1(0))\ge 2c_0/K^2>0 .
+\end{equation}
+
+\begin{lemma}\label{lem:dom}
+Let $\eta_L\to\eta$ and $\rho_L\to\rho$ weak-$*$ along a common subsequence. For every $A\ge0$ in $\A$ and every finite product $\sigma$ of the symmetries above, $\eta(\sigma(A))\le K^2\rho(A)$.
+\end{lemma}
+\begin{proof}
+Since $\rho\circ\sigma=\rho$, it suffices to take $\sigma$ trivial, and by density $A=D^2$ with $D\ge0$ local. The bilinears $S_1(x)$ and $P_2(x)$ are even, so they commute with $D$ outside its support, and $\norm{[D,X_L]}=O(|\Lambda_L|^{-1})$. Hence $X_LAX_L=(DX_L)^*(DX_L)$ differs in norm by $o(1)$ from $DX_L^2D\le K^2A$. Now apply $\rho_L$, use $\rho_L(X_L^2)\ge1$ and pass to the limit.
+\end{proof}
+
+\paragraph{Ground-state test.} We use a sufficient condition for \eqref{gs} that passes to almost every component of a decomposition. For $A\in\A$ and a continuous integrable function $f:\mathbb R\to\mathbb C$ put
+\[
+A_f=\int f(t)\beta_t(A)\,dt,\qquad \widehat f(E)=\int f(t)e^{itE}\,dt .
+\]
+Call $f$ a \emph{test function} if $\widehat f(E)=0$ for all $E\ge0$, and call a state $\omega$ \emph{tested} if $\omega(A_f^*A_f)=0$ for every $A\in\A$ and every test function $f$. Every tested state is a ground state (Lemma~\ref{lem:crit}).
+
+\begin{lemma}\label{lem:face}
+The set $\mathcal G$ of tested states is a weak-$*$ closed face of the state space of $\A$, and it contains $\rho$ and $\eta$.
+\end{lemma}
+\begin{proof}
+Each condition is the vanishing of a nonnegative weak-$*$ continuous affine function, so $\mathcal G$ is a closed face. In finite volume, $A_f^L=\int f(t)e^{itH_L}Ae^{-itH_L}\,dt$ has matrix elements $\widehat f(E-E_0)\langle v,Av_0\rangle=0$ from a lowest eigenvector $v_0$ to an eigenvector $v$ of energy $E\ge E_0$, so $\rho_L((A^L_f)^*A^L_f)=0$. For local $A$, Lemma~\ref{dyn} and dominated convergence give $A_f^L\to A_f$ in norm. Hence $\rho(A_f^*A_f)=0$, first for local $A$ and then for all $A$ by density. Lemma~\ref{lem:dom} gives $\eta(A_f^*A_f)\le K^2\rho(A_f^*A_f)=0$.
+\end{proof}
+
+\section{Existence}\label{sec:exist}
+
+\begin{proposition}\label{prop:means}
+Let $\eta$ be a weak-$*$ limit of $\eta_L$ along a subsequence, and let $\mu$ be a pure decomposition of $\eta$. Then $\mu$-almost every $\phi$ is a ground state for which
+\[
+v(\phi)=(a,b,c,d)=\bigl(m_{S_1}(\phi),m_{S_2}(\phi),m_{P_1}(\phi),m_{P_2}(\phi)\bigr)
+\]
+exists, and $\int a\,d\mu=p>0$.
+\end{proposition}
+\begin{proof}
+Each function $\phi\mapsto\phi(A_f^*A_f)$ is nonnegative with $\mu$-integral $\eta(A_f^*A_f)=0$, so it vanishes almost everywhere. The state space is second countable, so the open sets on which one of these functions is positive have a countable subfamily with the same union. Hence almost every $\phi$ is tested, and is a ground state by Lemma~\ref{lem:crit}.
+
+Fix $F\in\{S_1,S_2,P_1,P_2\}$. The translates $F(x)$ commute, and they generate an abelian algebra of continuous functions on their joint spectrum in $\Omega=[-M,M]^{\Z^3}$, with $F(x)$ the coordinate $z_x$. A state $\phi$ therefore gives a probability measure $\nu_\phi$ on $\Omega$. The barycenter identity extends from continuous functions to Borel sets, $\nu_\eta(E)=\int\nu_\phi(E)\,d\mu(\phi)$. The measure $\nu_\eta$ is invariant under translations, so by the pointwise ergodic theorem (Lemma~\ref{lem:ergodic}) the averages $u_n(z)=|D_n|^{-1}\sum_{x\in D_n}z_x$ converge $\nu_\eta$-almost everywhere. By the identity for the exceptional set, for almost every $\phi$ they converge $\nu_\phi$-almost everywhere. Then $|D_n|^{-1}\sum_{x\in D_n}\phi(F(x))=\int u_n\,d\nu_\phi$ converges by bounded convergence. Apply this to the four fields in turn. For $F=S_1$ the $\mu$-integral of these means is $p$ for every $n$, and bounded convergence gives $\int a\,d\mu=p$.
+\end{proof}
+
+\begin{lemma}\label{lem:orbit}
+Let $\phi$ be a state for which $v(\phi)=(a,b,c,d)$ exists, with $a>0$. Some finite product $\sigma$ of the chiral rotation \eqref{chiral} with $\theta=\pi/8$, the flavor rotations $\sigma_{\pm\pi/4}$ and the symmetry $-i\tau_1$ gives a state $\phi\circ\sigma$ whose four means exist, with $m_{S_1}>0$ and $m_{P_2}>0$.
+\end{lemma}
+\begin{proof}
+On $v$ the two rotations act by \eqref{chiral} and \eqref{flavor}, and the half turn $-i\tau_1$ sends $(a,b,c,d)$ to $(a,-b,c,-d)$. If $c=0$, the chiral rotation changes the first and third entries to $a/\sqrt2$ and $-a/\sqrt2$. So we may assume $a>0$ and $c\ne0$. If $d=0$, the flavor rotation by $\pm\pi/4$ changes the first entry to $(a\pm b)/\sqrt2$, which is positive for one of the signs, and the last entry to $\mp c/\sqrt2\ne0$. So we may assume $a>0$ and $d\ne0$. If $d<0$, apply $-i\tau_1$, which preserves the first entry and changes the sign of the last.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+Since $\A$ is separable, $\mathcal G$ is compact, convex and metrizable, and by Choquet's theorem \cite{Phelps} $\eta$ is the barycenter of a probability measure $\mu$ carried by the extreme points of $\mathcal G$. Because $\mathcal G$ is a face, these are pure states of $\A$, so $\mu$ is a pure decomposition of $\eta$. By Proposition~\ref{prop:means} the set of pure ground states $\phi$ for which $v(\phi)$ exists and $a>0$ has positive measure. Choose one, and let $\sigma$ be as in Lemma~\ref{lem:orbit}. Then $\psi=\phi\circ\sigma$ is pure, is a ground state because $\sigma$ is a symmetry, and has both means positive.
+\end{proof}
+
+\section{Every decomposition of the trial limit}\label{sec:decomp}
+
+Write $\eta_\sigma=\eta\circ\sigma$, and $\eta_{t}=\eta\circ\sigma_t$ for the flavor rotation \eqref{flavor}.
+
+\begin{lemma}\label{lem:three}
+Let $\eta$ be a weak-$*$ limit of $\eta_L$ along a subsequence, let $t\in\mathbb R$ and put $h=\cos t$. For every $A\ge0$ in $\A$ and every finite product $\sigma$ of the symmetries of Section~\ref{sec:trial},
+\begin{equation}\label{three}
+4(1-h)^2\,\eta_\sigma(A)\ \le\ (2+4h^2)\,K^4\,(\eta+\eta_t+\eta_{-t})(A).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $X_s=\sigma_s^{-1}(X_L)$ for $s\in\{0,t,-t\}$. By \eqref{flavor}, both $B_L$ and $C_L$ rotate with the same cosine, so $X_t+X_{-t}-2hX_0=2(1-h)$. Multiply by $A^{1/2}$ on the left. The Cauchy--Schwarz inequality for the coefficients $1,1,-2h$ in the seminorm $\rho_L(Y^*Y)^{1/2}$ gives
+\[
+4(1-h)^2\rho_L(A)\le(2+4h^2)\sum_{s}\rho_L(X_sAX_s)=(2+4h^2)\,\rho_L(X_L^2)\sum_s\eta_L(\sigma_s(A)).
+\]
+Use $\rho_L(X_L^2)\le K^2$, pass to the limit for local $A$, extend by density, and apply Lemma~\ref{lem:dom}.
+\end{proof}
+
+\begin{lemma}\label{lem:scalar}
+Let $\eta$ and $\mu$ be as in Proposition~\ref{prop:means}. For almost every $\phi$ and each $F\in\{S_1,S_2,P_1,P_2\}$, the mean $m_F(\phi)$ exists and the averages $M_{F,n}=|D_n|^{-1}\sum_{x\in D_n}F(x)$ converge strongly in the GNS representation $\pi_\phi$ to the scalar $m_F(\phi)$. Equivalently, $\phi\bigl(A^*(M_{F,n}-m_F(\phi))^2A\bigr)\to0$ for every $A\in\A$.
+\end{lemma}
+\begin{proof}
+For almost every $\phi$ the functions $u_n$ converge $\nu_\phi$-almost everywhere, and $\norm{\pi_\phi(M_{F,n}-M_{F,k})\Omega_\phi}^2=\int|u_n-u_k|^2\,d\nu_\phi\to0$. The commutator of $M_{F,n}$ with a fixed local observable tends to zero in norm, and $\norm{M_{F,n}}\le M$, so $\pi_\phi(M_{F,n})$ converges strongly on $\pi_\phi(\A)\Omega_\phi$ and hence everywhere. The limit commutes with $\pi_\phi(\A)$. Since $\phi$ is pure, the limit is a scalar, which is $m_F(\phi)$. The two forms agree because the $M_{F,n}$ are uniformly bounded.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+Lemmas~\ref{lem:face} and~\ref{lem:crit} show that $\eta$ is a ground state. Let $\mu$ be a pure decomposition of $\eta$, and let $v=(a,b,c,d)$ be as in Proposition~\ref{prop:means}. For $r\ge0$ let $f_r(x)=\max(x-r,0)$ and
+\[
+A_{n,r}=Z^*Z,\qquad Z=f_r(M_{P_2,n})\,f_r(M_{S_1,n}).
+\]
+Strong convergence of uniformly bounded self-adjoint operators is preserved by continuous functions and products. By Lemma~\ref{lem:scalar} and bounded convergence, for every $\sigma$ as in Lemma~\ref{lem:three},
+\begin{equation}\label{tests}
+\lim_{n\to\infty}\eta_\sigma(A_{n,r})=\int f_r(a^\sigma)^2f_r(d^\sigma)^2\,d\mu,
+\end{equation}
+where $(a^\sigma,b^\sigma,c^\sigma,d^\sigma)$ is the image of $v$ under the linear action of $\sigma$.
+
+Suppose that $\mu\{a>0\text{ and }d>0\}=0$. Given $r>0$, choose $t\in(0,\pi/2)$ with $M\sin t\le r$. If $a\le0$, then $a\cos t\pm b\sin t\le r$, and if $d\le0$, then $d\cos t\mp c\sin t\le r$. So by \eqref{tests} the three terms on the right of \eqref{three}, with $A=A_{n,r}$, tend to zero as $n\to\infty$. The coefficient on the left is positive and does not depend on $n$. Hence $f_r(a^\sigma)f_r(d^\sigma)=0$ almost everywhere, for each $\sigma$.
+
+Intersect these full-measure sets over $r=1,\frac12,\frac13,\dots$ and the countably many compositions $\sigma$ of the symmetries in Lemma~\ref{lem:orbit}. For almost every $\phi$, no such $\sigma$ makes both $a^\sigma$ and $d^\sigma$ positive. By Lemma~\ref{lem:orbit}, $a\le0$ almost everywhere, which contradicts $\int a\,d\mu=p>0$. So the set where $v$ exists and $a,d>0$ has positive measure. It is Borel, since $v$ is a limit of continuous functions, and almost every $\phi$ in it is a pure ground state. Removing a Borel null set proves the statement on decompositions.
+
+It remains to show that $\eta$ is not pure. If it were, Lemma~\ref{lem:scalar} would apply to the point mass at $\eta$, with $a=p$. Choose $t\in(0,\pi/2)$ with $p\cos t>M\sin t$ and put $A_n=f_0(-M_{S_1,n})^2$. The limits of $M_{S_1,n}$ in $\eta$ and $\eta_{\pm t}$ are $p$ and $p\cos t\pm b\sin t$, all positive, so the right side of \eqref{three} with $A=A_n$ tends to zero. For $\sigma=-i\tau_2$ the limit of $M_{S_1,n}$ in $\eta_\sigma$ is $-p$, so the left side tends to $4(1-h)^2p^2>0$, a contradiction.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Lean 4 with Mathlib \cite{Mathlib} checks every numbered result (Appendix~\ref{sec:table}). In Lean, $\A$ is generated by fermion operators on Fock space. Lean proves the CAR and defines the Hamiltonian \eqref{ham}, ground states \eqref{gs}, trial states \eqref{trial}, purity and pure decompositions as above.
+
+The only external input is $\rho_L(B_L^2)>c_0$ from \eqref{gk} for all sufficiently large $L$, with $\rho_L$ the zero-temperature Gibbs limit. Theorem~\ref{thm:main} in Lean assumes this throughout the stated range and uses it at $(\kappa,g)$. The theorem \texttt{not\_vacuous} gives a weak-$*$ convergent subsequence of trial states and a pure decomposition for every such limit. Only Lean's three standard axioms occur.
+
+The \href{https://github.com/6/clank-lab/tree/njl-pure-ground-state-v1/results/njl-pure-ground-state}{accompanying files} give proofs and checking instructions. Outside Lean are the proof of \eqref{gk}, the comparison with Goto and Koma's definitions, the symmetry tests after Theorem~\ref{thm:main} and the GNS argument in Lemma~\ref{lem:crit}. Lean proves that lemma directly.
+
+\begin{appendices}
+\section{Dynamics, ground states and the ergodic theorem}
+
+\begin{lemma}\label{dyn}
+For every $A\in\A$ and $t\in\mathbb R$, the limit $\beta_t(A)=\lim_{L\to\infty}e^{itH_L}Ae^{-itH_L}$ exists in norm. The $\beta_t$ form a strongly continuous one-parameter group of automorphisms of $\A$.
+\end{lemma}
+\begin{proof}
+Let $J$ bound the norm of each bond term in \eqref{ham}, and let $A$ be local with support of $s\ge1$ sites. Bond terms are even, so those disjoint from the support of a local operator commute with it. At most $6$ bonds meet each site, and each commutator adds at most one site. So the $n$-fold commutator of $H_L$ with $A$ has norm at most $\norm A(12J)^n\prod_{j=0}^{n-1}(s+j)$, and for fixed $n$ it does not depend on $L$ once $L$ is large. After division by $n!$ these bounds are summable against $|t|^n$ for $|t|<1/(12J)$. Thus $e^{itH_L}Ae^{-itH_L}$ converges in norm, uniformly on compact subsets of this interval, whose length does not depend on $s$. The maps are isometric, so convergence extends to all $A\in\A$, and composing finitely many of them gives all $t$, the group law and strong continuity.
+\end{proof}
+
+\begin{lemma}\label{lem:crit}
+Every tested state is a ground state.
+\end{lemma}
+\begin{proof}
+Let $\omega$ be tested, let $A\in\A$, and let $q(t)=\omega(\beta_t(A))$, a bounded continuous function. Schwartz functions $f$ with $\widehat f$ compactly supported in $(-\infty,0)$ are test functions, and for them $\abs{\int fq}^2=\abs{\omega(A_f)}^2\le\omega(A_f^*A_f)=0$ by the Cauchy--Schwarz inequality. Applying this to $A^*$ and taking complex conjugates gives $\int fq=0$ also for $\widehat f$ compactly supported in $(0,\infty)$. So the Fourier transform of the bounded function $q$ is supported at $0$, and $q$ is constant. Hence $\omega$ is invariant under $\beta_t$, and its GNS representation $\pi$, with vector $\Omega$, carries a strongly continuous unitary group with $e^{itG}\pi(A)\Omega=\pi(\beta_t(A))\Omega$. Now $\widehat f(G)\pi(A)\Omega=\pi(A_f)\Omega=0$ for all $A$ and all Schwartz $f$ with $\widehat f$ compactly supported in $(-\infty,0)$, so $G\ge0$. For local $A$ the series in the proof of Lemma~\ref{dyn} shows that $\beta_t(A)$ has derivative $i[H,A]$ at $t=0$ in norm. Therefore $G\pi(A)\Omega=\pi([H,A])\Omega$ and $\omega(A^*[H,A])=\langle\pi(A)\Omega,G\pi(A)\Omega\rangle\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:ergodic}
+Let $\nu$ be a translation-invariant probability measure on $\Omega=[-M,M]^{\Z^3}$. Then $u_n(z)=|D_n|^{-1}\sum_{x\in D_n}z_x$ converges for $\nu$-almost every $z$.
+\end{lemma}
+\begin{proof}
+Average over one coordinate direction at a time. Let $T_n$ be the average over the shifts by $-n,\dots,n$ in one direction. By Birkhoff's theorem for the shift and its inverse, $T_nw$ converges almost everywhere for each bounded Borel $w$, to a limit with the same integral. Suppose that the averages $v_n$ over $[-n,n]^j$ in the first $j$ directions converge almost everywhere to a bounded function $v$, and let $T_n$ act in the next direction. Put $w_N=\sup_{k\ge N}|v_k-v|$. For $n\ge N$ we have $|T_n(v_n-v)|\le T_nw_N$. The limits of $T_nw_N$ as $n\to\infty$ decrease in $N$ and have integrals $\int w_N\,d\nu\to0$, so $T_n(v_n-v)\to0$ almost everywhere. Since $T_nv$ converges, so does $T_nv_n$. Three steps give the claim.
+\end{proof}
+
+\newpage
+\section{The Lean theorems}\label{sec:table}
+
+These are the Lean theorems for the numbered results, in the namespace \texttt{NJL.Paper}. The input in the last column is $\rho_L(B_L^2)>c_0$ for all sufficiently large $L$, as in Section~\ref{sec:lean}.
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Lean theorem & Form in Lean\\
+\midrule
+Theorem \ref{thm:main}(a), (b) & \texttt{main\_a}, \texttt{main\_b} & \texttt{gk} assumes this input for $g>0$ and $|\kappa|/g\le\alpha_0$\\
+Lemma \ref{lem:dom} & \texttt{domination} & $A=D^*D$ and $K^2=81$\\
+Lemmas \ref{lem:face} and \ref{lem:crit} & \texttt{face} & one theorem for both\\
+Proposition \ref{prop:means} & \texttt{component\_means} & \texttt{order} assumes this input at one $(\kappa,g)$\\
+Lemma \ref{lem:orbit} & \texttt{orbit} & products are finite words in the four symmetries\\
+Lemma \ref{lem:three} & \texttt{three\_rotations} & $A=D^*D$ and $K^4=81^2$\\
+Lemma \ref{lem:scalar} & \texttt{scalar\_means} & the second form in the lemma\\
+Lemma \ref{dyn} & \texttt{evolution} & as stated\\
+Lemma \ref{lem:ergodic} & \texttt{ergodic} & as stated\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For Lemmas~\ref{lem:dom} and~\ref{lem:three}, Lean's \texttt{Product} also allows arbitrary rotations about $\tau_1$. Only the smaller group of Section~\ref{sec:trial} is used in \eqref{tests}. In the convention of \texttt{charge\_field} and \texttt{rot\_limit}, \texttt{rot} sends $\Psi$ to $e^{-itG}\Psi$ for generator $G$. Thus \texttt{flavour} at $t$ is $\sigma_{-t}$, which just interchanges the two angles in \eqref{three}. The move \texttt{tr} in \texttt{Move.auto} uses $G=\tau_1/2$ and $t=\pi$, giving $-i\tau_1$. The comment above \texttt{orbit} omits the minus sign. Both signs act alike on bilinears.
+\end{appendices}
+
+\begin{thebibliography}{9}
+\bibitem{ABG} S. Aoki, S. Boettcher and A. Gocksch, Spontaneous breaking of flavor symmetry and parity in the Nambu--Jona-Lasinio model with Wilson fermions, \emph{Phys. Lett. B} 331 (1994), 157--164. \url{https://doi.org/10.1016/0370-2693(94)90957-1}
+
+\bibitem{BR2} O. Bratteli and D. W. Robinson, \emph{Operator Algebras and Quantum Statistical Mechanics 2}, 2nd ed., Springer, Berlin, 1997. \url{https://doi.org/10.1007/978-3-662-03444-6}
+
+\bibitem{GK} Y. Goto and T. Koma, Violation of parity and flavor symmetries in a Nambu--Jona-Lasinio model, \emph{Rev. Math. Phys.} (2026), Paper No.~2650020. \url{https://doi.org/10.1142/S0129055X26500200}. Numbering and the quotation follow \href{https://arxiv.org/abs/2412.19244v3}{arXiv:2412.19244v3}.
+
+\bibitem{Koma} T. Koma, Maximum spontaneous magnetization and Nambu--Goldstone mode, preprint, 2017. \href{https://arxiv.org/abs/1712.09018v4}{arXiv:1712.09018v4}.
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. \url{https://doi.org/10.1145/3372885.3373824}
+
+\bibitem{Phelps} R. R. Phelps, \emph{Lectures on Choquet's Theorem}, 2nd ed., Lecture Notes in Mathematics 1757, Springer, Berlin, 2001. \url{https://doi.org/10.1007/b76887}
+\end{thebibliography}
+\end{document}

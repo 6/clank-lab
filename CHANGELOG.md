@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## top-down-tree-closure v2 (January 1, 2027)
+
+- Adds the full written proof of sufficiency.
+- Correction: Clarifies the sketch, decoder and Lean scope. The theorem and its checks are unchanged.
+
 ## six-seven-body-orbits v2 (January 1, 2027)
 
 - Adds Lean proofs for six bodies in d ≥ 10 and supporting results.

@@ -8,6 +8,7 @@ Zenodo records.
 
 - Adds the full written proof of sufficiency.
 - Correction: Clarifies the sketch, decoder and Lean scope. The theorem and its checks are unchanged.
+- Zenodo: [10.5281/zenodo.25885593](https://doi.org/10.5281/zenodo.25885593)
 
 ## six-seven-body-orbits v2 (January 1, 2027)
 

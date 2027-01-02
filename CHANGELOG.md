@@ -9,6 +9,7 @@ Zenodo records.
 - Adds an adaptive oracle bound.
 - Checks the transfer to explicit multitape programs in Lean, along with the earlier row bounds, both recurring-entry corollaries and the limiting ratio.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25893119](https://doi.org/10.5281/zenodo.25893119)
 
 ## six-seven-body-orbits v4 (January 2, 2027)
 

@@ -14,7 +14,7 @@ Checked in Lean from the definitions, for multitape machines with explicit oracl
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25888530](https://doi.org/10.5281/zenodo.25888530)
+Archived on Zenodo: [doi:10.5281/zenodo.25893119](https://doi.org/10.5281/zenodo.25893119)
 
 ## Abstract
 
@@ -50,6 +50,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{An oracle bound for multitape reductions to Unique-End-of-Line}},
   year = {2027},
   howpublished = {\url{https://github.com/6/clank-lab/tree/uppad-oracle-v2/results/uppad-oracle}},
-  doi = {10.5281/zenodo.25888530}
+  doi = {10.5281/zenodo.25893119}
 }
 ```

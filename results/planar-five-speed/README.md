@@ -10,6 +10,8 @@ Written proof, with selected estimates checked in Lean; not yet reviewed by expe
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25889121](https://doi.org/10.5281/zenodo.25889121)
+
 ## Abstract
 
 Fix five positive masses in the plane with pair potentials $-m_i m_j r^{-\alpha}$, $0<\alpha<1$, and a finite time $T>0$. In any fixed compact set of collision-free initial conditions in the center-of-mass frame, the Liouville volume of starts for which a body exceeds speed $W$ during its ordinary motion in $[-T,T]$ is $O(W^{-(1-\alpha)/36})$. The same bound holds uniformly for unnormalized coarea measure on the regular part of every energy, angular momentum or joint level (Theorem 1). This answers Question 2 in the AI-generated preprint sponsored by Ashish Bora. We adapt OpenAI's Newtonian argument by choosing a separation distance that controls both the torque before a cluster splits and the deflection afterwards (Sections 2.2–2.4). The proof is by hand, with selected estimates checked in Lean.
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{A power bound for extreme speeds of five planar bodies}},
   year = {2027},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/planar-five-speed-v1/results/planar-five-speed}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/planar-five-speed-v1/results/planar-five-speed}},
+  doi          = {10.5281/zenodo.25889121}
 }
 ```

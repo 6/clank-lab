@@ -1,11 +1,13 @@
 import Main.Assembly
+import Main.Crossings
 import Main.VisitGain
 import Main.EntryPowers
 import Binding.Tidal
 import Binding.Shell
 
 /- The full conclusion below depends on the four fields in
-   SixSeven.Estimates (Main/Assembly.lean). None is proved here. -/
+   SixSeven.Estimates (Main/Assembly.lean). The visits and crossings fields
+   are proved separately. The other two are hypotheses. -/
 open MeasureTheory
 
 namespace Challenge
@@ -71,3 +73,19 @@ end Challenge
 /-- info: 'SixSeven.Entry.S_power' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SixSeven.Entry.S_power
+
+/-- info: 'SixSeven.Flight.visits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SixSeven.Flight.visits
+
+/-- info: 'SixSeven.VolumeReduction.crossings' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SixSeven.VolumeReduction.crossings
+
+/-- info: 'SixSeven.Flight.departures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SixSeven.Flight.departures
+
+/-- info: 'SixSeven.Flight.departures_lifetime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SixSeven.Flight.departures_lifetime

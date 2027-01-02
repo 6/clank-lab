@@ -10,6 +10,8 @@ Written proof, with every numbered result checked in Lean from one cited bound; 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25887735](https://doi.org/10.5281/zenodo.25887735)
+
 ## Abstract
 
 We answer a question of Goto and Koma by proving that their three-dimensional two-flavor lattice Nambu–Jona-Lasinio model has a pure infinite-volume ground state that breaks both flavor symmetry and parity. The result holds throughout their strong-coupling range $g>0$, $|\kappa|/g\le\alpha_0$. Every infinite-volume limit of their trial states is mixed, and every pure decomposition of such a limit gives positive weight to pure ground states with both order parameters positive. For existence we choose a pure component in which four spatial means exist and one is positive, then apply chiral and flavor rotations. To study a trial limit, we compare its images under products of these rotations with the limit itself and two small flavor rotations of it. Lean checks every numbered result from the fermion algebra and Hamiltonian, assuming only Goto and Koma's long-range order bound.
@@ -47,6 +49,7 @@ Apache-2.0 (see the repository's LICENSE).
   author       = {Graham, Peter},
   title        = {{An answer to Goto and Koma's question on pure ground states of a lattice Nambu--Jona-Lasinio model}},
   year         = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/njl-pure-ground-state-v1/results/njl-pure-ground-state}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/njl-pure-ground-state-v1/results/njl-pure-ground-state}},
+  doi          = {10.5281/zenodo.25887735}
 }
 ```

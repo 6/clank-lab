@@ -1,28 +1,76 @@
 # Lean formalization
 
-A Lake package pinned to Lean 4.34.0 and Mathlib (revision in `lakefile.toml` and `lake-manifest.json`). `lake build` compiles every proof and checks with `#guard_msgs` that each statement in `Challenge.lean` uses only `propext`, `Classical.choice` and `Quot.sound`. The proof files contain no `sorry`, `axiom`, `native_decide` or `implemented_by`.
+The Lake project pins Lean 4.34.0 and Mathlib at revision
+`5ed2965256430c3649e86755f9576b54eca72435`. From this directory run
 
 ```sh
 lake exe cache get
 lake build
 ```
 
-## Modules
+The build treats warnings as errors. The proof uses only `propext`,
+`Classical.choice` and `Quot.sound`. The following command prints the
+type and axiom dependencies of the main conclusion.
 
-| File | Contents |
-| --- | --- |
-| `Separation.lean` | The solution condition `Sol`, the hard family `graph x k`, adaptive read trees `Probes`, attempts `Attempt` and their `success`, Lemmas 1 to 3 (`solution_exists`, `transfers`, `Attempt.protect`), Theorem 1 (`Attempt.average`), the stage construction and Theorem 2 (`exponential`), and Proposition 1 (`trial`, `matching`). It also contains a weaker bound for reductions to targets that may have no solution (`budget`, `low_success`, `deterministic`), which the paper does not use. |
-| `Ambiguity.lean` | The solution count of the hard family (`level`) and the general stage construction `Prefix.diagonal` used by `Pack.lean`. It also contains bounds for targets with a bounded odd number of solutions, which the paper does not use. |
-| `Advice.lean` | Views (`Batch.View`), the miss count and its two estimates (`Batch.half`, `Batch.tail`), and Theorem 3 (`Batch.simultaneous`). |
-| `Pack.lean` | The tables of one width packed into one block (`Batch.encode`, `Batch.extract`), advice programs (`Batch.Program`), the diagonalization (`Batch.common`, Theorem 4(i)) and the hard input for each advice string (`Batch.Program.small`, Theorem 4(ii)), behind Connecting step 2. |
-| `Challenge.lean` | Each statement of the paper restated with the library's definitions, with axiom checks. |
+```sh
+printf 'import SourceText\n#check BlackBox.universal\n#print axioms BlackBox.universal\n' | lake env lean --stdin
+```
 
-## Conventions
+## Where to start
 
-Lean's width index `b` is the paper's: block `b` has `2^(b+1)` vertices and `size b = 2^b - 1` matched pairs. A row is `(predecessor, successor)`, and `none` is the start. The hard family ranges over `Ω n`, pairs of permutations of `Fin (n+1)` and `Fin n`; `mass` counts the elements satisfying a predicate, so probability bounds appear multiplied out, without division. An `Attempt` has one fixed random tape; a `Machine` or `Program` has a finite uniform tape set `Fin (coins+1)` at each width.
+* [SourceText](SourceText.lean) defines acceptance on a binary input and
+  proves `BlackBox.universal`. The oracle precedes all choices of program,
+  advice, tapes and polynomial bounds. The negated condition `UniformAt`
+  requires a common law at each sufficiently large scale and a success
+  guarantee on each of its hard inputs. The law can vary across scales.
+* [Boundary](Boundary.lean) checks that different indices have distinct
+  source texts and that every nonself pointer on the hard inputs has a
+  matching inverse. It also combines the two conclusions for one oracle
+  on the actual inputs in `BlackBox.fixed_all` and the finite estimate
+  and its limit in `Challenge.ratio_all`.
+* [Fixed](Fixed.lean) gives the quantitative statement `BlackBox.fixed`
+  and bounds the interpreter clock. [Ordinary](Ordinary.lean) defines the
+  tapes, instructions and interpreter. [Capacity](Capacity.lean) gives
+  ordinary execution, bounds tape growth and eliminates a separate gate
+  limit. [FormatBB](FormatBB.lean) encodes and parses binary requests.
+* [Result](Result.lean) proves `BlackBox.boolean` for each binary transition
+  rule and a finite truncation inequality. [Obstruction](Obstruction.lean)
+  treats a related interface receiving source records. [Tape](Tape.lean)
+  handles the joint success event and frames the strings.
+  [Bridge](Bridge.lean), [Binary](Binary.lean) and [Gates](Gates.lean)
+  simulate the run, including both target pointer circuits.
+* [Records](Records.lean), [SyntaxBB](SyntaxBB.lean) and
+  [BitsOracle](BitsOracle.lean) give the source syntax, length, semantics
+  and the Boolean language. [Replay](Replay.lean) and [Direct](Direct.lean)
+  handle adaptive calls and the one-table bound. [Machine](Machine.lean)
+  compiles clocked programs to those trees.
+* [Tail](Tail.lean) restricts a test to the event of many successes.
+  [Freeze](Freeze.lean) and [Universal](Universal.lean) choose all scales
+  simultaneously. [SeparationBB](SeparationBB.lean) proves the library
+  bound and its converse. [Poly](Poly.lean) applies it to polynomial costs.
+
+## Row bounds from version 1
+
+[Separation](Separation.lean) defines a row as a predecessor and successor.
+At index `b` the graph has 2^(b+1) vertices, with `none` as start. A sample
+in `Ω n` is a pair of permutations, and `mass` counts samples. The proofs
+cover the one-call bound, guessing strategy and stage argument.
+[Ambiguity](Ambiguity.lean) counts solutions and generalizes the diagonal
+argument. [Advice](Advice.lean) proves the shared advice estimate.
+[Pack](Pack.lean) puts whole collections into oracle blocks.
+[Challenge](Challenge.lean) restates these claims with axiom checks.
+[Recurring](Recurring.lean) adds both recurring-entry corollaries, a finite
+estimate for the ratio and its limit with rational tolerances.
+
+Appendix K maps the paper's statements to declarations. The statements use
+the displayed machine definitions. The discussion of other conventions
+and prior results is in words.
 
 ## Independent kernel check
 
-An earlier version of these proofs stored the four query bounds of an attempt as separate fields. This version groups the same four propositions in `Attempt.costs`.
-
-For the earlier version, `lean4export` and the independent kernel `nanoda` checked the dependency closures of the main theorems. They covered 9,536 declarations for `Separation.lean` and 9,062 for `Ambiguity.lean`, `Advice.lean` and `Pack.lean`, with only the three standard axioms. Both Lean and `nanoda` rejected a deliberately incorrect proof. The commands above check the current version in Lean.
+For version 2 we used
+[lean4export](https://github.com/leanprover/lean4export/tree/076e8e57707e813375e8f9da8bf989799ace9680)
+and [Nanoda](https://github.com/robsimmons/nanoda_lib/tree/68d5ca9db226849b41a6fff59d796ff19d0a8840)
+to recheck 98 named declarations and their dependencies, 11,162 in all.
+Lean and Nanoda each rejected seven deliberately substituted proofs.
+The commands above replay the proof in Lean.

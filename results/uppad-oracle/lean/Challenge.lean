@@ -3,7 +3,7 @@ import Pack
 /-!
 # Headline statements
 
-Each theorem of the paper, restated with the definitions of `Separation.lean`
+Each original row theorem, restated with the definitions of `Separation.lean`
 and proved by the library theorem named in its body. `lake build` checks every
 statement and, through `#guard_msgs`, that each uses only Lean's three
 standard axioms.
@@ -84,7 +84,7 @@ theorem shared_advice {m b l p t d h : ℕ} {D C : Type} [Fintype D] [Fintype C]
         2 * ((h:ℚ)+1) :=
   Batch.simultaneous hb E T hc hq
 
-/-- Theorem 4(i), the diagonalization behind Connecting step 2: for every list of advice programs
+/-- Theorem 4(i), the diagonalization for recurring advice programs: for every list of advice programs
 there is one oracle in which each program meets a bad even width `b ≥ i`. -/
 theorem advice_oracle (E : ∀ k, Batch.Layout k) (M : ∀ _ : ℕ, ∀ k, Batch.Program k) :
     ∃ o : Oracle, ∀ i, ∃ b ≥ i, 0 < b ∧ b % 2 = 0 ∧ (M i b).bad (E b) o :=

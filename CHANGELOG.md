@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## uppad-oracle v2 (January 2, 2027)
+
+- Adds an adaptive oracle bound.
+- Checks the transfer to explicit multitape programs in Lean, along with the earlier row bounds, both recurring-entry corollaries and the limiting ratio.
+- This work has not yet been reviewed by experts.
+
 ## six-seven-body-orbits v4 (January 2, 2027)
 
 - Lean checks visits, charges and departures.

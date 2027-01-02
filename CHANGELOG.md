@@ -4,6 +4,10 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## six-seven-body-orbits v3 (January 1, 2027)
+
+- Seven bodies in d ≥ 7, with Lean for d ≥ 10.
+
 ## top-down-tree-closure v2 (January 1, 2027)
 
 - Adds the full written proof of sufficiency.

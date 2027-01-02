@@ -2,9 +2,9 @@ import TreeClosure.Procedure
 import TreeClosure.CriterionExamples
 
 /-!
-# The theorems of the paper, with every definition written out
+# The theorems of the paper and the definitions of trees, automata, languages and algebraic conditions
 
-This file repeats the definitions, so that it can be compared with the paper on its own. The statements are
+The decision function calls `DTD.decideClosure` in `TreeClosure.Procedure`, using the tests in `TreeClosure.Search`. The statements are
 `Challenge.closure_decidable` (Theorem 1), `Challenge.criterion` (Theorem 2), `Challenge.reduction` (Proposition 3)
 and `Challenge.example_not_closure` (Proposition 4), with remarks on the examples at the end. The proofs are in the folder `TreeClosure`. Only core Lean is used.
 -/

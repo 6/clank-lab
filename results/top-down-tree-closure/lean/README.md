@@ -4,7 +4,7 @@ With [elan](https://github.com/leanprover/elan) installed, run `lake build` in t
 
 ## Statements
 
-[Challenge.lean](Challenge.lean) repeats every definition and proves that it agrees with the one used in the proofs.
+[Challenge.lean](Challenge.lean) gives the definitions of trees, automata, languages and the algebraic conditions. Its `Challenge.decideClosure` calls `DTD.decideClosure` in [Procedure.lean](TreeClosure/Procedure.lean). The finite tests are in [Search.lean](TreeClosure/Search.lean).
 
 | Paper | Lean |
 | --- | --- |
@@ -21,7 +21,9 @@ With [elan](https://github.com/leanprover/elan) installed, run `lake build` in t
 
 The theorems use at most the axioms `propext`, `Classical.choice` and `Quot.sound`. The function `decideClosure` uses only `propext` and `Quot.sound`. The build stops if this changes.
 
-One thing is said only in words: that a function defined in this way is an algorithm.
+`Challenge.closure_decidable` proves that the Boolean answer is true exactly for membership in the closure. `DTD.decN_iff` proves that the derivative test decides (N), and `DTD.decCond_iff` verifies the combined test for (S) and (N). The paper explains in words why the explicit finite searches constitute an algorithm. The optional calculation of the exact sets of attainable values at the end of Appendix D has a written proof only. No Lean result depends on it.
+
+In `Challenge.reduction` the encoding `enc` has a total decoder `dec`. The hypothesis `hed` says `dec (enc v) = v` for every vector `v`. If there are no states, there are no vectors of positive length, so there can be no codes. Otherwise any vector can serve for an unused code.
 
 ## Proofs
 

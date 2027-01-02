@@ -1,7 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,array}
+\usepackage[title]{appendix}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{
   pdfauthor={Peter Graham},
@@ -15,12 +16,12 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-In 2004, Bojańczyk asked whether it is decidable if a regular tree language is a Boolean combination of languages of deterministic top-down tree automata.
-Bojańczyk and Michalewski later conjectured that it is, and Löding and Thomas described the question as a major problem open for several decades.
-Building on Löding and Thomas's description of these languages by the set of states reached after the leaves, we give a decision procedure for all finite ranked alphabets.
-It tests two conditions on a finite algebra built from the minimal bottom-up automaton: identities for the maps along idempotent paths, and closure of certain sets of values under forming trees whose leaves, with their paths, occur in trees with values in the set.
+We decide whether a regular tree language is a finite Boolean combination of languages of deterministic top-down tree automata, answering a question Bojańczyk posed in 2004 for binary trees.
+Our algorithm settles the conjecture of Bojańczyk and Michalewski for every finite ranked alphabet without a prescribed bound on the number of languages.
+Using Löding and Thomas's characterization by sets of states reached after the leaves, we reduce the question to two tests on a finite algebra built from the minimal bottom-up automaton.
+One checks two identities for paths whose sets of maps are idempotent under composition, and the other checks closure under recombining labeled paths.
 The proof combines a theorem of Le Saëc, Pin and Weil on stabilizers in finite semigroups with Simon's theorem on path congruences.
-All results, including these two theorems, are proved in Lean.
+Lean verifies the four numbered results, these two theorems and the correctness of the decision procedure using derivatives.
 
 This work has not yet been reviewed by experts.
 The proofs, Lean formalization, computations, code and text were produced by AI models from OpenAI and Anthropic, working under the author's direction.
@@ -29,32 +30,39 @@ The proofs, Lean formalization, computations, code and text were produced by AI 
 \noindent\textit{MSC 2020:} 68Q45, 68Q70, 20M35. \textit{arXiv subject:} cs.FL.
 
 \section{Introduction}
-Fix a finite ranked alphabet: finitely many symbols, each with a rank $k\ge0$. In a tree, a node with a symbol of rank $k$ has $k$ ordered children, so the leaves carry the symbols of rank $0$, the constants.
+We consider finite ordered trees over a finite ranked alphabet. A node labeled by a symbol of rank $k$ has $k$ children. The symbols of rank zero are called constants.
 A deterministic bottom-up tree automaton has a finite set $Q$ of states and a map $Q^k\to Q$ for each symbol of rank $k$. This gives every tree a value in $Q$, and the trees whose value is a final state form a regular tree language.
 
-A deterministic top-down tree automaton (DTDA) sends states from the root to the leaves, starting with a fixed state. The state and symbol at a node determine the state sent to each child, so the state arriving at a leaf depends only on the path leading there. A last transition reads the constant at the leaf, and the tree is accepted when all states reached after the leaves are final.
-Virágh~\cite{V} showed how to decide whether a regular tree language is recognized by a DTDA.
-These languages are not closed under union or complement, and Jurvanen~\cite{J} began the study of their Boolean closure.
-Bojańczyk~\cite[Section~2.7]{B} asked, for binary trees, whether membership in the closure is decidable.
+A deterministic top-down tree automaton (DTDA) has finitely many states and starts in a fixed state at the root. The state and symbol at a node determine the state sent to each child, so the state arriving at a leaf depends only on the path leading there. A last transition reads the constant at the leaf, and the tree is accepted when all states reached after the leaves are final.
+Virágh~\cite[Corollary~3.7]{V} showed how to decide whether a regular tree language is recognized by a DTDA.
+In general, DTDA languages are closed under neither union nor complement. Their Boolean closure consists of the languages obtained by finitely many unions, intersections and complements. Jurvanen~\cite[Theorem~3.6]{J} proved a variety theorem for this closure under her alphabet convention.
+For binary trees, Bojańczyk~\cite[Lemma~2.4.8 and Section~2.7]{B} characterized the closure by wordsum automata and asked whether membership is decidable.
 
 \begin{theorem}\label{thm:main}
 There is an algorithm that decides, for every finite ranked alphabet and every deterministic bottom-up tree automaton over it, whether the language of the automaton is a Boolean combination of languages of deterministic top-down tree automata.
 \end{theorem}
 
-Bojańczyk and Michalewski~\cite[Section~4.3]{BM} conjectured that membership is decidable, calling the languages in the closure path languages.
-Löding and Thomas~\cite{LT} called this ``a major problem, open now for several decades'' and solved it for Boolean combinations of $k$ languages when $k$ is given.
-For unranked forests, Bojańczyk, Straubing and Walukiewicz characterized the Boolean combinations of the conditions ``some path lies in $K$''~\cite[Theorem~5.3]{BSW} and ``at least $m$ paths lie in $K$''~\cite[Theorem~5.4]{BSW}, for regular word languages~$K$.
-The related questions in~\cite{B} and~\cite{BM} on aperiodic automata and on chain logic are not treated here.
+Bojańczyk and Michalewski~\cite[Section~4.3 and Theorem~5.5]{BM} called the languages in the closure path languages. They proved that these are exactly the languages recognized by some matrix power of the two-element meet-semilattice and conjectured decidability.
+Löding and Thomas~\cite[Propositions~5 and~6 and Theorem~9]{LT} called this ``a major problem, open now for several decades'' and solved it for Boolean combinations of $k$ languages when $k$ is given.
+For unranked forests, Bojańczyk, Straubing and Walukiewicz~\cite[Theorems~5.3 and~5.4]{BSW} characterized two classes of Boolean combinations. One uses tests for some node whose root-to-node label word belongs to a regular language $K$. The other tests for at least $m$ such nodes, counting distinct nodes even when their words agree.
+We leave aside the questions about aperiodic automata and chain logic.
 
-The algorithm rests on a criterion for finite algebras.
+Löding and Thomas showed that a language is in the closure exactly when membership is determined by the set of states some DTDA reaches after the leaves.
+Equivalently, record at each leaf the pair consisting of the state before the last transition and the constant read there. For a minimal bottom-up automaton recognizing the language, these sets of pairs, one for each possible starting state of the top-down reader, determine the tree's bottom-up state (Appendix~\ref{app:sets}).
+
+Proposition~\ref{prop:reduction} reduces membership in the closure to recovering the value of a binary tree from its leaf data.
 Let $A$ be a finite set with finitely many binary operations, and consider binary trees whose inner nodes carry operations and whose leaves carry elements of $A$.
 Such a tree has a value in $A$.
 A \emph{path word} is a word over the letters $(f,L)$ and $(f,R)$, where $f$ is an operation. The path word of a leaf records the operation and the direction, left or right, at each step from the root to the leaf.
 Call $A$ \emph{path-definable} if there is a finite deterministic automaton on path words such that the value of a tree is determined by the set of pairs (state reached on the path word of a leaf, label of the leaf).
-For a letter $\gamma$ and $b\in A$ let $\theta_{\gamma,b}\colon A\to A$ be $x\mapsto f(x,b)$ if $\gamma=(f,L)$, and $x\mapsto f(b,x)$ if $\gamma=(f,R)$.
+
+At each step the subtree branching off the path is the \emph{side tree}, and its value is the \emph{side value}. The map $\theta_{\gamma,b}$ takes the value below the step $\gamma$ to the value above it when the side value is $b$.
+For $\gamma$ a letter and $b\in A$ let $\theta_{\gamma,b}\colon A\to A$ be $x\mapsto f(x,b)$ if $\gamma=(f,L)$, and $x\mapsto f(b,x)$ if $\gamma=(f,R)$.
 We write composition of maps as a product, with the right factor applied first.
 For a path word $v=\gamma_1\cdots\gamma_n$ let $\Phi(v)$ be the set of all maps $\theta_{\gamma_1,b_1}\cdots\theta_{\gamma_n,b_n}$ with $b_1,\dots,b_n\in A$, and $\Phi(v)=\{\mathrm{id}\}$ for the empty word.
-Finally, let $B\subseteq A$. Say that a leaf of a tree is \emph{allowed} by $B$ if some tree with value in $B$ has a leaf with the same path word and the same label.
+Thus $\Phi(v)$ consists of the maps from the value at the end of $v$ to the root value as the side values vary.
+
+Let $B\subseteq A$. Say that a leaf of a tree is \emph{allowed} by $B$ if some tree with value in $B$ has a leaf with the same path word and the same label.
 Call $B$ \emph{path-closed} if every tree whose leaves are all allowed by $B$, possibly through different trees, has its value in $B$.
 
 \begin{theorem}\label{thm:criterion}
@@ -66,10 +74,11 @@ A finite set $A$ with finitely many binary operations is path-definable if and o
 \end{theorem}
 
 Both conditions can be tested by finite searches.
-The sets $\Phi(v)$ are subsets of the finite set of maps $A\to A$, and $\Phi(vw)=\Phi(v)\Phi(w)$, so all of them are found by multiplying those of the letters.
-Whether $B$ allows a leaf with path word $u$ and label $a$ depends only on $\Phi(u)$ and $a$. The values of the trees whose leaves are all allowed are therefore found by a fixed-point search over the finitely many sets $\Phi(u)$.
+The sets $\Phi(v)$ are subsets of the finite set of maps $A\to A$, and $\Phi(vw)=\Phi(v)\Phi(w)$, so all of them are found by multiplying letter sets, including the empty product.
+A leaf $(u,a)$ is allowed by $B$ precisely when $g(a)\in B$ for some $g\in\Phi(u)$. To test path-closure we close a family of sets starting with $B$ under derivatives, one for each letter, and check a local condition on every member (Appendix~\ref{app:decide}).
 
-A deterministic bottom-up tree automaton is \emph{minimal} if every state is the value of a tree and any two states are separated by a context, a tree with one hole: with one of them in the hole the value of the context is final, with the other it is not.
+A context is a tree with one hole. A bottom-up automaton is \emph{minimal} if every state is reached by a tree and for any two distinct states some context yields a final state for exactly one of them.
+In the next proposition the first operation $P$ collects child values and each $F_f$ applies the symbol $f$. For positive rank the right vector supplies the last argument and the left vector supplies all earlier ones. A constant ignores both vectors. Minimality lets us use arbitrary states as leaf labels.
 
 \begin{proposition}\label{prop:reduction}
 For an integer $r\ge0$, let $Q$ be the state set of a minimal deterministic bottom-up tree automaton whose symbols have rank at most $r+2$.
@@ -80,58 +89,52 @@ For $r=0$ the first operation is $(x,y)\mapsto x$.
 Theorem~\ref{thm:main} follows by minimizing the given automaton.
 
 Now take one binary symbol and three constants $\mathtt c,\mathtt d,\mathtt e$.
-Löding and Thomas~\cite[Proposition~6]{LT} showed that the closure contains neither the trees with exactly one leaf~$\mathtt d$ nor those with some $\mathtt d$ to the left of some $\mathtt e$, and asked whether anything other than such counting and ordering excludes a language.
-On the states of the minimal automaton, the operation of the binary symbol violates $ekk=ek$ for the first language and $ekk'=ek'k$ for the second.
-Condition (N) is a further obstruction.
+Löding and Thomas excluded two languages from the closure. For trees with exactly one leaf~$\mathtt d$, the binary operation of the minimal automaton violates the counting identity $ekk=ek$. For trees with some $\mathtt d$ to the left of some $\mathtt e$, the corresponding operation violates the order identity $ekk'=ek'k$.
+They asked whether anything besides counting and order excludes a language. Condition (N) is a further obstruction.
 
 \begin{proposition}\label{prop:example}
 On $\{0,1,2\}$ let $1\cdot1=1$, $2\cdot0=2\cdot2=2$, and let all other products be $0$.
 This operation satisfies \textup{(S)} but not \textup{(N)}. With one binary symbol for the product and three constants $0,1,2$, the set of trees with value $2$ is not a Boolean combination of languages of deterministic top-down tree automata.
 \end{proposition}
 
-These are the trees whose leftmost leaf is $2$ and in which no subtree branching off to the right of the leftmost path has only leaves~$1$.
+In these trees the leftmost leaf is $2$ and every right subtree branching off the leftmost path contains a leaf labeled $0$ or $2$.
 For $\gamma=(\,\cdot\,,L)$, $M=\theta_{\gamma,0}$ and $R=\mathrm{id}$ the set in (N) is $\{0,2\}$.
 It is not path-closed, because the two leaves of $1\cdot1=1$ occur in $1\cdot0=0$ and $0\cdot1=0$.
 
 \section{Idea of the proof}
-The subtree that branches off a path at one of its steps is the \emph{side tree} of that step, and its value is the \emph{side value}. The map $\theta_{\gamma,b}$ describes a step with letter $\gamma$ and side value~$b$.
+The complete proofs are in Appendices~\ref{app:nec}--\ref{app:ex}, with a guide to the Lean declarations in Appendix~\ref{app:guide}.
 
 \textit{Necessity.}
 Suppose an automaton on path words shows that $A$ is path-definable.
 In (S) replace $v$ by a power that acts idempotently on its states. This does not change $\Phi(v)$.
-Trees realizing $ekk$ and $ek$ along this power, with the same label at the end, then have the same pairs of states and labels, as do trees realizing $ekk'$ and $ek'k$.
+Fix contexts $E,K,K'$ with this common hole word inducing $e,k,k'$ respectively. After $E$ the state at the hole stays fixed through copies of $K$ and $K'$. For each $a$, $EKK[a]$ and $EK[a]$ give the same set of leaf pairs because the second $K$ repeats the first one's contributions. Likewise $EKK'[a]$ and $EK'K[a]$ give the same pairs in different orders. Equality of values gives (S).
 
 For (N) let $B=\{b:M\theta_{\gamma,b}R=M\}$ contain an element $b_0$, and let $t$ be a tree whose leaves are all allowed by~$B$.
-Start with a path that realizes $M$ and continue it by copies of $\gamma w$ that realize $\theta_{\gamma,b}R$ with $b\in B$. The map along the path stays equal to~$M$.
-With $b=b_0$ in every copy, the states of the automaton after the copies become periodic.
-From then on add blocks of copies, each block one full period long, so that all blocks start and end in the same state. In a block every copy has side value $b_0$ at~$\gamma$, except the last, whose side tree there can be any tree with value in~$B$.
-For each leaf of $t$ add a block whose last side tree has value in $B$ and contains that leaf, with the same path word and label.
+Fix contexts $P,H$ with hole words $v,w$ inducing $M,R$. After $P$ append copies of the same context, a step $\gamma$ with side leaf $b_0$ followed by the fixed $H$. The map after each copy stays equal to $M$.
+Once the state at the hole becomes periodic, add blocks one period long. Vary only the side tree at $\gamma$ in the last copy of each block. Each block returns to the same state, and keeps the map equal to $M$ whenever this side tree has value in $B$.
+For each leaf of $t$ add such a block using a side tree of value in $B$ that contains the leaf with the same path word and label.
 One more block, now with last side tree $t$, creates no new pair of state and label.
 So it does not change the value either, whatever label ends the path. Hence $M\theta_{\gamma,b}R=M$ for the value $b$ of $t$, that is, $b\in B$.
 
 \textit{Sufficiency.}
-By a theorem of Le Saëc, Pin and Weil~\cite[Theorem~1.1]{LPW}, the finite semigroup of the sets $\Phi(v)$ is a quotient of a finite semigroup in which the right stabilizer $\{x:sx=s\}$ of every element $s$ satisfies $xx=x$ and $xyx=xy$.
-Its right Cayley graph, with an adjoined start state, is an automaton on path words.
-By (S), loops at each of its states act as commuting idempotents after any map leading there.
-Take as edges the transitions $(q,\gamma)$ together with a side value.
-By Simon's theorem on path congruences~\cite[Theorem~2.2]{P}, walks with the same endpoints and the same set of edges act alike after any map leading to their start.
+By a theorem of Le Saëc, Pin and Weil~\cite[Theorem~1.1 and Section~6]{LPW}, the finite semigroup of the sets $\Phi(v)$ is a quotient of a finite semigroup in which the right stabilizer $\{x:sx=s\}$ of every element $s$ satisfies $xx=x$ and $xyx=xy$.
+For each letter $\gamma$ choose a preimage of $\Phi(\gamma)$ in this covering semigroup. Starting at a fresh identity, multiply on the right by these preimages to read a path word. A map $m$ \emph{leads to} a state $q$ if $m\in\Phi(v)$ for a word $v$ reaching $q$.
+
+In the proof we mark each transition $(p,\gamma)$ with the opposite child's value $b$ to obtain an edge acting by $\theta_{\gamma,b}$. The automaton reads only the letters. By (S), loops at each state act as commuting idempotents after any map leading there.
+By Simon's theorem on path congruences, as stated by Pin~\cite[Theorem~2.2]{P}, walks with the same endpoints and the same set of edges act alike after any map leading to their start. Le Saëc, Pin and Weil used this combination of the two theorems to prove McNaughton's theorem.
 
 The main difficulty is that two trees with the same leaf data need not share any path along which their side values can be compared.
 We refine the automaton so that its state at a leaf also records the set of triples $(q,\gamma,\Phi(u))$ for which the path word of the leaf passes the state $q$, reads $\gamma$ and continues with~$u$. This set can be updated letter by letter, since $\Phi(u\delta)=\Phi(u)\Phi(\delta)$.
 Let $t$ and $t'$ have the same pairs of refined state and label, where the automaton may start in any state $q$. By induction on the size of $t$ we show that $t$ and $t'$ have the same value after every map leading to~$q$.
 
-Let $C$ be the strong component of~$q$.
-Some closed walk at $q$ contains all edges in $C$ that come from nodes of $t$ and the values of their side trees, and can be put before $t$ without changing the value obtained.
-By the recorded triples, each leaf of a side tree of $t'$ at a transition $(p,\gamma)$ in $C$ corresponds to a leaf with the same label in a side tree of $t$ at the same transition, and their path words have the same set $\Phi(u)$.
-By (N) the same walk can therefore take up the edges of $t'$ as well, without changing the value obtained from $t$ or from $t'$.
+Fix a map $m$ leading to $q$. Each node carries the state reached on its path from $q$. Call a step internal if both endpoints lie in the strongly connected component $C$ of $q$.
+Fix a closed walk $\beta$ from $q$ covering all internal transitions, with marks chosen so that composing $m$ with its action gives $m$. We can extend $\beta$ by adding exactly the internal edges of $t$ to its edge set while preserving the value of $t$ after $m$.
+
+At any internal transition $(p,\gamma)$ of $t'$, each leaf of the side tree matches a leaf of a side tree at the same transition in $t$. The label agrees by the leaf data, and the recorded triple for the opposite step gives the same $\Phi$-set for the two paths inside the side trees.
+By (N) we can therefore add the internal edges of $t'$ without changing the action of the walk after $m$. Reversing the roles of the trees with the same initial $\beta$ gives two walks with the same edge set. By Simon's theorem they act alike after $m$, so one walk works for both trees.
 If a node of $t$ or $t'$ has both children in $C$, then Simon's theorem now gives the claim.
 Otherwise the nodes of $t$ in $C$ form a single path. If it ends at a leaf, the claim follows in the same way.
 If not, the children of its last node are smaller trees outside $C$, and by induction they can be replaced one at a time by the children of a node of $t'$ with the same state and symbol.
-
-\textit{Reduction.}
-By~\cite[Proposition~5]{LT}, a language is in the closure exactly when membership of a tree is determined by the set of states that some DTDA reaches after the leaves.
-In Proposition~\ref{prop:reduction} the first operation collects the values of the children of a node and the others apply its symbol.
-By minimality, arbitrary elements of $Q$ may be used as leaf labels.
 
 \section{Formal verification}
 Theorem~\ref{thm:main} is the following statement in Lean~4, where \texttt{rk} gives the ranks of $s$ symbols.
@@ -142,17 +145,16 @@ Theorem~\ref{thm:main} is the following statement in Lean~4, where \texttt{rk} g
 \end{tabular}
 \end{center}
 Here \texttt{BottomUp rk} consists of a number of states, a transition table and a set of final states.
-\texttt{BoolClosure} is the least class of tree languages that contains the languages of all DTDAs and is closed under complement, union and intersection.
-DTDAs are as in Section~1 and~\cite{LT}.
+\texttt{BoolClosure} denotes the Boolean closure of DTDA languages defined in Section~1.
 Bojańczyk's binary trees are the case of two symbols, of ranks $0$ and $2$, for each label.
-The function \texttt{decideClosure} is defined by explicit finite searches and, unlike the proofs, does not depend on the axiom of choice.
+The function \texttt{decideClosure} uses explicit finite searches, including the derivative test for (N) in Appendix~\ref{app:decide}. Lean proves this test correct. The function does not depend on the axiom of choice.
 
 Theorem~\ref{thm:criterion} and Propositions~\ref{prop:reduction} and~\ref{prop:example} are \texttt{Challenge.criterion}, \texttt{Challenge.reduction} and \texttt{Challenge.example\_not\_closure}.
-In the reduction, \texttt{Minimal A} is minimality as defined in Section~1, and the elements of $Q^{r+1}$ are numbered by an arbitrary injective code.
+In the reduction, \texttt{Minimal A} is minimality as defined in Section~1. The encoding of $Q^{r+1}$ comes with a total left inverse. When $Q$ is empty the code set must be empty too. Otherwise unused codes may decode to any vector.
 The remarks around Proposition~\ref{prop:example} are proved too: \texttt{Challenge.counting} and \texttt{Challenge.ordering} for the languages of Löding and Thomas, \texttt{Challenge.example\_lang} for the trees with value~$2$, and \texttt{Challenge.example\_set} for the set $\{0,2\}$.
 The theorems of Le Saëc, Pin and Weil and of Simon are proved as well, so nothing is assumed beyond the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
-The \href{https://github.com/6/clank-lab/tree/top-down-tree-closure-v1/results/top-down-tree-closure}{accompanying files} contain the definitions and proofs.
-The results of~\cite{LT} themselves were formalized independently in~\cite{F}.
+The accompanying files include the \href{https://github.com/6/clank-lab/tree/top-down-tree-closure-v2/results/top-down-tree-closure}{definitions, proofs and instructions for checking them}.
+Google DeepMind~\cite{F} independently formalized the results of Löding and Thomas.
 
 \begin{thebibliography}{9}
 \small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
@@ -162,8 +164,339 @@ The results of~\cite{LT} themselves were formalized independently in~\cite{F}.
 \bibitem{F} Google DeepMind, \href{https://github.com/google-deepmind/formal-papers-2024/tree/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2401.06596}{Lean formalization of arXiv:2401.06596}, formal-papers-2024, 2026.
 \bibitem{J} E.~Jurvanen, The Boolean closure of DR-recognizable tree languages, \href{https://cyber.bibl.u-szeged.hu/index.php/actcybern/article/view/3411}{\emph{Acta Cybernet.} \textbf{10} (1992), no.~4, 255--272}.
 \bibitem{LPW} B.~Le Saëc, J.-É. Pin and P.~Weil, Semigroups with idempotent stabilizers and applications to automata theory, \href{https://doi.org/10.1142/S0218196791000195}{\emph{Internat.\ J.\ Algebra Comput.} \textbf{1} (1991), no.~3, 291--314}.
-\bibitem{LT} C.~Löding and W.~Thomas, On the Boolean closure of deterministic top-down tree automata, \href{https://doi.org/10.1142/S0129054123480015}{\emph{Internat.\ J.\ Found.\ Comput.\ Sci.} \textbf{35} (2024), no.~1--2, 11--22}.
+\bibitem{LT} C.~Löding and W.~Thomas, On the Boolean closure of deterministic top-down tree automata, \href{https://doi.org/10.1142/S0129054123480015}{\emph{Internat.\ J.\ Found.\ Comput.\ Sci.} \textbf{35} (2024), no.~1--2, 11--22}. Numbering follows \href{https://arxiv.org/abs/2401.06596v1}{arXiv:2401.06596v1}.
 \bibitem{P} J.-É. Pin, The influence of Imre Simon's work in the theory of automata, languages and semigroups, \href{https://doi.org/10.1007/s00233-019-09999-8}{\emph{Semigroup Forum} \textbf{98} (2019), 1--8}.
 \bibitem{V} J.~Virágh, Deterministic ascending tree automata~I, \href{https://cyber.bibl.u-szeged.hu/index.php/actcybern/article/view/3203}{\emph{Acta Cybernet.} \textbf{5} (1980), 33--42}.
 \end{thebibliography}
+\clearpage
+\begin{appendices}
+\section{Proof of necessity in Theorem~\ref{thm:criterion}}\label{app:nec}
+
+Write $[t]$ for the value of a binary tree and use $a$ also for the one-leaf tree labeled $a$. If $A$ is empty there are no trees, (S) is vacuous and all the sets in (N) are empty. Henceforth suppose $A$ is nonempty.
+
+\paragraph{Contexts and leaves.}
+Write $K[t]$ for substitution in the hole of a context $K$, and $KH$ for substitution of $H$ in $K$. If the word from the root to the hole is $u$, the value of $K[t]$ is $m([t])$ for some $m\in\Phi(u)$. Indeed, reading down to the hole gives the factors of $m$ in order, the side trees supplying their side values. Conversely, each such factorization gives a context, using single leaves for the side trees. Cutting out a designated leaf and then putting it back proves the test
+\begin{equation}\label{eq:allowed}
+ (u,a)\text{ is allowed by }B
+ \quad\Longleftrightarrow\quad
+ g(a)\in B\text{ for some }g\in\Phi(u).
+\end{equation}
+
+Suppose a finite deterministic path automaton determines values as in Section~1. Write $p\cdot u$ for the state reached from $p$ on $u$. The leaf pairs of $K[t]$ read from $p$ are the union of the pairs from the side trees of $K$ and the pairs of $t$ read from $p\cdot u$. The first set depends only on $p$ and $K$. In particular, changing a side tree does not affect the state at the hole.
+
+\paragraph{Condition (S).}
+Let $v,e,k,k'$ be as in (S). Take $u=v^h$ with $h>0$ so that $u$ acts idempotently on the states. Such an $h$ exists since the powers of a transformation of a finite set are eventually periodic, and we may take a multiple of the period beyond the transient. Then $\Phi(u)=\Phi(v)$ by idempotence of this set. Choose contexts $E,K,K'$ with hole word $u$ inducing $e,k,k'$ respectively. From the initial state, after $E$ and after any further copies of $K$ or $K'$ the state at the hole is the same. Thus for every $a$ the two trees
+\[
+ EKK[a],\quad EK[a]
+\]
+give equal sets of leaf pairs, since the second $K$ only repeats contributions. Likewise $EKK'[a]$ and $EK'K[a]$ contribute the same sets in different orders. Equality of values for every $a$ gives both identities.
+
+\paragraph{Condition (N).}
+Fix $\gamma,v,w,M,R$ as in (N) and suppose $b_0\in B=\{b:M\theta_{\gamma,b}R=M\}$. Choose contexts $P,H$ for $M,R$ with hole words $v,w$. Let $D(s)$ take step $\gamma$ with side tree $s$ and continue to the hole by $H$. Put $D_0=D(b_0)$. After $P D_0^i$ for some $i\ge0$, the state at the hole returns to itself after $j>0$ more copies of $D_0$. Hence every block
+\[
+ K(s)=D_0^{j-1}D(s)
+\]
+returns this state to itself, whatever $s$ is. The context $P D_0^i$ induces $M$, and appending $K(s)$ keeps this map equal to $M$ whenever $[s]\in B$.
+
+Let every leaf of $t$ be allowed by $B$. For each leaf choose a tree $s$ of value in $B$ witnessing this, and append one $K(s)$ for each choice to $P D_0^i$, obtaining $J$. Compare $J[a]$ with $JK(t)[a]$. The fixed parts of $K(t)$ have already contributed their pairs since there was at least one leaf. Each leaf of $t$ contributes a pair already supplied by its witness, for all the variable side trees start in the same state. The final $a$ also sees the same state. Equality of the two values for every $a$ gives $M=M\theta_{\gamma,[t]}R$, as required.
+
+\section{Proof of sufficiency in Theorem~\ref{thm:criterion}}\label{app:suff}
+
+Assume (S) and (N). We first build an automaton for which walks can be compared by their sets of edges. We will keep two kinds of information separate. The automaton reads only path letters. In the proof we also mark each step of a walk with a side value, which can depend on the whole tree.
+
+\subsection{The two published theorems}\label{app:inputs}
+
+We use the following results, in the forms stated here.
+
+\paragraph{Le Saëc, Pin and Weil.}
+For every finite semigroup $S$ there are a finite semigroup $T$ and a surjective homomorphism $\pi:T\to S$ such that for each $s\in T$ the right stabilizer
+$\{x\in T:sx=s\}$ satisfies
+\[
+ x^2=x,\qquad xyx=xy
+\]
+for all $x,y$ in that stabilizer.
+
+\paragraph{Simon (as stated by Pin).}
+In a finite directed graph, a path congruence is an equivalence relation on walks that relates only walks with the same start and end, and is preserved under adjoining any common prefix and suffix for which the concatenations are defined. Suppose that for every two closed walks $U,V$ based at the same vertex,
+\[
+ UU\sim U,\qquad UV\sim VU.
+\]
+Then any two walks with the same start, the same end and the same set of edges are equivalent. Edges are distinguished even when parallel. We allow walks of length zero.
+
+\subsection{The automaton and its walks}\label{app:walks}
+
+Apply the first theorem to $S=\{\Phi(v):v\text{ a word}\}$ under setwise composition. For each letter $\gamma$ choose a lift in $T$ of $\Phi(\gamma)$. Let $h(v)$ be the product of the lifts along $v$, adjoining a fresh identity $1$ for $h(\varepsilon)$ and extending $\pi$ by $\pi(1)=\{\mathrm{id}\}$. Then $\pi(h(v))=\Phi(v)$ by multiplication. Our states are the reachable $h(v)$, with start $1$ and $q\cdot u=qh(u)$. Say that a map $m$ \emph{leads to} $q$ if $m\in\pi(q)$. Equivalently $m\in\Phi(v)$ for any word $v$ reaching $q$.
+
+Make a graph with a separate edge $(p,\gamma,b)$ from $p$ to $p\cdot\gamma$ for each $b\in A$. For a walk $W$ write $E(W)$ for its set of edges and $\mu(W)$ for the product, in order, of the maps $\theta_{\gamma,b}$ on its edges. The empty walk acts by the identity. If $m$ leads to the start of $W$, then $m\mu(W)$ leads to its end, since each step multiplies $\pi(p)$ by $\Phi(\gamma)$ on the right.
+
+\paragraph{Loop identities.}
+For any $m$ leading to $q$ and loops $U,V$ at $q$, put $\ell=\mu(U)$ and $d=\mu(V)$. We claim
+\[
+ m\ell^2=m\ell,\qquad m\ell d=md\ell.
+\]
+Commutation is immediate if either loop is empty, and idempotence is immediate for the empty loop. For idempotence of a nonempty loop we can take $V=U$. Thus consider nonempty loops with words $u,w$. They cannot start at the fresh identity. Thus $x=h(u),y=h(w)$ are in the right stabilizer of $q$ in $T$. Put $F=\Phi(uw)$. Since $xyx=xy$ and $xyy=xy$,
+\[
+ F\Phi(u)=F\Phi(w)=F,\qquad F^2=F,\qquad \pi(q)FF=\pi(q).
+\]
+Write $m=m_0ab$ with $m_0\in\pi(q)$ and $a,b\in F$. Here $a,b$ denote maps. Both $b\ell$ and $bd$ belong to $F$. Apply (S) for $uw$ to get
+\[
+ ab\ell b=a(b\ell)b=ab(b\ell)=ab\ell
+\]
+and likewise for $d$. Consequently
+\[
+ ab\ell d=a(b\ell)(bd)=a(bd)(b\ell)=abd\ell,\qquad
+ ab\ell\ell=a(b\ell)^2=ab\ell.
+\]
+Left multiplication by $m_0$ gives the claim.
+
+\paragraph{Comparison of walks.}
+Relate walks with common endpoints when their maps are equal after left multiplication by every map leading to their start. This is a path congruence. Appending a suffix preserves equality by composition, and prepending a prefix works by the propagation of leading maps above. The loop identities verify Simon's hypotheses. Thus for walks $U,V$ from $q$ to the same state and $m$ leading to $q$ we have
+\begin{equation}\label{eq:edge}
+ E(U)=E(V)\quad\Longrightarrow\quad m\mu(U)=m\mu(V).
+\end{equation}
+
+\paragraph{Choosing side values on a loop.}
+For any word $u$ with $q\cdot u=q$ we can choose side values giving a loop $U$ with $m\mu(U)=m$. For nonempty $u$, the stabilizer identity $h(u)^2=h(u)$ gives $G^2=G$ for $G=\Phi(u)$. Write $m=m_0ab$ as above, now using $\pi(q)GG=\pi(q)$. Then $mb=m$ by (S), so realize $b\in G$ along $u$. For the empty word there is nothing to choose.
+
+\subsection{What to remember at a leaf}\label{app:data}
+
+Refine the automaton to record, on a word $w$ read from $q$, both $q\cdot w$ and
+\[
+ I_q(w)=\{(q\cdot v,\gamma,\Phi(u)):w=v\gamma u\}.
+\]
+For example, $I_q(\gamma\delta)$ contains $(q,\gamma,\Phi(\delta))$ and $(q\cdot\gamma,\delta,\{\mathrm{id}\})$ and nothing else. The set starts empty. On reading $\delta$, multiply the third entry of every triple on the right by $\Phi(\delta)$ and insert $(q\cdot w,\delta,\{\mathrm{id}\})$, using the old endpoint $q\cdot w$. This is a finite deterministic update. Let $\mathcal D_q(t)$ consist of the triples $(q\cdot w,I_q(w),a)$ for the leaves $(w,a)$ of $t$.
+
+If $\mathcal D_q(t)=\mathcal D_q(t')$, any leaf below a specified step $\gamma$ from state $p$ in $t$ has a matching leaf in $t'$ with the same label and endpoint. Its path includes a step $\gamma$ from $p$ with the same $\Phi$ of the remaining word. Indeed the chosen triple occurs in both records. Different leaves may match at different occurrences of this step. We shall prove
+\begin{equation}\label{eq:goal}
+ \mathcal D_q(t)=\mathcal D_q(t')\quad\Longrightarrow\quad m([t])=m([t'])
+ \quad\text{for every }m\text{ leading to }q.
+\end{equation}
+
+\subsection{A closed walk for one tree}\label{app:one}
+
+Fix $q,m$ as in~\eqref{eq:goal}. Let $C$ be the strongly connected component of $q$. A step is internal if both endpoints belong to $C$. Once a path leaves $C$ it cannot return, since any intermediate state on a path between two states of $C$ belongs to $C$.
+
+Choose a closed walk from $q$ traversing every internal transition $(p,\gamma)$ at least once, for now ignoring side values. This is possible by joining the finitely many transitions in turn and returning to $q$ within $C$. Use the preceding loop construction to supply side values so that the resulting walk $\beta$ satisfies $m\mu(\beta)=m$. Between any two states in $C$ one can now travel using only edges of $\beta$, by following it cyclically. If there are no internal transitions, $C=\{q\}$ and the empty walk suffices.
+
+For a tree $s$ read from $x\in C$, assign states to all its nodes and mark each step with the value of the opposite child. Let $H_x(s)$ be the set of internal edges so obtained. In particular an internal step is marked even if its opposite step leaves $C$.
+
+\paragraph{Insertion lemma.}
+Let $P$ be a walk from $q$ to $x$ with $E(\beta)\subseteq E(P)$. There is a loop $L$ at $x$ such that
+\[
+ E(PL)=E(P)\cup H_x(s),\qquad
+ m\mu(PL)([s])=m\mu(P)([s]).
+\]
+The second equality is required only at $[s]$.
+
+\begin{proof}
+Induct on $s$, with arbitrary $P$. At a leaf take the empty loop. At an inner node process each internal child in turn. For such a child subtree $s_1$ let $e:x\to y$ be its marked edge, so $[s]=\mu(e)([s_1])$. Apply the induction hypothesis to $s_1$ and $Pe$, getting a loop $K$ at $y$. Choose a return walk $\rho:y\to x$ along edges of $\beta$. Append $eK\rho$ to $P$. We have
+\begin{align*}
+ m\mu(PeK\rho)([s])
+ &=m\mu(PeK\rho e)([s_1])\\
+ &=m\mu(PeK)([s_1])\\
+ &=m\mu(Pe)([s_1])=m\mu(P)([s]).
+\end{align*}
+The second equality uses~\eqref{eq:edge}, since $\rho$ uses edges already in $P$ and $e$ has already occurred. The third is the induction hypothesis. The new edge set is exactly $E(P)\cup\{e\}\cup H_y(s_1)$. Use the extended walk as $P$ for the next internal child, if any. No internal edge can occur below an exit. This proves both assertions.
+\end{proof}
+
+Taking $P=\beta$ gives a loop $W$ at $q$ with $E(W)=E(\beta)\cup H_q(t)$ and $m\mu(W)([t])=m([t])$.
+
+\subsection{One walk for both trees}\label{app:both}
+
+Suppose $\mathcal D_q(t)=\mathcal D_q(t')$. We use (N) to pass from the individual leaves that match to the value of an entire side tree.
+
+\paragraph{Transfer lemma.}
+If a loop $W$ at $q$ contains all the edges in $E(\beta)\cup H_q(t)$, we can add any edge of $H_q(t')$ to its edge set, keeping $m\mu(W)$ unchanged as a map.
+
+\begin{proof}
+Take an occurrence in $t'$ of the desired edge $e'=(p,\gamma,b')$ with endpoint $y$. Write $s'$ for its side tree, of value $b'$. Choose walks
+\[
+ U:q\to p,\qquad V:y\to p,\qquad Z:p\to q
+\]
+using only edges of $\beta$. Put
+\[
+ M=m\mu(WU),\qquad R=\mu(V),\qquad
+ B=\{b:M\theta_{\gamma,b}R=M\}.
+\]
+These maps qualify for (N), since $M$ leads to $p$ and $R$ belongs to $\Phi$ of the word of $V$. For every edge $e_b=(p,\gamma,b)$ already in $W$ we have $b\in B$. Indeed $WUe_bV$ and $WU$ end at $p$ and have the same edge set, so~\eqref{eq:edge} applies. In particular $B$ is nonempty because $\beta$ traverses the internal transition $(p,\gamma)$.
+
+Let $\bar\gamma$ be the other direction at the same operation. Each leaf $(u,a)$ of $s'$ supplies the triple $(p,\bar\gamma,\Phi(u))$ on its path in $t'$. A matching leaf of $t$ therefore occurs in a side tree $s$ at a step $\gamma$ from $p$, with label $a$ and word $u_0$ inside $s$ satisfying $\Phi(u_0)=\Phi(u)$. The step $\gamma$ is internal, even if $\bar\gamma$ leaves $C$. Thus $(p,\gamma,[s])\in H_q(t)$, whence $[s]\in B$. By~\eqref{eq:allowed}, $(u_0,a)$ and hence $(u,a)$ are allowed by $B$. This works separately for every leaf of $s'$. Condition (N) now gives $b'\in B$. Append $Ue'VZ$ to $W$. Only $e'$ can be new, and
+\[
+ m\mu(WUe'VZ)=M\theta_{\gamma,b'}R\mu(Z)
+ =M\mu(Z)=m\mu(W),
+\]
+where the last equality compares $WUZ$ with $W$ by~\eqref{eq:edge}.
+\end{proof}
+
+Start with the loop from the insertion lemma for $t$ and apply the transfer lemma for every edge of $H_q(t')$. Do the same with the trees interchanged, using the \emph{same} $\beta$. Each loop now has edge set
+\[
+ E(\beta)\cup H_q(t)\cup H_q(t').
+\]
+Each preserves its own tree's value after $m$, and by~\eqref{eq:edge} their maps agree after $m$. We may therefore choose one loop $W$ with this edge set satisfying both
+\begin{equation}\label{eq:both}
+ m\mu(W)([t])=m([t]),\qquad m\mu(W)([t'])=m([t']).
+\end{equation}
+
+\subsection{Comparing the trees}\label{app:finish}
+
+Prove~\eqref{eq:goal} by induction on the size of $t$, allowing arbitrary $t',q,m$. Use the common loop $W$ just constructed. For $p\in C$, define $D_p=m\mu(WY)$ with $Y$ any walk from $q$ to $p$ using only edges of $W$. Such walks exist by $\beta$, and~\eqref{eq:edge} makes the choice immaterial. The map $D_p$ leads to $p$. If a subtree $s$ of $t$ starts at $p$, its path from the root stays in $C$. We can take that marked path for $Y$ and obtain
+\[
+ D_p([s])=m\mu(W)([t])=m([t]).
+\]
+The same holds in $t'$ with the same $D_p$. Moreover for \emph{every} edge $(p,\gamma,b)$ in $W$,
+\begin{equation}\label{eq:edge-action}
+ D_p\theta_{\gamma,b}=D_{p\cdot\gamma}
+\end{equation}
+by appending the edge to $Y$.
+
+\paragraph{An internal fork.}
+Suppose a node at $p\in C$ with symbol $f$ has both children in $C$ in either tree. Match a leaf below its left step using the recorded triple. This finds a node with the same $p,f$ in the other tree. Both its children are in $C$ by determinism. Write $a,b$ and $a',b'$ for the respective child values in $t$ and $t'$. By~\eqref{eq:edge-action} the two right steps with side values $a,a'$ give identical maps after $D_p$, as do the left steps with side values $b,b'$. Hence
+\[
+ D_p(f(a,b))=D_p(f(a',b))=D_p(f(a',b')).
+\]
+The two outside terms are $m([t])$ and $m([t'])$.
+
+\paragraph{A single path in the component.}
+Otherwise the nodes in $C$ form a single path in each tree, starting at the root. If the last such node in $t$ is a leaf, a matching leaf in $t'$ has the same state $p$ and label $a$. Thus $m([t])=D_p(a)=m([t'])$.
+
+In the remaining case the last node in $t$ has state $p$ and symbol $f$ and both steps leave $C$. Matching any leaf below it finds an occurrence of $p,f$ in $t'$. This too must be the last node in $C$, and such an occurrence is unique in each tree.
+
+For either direction $\gamma$ at $f$, let $s,s'$ be the corresponding children and $y=p\cdot\gamma$. We claim $\mathcal D_y(s)=\mathcal D_y(s')$. Match a leaf of $s$ using its full record in $t$. The triple for the exit from $p$ by $\gamma$ forces the matching leaf to be in $s'$ by uniqueness. Keep from each full record just the triples whose first state is outside $C$. All steps up to and including the exit have source in $C$, and all later steps have source outside $C$. Thus the retained triples are exactly the record read afresh from $y$ inside the child, since the remaining word at each retained step is unchanged. Endpoints and labels still agree. Reversing the matching gives the other inclusion.
+
+For every $z\in A$, $D_p\theta_{\gamma,z}$ leads to $y$. The induction hypothesis for the smaller $s$ gives
+\[
+ D_p\theta_{\gamma,z}([s])=D_p\theta_{\gamma,z}([s']).
+\]
+Use this first on the left with the old right value, then on the right with the new left value. The two terminal nodes therefore have equal values after $D_p$. This finishes the induction. At $q=1$ we can take $m=\mathrm{id}$, proving path-definability.
+
+\section{Proof of Proposition~\ref{prop:reduction}}\label{app:red}
+
+\subsection{What a set of leaves determines}\label{app:sets}
+
+On ranked trees use path letters $(f,i)$ for steps to child $i$ of $f$. A finite deterministic path automaton will be called a reader. Let $L_p(s)$ be the set of pairs of the state just before a constant and the constant itself, for the leaves of $s$ read from $p$.
+
+We recall the set acceptance characterization of Löding and Thomas and give the argument for these conventions. A language is in the Boolean closure if and only if membership is determined by $L_{p_0}(s)$ for some reader and initial state $p_0$. Indeed, take the product of the finitely many automata in a Boolean expression, using their transitions to children. From the set of pairs we can project to each factor and check that all last transitions end in final states. Conversely, absence of a specified pair is a DTDA test, by making just that pair fail at the last transition. Presence is its complement. A specified set of pairs can thus be tested by a finite intersection, and any family of sets by a finite union, with the constant truth values also available.
+
+For the language of a minimal bottom-up automaton, such a reader determines the \emph{state} of $s$ from the family $(L_p(s))_p$ over all starting states. Indeed, if two trees agree for every start, putting them into any one-hole context gives the same set from $p_0$. The context supplies the same pairs outside the hole and the same starting state at the hole. The two trees are therefore indistinguishable in every context, so minimality gives equal states.
+
+\subsection{From ranked trees to binary terms}\label{app:decode}
+
+Let $P$ denote the first operation of the proposition and $F_f$ the one for symbol $f$. Use $[t]_j$ for coordinate $j$ of a binary term's value. For the coded version use an encoding $\mathrm{enc}\colon Q^{r+1}\to I$ into a finite code set with a total left inverse $\mathrm{dec}\colon I\to Q^{r+1}$, so $\mathrm{dec}(\mathrm{enc}(x))=x$. If $Q$ is empty, then $Q^{r+1}$ is empty since $r+1>0$, so totality forces $I$ to be empty. In this case there are no ranked trees and no vector-labeled terms, so both assertions hold. Otherwise unused codes may decode to arbitrary vectors. Choose for each $a\in Q$ a ranked tree $s_a$ with state $a$, using minimality.
+
+Suppose the language is in the closure and fix the reader above. Decode a binary term $t$ into a ranked tree $D_j(t)$ for each $0\le j\le r$. At a vector leaf $x$ take $s_{x_j}$. At $P(l,h)$ take $D_0(l)$ for $j=0$ and $D_{j-1}(h)$ for $j>0$. At $F_f(l,h)$ take, independently of $j$,
+\[
+ \begin{cases}
+ f & k=0,\\
+ f(D_0(h)) & k=1,\\
+ f(D_0(l),\ldots,D_{k-2}(l),D_0(h)) & k\ge2,
+ \end{cases}
+\]
+where $k$ is the rank. The bound $k-2\le r$ ensures that the requested coordinates exist. Induction gives bottom-up state $[t]_j$ for $D_j(t)$.
+
+We show how a finite binary reader recovers $L_p(D_j(t))$ from its leaf pairs. At the root request $(p,j)$. At each node carry a set of requests $(a,i)$ for original reader states $a$ and coordinates $i$, together with a set of already obtained ranked leaf pairs, initially empty.
+\begin{itemize}
+\item At $P$, send $(a,0)$ to the left for a request with $i=0$, and $(a,i-1)$ to the right for $i>0$.
+\item At $F_f$ of positive rank $k$, let $a_1,\ldots,a_k$ be the states sent to the children of $f$ from $a$. Send $(a_d,d-1)$ to the left for $1\le d<k$ and $(a_k,0)$ to the right.
+\item At $F_f$ of rank zero, add $(a,f)$ to the obtained pairs for each request and send no requests.
+\end{itemize}
+Take unions of requests going in the same direction and pass the obtained pairs to both children. At a vector leaf $x$ output the obtained pairs together with $L_a(s_{x_i})$ for every current request $(a,i)$. This output is a function of the binary reader state and leaf label. Its union over the leaves gives exactly the desired set. Indeed, each rule decomposes the requested sets according to $D_i$ into a union of child requests and any pairs produced at that node. A pair already produced reaches at least one leaf, and repetitions do not affect the union. This proves the assertion by induction even when a child receives no requests.
+
+Run these finite readers in parallel for all $p,j$. By the preceding subsection their leaf data determine each $[t]_j$, hence the vector. In the coded version apply $\mathrm{dec}$ to the leaves before this construction. Every operation returns an encoded vector. For a term consisting of a single leaf one can retain the original code by also recording whether the path was empty. Conversely, restricting all leaves to actual vector codes recovers the vector algebra.
+
+\subsection{From binary terms to ranked trees}\label{app:encode}
+
+Conversely suppose a binary reader determines term values. Choose a padding vector $z$. Form a list of terms into a term by
+\[
+ C()=z,\qquad C(u_1,\ldots,u_n)=P(u_1,C(u_2,\ldots,u_n))\quad(n>0).
+\]
+For $n\le r+1$, the first $n$ coordinates of its value are the zeroth coordinates of the argument values in order, by induction on $n$. Encode a ranked tree by
+\[
+ E(f)=F_f(z,z)\quad(k=0),\qquad
+ E(f(s_1,\ldots,s_k))=
+ F_f(C(E(s_1),\ldots,E(s_{k-1})),E(s_k))\quad(k>0).
+\]
+For $k=1$ the list is empty. By the bound on ranks and the definition of $F_f$, $[E(s)]_0$ is the state of $s$.
+
+For each symbol the displayed encoding is a fixed binary context with one hole per child, each used exactly once. A ranked reader keeps the binary state at the root of the current encoding and an accumulated set of binary leaf pairs. Start with the initial binary state and the empty set. At a positive-rank symbol simulate the binary reader on that fixed context down to its holes and padding leaves. For each child pass the state at its hole, and add all the local padding pairs to the accumulated set sent to every child. At a constant the ranked leaf pair determines the accumulated set and both padding pairs of $F_f(z,z)$. Take the union of these outputs over the ranked leaves. Every binary leaf is a padding leaf at some node, and its pair is reported by every ranked leaf below that node. Conversely only such pairs are reported. This finite reader thus determines the binary leaf set of $E(s)$, hence the state of $s$ and its finality. The set acceptance characterization proves the converse.
+
+\section{The decision procedure (Theorem~\ref{thm:main})}\label{app:decide}
+
+\paragraph{Minimization.}
+Start with the states of the constants and repeatedly close under all transitions. The resulting set consists precisely of tree values, by induction on the construction and on trees respectively. If it is empty, there are no trees and the answer is yes. Otherwise restrict to it. Mark pairs of states of different finality. Repeatedly mark a pair if putting its two members in the same argument of a transition with identical other arguments gives a marked pair. A mark yields a separating context, since the other arguments are reachable. Conversely every separating context gives a mark, by following the path from the root towards the hole. At each step the two child states on this path give the already marked parent pair when combined with the common sibling states. The unmarked relation is equality of finality in all contexts, hence an equivalence. It respects transitions by replacement of one argument at a time. The quotient recognizes the same language, and is minimal since every class is reached and every distinct pair is still separated by its witnessing context.
+
+\paragraph{Testing the criterion.}
+Choose $r=\max(0,k_{\max}-2)$ for maximum rank $k_{\max}$ and form the finite algebra of Proposition~\ref{prop:reduction}. Close the letter sets $\Phi(\gamma)$ under multiplication. This enumerates exactly the sets for nonempty words, so (S) can be checked on the idempotent ones. Include $\{\mathrm{id}\}$ for the empty word when listing the possible maps $M,R$ in (N). For each letter and each such pair compute $B$ and skip it if empty.
+
+\paragraph{The derivative test.}
+For $G\subseteq A$ put $\partial_\gamma G=\{x:\theta_{\gamma,b}(x)\in G\text{ for some }b\}$. By~\eqref{eq:allowed}, $(u,a)$ is allowed by $\partial_\gamma G$ exactly when $(\gamma u,a)$ is allowed by $G$. Starting with $B$, close the family of sets under all $\partial_\gamma$. Test for every member $G$ and every $f$ that
+\begin{equation}\label{eq:deriv}
+ x\in\partial_{(f,L)}G,\quad y\in\partial_{(f,R)}G
+ \quad\Longrightarrow\quad f(x,y)\in G.
+\end{equation}
+If all tests pass, every member is path-closed by simultaneous induction on trees. At a leaf use the empty word. At a node the children have their leaves allowed by the corresponding derivatives, so apply induction and~\eqref{eq:deriv}.
+
+Conversely a path-closed $G$ passes~\eqref{eq:deriv} by applying closure to the two-leaf tree $f(x,y)$. Each derivative is again path-closed. Indeed, let all leaves of $t$ be allowed by $\partial_\gamma G$. Choose one such leaf and a witnessing tree of value $x\in\partial_\gamma G$, then choose $b$ with $\theta_{\gamma,b}(x)\in G$. Put $t$ below step $\gamma$ with side leaf $b$. Its prefixed leaves are allowed by $G$, and the side leaf is allowed too, as witnessed by using the chosen tree in place of $t$. Thus $\theta_{\gamma,b}([t])\in G$. This proves the assertion about derivatives and hence necessity of every test when $B$ is path-closed.
+
+All the closures described here add elements of finite sets until nothing changes, and every local test uses finite tables. By Proposition~\ref{prop:reduction} and Theorem~\ref{thm:criterion} this decides the question. In particular, the tests use only the original algebra of vectors, even though the sufficiency proof passes to a semigroup cover.
+
+\paragraph{An auxiliary calculation.}
+The following calculation gives the exact set of attainable values for each prefix. It has a written proof only, outside the Lean verification. The decision procedure above does not use it.
+For each $G=\Phi(u)$, including the empty word's set, initialize $X_G$ with the $a$ such that $g(a)\in B$ for some $g\in G$. Repeatedly apply
+\[
+ x\in X_{G\Phi((f,L))},\quad y\in X_{G\Phi((f,R))}
+ \quad\Longrightarrow\quad f(x,y)\in X_G.
+\]
+At termination $X_{\Phi(u)}$ consists exactly of the values of trees all of whose leaves are allowed by $B$ after prefixing their words by $u$. Initialization is~\eqref{eq:allowed} for one leaf. The rule joins two witnessing trees, and conversely induction on a tree with the stated property places its value in the indicated set. In particular $B$ is path-closed exactly when $X_{\{\mathrm{id}\}}\subseteq B$.
+
+\section{The three obstructions}\label{app:ex}
+
+\paragraph{Proposition~\ref{prop:example}}
+Denote a map on $\{0,1,2\}$ by its three outputs in order. Suppress the operation in the letters $L,R$. Directly from the product table,
+\[
+ \Phi(L)=\{002,010\},\qquad \Phi(R)=\{000,010,202\}.
+\]
+For a nonempty word of $L$'s the maps belong to $\{002,010,000\}$. These three maps are commuting idempotents, the two nonconstant ones composing in either order to $000$.
+
+Now let the word contain a right step. Each letter map preserves the partition $\{0,2\},\{1\}$ in the sense that equivalent inputs give equivalent outputs. On the two classes it induces either the identity or the constant map to the class of $0$. Moreover, every right-step map takes equal values on $0$ and $2$. Thus every map of the word takes equal values on $0$ and $2$, since the suffix after a right step preserves equivalence. On the classes, the induced maps commute and are idempotent. Consequently $kk$ and $k$ agree modulo the partition, as do $kk'$ and $k'k$. Applying any map $e$ of the word turns these agreements into equalities. This proves (S).
+
+In (N) take $M=002\in\Phi(L)$, $\gamma=L$ and the identity map for the empty word. Then $M\theta_{\gamma,b}=M$ exactly for $b=0,2$. The tree $1\cdot1$ has value outside this set but its leaves are witnessed by $1\cdot0$ and $0\cdot1$, both of value $0$. Thus (N) fails. The automaton with sole final state $2$ is minimal. The constants reach all states, finality separates $2$ from the others and $2\cdot\Box$ separates $0$ from $1$. If its language were in the closure, Proposition~\ref{prop:reduction} with $r=0$ would give path-definability even on restriction to the single product, contradicting necessity of (N). Finally a subtree has value $1$ exactly when all its leaves are $1$, by induction. A product has value $2$ exactly when the left child has value $2$ and the right child has value different from $1$. Iterating down the leftmost path gives the description in Section~1.
+
+\paragraph{Counting and order.}
+Read the leaves from left to right as a word. In each example the operation on states summarizes concatenation. For exactly one $\mathtt d$, use the count truncated at two, with truncated addition and final state $1$. All three states occur, finality separates $1$, and appending $\mathtt d$ separates $0$ from $2$.
+
+For a $\mathtt d$ before an $\mathtt e$, use a final state recording success and otherwise record which subset of $\{\mathtt d,\mathtt e\}$ occurs. Concatenation succeeds if either factor succeeds or the first contains $\mathtt d$ and the second contains $\mathtt e$. In all other cases take the union of the subsets. All five states occur, witnessed by $\mathtt{de},\mathtt c,\mathtt d,\mathtt e,\mathtt{ed}$. Among the four nonfinal states, appending $\mathtt e$ tests for $\mathtt d$ and prepending $\mathtt d$ tests for $\mathtt e$. Thus both automata are minimal.
+
+In each case the operation is associative since it summarizes concatenation on realizable states, and the state of $\mathtt c$ is neutral. For the left step, $\Phi(L)$ consists of all right translations, so it contains the identity and is closed under composition, giving $\Phi(LL)=\Phi(L)$. Take $e=\mathrm{id}$ and $k$ the translation appending $\mathtt d$. On the neutral state, $ekk$ and $ek$ give counts $2$ and $1$ in the first example. In the second take $k'$ appending $\mathtt e$. The two orders of composition give the states of $\mathtt{ed}$ and $\mathtt{de}$, of different finality. Thus (S) fails in each case, and the same restriction argument as above excludes both languages.
+
+\clearpage
+\section{Guide to the Lean proofs}\label{app:guide}
+
+Section~3 gives the main declarations in \texttt{Challenge}. Here are the corresponding intermediate results. We omit the prefix \texttt{OneLayer.} in the first group and \texttt{DTD.} in the second, except where a different namespace is shown.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.39\linewidth}@{\hspace{.025\linewidth}}>{\raggedright\arraybackslash}p{.58\linewidth}@{}}
+\hline
+Written argument & Lean declarations\\
+\hline
+\ref{app:nec}.\ Contexts and allowed leaves & \texttt{ctx\_of\_Phi}, \texttt{val\_of\_entry}, \texttt{reach\_iff}\\
+\ref{app:nec}.\ Necessity & \texttt{condS\_of\_definable}, \texttt{condN\_of\_definable}\\
+\ref{app:inputs}.\ The two known theorems & \texttt{Cited.stabiliserCover}, \texttt{Cited.simonPaths}\\
+\ref{app:walks}.\ Loops and comparison & \texttt{Comb.lemma4}, \texttt{exists\_auto}, \texttt{factF}\\
+\ref{app:data}.\ Matching below a step & \texttt{Item}, \texttt{Cl}, \texttt{Sub.below}\\
+\ref{app:one}.\ Walk $\beta$ and insertion lemma & \texttt{step0}, \texttt{Full.conn}, \texttt{lemma4}\\
+\ref{app:both}.\ Transfer lemma and common walk & \texttt{lemma5}, \texttt{absorb}\\
+\ref{app:finish}.\ Paths, exits and induction & \texttt{path\_walk}, \texttt{cl\_restrict}, \texttt{sub\_restrict}, \texttt{prop3}, \texttt{definable\_of\_cond}\\
+\ref{app:ex}.\ Three-state product & \texttt{ex\_S}, \texttt{ex\_not\_N}\\
+\hline
+\ref{app:sets}.\ Leaf sets and contexts & \texttt{closure\_iff\_leafSet}, \texttt{eqv\_of\_leaves}\\
+\ref{app:decode}.\ Decoding & \texttt{val\_D}, \texttt{leaves\_D}, \texttt{definable\_of\_leafSet}\\
+\ref{app:encode}.\ Encoding and reduction & \texttt{D\_E}, \texttt{bleaf\_E}, \texttt{leafSet\_of\_definable}, \texttt{closure\_iff\_definable}\\
+\ref{app:decide}.\ Minimization & \texttt{reachable\_iff}, \texttt{equiv\_iff}, \texttt{repr\_spec}\\
+\ref{app:decide}.\ Derivatives and decision & \texttt{closed\_deriv}, \texttt{closed\_of\_ok}, \texttt{decCond\_iff}, \texttt{decideClosure\_correct}\\
+\hline
+\end{tabular}
+\end{center}
+
+The formal proof uses representatives of equivalence classes in place of the quotient in Appendix~\ref{app:decide}. It tests (N) by closing all the nonempty sets $B$ together under derivatives. The auxiliary calculation of $X_G$ is outside the formal proof.
+\end{appendices}
 \end{document}

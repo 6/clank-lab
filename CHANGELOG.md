@@ -4,6 +4,11 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## six-seven-body-orbits v4 (January 2, 2027)
+
+- Lean checks visits, charges and departures.
+- The new title gives the dimensions. The theorem is unchanged.
+
 ## planar-five-speed v1 (January 1, 2027)
 
 - Gives a power bound for extreme speeds of five bodies in the plane in bounded time, for potentials with inverse powers strictly between zero and one.

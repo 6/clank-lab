@@ -10,6 +10,8 @@ Written proof, with the reduction to collision nullity checked in Lean; not yet 
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25888469](https://doi.org/10.5281/zenodo.25888469)
+
 ## Abstract
 
 For $N\ge3$ Newtonian bodies with arbitrary positive masses, almost every initial state gives a global classical solution in dimension $d\ge 2N-4$.
@@ -50,6 +52,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Angular momentum and almost sure completeness for Newtonian bodies}},
   year = {2027},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/nbody-rank-threshold-v1/results/nbody-rank-threshold}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/nbody-rank-threshold-v1/results/nbody-rank-threshold}},
+  doi          = {10.5281/zenodo.25888469}
 }
 ```

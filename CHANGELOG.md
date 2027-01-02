@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## nbody-rank-threshold v1 (January 1, 2027)
+
+- Gives a sufficient dimension for almost sure global motion under inverse-square gravity for every number of bodies from three on.
+- Lean checks the endpoint classification at high angular momentum rank and the deduction from a published collision theorem.
+- This work has not yet been reviewed by experts.
+
 ## njl-pure-ground-state v1 (January 1, 2027)
 
 - Proves that Goto and Koma's lattice Nambu–Jona-Lasinio model has a pure ground state breaking both flavor symmetry and parity at strong coupling, taking their long-range order bound as an input.

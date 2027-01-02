@@ -9,6 +9,7 @@ Zenodo records.
 - Gives a power bound for extreme speeds of five bodies in the plane in bounded time, for potentials with inverse powers strictly between zero and one.
 - Includes the regular parts of every energy, angular momentum and joint level.
 - The proof is written, with selected estimates checked in Lean. This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25889121](https://doi.org/10.5281/zenodo.25889121)
 
 ## uppad-oracle v1 (January 1, 2027)
 

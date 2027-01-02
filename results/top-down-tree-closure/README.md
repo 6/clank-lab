@@ -8,7 +8,7 @@ Checked in Lean from the definitions; not yet reviewed by experts.
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25856178](https://doi.org/10.5281/zenodo.25856178)
+Archived on Zenodo: [doi:10.5281/zenodo.25885593](https://doi.org/10.5281/zenodo.25885593)
 
 ## Abstract
 
@@ -47,6 +47,6 @@ Apache-2.0 (see the repository's LICENSE).
   title = {{Deciding Boolean combinations of deterministic top-down tree automata: an answer to a question of Bojańczyk}},
   year = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/top-down-tree-closure-v2/results/top-down-tree-closure}},
-  doi          = {10.5281/zenodo.25856178}
+  doi          = {10.5281/zenodo.25885593}
 }
 ```

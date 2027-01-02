@@ -9,6 +9,7 @@ Zenodo records.
 - Gives a sufficient dimension for almost sure global motion under inverse-square gravity for every number of bodies from three on.
 - Lean checks the endpoint classification at high angular momentum rank and the deduction from a published collision theorem.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25888469](https://doi.org/10.5281/zenodo.25888469)
 
 ## njl-pure-ground-state v1 (January 1, 2027)
 

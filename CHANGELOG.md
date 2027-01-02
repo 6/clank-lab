@@ -4,6 +4,12 @@ Each result is versioned on its own and tagged `NAME-vN`. A new version never
 replaces an old one: earlier versions stay available through their tags and
 Zenodo records.
 
+## planar-five-speed v1 (January 1, 2027)
+
+- Gives a power bound for extreme speeds of five bodies in the plane in bounded time, for potentials with inverse powers strictly between zero and one.
+- Includes the regular parts of every energy, angular momentum and joint level.
+- The proof is written, with selected estimates checked in Lean. This work has not yet been reviewed by experts.
+
 ## uppad-oracle v1 (January 1, 2027)
 
 - Bounds the sum of success probabilities over a collection of three-solution tables for every shared advice string, even with queries across tables. For 2mQ ≤ n the sum over m inputs is at most 2(h+1) for h bits of advice. Success requires a valid unique target and correct decoding on the same tape. Other tapes may violate the promise. Credits Beame et al., Section 5 and Lemma 18, for the deterministic background.

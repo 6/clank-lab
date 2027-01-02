@@ -7,7 +7,7 @@
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{
   pdfauthor={Peter Graham},
-  pdftitle={Randomized reductions from End-of-Line to Unique-End-of-Line with shared advice}
+  pdftitle={An oracle bound for multitape reductions to Unique-End-of-Line}
 }
 
 \newtheorem{theorem}{Theorem}
@@ -15,7 +15,7 @@
 \newtheorem{proposition}{Proposition}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
-\newtheorem{connectingstep}{Connecting step}
+\newtheorem{corollary}{Corollary}
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
 
@@ -25,15 +25,15 @@
 \newcommand{\UPPAD}{\mathrm{UPPAD}}
 \newcommand{\pr}{\Pr}
 
-\title{Randomized reductions from End-of-Line to Unique-End-of-Line with shared advice}
+\title{An oracle bound for multitape\\reductions to Unique-End-of-Line}
 \author{Peter Graham\\ \small\url{https://orcid.org/0009-0007-8493-1505}}
-\date{December 31, 2026}
+\date{January 2, 2027}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In our randomized reductions from End-of-Line to Unique-End-of-Line, each query reads a row of a graph table giving one vertex's predecessor and successor. A run succeeds if it builds a valid target instance with exactly one solution and translates that solution back to a correct answer for the original graph. Other runs may violate the uniqueness promise. With $p$ queries to build the target, $t$ to evaluate each target pointer and $d$ to translate the answer, put $Q=p+2t+d+1$ and $n=2^b-1$. For fixed random bits, success has probability at most $2Q/n$ on a random table from our distribution with three solutions and $2^{b+1}$ vertices. If $2mQ\le n$, there are $m$ such tables on which the success probabilities over random bits sum to at most $2(h+1)$ for every shared $h$-bit hint, even when the reduction on one input may query the others.
+Ghosh, Goldberg and Hollender ask whether black-box access can separate PPAD and UPPAD, the classes defined by reductions to End-of-Line and Unique-End-of-Line. We study randomized reductions between these problems in a multitape model with explicit oracle circuits and finite probability distributions. We prove in Lean that for one Boolean oracle no polynomial-time reduction in this model achieves inverse-polynomial joint success on every input. The reduction can share a polynomial-length hint across inputs of the same length and choose each call using earlier replies. A run succeeds exactly when it solves the input and each call has a valid start and receives the unique solution of its target. The start must list itself as predecessor and another vertex as successor. Other runs may violate these conditions.
 
 This work has not yet been reviewed by experts. The proofs, Lean formalization and text were produced by AI models from OpenAI, Anthropic and Google, working under the author's direction.
 \end{abstract}
@@ -42,29 +42,64 @@ This work has not yet been reviewed by experts. The proofs, Lean formalization a
 
 \section{Introduction}
 
-In \EOL{}, circuits $S,P\colon\{0,1\}^N\to\{0,1\}^N$ give successors and predecessors, with $P(0^N)=0^N\ne S(0^N)$. Find $v$ with $P(S(v))\ne v$ (a sink) or $S(P(v))\ne v$ and $v\ne0^N$ (another source). A row of the input table gives the two pointers $(P(v),S(v))$ at one vertex.
+In \EOL{}, circuits $S,P\colon\{0,1\}^a\to\{0,1\}^a$ give successors and predecessors, with $P(0)=0\ne S(0)$. Find $v$ with
+\[
+ P(S(v))\ne v \quad\text{or}\quad (S(P(v))\ne v\ \text{and}\ v\ne0).
+\]
+Here $0$ denotes the all-zero string. Draw an edge $v\to w$ when $v\ne w$, $S(v)=w$ and $P(w)=v$. Each vertex has at most one incoming and one outgoing edge, and $0$ is a known source. In our input graphs each missing pointer points back to its own vertex, so the task is to find a sink or another source. Cycles are allowed. We always use the displayed tests, so $0$ itself counts if $P(S(0))\ne0$. The promise in \UEOL{} is that exactly one vertex satisfies the tests.
+
+A polynomial-time many-one reduction constructs one promised target instance and converts any of its solutions into a solution of the input. PPAD consists of total NP search problems reducible this way to \EOL{}, and UPPAD consists of promise-TFNP problems reducible to \UEOL{}. In the relativized terminology $\PPAD^O,\UPPAD^O$, the verifiers, reductions and circuits have access to the same Boolean oracle $O$. Ghosh, Goldberg and Hollender \cite[Definitions~2.5, 2.7 and~2.8, Open problem~1]{GGH26} ask whether the classes coincide and whether they can be separated in the black-box setting. Their definitions use deterministic reductions and specify no randomized convention.
+
+We study the following convention for randomized reductions. Both the circuits and the reduction query $O\colon\{0,1\}^*\to\{0,1\}$. A run has \emph{joint success} if every call to \UEOL{} has a valid start and a unique solution, each reply is that solution and the final output solves the input. Each new target instance may depend on earlier replies. Failed runs are unrestricted. For example, producing a target with two solutions fails even if either solution would decode correctly. Equality without an oracle remains open.
+
+\paragraph{The interface.}
+Fix a transition rule $U$ for binary programs. Given the scale $k$, input circuit text, program, advice, random string and current work string (the state, initially empty), it may return an input vertex or fail, change state, query one oracle bit, or submit two explicit circuits to \UEOL{}. It specifies a new state for each possible reply. Local computation is free. The rule sees $O$ only through bit queries and search calls. A clock $T$ bounds both the number of steps and the number of gates per submitted circuit. The target gates are NAND and oracle gates, with no nested search calls. Timeout, malformed syntax or a failed promise aborts the run.
+
+\begin{theorem}\label{thm:boolean}
+For every fixed transition rule $U$ there is one Boolean oracle $O$ with the following property. At each scale $k\ge0$ the \mbox{$2^{3k+4}$} inputs of Appendix~\ref{app:bits} have common bit length $N_k$ and exactly three solutions each. For all nonnegative integers $A,D$, at all sufficiently large $k$, put $B=A(N_k+1)^D$. Take any finitely supported distribution on quadruples of program, advice, random string and clock $T$, shared across all these \EOL{} inputs. Require $2s+3\le T\le B$ for every quadruple in its support, where $s$ is the total length of its three strings ($2s+3$ bits encode the three fields). Some input has joint success probability less than $1/(B+1)$.
+\end{theorem}
+
+The distribution can depend on the entire oracle. The hard input can depend on that distribution.
+
+\begin{theorem}\label{thm:fixed}
+There is one Boolean oracle $O$ such that at every scale $k\ge0$ the \mbox{$2^{3k+4}$} inputs of Appendix~\ref{app:bits} have common bit length $N_k$ and exactly three solutions each. For all nonnegative integers $A,D$, at all sufficiently large $k$, put $B=A(N_k+1)^D$. Take any finitely supported distribution on finite-control multitape programs of Appendix~\ref{app:ordinary}, advice strings, random strings and step limits, shared across these inputs. For every outcome in its support, the encoded program length, advice length, random string length and step limit must sum to at most $B$. There is no separate gate limit. Some input has joint success probability less than $1/(B+1)$. No sequence of such distributions achieves inverse-polynomial joint success on every input at polynomial cost, even with separate polynomials for cost and reciprocal success.
+\end{theorem}
+
+One interpreter handles all these programs. Thus the oracle precedes the algorithm, its advice and the polynomial bounds. A different hard input for each distribution suffices because a reduction must succeed on every input.
+
+\paragraph{Scope.}
+A guarantee on the probability of valid calls times a guarantee on conditional correctness gives the corresponding joint guarantee. Two marginal guarantees give at least their sum minus one when both events are defined and their intersection entails joint success. There is no requirement to recognize failure of the promise locally. Our model excludes credit for invalid replies under arbitrary total completions, search gates inside pointer circuits and access to the oracle's description.
+
+\paragraph{Proof idea.}
+Cutting a matched edge in a graph with one solution creates a graph with three solutions. Its two sinks are interchangeable, so at least half of successful answers in the coupling fail on the graph with the edge restored. Even on a failed run there, a few rows (predecessor and successor pairs) force every successful run agreeing on them to give the same answer. Restricting this exchange argument to collections with many successes gives a summable bound on the chance that any short program succeeds too often, even with all other scales fixed. Each constraint depends on finitely many blocks, so compactness gives one oracle satisfying them all. The factor of 36 between Theorem~\ref{thm:library} and Proposition~\ref{prop:match} concerns their finite libraries with exponential description budgets.
+
+For the proofs of Theorems~\ref{thm:boolean} and~\ref{thm:fixed}, read the hard family in Appendix~\ref{sec:model} and Lemmas~\ref{lem:witness} and~\ref{lem:row}, then go directly to Appendices~\ref{app:bits}--\ref{app:ordinary}. Appendices~\ref{sec:main}--\ref{app:advice} retain the single-call row bounds of version~1 \cite{Graham}.
+
+\paragraph{Verification.}
+In Lean~4.34.0, \texttt{BlackBox.boolean} in \texttt{Result.lean} proves Theorem~\ref{thm:boolean}. For Theorem~\ref{thm:fixed}, \texttt{BlackBox.fixed\_all} in \texttt{Boundary.lean} proves both conclusions for the same oracle. The individual bounds appear as \texttt{BlackBox.fixed} in \texttt{Fixed.lean} and \texttt{BlackBox.universal} in \texttt{SourceText.lean}. Both theorems allow weights in any linearly ordered field. The proof uses \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Appendix~\ref{app:lean} gives the scope and replay instructions for the \href{https://github.com/6/clank-lab/tree/uppad-oracle-v2/results/uppad-oracle}{versioned code}.
+
+\begin{appendices}
+\section{Definitions and earlier work}\label{app:prior}
 
 In a total search problem every input has a solution. TFNP consists of total search problems with polynomially bounded solutions checkable in polynomial time. A promise problem specifies the inputs on which an algorithm must work. Promise-TFNP keeps the length and verification requirements and guarantees existence on the promised inputs. A many-one reduction $(f,g)$ builds one promised target instance $f(x)$ for each promised input $x$. Its decoder $g$ translates any solution $w$ of that target into a solution $g(x,w)$ of $x$. We require both operations to run in polynomial time. PPAD consists of the total search problems reducible in this way to \EOL{} \cite{Pap94}.
 
-Ghosh, Goldberg and Hollender \cite[Theorem~1.1, Definitions~2.5, 2.7 and~2.8, Open problem~1]{GGH26} call the restriction to instances with exactly one solution \UEOL{}. Cycles are allowed. They define UPPAD as the class of promise-TFNP problems polynomial-time many-one reducible to \UEOL{}. They prove that finding the Nash equilibrium of a bimatrix game promised to have exactly one is UPPAD-complete. For UPPAD and PPAD they ask ``Can one show a black-box separation between the two classes?''
+Ghosh, Goldberg and Hollender \cite[Theorem~1.1]{GGH26} prove that finding the Nash equilibrium of a bimatrix game promised to have exactly one is UPPAD-complete. To study their black-box question we pass from bounds for individual row-query attempts to one Boolean oracle for all programs in the model of Appendix~\ref{app:ordinary}. The key step is Lemma~\ref{lem:observable}, which controls the probability of many simultaneous successes.
 
-Random isolation \cite{VV86} can retain exactly one of three solutions with constant probability. We study reductions that query rows and make a single call to \UEOL{}. A random tape records all the random choices in one run. Success requires a valid target with a unique solution and correct decoding on that same tape. On other tapes the target may violate the promise. Write $Q=p+2t+d+1$ for budgets of $p$ queries to build the target, $t$ per target pointer and $d$ to decode. For each fixed tape, Theorem~\ref{thm:main} bounds the probability of success on a random input from our three-solution distribution by $2Q/n$, where $n=2^b-1$ and the graph has $2^{b+1}$ vertices.
+Random isolation \cite{VV86} can retain exactly one of three solutions with constant probability. Version~1 studied reductions that query rows and make a single call to \UEOL{}. A random tape records all the random choices in one run. Success requires a valid target with a unique solution and correct decoding on that same tape. On other tapes the target may violate the promise. Write $Q=p+2t+d+1$ for budgets of $p$ queries to build the target, $t$ per target pointer and $d$ to decode. For each fixed tape, Theorem~\ref{thm:main} bounds the probability of success on a random input from our three-solution distribution by $2Q/n$, where $n=2^b-1$ and the graph has $2^{b+1}$ vertices.
 
-Our main result, Theorem~\ref{thm:advice}, allows a shared hint called \emph{advice}. Whoever chooses it may first inspect all $m$ tables. The reduction on any input may query the others. If $2mQ\le n$, there is one collection of $m$ tables on which the success probabilities over the random tapes sum to at most $2(h+1)$ for every $h$-bit hint. Theorem~\ref{thm:packed} packs such collections into a single row oracle for any given sequence of advice programs.
+The shared advice result of version~1, Theorem~\ref{thm:advice}, allows a shared hint called \emph{advice}. Whoever chooses it may first inspect all $m$ tables. The reduction on any input may query the others. If $2mQ\le n$, there is one collection of $m$ tables on which the success probabilities over the random tapes sum to at most $2(h+1)$ for every $h$-bit hint. Theorem~\ref{thm:packed} packs such collections into a single row oracle for any given sequence of advice programs.
 
-We claim no novelty for deterministic promise-preserving reductions. Beame, Cook, Edmonds, Impagliazzo and Pitassi \cite[Section~5, p.~17]{BCEIP98} observe that a single-valued total NP search problem is equivalent to deciding individual bits of its unique answer. Their Lemma~18 rules out polynomial-time Turing reductions of SOURCE.\allowbreak OR.\allowbreak SINK to any type-2 $\mathrm{NP}\cap\mathrm{coNP}$ decision problem. Here the input includes an oracle, and both yes and no answers have short certificates checkable in polynomial time with access to it. The lemma concerns the full source domain. Our hard inputs have three solutions, and a fixed tape can fail on many inputs. Two solutions of a failed target can disagree on a bit.
+For deterministic promise-preserving reductions, Beame, Cook, Edmonds, Impagliazzo and Pitassi \cite[Section~5 and Lemma~18]{BCEIP98} observe that a single-valued total NP search problem is equivalent to deciding individual bits of its unique answer. Their Lemma~18 rules out polynomial-time Turing reductions of SOURCE.\allowbreak OR.\allowbreak SINK to any type-2 $\mathrm{NP}\cap\mathrm{coNP}$ decision problem. Here the input includes an oracle, and both yes and no answers have short certificates checkable in polynomial time with access to it. The lemma concerns the full source domain. Our hard inputs have three solutions, and a fixed tape can fail on many inputs. Two solutions of a failed target can disagree on a bit.
 
-Rosen, Segev and Shahaf \cite[Definition~4.1, Theorem~4.2 and Claims~4.3--4.4]{RSS20} prove an average-case black-box barrier for transfer from SOURCE.\allowbreak OR.\allowbreak SINK to unique-TFNP, where each input has exactly one solution. They require uniqueness for every source oracle and generated index. Kiselev \cite[Section~2.1 and Theorem~13]{Kis26} requires each sampled pseudo-reduction between restricted problems to respect the target restriction. His transfer theorem concerns total problems.
+Rosen, Segev and Shahaf \cite[Definition~4.1, Theorem~4.2 and Claims~4.3--4.4]{RSS20} prove an average-case black-box barrier for transfer from SOURCE.\allowbreak OR.\allowbreak SINK to unique-TFNP, where each input has exactly one solution. They require uniqueness for every source oracle and generated index. Kiselev \cite[Section~2.1 and Theorem~13]{Kis26} requires each sampled pseudo-reduction between restricted problems to respect the target restriction. Kiselev's transfer theorem concerns total problems.
 
 End of Potential Line (EOPL) adds a potential that must change strictly in one direction along a line. In the variant Unique End of Potential Line (UEOPL) introduced by Fearnley, Gordon, Mehta and Savani \cite{FGMS20}, witnesses of violations count as solutions, making the problem total. G\"o\"os, Hollender, Jain, Maystre, Pires, Robere and Tao \cite[Theorem~5]{GHJMPRT24} separated UEOPL from EOPL relative to an oracle. Fleming et al.\ \cite[Section~4]{Fle26} study a potential-line problem with violation outputs over a random oracle. Their certificate argument assumes high acceptance on uniform bits.
 
-In our proof we delete one edge of a random graph $X_0$ with a unique solution to obtain a three-solution graph $X_1$. Over the coupled graphs and tape, the probability of success on $X_1$ with an answer wrong for $X_0$ is at least half the probability of success on $X_1$. Indeed, the two sinks are exchangeable and the extra source is always wrong for $X_0$. But even on failure at $X_0$, a few queries certify a syntax or start failure, or a target solution and its decoding. Unless the cut hits those queries or the row of the vertex returned by the decoder, success on $X_1$ forces an answer valid on $X_0$. Beame et al.\ \cite[Theorem~20 and Fig.~5]{BCEIP98} rearrange random paths for strong SINK-to-LEAF reductions. Here the certificate must work even on failure.
-
-We call a short written application of a Lean theorem a \emph{connecting step}. We give these arguments outside Lean. Connecting steps~\ref{cs:separation} and~\ref{cs:advice} spell out what the width bounds give for entries that recur in the prescribed sequences. We make no claim about simulating polynomial-time oracle machines. Whether $\UPPAD=\PPAD$ without an oracle remains open.
+Babichenko and Rubinstein \cite[Lemma~4.4]{BR16} cut a random path subject to a bit condition. G\"o\"os and Rubinstein \cite[Section~3.2]{GR18} use deletion and shortcutting on a randomly labeled spanning path to sample the same distribution on two paths. Here the fixed edges allow cycles even after the cut, and a reduction can fail on every restored graph. Beame et al.\ \cite[Theorem~20 and Fig.~5]{BCEIP98} rearrange random paths for strong SINK-to-LEAF reductions. Our argument protects an answer even on a failed run.
 
 \section{The model and the hard instances}\label{sec:model}
 
-\paragraph{Row oracles.} A table on $W$ assigns each $v\in W$ a row $(P(v),S(v))\in W^2$. An edge $u\to v$ requires $u\ne v$, $S(u)=v$ and $P(v)=u$. Solutions use the tests above with the designated start replacing $0^N$, as in Definition~2.7 of Ghosh, Goldberg and Hollender. An oracle $O$ has blocks $O_b$, $b\ge0$, each a table on $V_b$ with $2^{b+1}$ vertices and start $s$. A read returns one row of any block. At width $b$ the source is $O_b$.
+\paragraph{Row oracles.} A table on $W$ assigns each $v\in W$ a row $(P(v),S(v))\in W^2$. An edge $u\to v$ requires $u\ne v$, $S(u)=v$ and $P(v)=u$. Solutions use the tests above with the designated start replacing $0$. An oracle $O$ has blocks $O_b$, $b\ge0$, each a table on $V_b$ with $2^{b+1}$ vertices and start $s$. A read returns one row of any block. At width $b$ the input table is $O_b$.
 
 \paragraph{Attempts.} Fix $b$ and budgets $l,p,t,d$. An attempt uses adaptive decision trees reading blocks below $l$. In at most $p$ reads it builds a descriptor $\gamma$ of the target circuits. The finite target set $W$ is fixed for this attempt. Each $\gamma$ specifies a syntax test, a start $z_\gamma\in W$ and, for each $w\in W$, pointers $P_\gamma(w),S_\gamma(w)\in W$ costing at most $t$ reads each and a decoder $\mathrm{dec}_\gamma(w)\in V_b\cup\{\bot\}$ costing at most $d$ reads ($\bot$ denotes failure). Success requires valid syntax, $P_\gamma(z_\gamma)=z_\gamma\ne S_\gamma(z_\gamma)$, exactly one target solution $w$ and correct decoding. The output $\mathrm{dec}_\gamma(w)$ must solve $O_b$. A randomized reduction chooses an attempt by a uniform tape from a nonempty finite set. Failure imposes no promise.
 
@@ -73,8 +108,6 @@ We call a short written application of a Lean theorem a \emph{connecting step}. 
  s\to A_0,\qquad B_j\to A_{j+1}\ (0\le j<n),\qquad A_{\sigma(i)}\to B_{\tau(i-1)}\ (k<i\le n),
 \]
 and a self-pointer for every missing predecessor or successor. Thus $G_0(x)$ is a path from $s$ to $A_{\sigma(0)}$ together with cycles, and $G_k(x)$ is $G_0(x)$ with the matched pairs $\{A_{\sigma(i)},B_{\tau(i-1)}\}$, $1\le i\le k$, cut apart. Its solutions are the sinks $A_{\sigma(0)},\dots,A_{\sigma(k)}$ and the sources $B_{\tau(0)},\dots,B_{\tau(k-1)}$, so it has exactly $2k+1$. We call $G_k(x)$ a \emph{level-$k$ table}. For $b=1$ and $\sigma$ the identity, $G_0$ is the path $s\to A_0$ with the cycle $A_1\to B_0\to A_1$, and $G_1$ cuts the cycle, leaving the three solutions $A_0,A_1,B_0$. We take $x$ uniform, so $G_1(x)$ is a random instance with three solutions.
-
-Babichenko and Rubinstein \cite[Lemma~4.4]{BR16} cut a random path subject to a bit condition. G\"o\"os and Rubinstein \cite[Section~3.2]{GR18} use both deletion and shortcutting on a randomly labeled spanning path ($D_1$) to sample the same two-path law ($D_2$). With the first start fixed, the paths cover all $N$ vertices and the first has uniform even size from $2$ to $N-2$. Averaging canonical versus noncanonical choices gives large block sensitivity on a spanning path for a selector correct everywhere. Here the fixed edges allow cycles even after the cut, and the attempt can fail on every restored graph.
 
 \section{One reduction against one random instance}\label{sec:main}
 
@@ -108,7 +141,7 @@ For every attempt with budgets $p,t,d$ and every oracle $O$ there is a set $M(O)
 \end{lemma}
 
 \begin{proof}
-If $O$ fails the syntax or start condition, let $M(O)$ be the rows of block $b$ read in building $\gamma$ and evaluating $P_\gamma$ and $S_\gamma$ at $z_\gamma$, at most $p+2t$ rows. Every such $U$ produces the same answers and fails too, so there is nothing to prove. Otherwise Lemma~\ref{lem:witness} gives $w$ with $P_\gamma(S_\gamma(w))\ne w$ on $O$. Let $M(O)$ consist of the rows of block $b$ read in building $\gamma$, in evaluating $S_\gamma(w)$ and then $P_\gamma$ there, and in decoding $w$, together with the row of the decoded vertex $v$ if there is one: at most $p+2t+d+1$ rows. On $U$ these reads return the same values, so $w$ is still a solution of the target, and since the attempt succeeds on $U$ it is the only one. The output on $U$ is therefore $v$, a solution of $G_k(x)$ whose row is the same in $O_b$; by Lemma~\ref{lem:row} it is a solution of $O_b$.
+If $O$ fails the syntax or start condition, let $M(O)$ be the rows of block $b$ read in building $\gamma$ and evaluating $P_\gamma$ and $S_\gamma$ at $z_\gamma$, at most $p+2t$ rows. Every such $U$ produces the same answers and fails too, so there is nothing to prove. Otherwise Lemma~\ref{lem:witness} gives $w$ with $P_\gamma(S_\gamma(w))\ne w$ on $O$. Let $M(O)$ consist of the rows of block $b$ read in building $\gamma$, in evaluating $S_\gamma(w)$ and then $P_\gamma$ there, and in decoding $w$, together with the row of the decoded vertex $v$ if there is one: at most $p+2t+d+1$ rows. On $U$ these reads return the same values, so $w$ is still a solution of the target, and since the attempt succeeds on $U$ it is the only one. The output on $U$ is therefore $v$, a solution of $G_k(x)$ whose row is the same in $O_b$. By Lemma~\ref{lem:row} it is a solution of $O_b$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -125,7 +158,14 @@ which is the claim.
 Let $b\ge1$, $n=2^b-1$ and $q\ge0$. There is a randomized reduction at width $b$, whose attempts have budgets $p=t=0$ and $d=q$, with success probability $1-\big((n-1)/(n+1)\big)^{q+1}$ on every $G_1(x)$.
 \end{proposition}
 
-Appendix~\ref{app:advice} proves Proposition~\ref{prop:sharp} and Theorems~\ref{thm:oracle}--\ref{thm:packed}. For $q=o(n)$ the ratio in Proposition~\ref{prop:sharp} to $2(q+1)/n$ tends to $1$ by the first two inclusion-exclusion bounds. Thus the factor $2$ is sharp for decoding.
+Appendix~\ref{app:advice} proves Proposition~\ref{prop:sharp} and Theorems~\ref{thm:oracle}--\ref{thm:packed}.
+
+\begin{lemma}\label{lem:ratio}
+The ratio $R$ of the probability in Proposition~\ref{prop:sharp} to $2(q+1)/n$ satisfies $1-(q+2)/(n+1)\le R\le1$. For $q=q(b)=o(n)$ as $b\to\infty$ this ratio tends to one, so the factor two is sharp for decoding.
+\end{lemma}
+\begin{proof}
+Put $u=2/(n+1)$ and $F_d=1-(1-u)^d$. From $F_0=0$ and $F_{d+1}=F_d+u-uF_d$, induction gives $du-d(d-1)u^2/2\le F_d\le du$. Substitute $d=q+1$ and multiply by $n/(2d)$. For any rational $\epsilon>0$, eventually $q\le\epsilon n/2$ and $4\le\epsilon n$ since $n\ge b$. This puts $R$ above $1-\epsilon$.
+\end{proof}
 
 \section{One row oracle for a sequence of machines}\label{sec:oracle}
 
@@ -135,10 +175,9 @@ A \emph{machine} is a sequence of randomized reductions, one at each width $b$, 
 For every sequence $M_0,M_1,\dots$ of machines there is an oracle $O$ such that for every $i$ there is a width $b\ge i$, $b\ge1$, at which block $b$ of $O$ is a table $G_1(x)$ and $M_i$ succeeds with probability at most $2(p_i(b)+2t_i(b)+d_i(b)+1)/(2^b-1)$.
 \end{theorem}
 
-
-\begin{connectingstep}\label{cs:separation}
+\begin{corollary}\label{cs:separation}
 For the sequence and oracle of Theorem~\ref{thm:oracle}, suppose a machine $M$ occurs at arbitrarily large indices. Then at arbitrarily large widths $b$, block $b$ is a table $G_1(x)$ and $M$ succeeds with probability at most $2(p(b)+2t(b)+d(b)+1)/(2^b-1)$.
-\end{connectingstep}
+\end{corollary}
 
 \begin{proof}
 Given a threshold $r$, take an index $i\ge r$ with $M_i=M$. Theorem~\ref{thm:oracle} at this index gives the stated bound at a width $b\ge i\ge r$.
@@ -157,7 +196,7 @@ Let $b\ge1$, $n=2^b-1$, $Q=p+2t+d+1$, and suppose $2mQ\le n$. Fix views for the 
 
 Advice can depend on the tables. The inputs may share a tape. When $2Q\le n$, take $m=\lfloor n/(2Q)\rfloor\ge n/(4Q)$. Every advice string then has some input with success probability at most $8Q(h+1)/n$.
 
-Dong, Liu and Wu \cite[Definition~3.6, Theorem~4.1 and Remarks~3.7 and~4.2]{DLW24} obtain the same numerical bound in a related model. Advice sees all $K$ independent copies before a uniform index is chosen. With queries across copies, success is at most $2^{S/L}(\varepsilon_G(T)+L/K)$. For $K=m$, $S=L=h\ge1$ and single-copy success $\varepsilon_G(T)\le1/m$, multiplying by $m$ gives $2(h+1)$. Zero advice follows by averaging. Optimizing advice inside the expectation already gives a simultaneous bound on some tuple. There the algorithm outputs an answer in $T$ queries for testing against the selected copy. Here $Q$ covers local checks given a candidate. Global uniqueness and decoding can depend on other tables.
+Dong, Liu and Wu \cite[Definition~3.6, Theorem~4.1 and Remarks~3.7 and~4.2]{DLW24} obtain the same numerical bound in a related model. Advice sees all $K$ independent copies before a uniform index is chosen. Here $S$ is the advice length in bits, $L$ a positive integer parameter, $T$ the query budget and $\varepsilon_G(T)$ the single-copy success bound. With queries across copies, success is at most $2^{S/L}(\varepsilon_G(T)+L/K)$. For $K=m$, $S=L=h\ge1$ and single-copy success $\varepsilon_G(T)\le1/m$, multiplying by $m$ gives $2(h+1)$. Zero advice follows by averaging. Optimizing advice inside the expectation already gives a simultaneous bound on some tuple. There the algorithm outputs an answer in $T$ queries for testing against the selected copy. Here $Q$ covers local checks given a candidate. Global uniqueness and decoding can depend on other tables.
 
 For independent uniform $x_i$, count successes on $Y_i=G_1(x_i)$ that give wrong answers for $Z_i=G_0(x_i)$. Their expected count is at least half the expected number of successes. To bound its tail, restore cuts on a subset of inputs. A success in that subset giving a wrong answer for the restored table forces some restored pair to meet the $mQ$ marked rows from Lemma~\ref{lem:protect} across all inputs. Iterating gives a geometric tail for fixed advice. Taking a union bound over advice strings costs only $h$ in the mean.
 
@@ -173,46 +212,215 @@ Fix the packing bijection for each width, and let $P_{i,b}$ be advice programs, 
 
 The width is even so that block $b$, which each input replaces by its own table, is never one of the odd blocks that hold packed tables.
 
-\begin{connectingstep}\label{cs:advice}
+\begin{corollary}\label{cs:advice}
 For the programs and oracle of Theorem~\ref{thm:packed}, suppose the family $(P_b)_b$ occurs at arbitrarily large indices $i$, meaning $P_{i,b}=P_b$ for every $b$ at each such index. Then at arbitrarily large even widths $b$ the packed tables satisfy part~\textup{(i)} for $P_b$. At each of these widths with $2Q\le n$, every advice string has some input on which $P_b$ succeeds with probability at most $8Q(h+1)/n$.
-\end{connectingstep}
+\end{corollary}
 
 \begin{proof}
 Given $r$, take such an index $i\ge r$. Apply Theorem~\ref{thm:packed}\textup{(i)} at $i$ to get an even $b\ge i\ge r$. At this width $P_{i,b}=P_b$, so part~\textup{(ii)} applies whenever $2Q\le n$.
 \end{proof}
 
-\section{Formal verification}\label{sec:verification}
-
-Table~\ref{tab:lean} gives the Lean declarations. In Lean~4.34.0 with Mathlib, \texttt{Challenge.lean} checks their statements and restricts axioms to \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The definitions use adaptive row queries (\texttt{Probes}), joint success (\texttt{Attempt.success}) and views (\texttt{Batch.View}) as above. Probabilities are finite counts with denominators cleared. Theorem~\ref{thm:main} fixes the tape and all other blocks. Theorem~\ref{thm:oracle} includes tape averaging.
-
-The limiting ratio after Proposition~\ref{prop:sharp} and both connecting steps are written arguments outside Lean. The connecting steps apply Theorems~\ref{thm:oracle} and~\ref{thm:packed} at occurrences of a given entry beyond any prescribed index. The README gives replay instructions.
-
-\begin{appendices}
 \section{Remaining proofs}\label{app:advice}
 
 \begin{proof}[Proof of Proposition~\ref{prop:sharp}]
-The target has two vertices $0,1$, with start $0$, $P\equiv0$ and $S\equiv1$; its only solution is $1$, since $0$ is the start. The tape is a sequence of $q+1$ uniform indices in $\{0,\dots,n\}$. The decoder reads the rows of $A_i$ for the first $q$ indices in turn, outputs the first $A_i$ whose successor is itself, and otherwise outputs $A_i$ for the last index without reading it. It succeeds exactly when some index hits one of the two sinks $A_{\sigma(0)},A_{\sigma(1)}$.
+The target has two vertices $0,1$, with start $0$, $P\equiv0$ and $S\equiv1$. Its only solution is $1$, since $0$ is the start. The tape is a sequence of $q+1$ uniform indices in $\{0,\dots,n\}$. The decoder reads the rows of $A_i$ for the first $q$ indices in turn, outputs the first $A_i$ whose successor is itself, and otherwise outputs $A_i$ for the last index without reading it. It succeeds exactly when some index hits one of the two sinks $A_{\sigma(0)},A_{\sigma(1)}$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:oracle}]
-Build $O$ in stages, fixing longer and longer initial segments of blocks, starting from $c_0=0$. At stage $i$, with blocks below $c_i$ fixed and the others provisionally set to a constant table, choose $b=c_i+1$, which is at least $i$. Apply Theorem~\ref{thm:main} to each tape of $M_i$ at width $b$ with the other blocks as they currently stand. Averaging over the tapes and interchanging the two finite averages gives the same bound on the mean over $x$ of the success probability. Hence some $x$ gives a table $G_1(x)$ for block $b$ meeting the bound. Whether $M_i$ succeeds at width $b$ depends only on blocks with index below $c_{i+1}=\max(b+1,l_i(b))$; fix all of them. The limit oracle agrees with the stage-$i$ oracle below $c_{i+1}$, so the bound obtained at stage $i$ survives.
+Build $O$ in stages, fixing longer and longer initial segments of blocks, starting from $c_0=0$. At stage $i$, with blocks below $c_i$ fixed and the others provisionally set to a constant table, choose $b=c_i+1$, which is at least $i$. Apply Theorem~\ref{thm:main} to each tape of $M_i$ at width $b$ with the other blocks as they currently stand. Averaging over the tapes and interchanging the two finite averages gives the same bound on the mean over $x$ of the success probability. Hence some $x$ gives a table $G_1(x)$ for block $b$ meeting the bound. Whether $M_i$ succeeds at width $b$ depends only on blocks with index below $c_{i+1}=\max(b+1,l_i(b))$. Fix all of them. The limit oracle agrees with the stage-$i$ oracle below $c_{i+1}$, so the bound obtained at stage $i$ survives.
 \end{proof}
 
-
 \begin{proof}[Proof of Theorem~\ref{thm:advice}]
-Take $x_1,\dots,x_m$ independent and uniform, let $Z_i=G_0(x_i)$, and for a set $S$ of inputs let the mixed tuple use $Y_i$ for $i\in S$ and $Z_i$ otherwise. Fix the advice and the tape, and call $i$ a \emph{miss} if input $i$ succeeds on $Y=(Y_1,\dots,Y_m)$ with an output that is not a solution of $Z_i$; let $N$ be the number of misses.
+Take $x_1,\dots,x_m$ independent and uniform, let $Z_i=G_0(x_i)$, and for a set $S$ of inputs let the mixed tuple use $Y_i$ for $i\in S$ and $Z_i$ otherwise. Fix the advice and the tape, and call $i$ a \emph{miss} if input $i$ succeeds on $Y=(Y_1,\dots,Y_m)$ with an output that is not a solution of $Z_i$. Let $N$ be the number of misses.
 
 (a) For advice chosen as any function of $Y$, the expected number of successes is at most $2\,\mathbb E N$: exchanging $\sigma_i(0)$ and $\sigma_i(1)$ fixes $Y$, and with it the advice, the successes and the outputs, while it changes the unique solution of $Z_i$, as in the proof of Theorem~\ref{thm:main}.
 
-(b) For fixed advice, $\pr[N\ge|S|+L,\,E]\le\pr[E]\,(mQ/n)^L$ for every $L\ge0$, every $S$, and every event $E$ invariant under exchanging matched pairs inside the tables outside $S$. For each input, run the argument of Lemma~\ref{lem:protect} on the mixed tuple through the input's view. Mark the rows read in any block in that proof and the decoded row if present. By the definition of a view, at most one table row per mark suffices to preserve those answers, at most $Q$ table rows in all. Their union over the $m$ inputs is a set of at most $mQ$ marked rows, depending only on the mixed tuple. If $Y$ agrees with the mixed tuple on the marked rows, these reads return the same values, and as in Lemma~\ref{lem:protect} no input outside $S$ is a miss. So on $E$, $N>|S|$ forces the cut pair of some table $j\notin S$ to meet the marks, and as in Theorem~\ref{thm:main} this has probability at most $\mathbb E[\mathbf 1_E\cdot\#\{\text{marks in table } j\}]/n$. The event that this happens is again invariant outside $S\cup\{j\}$, so induction applies to it with $S\cup\{j\}$ and $L-1$; summing over $j$ gives the step. The table that meets the marks need not be the one that misses, and no conditioning on misses elsewhere is required.
+(b) For fixed advice, $\pr[N\ge|S|+L,\,E]\le\pr[E]\,(mQ/n)^L$ for every $L\ge0$, every $S$, and every event $E$ invariant under exchanging matched pairs inside the tables outside $S$. This is the test bound of Appendix~\ref{app:bits} with $H=mQ$. Restrict each success predicate to level-one inputs, as in that appendix. To see why the test condition holds, for each input run the argument of Lemma~\ref{lem:protect} on the mixed tuple through the input's view. Mark the rows read in any block in that proof and the decoded row if present. By the definition of a view, at most one table row per mark suffices to preserve those answers, at most $Q$ table rows in all. Their union over the $m$ inputs is a set of at most $mQ$ marked rows, depending only on the mixed tuple. If $Y$ agrees with the mixed tuple on the marked rows, these reads return the same values, and as in Lemma~\ref{lem:protect} no input outside $S$ is a miss. So on $E$, $N>|S|$ forces the cut pair of some table $j\notin S$ to meet the marks, and as in Theorem~\ref{thm:main} this has probability at most $\mathbb E[\mathbf 1_E\cdot\#\{\text{marks in table } j\}]/n$. The event that this happens is again invariant outside $S\cup\{j\}$, so induction applies to it with $S\cup\{j\}$ and $L-1$. Summing over $j$ gives the step. The table that meets the marks need not be the one that misses, and no conditioning on misses elsewhere is required.
 
-(c) Since $mQ/n\le\frac12$, (b) with $S=\emptyset$ and a union bound over the $2^h$ advice strings give $\pr[N\ge h+u]\le2^{-u}$ for $u\ge1$ when the advice is any function of $Y$, so $\mathbb E N\le h+1$. Choose for each $Y$ an advice string that maximizes the tape-averaged number of successes; this choice does not depend on the tape, so (a) and (c) apply to it for every tape, and averaging over tapes gives an average over $Y$ of at most $2(h+1)$, so some $Y$ achieves it.
+(c) Since $mQ/n\le\frac12$, (b) with $S=\emptyset$ and a union bound over the $2^h$ advice strings give $\pr[N\ge h+u]\le2^{-u}$ for $u\ge1$ when the advice is any function of $Y$, so $\mathbb E N\le h+1$. Choose for each $Y$ an advice string that maximizes the tape-averaged number of successes. This choice does not depend on the tape, so (a) and (c) apply to it for every tape, and averaging over tapes gives an average over $Y$ of at most $2(h+1)$, so some $Y$ achieves it.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:packed}]
-Part (i) follows the proof of Theorem~\ref{thm:oracle}. At stage $i$, with blocks below $c_i$ fixed, take the even width $b=2(c_i+i+1)$, so that $b\ge i$ and $2b+1\ge c_i$. Theorem~\ref{thm:advice}, applied to $P_{i,b}$ with the views given by the packing, gives level-one tables for block $2b+1$ meeting the bound. Fix all blocks below $c_{i+1}=\max(2b+2,l)$, where $l$ is the block bound of $P_{i,b}$; the limit oracle agrees with the stage-$i$ oracle there, so the bound survives. For part (ii), the $m$ success probabilities of an advice string sum to at most $2(h+1)$, so one of them is at most $2(h+1)/m\le8Q(h+1)/n$, since $m\ge n/(4Q)$ when $2Q\le n$.
+Part (i) follows the proof of Theorem~\ref{thm:oracle}. At stage $i$, with blocks below $c_i$ fixed, take the even width $b=2(c_i+i+1)$, so that $b\ge i$ and $2b+1\ge c_i$. Theorem~\ref{thm:advice}, applied to $P_{i,b}$ with the views given by the packing, gives level-one tables for block $2b+1$ meeting the bound. Fix all blocks below $c_{i+1}=\max(2b+2,l)$, where $l$ is the block bound of $P_{i,b}$. The limit oracle agrees with the stage-$i$ oracle there, so the bound survives. For part (ii), the $m$ success probabilities of an advice string sum to at most $2(h+1)$, so one of them is at most $2(h+1)/m\le8Q(h+1)/n$, since $m\ge n/(4Q)$ when $2Q\le n$.
 \end{proof}
 
+\section{Boolean inputs and adaptive calls}\label{app:bits}
+
+We now pass from rows to bits. Use a fresh index $k\ge0$ for the scale and set
+\[
+ b=8k+7,\quad u=b+1,\quad n=2^b-1,\quad m=2^{3k+4},\quad q=2^k.
+\]
+A block at scale $k$ contains $m$ independent choices of permutation pairs for level-one tables. Here and below independence refers to sampling for a proof. The final oracle is fixed.
+
+\paragraph{The source circuits.}
+Number $s,A_r,B_t$ by $0,r+1,n+2+t$, respectively, for $0\le r\le n$ and $0\le t<n$. Use little-endian bits, with the low bit first. Concatenate four fields
+\[
+ \begin{array}{cccc}
+ \underbrace{\quad i\quad} & \underbrace{v} & \underbrace{e} & \underbrace{j}\\
+ \scriptstyle 3k+4 & \scriptstyle u & \scriptstyle 1 & \scriptstyle u
+ \end{array}
+\]
+for the table number $0\le i<m$, vertex, pointer ($0$ for $P$, $1$ for $S$) and bit position $0\le j<u$. The oracle returns that bit. Length $19k+21$ identifies $k$, and strings without an assignment return zero. With other blocks fixed, any query is determined by at most one row in the current block. This includes queries to other scales.
+
+Our source syntax is a list of oracle gates with a zero test. The syntax stores the output bits at zero explicitly. Our family sets $P(0)=0^u$ and $S(0)=10^b$ independently of the oracle. At other vertices use the indicated gates. For each output bit the record contains its value at zero and the $19k+21$ input pins of its gate in order. Write a literal $c$ as $0,c,0^b$ and an input wire as $1$ followed by its index in $u$ bits. The text consists of $u$ ones and a zero followed by the $P$ records and then the $S$ records, in increasing bit order. Writing $i$ with exactly $3k+4$ literal pins, including zeros, makes the length independent of $i$. The length is
+\[
+ N_k=u+1+2u(1+(19k+21)(u+1)),\qquad N_k+1\le4000(k+1)^3.
+\]
+This is a uniform prescription. Loop over $P$ and $S$ and $u$ outputs, copying the vertex wires and writing the constant fields $i,e,j$. A zero test and a selector per output suffice to expand the records into ordinary circuits. The special value at zero agrees with every table in the family. Hence the two pointers reproduce exactly $G_1$, including all three solutions. For example $k=0$ gives $16$ circuit pairs on eight-bit vertices, with $21$ pins per gate and $3049$ bits per pair.
+
+\paragraph{Trees.}
+Fix the $m$ tables at the current scale as variables, and allow any bit observation for which, at each assignment, agreement on at most one row forces that bit. An adaptive tree can return a label (an output value), fail, read such a bit at cost one, or issue a search call. A call specifies a finite initial interval $\{0,\ldots,w\}$ and bit decision trees of depth at most $t$ for each pointer at each vertex. A valid start and a unique solution are required. Continue at the branch of that solution or abort if the requirements fail. Charge $2t$ plus the maximum cost of a continuation. There is no size bound on these finite trees.
+
+\begin{lemma}\label{lem:replay}
+At any base assignment $z$, for any tree of cost at most $q$, one can mark at most $q$ rows and choose a label or declare it absent such that any return at an agreeing assignment equals the chosen label. If the label is absent, no such return is possible.
+\end{lemma}
+\begin{proof}
+Induct on the tree. Leaves require no marks. For a bit read, mark a determining row if needed and follow the base reply. Each pointer evaluation likewise costs at most $t$ marks to reproduce, including queries chosen using earlier answers. At a bad start protect $P(0),S(0)$ and choose no label. Otherwise some $v$ satisfies $P(S(v))\ne v$ by Lemma~\ref{lem:witness}. Protect those two evaluations. Apply induction to the continuation at $v$, even if there are several solutions at the base. On every agreeing run that returns, $v$ remains a solution and uniqueness forces that continuation.
+\end{proof}
+
+\paragraph{Tests.}
+For each input a test has a success predicate and a vertex label, both functions of the tuple of tables alone. At any base tuple $z$ it must be able to mark at most $H$ rows in total so that on any agreeing tuple every success has a label solving its own table in $z$. For a tree per input and success requiring a correct returned label, take $H=m(q+1)$. Use Lemma~\ref{lem:replay} for each input, adding the row of its chosen vertex if present. To apply Lemma~\ref{lem:row} even when the other tables are arbitrary, require the successful input's own table to be level one. This leaves every score on our distribution unchanged.
+
+\paragraph{Exchange and tail bounds for tests.}
+For any such test with $H$ marks and $n>0$, take independent uniform permutation pairs $x_i$ and put $Y_i=G_1(x_i)$ and $Z_i=G_0(x_i)$. Count successes on $Y$ by $D$ and those whose label fails to solve $Z_i$ (misses) by $M$. Then
+\[
+ \mathbb E D\le 2\mathbb E M,\qquad
+ \pr[M\ge L]\le (H/n)^L\quad(L=0,1,\ldots).
+\]
+For each $i$, exchanging $\sigma_i(0)$ and $\sigma_i(1)$ preserves $Y$, the success decision and the label, but changes the unique solution of $Z_i$. Each success is therefore a miss in at least one of the two equally likely cases. Sum over $i$.
+
+For the tail, keep $Y_i$ on a set $S$ of indices and restore $Z_i$ elsewhere. Mark this mixed tuple. For every event $F$ invariant under reordering the $n$ matched pairs of each restored table we prove
+\[
+ \pr[F,\ M\ge |S|+L]\le\pr[F](H/n)^L.
+\]
+The case $L=0$ is immediate. If $M>|S|$, the cut pair in some restored table $j$ meets a mark (event $J_j$). Otherwise $Y$ agrees on all marks, so every success outside $S$ solves its restored table. Reordering the matched pairs in table $j$ preserves the mixed tuple, its marks and $F$, and makes each pair equally likely to be cut. The pairs are disjoint, so summing over $j\notin S$ gives $\sum_j\pr[F\cap J_j]\le\pr[F]H/n$. Each $F\cap J_j$ remains invariant outside $S\cup\{j\}$. Apply the induction hypothesis to this event, that enlarged set and $L-1$, then sum over $j$. Taking $S$ empty and $F$ certain proves the tail bound.
+
+\begin{theorem}\label{thm:direct}
+For one unknown level-one table with any $n>0$ and any integer $q\ge0$ independent of the scale parameters, every finite rational probability mixture of such trees of cost at most $q$, chosen before the table, succeeds with probability at most $2(q+1)/n$ on some table.
+\end{theorem}
+\begin{proof}
+Apply the exchange and tail bounds for tests above with $m=1$, $H=q+1$ and $L=1$. Then the miss probability is at most $(q+1)/n$. Exchange bounds success by twice this number. Average over the mixture, then take a table no better than the average.
+\end{proof}
+
+\section{One oracle for all short programs}\label{app:multi}
+
+\begin{lemma}\label{lem:observable}
+For any test with $H$ marks, the probability of at least $2(L+1)$ successes on independent level-one tables is at most $m(H/n)^L$, for every integer $L\ge0$.
+\end{lemma}
+\begin{proof}
+Let $E$ be the indicated event. Intersect each success predicate with $E$, keeping labels and marks. The implication required of a test only gets weaker. Crucially, $E$ depends only on the tuple of level-one tables, so exchange still applies. Let $M$ count misses of this restricted test. It vanishes off $E$ and is at most $m$. By the exchange and tail bounds for tests in Appendix~\ref{app:bits},
+\[
+ 2(L+1)\pr[E]\le 2\mathbb E M
+ \le 2L\pr[E]+2m\pr[M\ge L]
+ \le 2L\pr[E]+2m(H/n)^L.
+\]
+Subtracting gives the claim.
+\end{proof}
+
+The expected bound of version~1 allows $2(h+1)$ successes for the best of $2^h$ codes selected after seeing the tables when $H/n\le1/2$. Below, $h$ is of order $(k+1)q$. Even an expectation of order $q$ gives only a constant by Markov's inequality at a fixed multiple of $q$. Restricting \emph{before} estimating misses lets us sum the exceptional probabilities across scales at that threshold.
+
+\paragraph{Clocked machines.}
+Use natural-number states starting at zero. In each of $r$ outer steps the machine can halt with $v\in V_b\cup\{\bot\}$, where $\bot$ denotes failure, query a bit with a continuation for each answer, or issue a call with a continuation for each target vertex. A pointer evaluator starts in state zero on the given vertex and has $t$ steps, each returning a vertex or making a bit query. Outer timeout fails, pointer timeout returns zero. A machine has charge $r(2t+1)$. Unroll each evaluator on both answers to every query, then the outer computation on both answers to bit queries and every possible call reply. Induction first on $t$, then on $r$, gives identical outcomes including failure. Each outer node adds at most $2t+1$ to the cost, and unused budget is harmless.
+
+Set
+\[
+ G=2^{2k+4}=m/q,\qquad h=2k+4+uq,\qquad L=12q+5.
+\]
+\begin{theorem}\label{thm:library}
+Fix a library at each scale of $2^h$ codes, each giving a machine of charge at most $q$ per input. There is a single Boolean oracle as in Appendix~\ref{app:bits} such that at every scale, for every common finite distribution on these codes, some input has success probability at most $36/G$.
+\end{theorem}
+\begin{proof}
+Fix all other scales. By locality and unrolling, Lemma~\ref{lem:observable} applies with $H=m(q+1)$ for each code, even with cross-input queries. Direct substitution gives
+\[
+ 2^{k+1}H\le 2^{5k+6}\le n,\qquad
+ h+(3k+4)+(k+1)\le(k+1)L.
+\]
+Thus the probability that any code reaches $2(L+1)$ successes is at most $2^h m(H/n)^L\le 2^{-k-1}$.
+
+The bad event at each scale depends on finitely many blocks. Indeed the trees have finitely many nodes, including all pointer trees at all vertices, so even a negative promise check has finite support. For any finite prefix of scales randomize their blocks independently and fix the rest. The bound for each scale holds for each fixing of the others. The union bound is strictly below one. Hence arbitrarily long prefixes of constraints can be met. By K\"onig's lemma we can choose block values successively, retaining at every step arbitrarily long satisfiable prefixes, possible by finite branching. Each constraint holds in the limit once its finite support is fixed. No computability of this oracle is asserted.
+
+Every code now succeeds on fewer than $2(L+1)\le36q$ inputs. Average over the chosen law and then over the $m$ inputs. One input meets the stated bound.
+\end{proof}
+
+\begin{proposition}\label{prop:match}
+There is a library with these budgets for which, for every Boolean oracle and scale, some common distribution succeeds with probability exactly $1/G$ on every input.
+\end{proposition}
+\begin{proof}
+Partition the indices into $G$ groups of $q$. A code specifies a group and one $u$-bit vertex per member. Return the stored vertex on that group and fail elsewhere. Each source circuit has a valid start even for an arbitrary oracle, so choose a solution per member by Lemma~\ref{lem:witness}. Choose the group uniformly. This uses the entire $h$-bit description budget, exponential in $k$.
+\end{proof}
+
+\begin{theorem}\label{thm:poly}
+Fix any interpreter mapping a scale, a natural-number code and an index to a clocked machine. There is one Boolean oracle of the specified form such that for every $A,D\in\mathbb N$ and all sufficiently large $k$, with $C=A(k+1)^D$, every finite common distribution on codes below $2^C$ of charge at most $C$ on each index has some input with success probability strictly below $1/(C+1)$.
+\end{theorem}
+\begin{proof}
+Use the first $2^h$ codes, replacing any machine of charge above $q$ by failure. Apply Theorem~\ref{thm:library} once. For $k\ge 2^{5+A+2D}$ put $j=\lfloor\log_2 k\rfloor$. Then $A+(j+1)D\le j^2\le2^j\le k$ (the middle inequality follows by induction from $j=5$). Thus $C\le2^A2^{(j+1)D}\le q$. Applying the same estimate with $72(A+1)$ in place of $A$ gives $36(C+1)<q\le h$ eventually. No replacement affects the codes under consideration, and $36/G<1/(C+1)$.
+\end{proof}
+
+\section{From binary programs to clocked machines}\label{app:bridge}
+
+\paragraph{Target syntax.}
+A target of width $a$ consists of two circuits for $P$ and $S$, each with $a$ inputs, a list of gates and $a$ output pins. A gate is NAND on two pins or an oracle query on a list of pins. A pin is a constant, an input bit or a backward reference by offset, newest result numbered zero. An out-of-range offset has value zero. A call returns the unique solution if the start and uniqueness tests hold. In translating from external syntax, reject malformed text, including mismatched widths, and translate well-formed wires to offsets. The interface takes typed lists directly. A width of zero cannot give a valid start.
+
+\begin{proof}[Proof of Theorem~\ref{thm:boolean}]
+Fix $U$. We build one interpreter for Theorem~\ref{thm:poly}, independently of the oracle.
+
+\emph{Code.} Frame each of program, advice and random tape by preceding each bit with a one and terminating the field with a zero. Concatenate the frames and pad with zeros to length $T$. Parsing the frames leaves the padding, and the full length recovers $T$. For the empty word $\epsilon$ and a bit $x$ prefixed to a word $s$, use
+\[
+ c(\epsilon)=0,\qquad c(xs)=2c(s)+1+x.
+\]
+Parity recovers the first bit for nonempty words. Induction gives injectivity and $c(s)+1<2^{|s|+1}$. Use the same encoding for work strings, so that state zero represents the initial empty string. Values outside the encoding may be assigned arbitrary behavior. Supply $U$ with the circuit text of Appendix~\ref{app:bits}, including the particular input index.
+
+\emph{Pointers.} Identify the target vertices with $\{0,\ldots,2^a-1\}$ by little-endian expansion. This bijection preserves zero. For each pointer store the list of results, most recent first, in the state. Its length locates the next gate. A local gate uses a dummy query to the empty word, ignoring the answer. For an oracle gate query the word of pin values. Induction on the gate list shows that the history after each step is exactly the list of values so far in reverse order. One further step reads off the output pins. Thus for lists of length at most $T$, the clock $t=T+1$ suffices. Relabeling commutes with both pointer compositions and preserves the designated start, hence preserves validity and carries the unique reply to the correct bit string.
+
+\emph{Run.} Use $r=T$. Local work uses an ignored query and direct bit queries use the real answer. An oversized call fails. For any other call use the pointer evaluators just constructed. An invalid call fails on both sides. For a valid one resume the saved computation at the corresponding reply. Induction on remaining steps now identifies the two outcomes, including timeout and explicit failure. Source relabeling preserves the output test as well.
+
+\emph{Bounds.} With $B=A(N_k+1)^D$, the number of bits sufficient for the natural-number code and the charge $T(2(T+1)+1)$ are both at most
+\[
+ 5(B+1)^2\le 5(A\,4000^D+1)^2(k+1)^{6D}.
+\]
+Use the right side for $C$ in Theorem~\ref{thm:poly}. Since $C\ge B$, the resulting strict upper bound suffices. The oracle was selected for the interpreter before the polynomial and distribution were chosen.
+\end{proof}
+For finite laws the next estimate converts a bound on expected running time into a guarantee for a fixed worst-case clock.
+\begin{lemma}\label{lem:time}
+For a finite tape law let a good event have probability at least $\epsilon>0$ and suppose a nonnegative running time $X$ has mean at most $R\epsilon/2$, with $R>0$. If the timed algorithm succeeds on every good tape with $X\le R$, its success probability is at least $\epsilon/2$.
+\end{lemma}
+\begin{proof}
+Pointwise, $R$ times the indicator of good is at most $X$ plus $R$ times the indicator of timed success. Take expectations and divide by $R$.
+\end{proof}
+
+For a positive mean bound $M$ take a clock at least $2M/\epsilon$ and large enough to cover the description. This truncation statement uses finite laws. We have not formalized measures on infinite random tapes.
+
+\section{A single oracle for finite-control programs}\label{app:ordinary}
+
+We spell out the machine model of Theorem~\ref{thm:fixed}. A program is a finite list of binary instructions. To write a list of fields, frame each field as in Appendix~\ref{app:bridge} and concatenate. Use this convention both for the program and within each instruction. The number denoted by an address field is its length, starting from zero.
+
+Each two-way tape has symbols blank, zero and one. Tapes 0, 1 and 2 start with the source text, advice and random bits, respectively, with heads at their first cells. All other cells are blank. Only finitely many tape numbers occur in a program. A word read from a tape starts at the head and stops just before the first blank to the right, including the possibility of a blank under the head. Start at instruction zero. Each of the following instructions takes one step, including halt. Write $\lambda$ for the empty field.
+\begin{itemize}
+\item $(00,j,z,l,r)$ branches on tape $j$ to $z,l,r$ for blank, zero, one respectively.
+\item $(11,j,c,m,d)$ writes $c$ on tape $j$, moves by $m$ and jumps to $d$. For $c$ the choices $\lambda,0,1$ mean blank, zero, one. For $m$ they mean stay, left, right.
+\item $(0,j,d)$ queries $O$ on the word on tape $j$. Instruction $(1,j,d)$ uses that word for a search request. Each replaces the whole tape by the reply with the head at its beginning and jumps to $d$.
+\item $(\lambda,j)$ halts with the word on tape $j$, which must have length $u$.
+\end{itemize}
+An undefined instruction, a malformed request, a broken promise or timeout gives failure.
+
+A request has three fields, $1^a$ and the texts of $P,S$. Each circuit has three fields, $1^a$, a list of gates and a list of $a$ output pins. NAND has prefix $0$ followed by a list of two pins. An oracle gate has prefix $1$ followed by its list of pins. The codes for a constant $c$, argument $i<a$ and backward offset $j$ are $00c$, $01\,1^i$ and $1\,1^j$. Use the semantics of Appendix~\ref{app:bridge}. Parsing checks equality with the re-encoded request. In particular inconsistent widths fail. A valid reply has $a$ bits.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+Parsing a framed field consumes exactly its code. Induct on the number of fields and then unpack the lists of pins and gates to see that encoding and parsing a request recovers it. For the source text, skip $u+1$ bits and split the remainder into two equal lists of fixed-width records. Read the first bit of each record and split the rest into pins. Little-endian decoding recovers each wire index. On the displayed family this recovers precisely the two circuits of Appendix~\ref{app:bits}.
+
+Use one fixed $U$. Store each tape as two lists nearest first, with the current cell at the beginning of the right list. Missing entries are blank. Serialize the instruction address and tapes as fields preceded by one bit $1$, reserving the empty state for initialization. Each dispatch performs the specified instruction. Induction on steps gives equality of the two computations with equal step and gate limits, since serialization followed by parsing restores the state, including the state after either kind of reply.
+
+We must remove the gate limit. Initially each tape has at most $M=N_k+B$ recorded cells. One move can add at most two cells, even when it writes at an implicit blank and steps onto another. A bit reply uses one cell. A search reply fits in the request because the width is unary. Each gate also occupies at least one bit of the request. Hence if each tape has at most $M$ recorded cells and $r$ ordinary steps remain, a gate cap $T\ge M+2r$ and at least $r$ interpreter steps preserve every success. Indeed, each gate list fits the cap, the reply agrees and the induction continues with $M+2,r-1$.
+
+Take $T=(3A+4)(N_k+1)^{D+1}\ge N_k+3B+3$. This covers the cell bound, the step count and $2s+3$ for the three strings. Apply Theorem~\ref{thm:boolean} to this interpreter with the enlarged polynomial and the induced law on strings with clock $T$. Nonnegative weights transfer the upper bound to ordinary success, and $1/(T+1)\le1/(B+1)$. For separate polynomial bounds on cost and reciprocal success, take the larger coefficient and the larger exponent and go beyond both thresholds. The resulting input contradicts the proposed guarantee.
+\end{proof}
+
+\paragraph{Conventions for ordinary algorithms.}
+These instructions define an oracle multitape Turing machine. A simultaneous transition on a fixed number of tapes can read their symbols into finite control and then write and move each head in turn. A fixed larger alphabet uses fixed-length blocks, with blank blocks for untouched cells. Random choices made during construction and decoding can consume successive bits of a tape padded to a common time bound. A deterministic many-one reduction writes the target, submits it and continues with its decoder. The machine can keep its input on a separate tape.
+
+For other explicit circuit conventions one may expand the source selectors, replace each gate of a fixed finite Boolean basis by a fixed NAND circuit, order the gates topologically and write earlier references in unary. With $L$ symbols listing gates, wires and outputs, each reference then needs only $O(L)$ bits, and repeated scans suffice in polynomial time. The source header determines $u$ and hence $k$. None of these operations requires the oracle's description. Alternatively Theorem~\ref{thm:boolean} allows any fixed local conventions in $U$ that produce the indicated commands within the polynomial bounds.
+
+\clearpage
 \section{Statements and their Lean names}\label{app:lean}
 
 \begin{table}[!ht]
@@ -254,7 +462,90 @@ theorem exponential (M : $\mathbb{N}$ $\to$ Machine) :\\
 \end{quote}
 Here \texttt{Function.update o b z} is the oracle \texttt{o} with block \texttt{b} replaced by \texttt{z}, and a \texttt{Machine} has a finite tape set \texttt{Fin (coins b + 1)} at each width and a polynomial bound on \texttt{p b + 4*t b + d b}, which is equivalent to polynomial bounds on $p$, $t$ and $d$.
 
-In Lean, the bijection of Theorem~\ref{thm:packed} is any \texttt{Batch.Layout}. The map \texttt{Batch.indices} sends the zero-based index $j$ to $B_j$. The packing uses \texttt{Batch.encode} and \texttt{Batch.extract}; an advice program is a \texttt{Batch.Program}, whose attempts read the oracle \texttt{Batch.input}; and the condition met in part~(i) is \texttt{Batch.Program.bad}.
+In Lean, the bijection of Theorem~\ref{thm:packed} is any \texttt{Batch.Layout}. The map \texttt{Batch.indices} sends the zero-based index $j$ to $B_j$. The packing uses \texttt{Batch.encode} and \texttt{Batch.extract}. An advice program is a \texttt{Batch.Program}, whose attempts read the oracle \texttt{Batch.input}. The condition met in part~(i) is \texttt{Batch.Program.bad}.
+
+\clearpage
+\paragraph{Version 2.}
+The following declarations are in namespace \texttt{BlackBox} except where another namespace is given. The first three close the two recurring-entry arguments and the estimate following Proposition~\ref{prop:sharp} in version~1. The probability calculations on permutation spaces use finite counts. The laws in Theorems~\ref{thm:boolean}, \ref{thm:fixed}, \ref{thm:library} and~\ref{thm:poly} may have weights in any linearly ordered field.
+
+\begin{table}[!ht]\centering\small
+\begin{tabular}{ll}
+Statement & Declaration or declarations\\\hline
+Corollary~\ref{cs:separation} & \texttt{Challenge.recurring}\\
+Corollary~\ref{cs:advice} & \texttt{Challenge.recurring\_advice}\\
+Lemma~\ref{lem:ratio} & \texttt{Challenge.ratio\_all} (\texttt{Boundary.lean})\\
+Source syntax and promise & \texttt{read\_shape}, \texttt{rendered}, \texttt{cubic}, \texttt{hard}\\
+Input texts and edges & \texttt{texts\_distinct}, \texttt{hard\_edges} (\texttt{Boundary.lean})\\
+Lemma~\ref{lem:replay} and test & \texttt{replay}, \texttt{test}\\
+Exchange and tail & \texttt{Separation.Batch.half}, \texttt{Separation.Batch.tail}\\
+Theorem~\ref{thm:direct} & \texttt{direct}\\
+Lemma~\ref{lem:observable} & \texttt{observable}\\
+Theorem~\ref{thm:library} & \texttt{simulation}, \texttt{common}, \texttt{separation}\\
+Proposition~\ref{prop:match} & \texttt{matching}\\
+Theorem~\ref{thm:poly} & \texttt{polynomial}\\
+Target evaluation & \texttt{dag\_correct}, \texttt{promise\_iff}, \texttt{lower\_correct}\\
+Clock and tape & \texttt{play\_correct}, \texttt{tape\_correct}, \texttt{randomized}\\
+Theorem~\ref{thm:boolean} & \texttt{boolean}\\
+Lemma~\ref{lem:time} & \texttt{truncate\_time}\\
+Source and request parsing & \texttt{text\_back}, \texttt{issue\_back}\\
+Ordinary steps & \texttt{run\_standard}, \texttt{simulate}, \texttt{transfer}\\
+Theorem~\ref{thm:fixed} & \texttt{fixed\_all} (\texttt{Boundary.lean}), \texttt{fixed}, \texttt{universal}\\
+\end{tabular}
+\caption{Additional row results and the Boolean oracle proofs.}\label{tab:more}
+\end{table}
+
+\paragraph{Main statements in \texttt{BlackBox}.}
+In \texttt{Result.lean}, \texttt{Binary} takes the scale and five strings, in order the rendered input, program, advice, coins and work state. Theorem~\ref{thm:boolean} reads
+\begin{quote}\begin{minipage}{\linewidth}\footnotesize\ttfamily
+theorem boolean (U : Binary) :\\
+\hspace*{1.52em}$\exists$ O : Language, ($\forall$ k (i : Idx k), EOL O (shape i) $\wedge$ Three O (shape i) $\wedge$\\
+\hspace*{2.28em}(render (shape i)).length = inputSize k) $\wedge$\\
+\hspace*{1.52em}$\forall$ A D : $\mathbb{N}$, $\exists$ r : $\mathbb{N}$, $\forall$ k $\ge$ r,\\
+\hspace*{2.28em}$\forall$ (C K : Type) [Fintype C] [Field K] [LinearOrder K] [IsStrictOrderedRing K]\\
+\hspace*{3.04em}(p : C $\to$ K), ($\forall$ c, 0 $\le$ p c) $\to$ ($\sum$ c, p c) = 1 $\to$\\
+\hspace*{3.04em}$\forall$ (d : C $\to$ Text) (T : C $\to$ $\mathbb{N}$), ($\forall$ c, (d c).base $\le$ T c) $\to$\\
+\hspace*{3.8em}($\forall$ c, T c $\le$ budget A D k) $\to$\\
+\hspace*{3.04em}$\exists$ i : Idx k, chance p (fun c => solves U O i (d c) (T c)) <\\
+\hspace*{3.8em}1 / ((budget A D k : K) + 1)
+\end{minipage}\end{quote}
+Here \texttt{shape i} gives the input at index $i$, \texttt{inputSize k} is $N_k$, and \texttt{EOL} and \texttt{Three} require a valid start and three solutions. The threshold $r$ precedes the finite sample set $C$, ordered field $K$ and probability weights $p$. Each sample specifies a \texttt{Text} of three strings with \texttt{base} equal to $2s+3$, and a clock bounded by \texttt{budget A D k}, namely $A(N_k+1)^D$. The predicate \texttt{solves} requires \texttt{runTape} to return an input solution. In \texttt{Obstruction.lean}, \texttt{obstruction} also gives a negated existence statement for a decoder receiving the input records directly, with separate polynomial bounds on clock and reciprocal success.
+
+For the quantitative part of Theorem~\ref{thm:fixed}, \texttt{Fixed.lean} specializes the rule to the multitape interpreter. Each \texttt{Trial} gives a program, advice, coins and step limit with total \texttt{cost} as stated.
+\begin{quote}\begin{minipage}{\linewidth}\footnotesize\ttfamily
+theorem fixed :\\
+\hspace*{1.52em}$\exists$ O : Language, ($\forall$ k (i : Idx k), EOL O (shape i) $\wedge$ Three O (shape i) $\wedge$\\
+\hspace*{2.28em}(render (shape i)).length = inputSize k) $\wedge$\\
+\hspace*{1.52em}$\forall$ A D : $\mathbb{N}$, $\exists$ r : $\mathbb{N}$, $\forall$ k $\ge$ r,\\
+\hspace*{2.28em}$\forall$ (C K : Type) [Fintype C] [Field K] [LinearOrder K] [IsStrictOrderedRing K]\\
+\hspace*{3.04em}(p : C $\to$ K), ($\forall$ c, 0 $\le$ p c) $\to$ ($\sum$ c, p c) = 1 $\to$\\
+\hspace*{3.04em}$\forall$ d : C $\to$ Trial, ($\forall$ c, (d c).cost $\le$ budget A D k) $\to$\\
+\hspace*{3.04em}$\exists$ i : Idx k, chance p (fun c => winsTM O i (d c)) <\\
+\hspace*{3.8em}1 / ((budget A D k : K) + 1)
+\end{minipage}\end{quote}
+In \texttt{SourceText.lean}, \texttt{UniformAt} asks for two polynomial bounds and a threshold, then a finite common law at each later scale that meets the cost bound and the reciprocal success guarantee on every promised three-solution input in the family.
+\begin{quote}\begin{minipage}{\linewidth}\footnotesize\ttfamily
+theorem universal :\\
+\hspace*{1.52em}$\exists$ O : Language, ($\forall$ k (i : Idx k), let w := render (shape i)\\
+\hspace*{2.28em}EOL O (decodeText k w) $\wedge$ Three O (decodeText k w) $\wedge$ w.length = inputSize k) $\wedge$\\
+\hspace*{2.28em}$\forall$ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K], $\neg$ UniformAt O K
+\end{minipage}\end{quote}
+Both \texttt{winsTM} and \texttt{accepted} run \texttt{ordinary} on the rendered text. The latter checks the answer against the source decoded from that text, which \texttt{text\_back} identifies with the original. The joint statement in \texttt{Boundary.lean} places one existential oracle outside both conclusions.
+\begin{quote}\begin{minipage}{\linewidth}\footnotesize\ttfamily
+theorem fixed\_all :\\
+\hspace*{1.52em}$\exists$ O : Language, ($\forall$ k (i : Idx k), let w := render (shape i)\\
+\hspace*{2.28em}EOL O (decodeText k w) $\wedge$ Three O (decodeText k w) $\wedge$ w.length = inputSize k) $\wedge$\\
+\hspace*{1.52em}($\forall$ A D : $\mathbb{N}$, $\exists$ r : $\mathbb{N}$, $\forall$ k $\ge$ r,\\
+\hspace*{2.28em}$\forall$ (C K : Type) [Fintype C] [Field K] [LinearOrder K] [IsStrictOrderedRing K]\\
+\hspace*{3.04em}(p : C $\to$ K), ($\forall$ c, 0 $\le$ p c) $\to$ ($\sum$ c, p c) = 1 $\to$\\
+\hspace*{3.04em}$\forall$ d : C $\to$ Trial, ($\forall$ c, (d c).cost $\le$ budget A D k) $\to$\\
+\hspace*{3.04em}$\exists$ i : Idx k, chance p (fun c => accepted O k (render (shape i)) (d c)) <\\
+\hspace*{3.8em}1 / ((budget A D k : K) + 1)) $\wedge$\\
+\hspace*{1.52em}$\forall$ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K], $\neg$ UniformAt O K
+\end{minipage}\end{quote}
+The class terminology, the conventions paragraph of Appendix~\ref{app:ordinary} and comparisons with earlier work are written explanations. We give no verified compiler for external file formats or other machine conventions.
+
+In the folder \texttt{lean}, use \texttt{lake exe cache get} and \texttt{lake build}. The file \texttt{Challenge.lean} checks the row statements in Table~\ref{tab:lean} while \texttt{Recurring.lean} proves the two corollaries in Table~\ref{tab:more} and the components \texttt{Challenge.ratio} and \texttt{Challenge.sharp\_limit} of Lemma~\ref{lem:ratio}. The code README describes the independent Lean4Export and Nanoda checks, including versions and counts.
+
 \end{appendices}
 
 \begin{thebibliography}{99}
@@ -262,7 +553,9 @@ In Lean, the bijection of Theorem~\ref{thm:packed} is any \texttt{Batch.Layout}.
 \bibitem{BR16}
 Y.~Babichenko and A.~Rubinstein,
 Communication complexity of approximate Nash equilibria,
-preprint (2016), \href{https://arxiv.org/abs/1608.06580}{arXiv:1608.06580}.
+\emph{Games and Economic Behavior} \textbf{134} (2022), 376--398.
+\href{https://doi.org/10.1016/j.geb.2020.07.005}{doi:10.1016/j.geb.2020.07.005}.
+Numbering follows the preprint (2016), \href{https://arxiv.org/abs/1608.06580}{arXiv:1608.06580}.
 
 \bibitem{BCEIP98}
 P.~Beame, S.~Cook, J.~Edmonds, R.~Impagliazzo and T.~Pitassi,
@@ -273,7 +566,9 @@ The relative complexity of NP search problems,
 \bibitem{DLW24}
 F.~Dong, Q.~Liu and K.~Wu,
 Tight characterizations for preprocessing against cryptographic salting,
-preprint (2024), \href{https://arxiv.org/abs/2405.20281}{arXiv:2405.20281}.
+\emph{Advances in Cryptology -- CRYPTO 2024}, LNCS \textbf{14923} (2024), 377--411.
+\href{https://doi.org/10.1007/978-3-031-68385-5_12}{doi:10.1007/978-3-031-68385-5\_12}.
+Numbering follows the preprint (2024), \href{https://arxiv.org/abs/2405.20281}{arXiv:2405.20281}.
 
 \bibitem{FGMS20}
 J.~Fearnley, S.~Gordon, R.~Mehta and R.~Savani,
@@ -301,7 +596,13 @@ Separations in proof complexity and TFNP,
 \bibitem{GR18}
 M.~G\"o\"os and A.~Rubinstein,
 Near-optimal communication lower bounds for approximate Nash equilibria,
-preprint (2018), \href{https://arxiv.org/abs/1805.06387}{arXiv:1805.06387}.
+\emph{SIAM J. Comput.} \textbf{52} (2023), no.~6, FOCS18-316--FOCS18-348.
+\href{https://doi.org/10.1137/19M1242069}{doi:10.1137/19M1242069}.
+Numbering follows the preprint (2018), \href{https://arxiv.org/abs/1805.06387}{arXiv:1805.06387}.
+
+\bibitem{Graham}
+P.~Graham, Randomized reductions from End-of-Line to Unique-End-of-Line with shared advice,
+version~1, 2027, \href{https://doi.org/10.5281/zenodo.25888530}{doi:10.5281/zenodo.25888530}.
 
 \bibitem{Kis26}
 F.~Kiselev,
@@ -318,7 +619,9 @@ On the complexity of the parity argument and other inefficient proofs of existen
 \bibitem{RSS20}
 A.~Rosen, G.~Segev and I.~Shahaf,
 Can PPAD hardness be based on standard cryptographic assumptions?
-\href{https://eccc.weizmann.ac.il/report/2016/059/}{ECCC TR16-059}, revision~2 (2020).
+\emph{J. Cryptology} \textbf{34} (2021), no.~1, Art.~8.
+\href{https://doi.org/10.1007/s00145-020-09369-6}{doi:10.1007/s00145-020-09369-6}.
+Numbering follows the report \href{https://eccc.weizmann.ac.il/report/2016/059/}{ECCC TR16-059}, revision~2 (2020).
 
 \bibitem{VV86}
 L.~G. Valiant and V.~V. Vazirani,

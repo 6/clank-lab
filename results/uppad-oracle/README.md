@@ -16,6 +16,8 @@ Checked in Lean from the definitions, for reductions modeled as decision trees o
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
+Archived on Zenodo: [doi:10.5281/zenodo.25888530](https://doi.org/10.5281/zenodo.25888530)
+
 The 2 passages headed "Connecting step" in the paper are short linking arguments. Each was checked by a separate AI session that had no part in writing it, not by machine proof. Every theorem, proposition and lemma of our own is proved in Lean and replayed by the Lean kernel. The Lean proof of a statement can take a different route from the printed one. An independent AI reader compared the main results' wording with their Lean statements; one supporting lemma's wording was not separately compared.
 
 Lean proves the finite bounds of the paper (Theorems 1 and 3 and Proposition 1) and both diagonalizations (Theorems 2 and 4) for reductions given as adaptive decision trees that read rows of an oracle. The paper gives written proofs outside Lean for the limiting ratio after Proposition 1 and both connecting steps. The connecting steps apply Theorems 2 and 4 to entries that recur at arbitrarily large indices. The paper makes no claim about translating polynomial-time oracle machines into this model.
@@ -59,6 +61,7 @@ Apache-2.0 (see the repository's LICENSE).
   author = {Graham, Peter},
   title = {{Randomized reductions from End-of-Line to Unique-End-of-Line with shared advice}},
   year = {2026},
-  howpublished = {\url{https://github.com/6/clank-lab/tree/uppad-oracle-v1/results/uppad-oracle}}
+  howpublished = {\url{https://github.com/6/clank-lab/tree/uppad-oracle-v1/results/uppad-oracle}},
+  doi          = {10.5281/zenodo.25888530}
 }
 ```

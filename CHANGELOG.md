@@ -9,6 +9,7 @@ Zenodo records.
 - Bounds the sum of success probabilities over a collection of three-solution tables for every shared advice string, even with queries across tables. For 2mQ ≤ n the sum over m inputs is at most 2(h+1) for h bits of advice. Success requires a valid unique target and correct decoding on the same tape. Other tapes may violate the promise. Credits Beame et al., Section 5 and Lemma 18, for the deterministic background.
 - Proves in Lean the finite success bounds and both diagonalizations for reductions given as decision trees over oracle rows. Both oracle constructions take a prescribed sequence of row-query reductions.
 - This work has not yet been reviewed by experts.
+- Zenodo: [10.5281/zenodo.25888530](https://doi.org/10.5281/zenodo.25888530)
 
 ## nbody-rank-threshold v1 (January 1, 2027)
 

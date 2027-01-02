@@ -7,6 +7,7 @@ Zenodo records.
 ## six-seven-body-orbits v3 (January 1, 2027)
 
 - Seven bodies in d ≥ 7, with Lean for d ≥ 10.
+- Zenodo: [10.5281/zenodo.25886887](https://doi.org/10.5281/zenodo.25886887)
 
 ## top-down-tree-closure v2 (January 1, 2027)
 

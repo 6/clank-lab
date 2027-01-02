@@ -14,6 +14,7 @@ Zenodo records.
 
 - Lean checks visits, charges and departures.
 - The new title gives the dimensions. The theorem is unchanged.
+- Zenodo: [10.5281/zenodo.25893071](https://doi.org/10.5281/zenodo.25893071)
 
 ## planar-five-speed v1 (January 1, 2027)
 

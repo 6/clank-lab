@@ -16,7 +16,7 @@ Written proof, with supporting lemmas checked in Lean; not yet reviewed by exper
 
 [Read the paper](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
 
-Archived on Zenodo: [doi:10.5281/zenodo.25886887](https://doi.org/10.5281/zenodo.25886887)
+Archived on Zenodo: [doi:10.5281/zenodo.25893071](https://doi.org/10.5281/zenodo.25893071)
 
 ## Abstract
 
@@ -79,6 +79,6 @@ Apache-2.0 (see the repository's LICENSE), except the third-party material liste
   title        = {{Singularities are improbable for the Newtonian six-body problem in dimensions d ≥ 4 and seven-body problem in d ≥ 7}},
   year         = {2026},
   howpublished = {\url{https://github.com/6/clank-lab/tree/six-seven-body-orbits-v4/results/six-seven-body-orbits}},
-  doi          = {10.5281/zenodo.25886887}
+  doi          = {10.5281/zenodo.25893071}
 }
 ```

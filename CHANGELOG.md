@@ -9,6 +9,7 @@ Zenodo records.
 - Proves that Goto and Koma's lattice Nambu–Jona-Lasinio model has a pure ground state breaking both flavor symmetry and parity at strong coupling, taking their long-range order bound as an input.
 - Shows that every infinite-volume limit of their trial states is mixed, and that each of its decompositions into pure states gives positive weight to such states.
 - Includes the paper and Lean proofs of all its numbered results for the model itself, with that bound as the only hypothesis taken from elsewhere.
+- Zenodo: [10.5281/zenodo.25887735](https://doi.org/10.5281/zenodo.25887735)
 
 ## six-seven-body-orbits v3 (January 1, 2027)
 
